@@ -1,0 +1,59 @@
+// Layout of sle-example-state.
+//
+// The first argument of the set_… actions is the path of the data, separated by "/": "volume",
+// "tracks/0/open".
+
+Column #main {
+    padding: 16px;
+    gap: 8px;
+
+    // Visual state: any Button opens and closes the panel.
+    Button {
+        text: ($details ? "Hide details" : "Show details");
+        on click: set_bool("details", !$details);
+    }
+    if $details {
+        Row {
+            gap: 8px;
+            align: center;
+            Label { text: "Volume {$volume}"; width: 100px; }
+            Slider {
+                text-align: center;
+                grow: 1;
+                min: 0;
+                max: 100;
+                value: $volume;
+                on change: set_number("volume", $value);
+            }
+        }
+    }
+
+    // Copied text input; $invalid is deduced from the text by the host, the color is chosen here.
+    Label {
+        text: ($invalid ? "Notes: # is not allowed" : "Notes");
+        color: ($invalid ? #ff5050 : muted);
+    }
+    TextEdit {
+        grow: 1;
+        multiline: true;
+        color: ($invalid ? #ff5050 : foreground);
+        value: $notes;
+        on change: set_text("notes", $value);
+    }
+    Button {
+        text: "Clear";
+        width: auto;
+        on click: set_text("notes", "");
+    }
+
+    // One state per row: the index is in the path.
+    for $track, $i in $tracks {
+        Button {
+            text: "{$track.open ? \"-\" : \"+\"} {$track.name}";
+            on click: set_bool("tracks/{$i}/open", !$track.open);
+        }
+        if $track.open {
+            Label { text: $track.description; color: muted; }
+        }
+    }
+}

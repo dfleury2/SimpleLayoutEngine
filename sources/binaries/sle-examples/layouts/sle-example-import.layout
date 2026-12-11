@@ -1,0 +1,24 @@
+// Layout of sle-example-import.
+//
+// Loaded by load_text without base_dir: this text is at the root of the memory tree, where
+// "shared/widgets.layout" is found. The folder shared/ is embedded by simple_layout_embed_tree.
+import "shared/widgets.layout";
+
+Column #main {
+    padding: 16px;
+    gap: 8px;
+    Card {
+        title: "From the root of the memory tree";
+        text: "This layout imports shared/widgets.layout.";
+    }
+    Card {
+        title: "Next to the importing file";
+        text: "shared/widgets.layout imports styles.layout, found in shared/.";
+    }
+    Spacer { grow: 1; }
+    Button {
+        text: "Write the memory tree to console";
+        width: auto;
+        on click: list_sources();
+    }
+}

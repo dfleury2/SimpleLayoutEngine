@@ -1,0 +1,40 @@
+// Appearances of a Button, as named styles, imported by several examples: background, border
+// and color of the text. This file has no root: it is not rendered on its own.
+
+import "colors.layout";
+
+style soft {
+    background: #262a31;
+    border: 1dpx #262a31;
+    color: #c9cdd4;
+}
+
+style accent {
+    background: $amber_bg;
+    border: 1dpx #6b4f24;
+    color: $amber;
+}
+
+style primary {
+    background: $blue;
+    border: 1dpx $blue;
+    color: $white;
+}
+
+style teal {
+    background: $teal_bg;
+    border: 1dpx #23574f;
+    color: $teal;
+}
+
+style danger {
+    background: #3a1c1b;
+    border: 1dpx #6e2b28;
+    color: $red;
+}
+
+style ghost {
+    background: rgb(0, 0, 0, 0);
+    border: 0;
+    color: muted;
+}

@@ -1,0 +1,30 @@
+// Layout of sle-example-textedit.
+//
+// The TextEdit takes the remaining space; its value comes from the data ($notes), updated on each edit.
+
+Column #main {
+    padding: 16px;
+    gap: 8px;
+    Label { text: "Notes"; color: muted; }
+    TextEdit {
+        font-size: 16px;
+        grow: 1;
+        multiline: true;
+        value: $notes;
+        on change: edit($value);
+    }
+    Row {
+        justify: end;
+        gap: 25px;
+        Button {
+            text: "Write to console";
+            width: auto;
+            on click: show($notes);
+        }
+        Button {
+            text: "Clear";
+            width: auto;
+            on click: clear();
+        }
+    }
+}

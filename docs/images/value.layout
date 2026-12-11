@@ -1,0 +1,30 @@
+// 640x100: min, max, value
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "min: 0; max: 10; value: 0;"; }
+        Row {
+            use frame centered;
+            Slider { min: 0; max: 10; value: 0; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "min: 0; max: 10; value: 5;"; }
+        Row {
+            use frame centered;
+            Slider { min: 0; max: 10; value: 5; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "min: 0; max: 10; value: 10;"; }
+        Row {
+            use frame centered;
+            Slider { min: 0; max: 10; value: 10; }
+        }
+    }
+}

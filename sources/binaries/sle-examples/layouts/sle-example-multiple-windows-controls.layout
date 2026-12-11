@@ -1,0 +1,30 @@
+// Layout of the "Controls" window of sle-example-multiple-windows.
+//
+// The data is shared with the "Display" window: a change made here is seen there on the next frame.
+
+Column #controls {
+    padding: 16px;
+    gap: 8px;
+
+    Label { text: "Count: {$count}"; }
+    Row {
+        gap: 8px;
+        Button { text: "+1"; grow: 1; on click: add(1); }
+        Button { text: "-1"; grow: 1; on click: add(-1); }
+        Button { text: "Reset"; grow: 1; on click: reset(); }
+    }
+
+    Label { text: "Message shown in the other window"; color: muted; }
+    TextEdit {
+        value: $message;
+        on change: set_message($value);
+    }
+
+    Spacer { grow: 1; }
+    Row {
+        gap: 8px;
+        Button { text: "Open the display"; grow: 1; on click: open_display(); }
+        Button { text: "Close the display"; grow: 1; on click: close_display(); }
+        Button { text: "Close all"; grow: 1; on click: close_all(); }
+    }
+}

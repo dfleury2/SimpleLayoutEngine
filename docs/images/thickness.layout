@@ -1,0 +1,32 @@
+// 640x110: thickness
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "Separator: thickness: 1px;"; }
+        Row {
+            use frame centered;
+            Separator { length: 140px; thickness: 1px; color: $amber; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "Separator: thickness: 4px;"; }
+        Row {
+            use frame centered;
+            Separator { length: 140px; thickness: 4px; color: $amber; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "Splitter: thickness: 24px;"; }
+        Row {
+            use frame;
+            Item { text: "A"; width: 60px; }
+            Splitter { thickness: 24px; color: muted; }
+            Item { text: "B"; tint: $teal; grow: 1; }
+        }
+    }
+}

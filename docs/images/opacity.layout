@@ -1,0 +1,42 @@
+// 640x100: opacity
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "opacity: 1;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            justify: center;
+            Icon { icon: star; opacity: 1; }
+            Label { text: "Label"; opacity: 1; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "opacity: 0.5;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            justify: center;
+            Icon { icon: star; opacity: 0.5; }
+            Label { text: "Label"; opacity: 0.5; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "opacity: 0.2;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            justify: center;
+            Icon { icon: star; opacity: 0.2; }
+            Label { text: "Label"; opacity: 0.2; }
+        }
+    }
+}

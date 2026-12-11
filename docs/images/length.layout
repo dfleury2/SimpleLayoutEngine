@@ -1,0 +1,30 @@
+// 640x90: length
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "length: 30px;"; }
+        Row {
+            use frame centered;
+            Separator { length: 30px; color: $amber; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "length: 80px;"; }
+        Row {
+            use frame centered;
+            Separator { length: 80px; color: $amber; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "length: 140px;"; }
+        Row {
+            use frame centered;
+            Separator { length: 140px; color: $amber; }
+        }
+    }
+}

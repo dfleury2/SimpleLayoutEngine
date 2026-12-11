@@ -1,0 +1,4 @@
+{
+  "justifications": ["start", "center", "end", "space-between"],
+  "alignments": ["start", "center", "end", "stretch"]
+}

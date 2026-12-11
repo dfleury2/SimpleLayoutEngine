@@ -1,0 +1,42 @@
+// 640x100: gap
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "gap: 0;"; }
+        Row {
+            use frame;
+            align: center;
+            gap: 0;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "gap: 8px;"; }
+        Row {
+            use frame;
+            align: center;
+            gap: 8px;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "gap: 24px;"; }
+        Row {
+            use frame;
+            align: center;
+            gap: 24px;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+}

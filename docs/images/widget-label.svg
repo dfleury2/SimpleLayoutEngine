@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="100" viewBox="0 0 640 100">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-label.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-label.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-label.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">text</text>
+      </g>
+      <g data-path="main/column0/column0" data-type="Column" data-source="widget-label.layout:9:9">
+        <rect x="16" y="33" width="192" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="191" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/column0/label0" data-type="Label" data-source="widget-label.layout:12:13">
+          <text x="24" y="62.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">A text</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="widget-label.layout:15:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="widget-label.layout:17:9">
+        <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">text too long</text>
+      </g>
+      <g data-path="main/column1/column0" data-type="Column" data-source="widget-label.layout:18:9">
+        <rect x="224" y="33" width="192" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="224.5" y="33.5" width="191" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/column0/label0" data-type="Label" data-source="widget-label.layout:21:13">
+          <text x="232" y="62.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">A text too long for its width is trunc…</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="widget-label.layout:24:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="widget-label.layout:26:9">
+        <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">font, color</text>
+      </g>
+      <g data-path="main/column2/column0" data-type="Column" data-source="widget-label.layout:27:9">
+        <rect x="432" y="33" width="192" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="432.5" y="33.5" width="191" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/column0/label0" data-type="Label" data-source="widget-label.layout:30:13">
+          <text x="440" y="65.5" font-family="'sl-ui', sans-serif" font-size="16.53" fill="#f2a541">A text</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,99 @@
+// Conditions: if / else if / else, properties overridden by an active if, visible,
+// comparisons, &&, ||, !, cond ? a : b, and default value of a global setting ($x = $x ?? default).
+import "shared/colors.layout";
+import "shared/buttons.layout";
+
+$compact = $compact ?? false;      // absent from the document: false by default
+$warn_level = 80;
+$user = $user ?? "guest";        // likewise: global setting with a default value
+
+style Label {
+    font: ui 12px;
+}
+
+component Status($label, $level) {
+    Row {
+        gap: 8px;
+        align: center;
+        padding: 6px 10px;
+        rounding: 6px;
+        background: $panel;
+        if ($level >= 90) {
+            background: #3a1c1b;
+        } else if ($level >= 70) {
+            background: $amber_bg;
+        }
+        Label {
+            text: $label;
+            grow: 1;
+        }
+        if ($level >= 90) {
+            Label { text: "critical"; color: $red; }
+        } else if ($level >= 70) {
+            Label { text: "high"; color: $amber; }
+        } else {
+            Label { text: "normal"; color: $green; }
+        }
+        Label {
+            text: "{$level}%";
+            width: 48px;
+            text-align: right;
+            color: muted;
+        }
+    }
+}
+
+Column #main {
+    padding: 20px;
+    gap: 12px;
+
+    Row {
+        gap: 8px;
+        align: center;
+        Label {
+            text: "Play";
+            font: ui 16px;
+        }
+        Button {
+            icon: ($playing ? pause : play);     // one value; an if can change several
+            use ($playing ? accent : null);
+            on click: play();
+        }
+        if $playing && !$muted {
+            Label { text: "playing, sound on"; color: $teal; }
+        } else if $playing {
+            Label { text: "playing, muted"; color: $amber; }
+        } else {
+            Label { text: "stopped"; color: muted; }
+        }
+    }
+
+    Status { label: "Processor"; level: $cpu; }
+    Status { label: "Memory"; level: $memory; }
+    Status { label: "Disk"; level: $disk; }
+
+    Column {
+        gap: 4px;
+        padding: 10px;
+        rounding: 6px;
+        border: 1px border;
+        Label { text: "Details (hidden if $compact)"; color: muted; }
+        Label { text: "Version {$version}"; visible: !$compact; }
+        Row {
+            gap: 4px;
+            visible: !$compact;
+            Label { text: "User:"; }
+            Label { text: $user; color: $teal; }
+        }
+        Label {
+            text: "Update available";
+            color: $blue;
+            visible: $update != null && $update != $version;
+        }
+        Label {
+            text: "Alert: at least one value exceeds {$warn_level}%";
+            color: $red;
+            visible: ($cpu > $warn_level) || ($memory > $warn_level) || ($disk > $warn_level);
+        }
+    }
+}

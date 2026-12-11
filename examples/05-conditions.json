@@ -1,0 +1,9 @@
+{
+  "playing": true,
+  "muted": false,
+  "cpu": 42,
+  "memory": 76,
+  "disk": 93,
+  "version": "0.1",
+  "update": "0.2"
+}

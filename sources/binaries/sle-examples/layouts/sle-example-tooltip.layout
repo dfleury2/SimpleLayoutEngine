@@ -1,0 +1,93 @@
+// Layout of sle-example-tooltip.
+
+// Appearance of all the tooltips. A line wider than max-width is truncated with "…".
+style Tooltip {
+    font-size: 12px;
+    max-width: 320px;
+}
+
+style tool {
+    width: 40px;
+}
+
+style corner {
+    text: "Corner";
+    width: 80px;
+}
+
+Column #main {
+    padding: 16px;
+    gap: 12px;
+
+    Label { text: "Leave the pointer still over a node: its tooltip appears after 500 ms."; }
+
+    // Toolbar: from one button to the next, the tooltip changes at once.
+    Row {
+        gap: 4px;
+        Button { use tool; text: "|<"; tooltip: "Rewind (Home)"; on click: act("rewind"); }
+        Button { use tool; text: ">"; tooltip: "Play (Space)"; on click: act("play"); }
+        Button { use tool; text: "[]"; tooltip: "Stop"; on click: act("stop"); }
+        Button { use tool; text: "o"; tooltip: "Record\nArm the selected tracks first"; on click: act("record"); }
+    }
+
+    // Labels without handler; the text comes from the data; an empty text shows none; the deepest node wins.
+    Row {
+        gap: 16px;
+        align: center;
+        tooltip: "Row of the labels";
+        Label { text: "Track {$track}"; tooltip: "File: {$path}"; }
+        Label { text: "No tooltip"; tooltip: ""; }
+        Label { text: "Tooltip of the row"; }
+        Toggle { text: "Long tooltip"; value: $long; on change: set_long($value); }
+        Label { text: "Short or long"; tooltip: ($long ? $long_text : "Short"); }
+    }
+
+    // The px and the font of the tooltip follow the zoom of the node.
+    Row {
+        gap: 8px;
+        zoom: 1.5;
+        Button { text: "Zoom 1.5"; tooltip: "A tooltip under a zoom of 1.5"; on click: act("zoom"); }
+        Button { text: "Dialog"; tooltip: "Opens a Dialog"; on click: set_open("dialog", true); }
+        Button { text: "Overlay"; tooltip: "Opens a modal Overlay"; on click: set_open("overlay", true); }
+    }
+
+    // At the edges of the window, the tooltip moves to the left or goes above the pointer.
+    Stack {
+        flex: 1 1 0;
+        Button { use corner; anchor: top-left; tooltip: "Top left corner"; on click: act("top-left"); }
+        Button { use corner; anchor: top-right; tooltip: "Top right corner, a tooltip wider than the room on the right"; on click: act("top-right"); }
+        Button { use corner; anchor: bottom-left; tooltip: "Bottom left corner\non two lines"; on click: act("bottom-left"); }
+        Button { use corner; anchor: bottom-right; tooltip: "Bottom right corner\non two lines"; on click: act("bottom-right"); }
+    }
+
+    Dialog #dialog;
+    Overlay #overlay;
+}
+
+// A tooltip in a Dialog: the front-most Dialog under the pointer shows it.
+Dialog #dialog {
+    title: "Dialog";
+    visible: $open.dialog;
+    width: 220px;
+    on close: set_open("dialog", false);
+    Column {
+        gap: 8px;
+        Label { text: "Volume"; tooltip: "From 0 to 100"; }
+        Slider { min: 0; max: 100; value: $volume; tooltip: "Volume {$volume}"; on change: set_volume($value); }
+    }
+}
+
+// In an Overlay: only the topmost one shows a tooltip, the rest of the tree is inert.
+Overlay #overlay {
+    visible: $open.overlay;
+    on close: set_open("overlay", false);
+    Column {
+        padding: 16px;
+        gap: 8px;
+        background: background;
+        border: 1dpx border;
+        rounding: 8px;
+        Label { text: "Modal Overlay"; }
+        Button { text: "Close"; tooltip: "Escape or a click on the backdrop close it too"; on click: set_open("overlay", false); }
+    }
+}

@@ -1,0 +1,98 @@
+// Repetitions: for over an array of the document, optional index, access to fields and elements
+// ($bars[$i]), Grid with equal columns, nested for, distinct paths per iteration.
+
+import "shared/colors.layout";
+
+style Label {
+    font: ui 12px;
+}
+
+component Cell($bar, $index, $current) {
+    Column {
+        padding: 8px;
+        gap: 4px;
+        rounding: 6px;
+        background: $panel;
+        border: 1px border;
+        if $index == $current {
+            background: $amber_bg;
+            border: 1px $amber;
+        }
+        Row {
+            Label {
+                text: "{($index + 1)}";
+                font: ui 10px;
+                color: $dim;
+                grow: 1;
+            }
+            if $bar.repeat ?? false {      // optional field: no diagnostic on the left of ??
+                Icon { icon: star; size: 10px; color: $amber; }
+            }
+        }
+        Label {
+            text: $bar.chord;
+            font: ui 18px;
+        }
+        on click: select($index);
+    }
+}
+
+Column #main {
+    padding: 20px;
+    gap: 14px;
+
+    Row {
+        gap: 8px;
+        align: center;
+        Icon { icon: music; size: 18px; color: $amber; }
+        Label { text: "Grid: {$title}"; font: ui 16px; }
+    }
+
+    Grid {
+        columns: 4;
+        gap: 8px;
+        cell-height: 64px;
+        for $bar, $i in $bars {
+            Cell {
+                bar: $bar;
+                index: $i;
+                current: $current;
+            }
+        }
+    }
+
+    Label { text: "Tracks"; color: muted; }
+    Column {
+        gap: 4px;
+        for $track, $t in $tracks {
+            Row {
+                gap: 8px;
+                align: center;
+                padding: 4px 8px;
+                rounding: 4px;
+                background: $panel;
+                Label { text: $track.name; width: 90px; }
+                Row {
+                    gap: 3px;
+                    grow: 1;
+                    for $step, $s in $track.steps {
+                        Row {
+                            grow: 1;
+                            height: 14px;
+                            rounding: 2px;
+                            background: border;
+                            if $step {
+                                background: $track.color;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Label {
+        text: "First chord: {$bars[0].chord}, last one: {$bars[7].chord}";
+        color: muted;
+    }
+}

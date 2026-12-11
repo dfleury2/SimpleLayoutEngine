@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="220" viewBox="0 0 640 220">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="widget-dialog.layout:4:1">
+    <g data-path="main/label0" data-type="Label" data-source="widget-dialog.layout:7:5">
+      <text x="16" y="26" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">The screen behind stays active.</text>
+    </g>
+    <g data-path="main/row0" data-type="Row" data-source="widget-dialog.layout:8:5">
+      <g data-path="main/row0/item0" data-type="Row" data-source="widget-dialog.layout:10:9">
+        <rect x="16" y="36" width="27" height="24" rx="3" fill="#4c8df6"/>
+        <g data-path="main/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+          <text x="26" y="52" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+        </g>
+      </g>
+      <g data-path="main/row0/item1" data-type="Row" data-source="widget-dialog.layout:11:9">
+        <rect x="51" y="36" width="27" height="24" rx="3" fill="#3cc6b4"/>
+        <g data-path="main/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+          <text x="61" y="52" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+        </g>
+      </g>
+      <g data-path="main/row0/item2" data-type="Row" data-source="widget-dialog.layout:12:9">
+        <rect x="86" y="36" width="28" height="24" rx="3" fill="#a178f0"/>
+        <g data-path="main/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+          <text x="96" y="52" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g data-path="main/dialog0" data-type="Dialog" data-source="widget-dialog.layout:14:5">
+    <rect x="190" y="63.5" width="260" height="93" rx="8" fill="#14161a"/>
+    <clipPath id="clip1"><rect x="190" y="63.5" width="260" height="28"/></clipPath>
+    <g clip-path="url(#clip1)">
+      <rect x="190" y="63.5" width="260" height="93" rx="8" fill="#1d2127"/>
+    </g>
+    <text x="204" y="82" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Mixer</text>
+    <path d="M432.5 74 L439.5 81" fill="none" stroke="#9ba1ab" stroke-width="1.4"/>
+    <path d="M439.5 74 L432.5 81" fill="none" stroke="#9ba1ab" stroke-width="1.4"/>
+    <rect x="190" y="90.5" width="260" height="1" fill="#2a2e35"/>
+    <rect x="190.5" y="64" width="259" height="92" rx="7.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+    <g data-path="main/dialog0/column0" data-type="Column" data-source="widget-dialog.layout:18:9">
+      <g data-path="main/dialog0/column0/slider0" data-type="Slider" data-source="widget-dialog.layout:20:13">
+        <rect x="204.5" y="106" width="231" height="15" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <path d="M209 113.5 L214 109.5 L214 117.5 Z" fill="#9ba1ab"/>
+        <path d="M431 113.5 L426 117.5 L426 109.5 Z" fill="#9ba1ab"/>
+        <text x="219" y="118" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">70</text>
+      </g>
+      <g data-path="main/dialog0/column0/toggle0" data-type="Toggle" data-source="widget-dialog.layout:21:13">
+        <rect x="209.5" y="130" width="12" height="12" rx="2.5" fill="none" stroke="rgba(232,233,236,0.4)" stroke-width="1"/>
+        <text x="227" y="140.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Mute</text>
+      </g>
+    </g>
+  </g>
+</svg>

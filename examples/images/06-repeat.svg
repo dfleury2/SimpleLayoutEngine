@@ -1,0 +1,295 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="06-repeat.layout:40:1">
+    <g data-path="main/row0" data-type="Row" data-source="06-repeat.layout:44:5">
+      <g data-path="main/row0/icon0" data-type="Icon" data-source="06-repeat.layout:47:9">
+        <path d="M26.75 33.5 L26.75 23.75 L35 22.25 L35 32" fill="none" stroke="#f2a541" stroke-width="1.5"/>
+        <path d="M26.75 33.5 C26.75 34.54 25.91 35.38 24.88 35.38 C23.84 35.38 23 34.54 23 33.5 C23 32.46 23.84 31.62 24.88 31.62 C25.91 31.62 26.75 32.46 26.75 33.5 Z" fill="#f2a541"/>
+        <path d="M35 32 C35 33.04 34.16 33.88 33.12 33.88 C32.09 33.88 31.25 33.04 31.25 32 C31.25 30.96 32.09 30.12 33.12 30.12 C34.16 30.12 35 30.96 35 32 Z" fill="#f2a541"/>
+      </g>
+      <g data-path="main/row0/label0" data-type="Label" data-source="06-repeat.layout:48:9">
+        <text x="46" y="34" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Grid: Blues in F</text>
+      </g>
+    </g>
+    <g data-path="main/grid0" data-type="Grid" data-source="06-repeat.layout:51:5">
+      <g data-path="main/grid0/cell0[0]" data-type="Column" data-source="06-repeat.layout:56:13">
+        <rect x="20" y="52" width="144" height="64" rx="6" fill="#1b1e23"/>
+        <rect x="20.5" y="52.5" width="143" height="63" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/grid0/cell0[0]/row0" data-type="Row" data-source="06-repeat.layout:21:9">
+          <g data-path="main/grid0/cell0[0]/row0/label0" data-type="Label" data-source="06-repeat.layout:22:13">
+            <text x="28" y="69" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">1</text>
+          </g>
+        </g>
+        <g data-path="main/grid0/cell0[0]/label0" data-type="Label" data-source="06-repeat.layout:32:9">
+          <text x="28" y="89" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#e8e9ec">F7</text>
+        </g>
+      </g>
+      <g data-path="main/grid0/cell0[1]" data-type="Column" data-source="06-repeat.layout:56:13">
+        <rect x="172" y="52" width="144" height="64" rx="6" fill="#1b1e23"/>
+        <rect x="172.5" y="52.5" width="143" height="63" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/grid0/cell0[1]/row0" data-type="Row" data-source="06-repeat.layout:21:9">
+          <g data-path="main/grid0/cell0[1]/row0/label0" data-type="Label" data-source="06-repeat.layout:22:13">
+            <text x="180" y="69" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">2</text>
+          </g>
+        </g>
+        <g data-path="main/grid0/cell0[1]/label0" data-type="Label" data-source="06-repeat.layout:32:9">
+          <text x="180" y="89" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#e8e9ec">Bb7</text>
+        </g>
+      </g>
+      <g data-path="main/grid0/cell0[2]" data-type="Column" data-source="06-repeat.layout:56:13">
+        <rect x="324" y="52" width="144" height="64" rx="6" fill="#3a2c17"/>
+        <rect x="324.5" y="52.5" width="143" height="63" rx="5.5" fill="none" stroke="#f2a541" stroke-width="1"/>
+        <g data-path="main/grid0/cell0[2]/row0" data-type="Row" data-source="06-repeat.layout:21:9">
+          <g data-path="main/grid0/cell0[2]/row0/label0" data-type="Label" data-source="06-repeat.layout:22:13">
+            <text x="332" y="69" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">3</text>
+          </g>
+        </g>
+        <g data-path="main/grid0/cell0[2]/label0" data-type="Label" data-source="06-repeat.layout:32:9">
+          <text x="332" y="89" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#e8e9ec">F7</text>
+        </g>
+      </g>
+      <g data-path="main/grid0/cell0[3]" data-type="Column" data-source="06-repeat.layout:56:13">
+        <rect x="476" y="52" width="144" height="64" rx="6" fill="#1b1e23"/>
+        <rect x="476.5" y="52.5" width="143" height="63" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/grid0/cell0[3]/row0" data-type="Row" data-source="06-repeat.layout:21:9">
+          <g data-path="main/grid0/cell0[3]/row0/label0" data-type="Label" data-source="06-repeat.layout:22:13">
+            <text x="484" y="69" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">4</text>
+          </g>
+          <g data-path="main/grid0/cell0[3]/row0/icon0" data-type="Icon" data-source="06-repeat.layout:29:17">
+            <path d="M607 61.04 L608.03 63.79 L610.96 63.92 L608.66 65.75 L609.45 68.58 L607 66.96 L604.55 68.58 L605.34 65.75 L603.04 63.92 L605.97 63.79 Z" fill="#f2a541"/>
+          </g>
+        </g>
+        <g data-path="main/grid0/cell0[3]/label0" data-type="Label" data-source="06-repeat.layout:32:9">
+          <text x="484" y="89" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#e8e9ec">F7</text>
+        </g>
+      </g>
+      <g data-path="main/grid0/cell0[4]" data-type="Column" data-source="06-repeat.layout:56:13">
+        <rect x="20" y="124" width="144" height="64" rx="6" fill="#1b1e23"/>
+        <rect x="20.5" y="124.5" width="143" height="63" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/grid0/cell0[4]/row0" data-type="Row" data-source="06-repeat.layout:21:9">
+          <g data-path="main/grid0/cell0[4]/row0/label0" data-type="Label" data-source="06-repeat.layout:22:13">
+            <text x="28" y="141" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">5</text>
+          </g>
+        </g>
+        <g data-path="main/grid0/cell0[4]/label0" data-type="Label" data-source="06-repeat.layout:32:9">
+          <text x="28" y="161" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#e8e9ec">Bb7</text>
+        </g>
+      </g>
+      <g data-path="main/grid0/cell0[5]" data-type="Column" data-source="06-repeat.layout:56:13">
+        <rect x="172" y="124" width="144" height="64" rx="6" fill="#1b1e23"/>
+        <rect x="172.5" y="124.5" width="143" height="63" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/grid0/cell0[5]/row0" data-type="Row" data-source="06-repeat.layout:21:9">
+          <g data-path="main/grid0/cell0[5]/row0/label0" data-type="Label" data-source="06-repeat.layout:22:13">
+            <text x="180" y="141" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">6</text>
+          </g>
+        </g>
+        <g data-path="main/grid0/cell0[5]/label0" data-type="Label" data-source="06-repeat.layout:32:9">
+          <text x="180" y="161" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#e8e9ec">Bb7</text>
+        </g>
+      </g>
+      <g data-path="main/grid0/cell0[6]" data-type="Column" data-source="06-repeat.layout:56:13">
+        <rect x="324" y="124" width="144" height="64" rx="6" fill="#1b1e23"/>
+        <rect x="324.5" y="124.5" width="143" height="63" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/grid0/cell0[6]/row0" data-type="Row" data-source="06-repeat.layout:21:9">
+          <g data-path="main/grid0/cell0[6]/row0/label0" data-type="Label" data-source="06-repeat.layout:22:13">
+            <text x="332" y="141" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">7</text>
+          </g>
+        </g>
+        <g data-path="main/grid0/cell0[6]/label0" data-type="Label" data-source="06-repeat.layout:32:9">
+          <text x="332" y="161" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#e8e9ec">F7</text>
+        </g>
+      </g>
+      <g data-path="main/grid0/cell0[7]" data-type="Column" data-source="06-repeat.layout:56:13">
+        <rect x="476" y="124" width="144" height="64" rx="6" fill="#1b1e23"/>
+        <rect x="476.5" y="124.5" width="143" height="63" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/grid0/cell0[7]/row0" data-type="Row" data-source="06-repeat.layout:21:9">
+          <g data-path="main/grid0/cell0[7]/row0/label0" data-type="Label" data-source="06-repeat.layout:22:13">
+            <text x="484" y="141" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">8</text>
+          </g>
+          <g data-path="main/grid0/cell0[7]/row0/icon0" data-type="Icon" data-source="06-repeat.layout:29:17">
+            <path d="M607 133.04 L608.03 135.79 L610.96 135.92 L608.66 137.75 L609.45 140.58 L607 138.96 L604.55 140.58 L605.34 137.75 L603.04 135.92 L605.97 135.79 Z" fill="#f2a541"/>
+          </g>
+        </g>
+        <g data-path="main/grid0/cell0[7]/label0" data-type="Label" data-source="06-repeat.layout:32:9">
+          <text x="484" y="161" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#e8e9ec">D7</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/label0" data-type="Label" data-source="06-repeat.layout:64:5">
+      <text x="20" y="212" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">Tracks</text>
+    </g>
+    <g data-path="main/column0" data-type="Column" data-source="06-repeat.layout:65:5">
+      <g data-path="main/column0/row0[0]" data-type="Row" data-source="06-repeat.layout:68:13">
+        <rect x="20" y="228" width="600" height="22" rx="4" fill="#1b1e23"/>
+        <g data-path="main/column0/row0[0]/label0" data-type="Label" data-source="06-repeat.layout:74:17">
+          <text x="28" y="243" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Drums</text>
+        </g>
+        <g data-path="main/column0/row0[0]/row0" data-type="Row" data-source="06-repeat.layout:75:17">
+          <g data-path="main/column0/row0[0]/row0/row0[0]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="126" y="232" width="27.56" height="14" rx="2" fill="#f2a541"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[1]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="156.56" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[2]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="187.12" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[3]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="217.69" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[4]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="248.25" y="232" width="27.56" height="14" rx="2" fill="#f2a541"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[5]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="278.81" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[6]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="309.38" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[7]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="339.94" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[8]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="370.5" y="232" width="27.56" height="14" rx="2" fill="#f2a541"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[9]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="401.06" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[10]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="431.62" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[11]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="462.19" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[12]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="492.75" y="232" width="27.56" height="14" rx="2" fill="#f2a541"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[13]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="523.31" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[14]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="553.88" y="232" width="27.56" height="14" rx="2" fill="#f2a541"/>
+          </g>
+          <g data-path="main/column0/row0[0]/row0/row0[15]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="584.44" y="232" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/column0/row0[1]" data-type="Row" data-source="06-repeat.layout:68:13">
+        <rect x="20" y="254" width="600" height="22" rx="4" fill="#1b1e23"/>
+        <g data-path="main/column0/row0[1]/label0" data-type="Label" data-source="06-repeat.layout:74:17">
+          <text x="28" y="269" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Bass</text>
+        </g>
+        <g data-path="main/column0/row0[1]/row0" data-type="Row" data-source="06-repeat.layout:75:17">
+          <g data-path="main/column0/row0[1]/row0/row0[0]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="126" y="258" width="27.56" height="14" rx="2" fill="#3cc6b4"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[1]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="156.56" y="258" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[2]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="187.12" y="258" width="27.56" height="14" rx="2" fill="#3cc6b4"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[3]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="217.69" y="258" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[4]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="248.25" y="258" width="27.56" height="14" rx="2" fill="#3cc6b4"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[5]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="278.81" y="258" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[6]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="309.38" y="258" width="27.56" height="14" rx="2" fill="#3cc6b4"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[7]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="339.94" y="258" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[8]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="370.5" y="258" width="27.56" height="14" rx="2" fill="#3cc6b4"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[9]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="401.06" y="258" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[10]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="431.62" y="258" width="27.56" height="14" rx="2" fill="#3cc6b4"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[11]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="462.19" y="258" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[12]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="492.75" y="258" width="27.56" height="14" rx="2" fill="#3cc6b4"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[13]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="523.31" y="258" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[14]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="553.88" y="258" width="27.56" height="14" rx="2" fill="#3cc6b4"/>
+          </g>
+          <g data-path="main/column0/row0[1]/row0/row0[15]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="584.44" y="258" width="27.56" height="14" rx="2" fill="#3cc6b4"/>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/column0/row0[2]" data-type="Row" data-source="06-repeat.layout:68:13">
+        <rect x="20" y="280" width="600" height="22" rx="4" fill="#1b1e23"/>
+        <g data-path="main/column0/row0[2]/label0" data-type="Label" data-source="06-repeat.layout:74:17">
+          <text x="28" y="295" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Piano</text>
+        </g>
+        <g data-path="main/column0/row0[2]/row0" data-type="Row" data-source="06-repeat.layout:75:17">
+          <g data-path="main/column0/row0[2]/row0/row0[0]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="126" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[1]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="156.56" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[2]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="187.12" y="284" width="27.56" height="14" rx="2" fill="#a178f0"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[3]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="217.69" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[4]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="248.25" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[5]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="278.81" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[6]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="309.38" y="284" width="27.56" height="14" rx="2" fill="#a178f0"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[7]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="339.94" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[8]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="370.5" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[9]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="401.06" y="284" width="27.56" height="14" rx="2" fill="#a178f0"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[10]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="431.62" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[11]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="462.19" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[12]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="492.75" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[13]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="523.31" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[14]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="553.88" y="284" width="27.56" height="14" rx="2" fill="#a178f0"/>
+          </g>
+          <g data-path="main/column0/row0[2]/row0/row0[15]" data-type="Row" data-source="06-repeat.layout:79:25">
+            <rect x="584.44" y="284" width="27.56" height="14" rx="2" fill="#2a2e35"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/label1" data-type="Label" data-source="06-repeat.layout:94:5">
+      <text x="20" y="326" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">First chord: F7, last one: D7</text>
+    </g>
+  </g>
+</svg>

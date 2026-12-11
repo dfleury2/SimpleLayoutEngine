@@ -1,0 +1,53 @@
+// Import and split nodes: variables, styles and components of another file, references
+// `Type #id;` to a node defined below or in the imported file, free order.
+import "shared/colors.layout";
+import "shared/common.layout";
+
+Column #main {
+    Row #toolbar;           // defined below
+    Row {
+        grow: 1;
+        padding: $pad;      // variable of the imported file
+        gap: $pad;
+        Column #sidebar;
+        Column #content;
+    }
+    Row #footer;            // defined in shared/common.layout
+}
+
+Row #toolbar {
+    height: $bar_height;
+    padding: 0 $pad;
+    gap: $gap;
+    align: center;
+    background: $bar;
+    border-bottom: 1px border;
+    Icon { icon: home; size: 18px; color: $amber; }
+    Label { text: "Project: {$project}"; font: ui 14px; }
+    Spacer { grow: 1; }
+    Button { icon: search; use ghost; }
+    Button { icon: bell; use ghost; }
+    Button { icon: user; use soft; }
+}
+
+Column #sidebar {
+    use panel;           // style of the imported file
+    width: 160px;
+    Section { title: "FILES"; }
+    for $f in $files {
+        Row {
+            gap: 6px;
+            align: center;
+            Icon { icon: music; size: 12px; color: muted; }
+            Label { text: $f; grow: 1; }
+        }
+    }
+}
+
+// The content is defined before or after its use: order does not matter at file level.
+Column #content {
+    use panel;
+    grow: 1;
+    Section { title: "NOTES"; }
+    Label { text: $notes; use muted; }
+}

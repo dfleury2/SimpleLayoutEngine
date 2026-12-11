@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="190" viewBox="0 0 640 190">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="widget-spacer.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-spacer.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-spacer.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">Spacer { grow: 1; } between A and B</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="widget-spacer.layout:9:9">
+        <rect x="16" y="33" width="608" height="54" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="607" height="53" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/item0" data-type="Row" data-source="widget-spacer.layout:13:13">
+          <rect x="24" y="48" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="34" y="64" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/spacer0" data-type="Spacer" data-source="widget-spacer.layout:14:13">
+        </g>
+        <g data-path="main/column0/row0/item1" data-type="Row" data-source="widget-spacer.layout:15:13">
+          <rect x="553" y="48" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column0/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="563" y="64" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/item2" data-type="Row" data-source="widget-spacer.layout:16:13">
+          <rect x="588" y="48" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column0/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="598" y="64" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="widget-spacer.layout:19:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="widget-spacer.layout:21:9">
+        <text x="16" y="112" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">Spacer { width: 60px; } between A and B</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="widget-spacer.layout:22:9">
+        <rect x="16" y="120" width="608" height="54" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="120.5" width="607" height="53" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/item0" data-type="Row" data-source="widget-spacer.layout:26:13">
+          <rect x="24" y="135" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column1/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="34" y="151" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column1/row0/spacer0" data-type="Spacer" data-source="widget-spacer.layout:27:13">
+        </g>
+        <g data-path="main/column1/row0/item1" data-type="Row" data-source="widget-spacer.layout:28:13">
+          <rect x="127" y="135" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column1/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="137" y="151" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column1/row0/item2" data-type="Row" data-source="widget-spacer.layout:29:13">
+          <rect x="162" y="135" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column1/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="172" y="151" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

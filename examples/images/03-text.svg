@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="03-text.layout:8:1">
+    <g data-path="main/label0" data-type="Label" data-source="03-text.layout:12:5">
+      <text x="20" y="43" font-family="'sl-ui', sans-serif" font-size="23.14" fill="#f2a541">SimpleLayout</text>
+    </g>
+    <g data-path="main/label1" data-type="Label" data-source="03-text.layout:17:5">
+      <text x="20" y="68" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">Size = line height, like ImGui</text>
+    </g>
+    <g data-path="main/row0" data-type="Row" data-source="03-text.layout:23:5">
+      <g data-path="main/row0/label0[0]" data-type="Label" data-source="03-text.layout:27:13">
+        <text x="20" y="103" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#e8e9ec">10 px</text>
+      </g>
+      <g data-path="main/row0/label0[1]" data-type="Label" data-source="03-text.layout:27:13">
+        <text x="53" y="102" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">13 px</text>
+      </g>
+      <g data-path="main/row0/label0[2]" data-type="Label" data-source="03-text.layout:27:13">
+        <text x="92" y="101" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">16 px</text>
+      </g>
+      <g data-path="main/row0/label0[3]" data-type="Label" data-source="03-text.layout:27:13">
+        <text x="137" y="101" font-family="'sl-ui', sans-serif" font-size="16.53" fill="#e8e9ec">20 px</text>
+      </g>
+      <g data-path="main/row0/label0[4]" data-type="Label" data-source="03-text.layout:27:13">
+        <text x="194" y="100" font-family="'sl-ui', sans-serif" font-size="19.84" fill="#e8e9ec">24 px</text>
+      </g>
+    </g>
+    <g data-path="main/row1" data-type="Row" data-source="03-text.layout:34:5">
+      <g data-path="main/row1/label0" data-type="Label" data-source="03-text.layout:38:9">
+        <text x="20" y="136" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">0.75em</text>
+      </g>
+      <g data-path="main/row1/label1" data-type="Label" data-source="03-text.layout:39:9">
+        <text x="68" y="135" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">1em</text>
+      </g>
+      <g data-path="main/row1/label2" data-type="Label" data-source="03-text.layout:40:9">
+        <text x="105" y="134" font-family="'sl-ui', sans-serif" font-size="19.84" fill="#e8e9ec">1.5em</text>
+      </g>
+    </g>
+    <g data-path="main/separator0" data-type="Separator" data-source="03-text.layout:43:5">
+      <rect x="20" y="148" width="600" height="1" fill="#2a2e35"/>
+    </g>
+    <g data-path="main/column0" data-type="Column" data-source="03-text.layout:45:5">
+      <rect x="20" y="159" width="600" height="63" rx="6" fill="#1b1e23"/>
+      <g data-path="main/column0/label0" data-type="Label" data-source="03-text.layout:51:9">
+        <text x="228.5" y="178" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">centered (inherited from the parent)</text>
+      </g>
+      <g data-path="main/column0/label1" data-type="Label" data-source="03-text.layout:52:9">
+        <text x="553" y="195" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">on the right</text>
+      </g>
+      <g data-path="main/column0/label2" data-type="Label" data-source="03-text.layout:53:9">
+        <text x="28" y="212" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">on the left</text>
+      </g>
+    </g>
+    <g data-path="main/row2" data-type="Row" data-source="03-text.layout:56:5">
+      <g data-path="main/row2/column0" data-type="Column" data-source="03-text.layout:58:9">
+        <rect x="20" y="232" width="180" height="25" rx="4" fill="#1b1e23"/>
+        <g data-path="main/row2/column0/label0" data-type="Label" data-source="03-text.layout:63:13">
+          <text x="26" y="249" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">overflow: ellipsis — this text is …</text>
+        </g>
+      </g>
+      <g data-path="main/row2/column1" data-type="Column" data-source="03-text.layout:65:9">
+        <rect x="212" y="232" width="180" height="25" rx="4" fill="#1b1e23"/>
+        <g data-path="main/row2/column1/label0" data-type="Label" data-source="03-text.layout:70:13">
+          <clipPath id="clip1"><rect x="218" y="238" width="168" height="13"/></clipPath>
+          <g clip-path="url(#clip1)">
+            <text x="218" y="249" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">overflow: clip — this text is much too long for the box</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row3" data-type="Row" data-source="03-text.layout:74:5">
+      <g data-path="main/row3/label0" data-type="Label" data-source="03-text.layout:76:9">
+        <text x="20" y="278" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#3cc6b4">opacity 1</text>
+      </g>
+      <g data-path="main/row3/label1" data-type="Label" data-source="03-text.layout:77:9">
+        <text x="81" y="278" font-family="'sl-ui', sans-serif" font-size="10.74" fill="rgba(60,198,180,0.6)">opacity 0.6</text>
+      </g>
+      <g data-path="main/row3/label2" data-type="Label" data-source="03-text.layout:78:9">
+        <text x="154" y="278" font-family="'sl-ui', sans-serif" font-size="10.74" fill="rgba(60,198,180,0.3)">opacity 0.3</text>
+      </g>
+      <g data-path="main/row3/label3" data-type="Label" data-source="03-text.layout:79:9">
+        <text x="227" y="278" font-family="'sl-ui', sans-serif" font-size="10.74" letter-spacing="2.6" fill="#a178f0">SPACED</text>
+      </g>
+    </g>
+    <g data-path="main/label2" data-type="Label" data-source="03-text.layout:82:5">
+      <text x="20" y="302" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Autumn Leaves — J. Kosma, 132 BPM (2.2 beats/s)</text>
+    </g>
+    <g data-path="main/label3" data-type="Label" data-source="03-text.layout:86:5">
+      <text x="20" y="325" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#9ba1ab">Literal braces: { and }; accents and symbols: é à ç œ « » €</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "tags": [
+    { "name": "jazz", "color": "#f2a541" },
+    { "name": "swing", "color": "#3cc6b4" },
+    { "name": "ballad", "color": "#a178f0" },
+    { "name": "4/4", "color": "muted" }
+  ]
+}

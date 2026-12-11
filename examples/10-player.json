@@ -1,0 +1,19 @@
+{
+  "theme": { "header_zoom": 1.2 },
+  "playing": true,
+  "song": { "title": "Autumn Leaves", "tempo": 132 },
+  "selected": 0,
+  "library": [
+    "Autumn Leaves", "Blue Bossa", "So What", "Take Five", "All the Things You Are",
+    "Giant Steps", "Footprints", "Solar", "Stella by Starlight", "There Will Never Be Another You",
+    "Night and Day", "Body and Soul", "Misty", "Round Midnight", "Summertime", "Caravan"
+  ],
+  "channels": [
+    { "name": "Drums", "level": 78, "color": "#f2a541", "muted": false },
+    { "name": "Bass", "level": 64, "color": "#3cc6b4", "muted": false },
+    { "name": "Piano", "level": 52, "color": "#a178f0", "muted": true },
+    { "name": "Guitar", "level": 40, "color": "#4c8df6", "muted": false },
+    { "name": "Vocals", "level": 88, "color": "#57c27a", "muted": false }
+  ],
+  "status": "playing"
+}

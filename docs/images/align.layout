@@ -1,0 +1,54 @@
+// 640x140: align
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "align: stretch;"; }
+        Row {
+            use frame;
+            gap: 6px;
+            align: stretch;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; height: 50px; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "align: start;"; }
+        Row {
+            use frame;
+            gap: 6px;
+            align: start;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; height: 50px; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "align: center;"; }
+        Row {
+            use frame;
+            gap: 6px;
+            align: center;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; height: 50px; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "align: end;"; }
+        Row {
+            use frame;
+            gap: 6px;
+            align: end;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; height: 50px; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+}

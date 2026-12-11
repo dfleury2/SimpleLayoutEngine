@@ -1,0 +1,38 @@
+// Layout of sle-example-custom.
+//
+// Rating is a type of the host (Engine::add_type): its properties are checked like those of a builtin type, its
+// `change` event gives the star clicked.
+
+style line {
+    gap: 12px;
+    align: center;
+}
+
+style name {
+    width: 120px;
+}
+
+Column #main {
+    padding: 16px;
+    gap: 10px;
+
+    Label { text: "Click a star to rate"; color: muted; }
+    Row {
+        use line;
+        Label { use name; text: "Coffee"; }
+        Rating { value: $coffee; on change: rate("coffee", $value); }
+        Label { text: "{$coffee} / 5"; }
+    }
+    Row {
+        use line;
+        Label { use name; text: "Service"; }
+        Rating { value: $service; on change: rate("service", $value); }
+        Label { text: "{$service} / 5"; }
+    }
+    Row {
+        use line;
+        Label { use name; text: "Silence (count: 10)"; }
+        Rating { count: 10; value: $noise; on change: rate("noise", $value); }
+        Label { text: "{$noise} / 10"; }
+    }
+}

@@ -1,0 +1,110 @@
+// Stacking: Stack, children placed by anchor, x and y, the last one on top; vertical and
+// horizontal Separator; circles and icons.
+
+import "shared/colors.layout";
+
+style Label {
+    font: ui 11px;
+}
+
+component Corner($where) {
+    Row {
+        anchor: $where;
+        padding: 3px 6px;
+        rounding: 4px;
+        background: #00000080;
+        Label { text: $where; color: muted; }
+    }
+}
+
+component Avatar($initials, $tint, $count) {
+    Stack {
+        width: 48px;
+        height: 48px;
+        Row {
+            anchor: center;
+            width: 44px;
+            height: 44px;
+            rounding: 22px;
+            background: $tint;
+            justify: center;
+            align: center;
+            Label { text: $initials; font: ui 16px; color: contrast($tint); }
+        }
+        if $count > 0 {
+            Row {
+                anchor: top-right;
+                height: 18px;
+                padding: 0 5px;
+                rounding: 9px;
+                background: $red;
+                border: 2px $bg;
+                align: center;
+                Label { text: "{$count}"; font: ui 10px; color: $white; }
+            }
+        }
+    }
+}
+
+Column #main {
+    padding: 20px;
+    gap: 16px;
+
+    Stack {
+        height: 220px;
+        background: $panel;
+        rounding: 8px;
+        border: 1px border;
+        padding: 8px;
+
+        Corner { where: top-left; }
+        Corner { where: top; }
+        Corner { where: top-right; }
+        Corner { where: left; }
+        Corner { where: right; }
+        Corner { where: bottom-left; }
+        Corner { where: bottom; }
+        Corner { where: bottom-right; }
+
+        // Free position: x and y from the top-left corner of the inner area.
+        Row {
+            x: 60px;
+            y: 60px;
+            width: 120px;
+            height: 80px;
+            rounding: 8px;
+            background: #4c8df6a0;
+        }
+        Row {
+            x: 120px;
+            y: 90px;
+            width: 120px;
+            height: 80px;
+            rounding: 8px;
+            background: #f2a541c0;   // above the previous one (written after)
+        }
+        Column {
+            anchor: center;
+            align: center;
+            gap: 4px;
+            Icon { icon: search; size: 28px; color: $teal; }
+            Label { text: "anchor: center"; }
+        }
+    }
+
+    Row {
+        gap: 14px;
+        align: center;
+        height: 56px;
+        Avatar { initials: "AL"; tint: $amber; count: 3; }
+        Avatar { initials: "MB"; tint: $teal; count: 0; }
+        Avatar { initials: "CK"; tint: $violet; count: 12; }
+        Separator { orientation: vertical; length: 40px; }
+        Column {
+            gap: 6px;
+            grow: 1;
+            Label { text: "Horizontal Separator, thickness 2:"; color: muted; }
+            Separator { thickness: 2px; color: $amber; }
+        }
+    }
+}

@@ -1,0 +1,33 @@
+// 640x100: Label
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "text"; }
+        Column {
+            use frame;
+            justify: center;
+            Label { text: "A text"; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "text too long"; }
+        Column {
+            use frame;
+            justify: center;
+            Label { text: "A text too long for its width is truncated"; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "font, color"; }
+        Column {
+            use frame;
+            justify: center;
+            Label { text: "A text"; font: ui 20px; color: $amber; }
+        }
+    }
+}

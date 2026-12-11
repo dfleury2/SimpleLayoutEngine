@@ -1,0 +1,26 @@
+// 640x100: Icon
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "icons registered by the host"; }
+        Row {
+            use frame;
+            gap: 16px;
+            align: center;
+            justify: center;
+            Icon { icon: play; size: 24px; }
+            Icon { icon: pause; size: 24px; }
+            Icon { icon: stop; size: 24px; }
+            Icon { icon: plus; size: 24px; }
+            Icon { icon: close; size: 24px; }
+            Icon { icon: search; size: 24px; }
+            Icon { icon: star; size: 24px; }
+            Icon { icon: home; size: 24px; }
+            Icon { icon: music; size: 24px; }
+            Icon { icon: bell; size: 24px; }
+        }
+    }
+}

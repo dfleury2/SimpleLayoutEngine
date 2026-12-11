@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="110" viewBox="0 0 640 110">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="enabled.layout:10:1">
+    <g data-path="main/column0" data-type="Column" data-source="enabled.layout:12:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="enabled.layout:14:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">enabled: true;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="enabled.layout:15:9">
+        <rect x="16" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/button0" data-type="Button" data-source="enabled.layout:19:13">
+          <rect x="24" y="49.5" width="38" height="28" rx="6" fill="#1d2127"/>
+          <rect x="24.5" y="50" width="37" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <text x="32" y="68" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Play</text>
+        </g>
+        <g data-path="main/column0/row0/toggle0" data-type="Toggle" data-source="enabled.layout:20:13">
+          <rect x="75" y="57" width="13" height="13" rx="3" fill="#4c8df6"/>
+          <text x="93" y="68" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Loop</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="enabled.layout:23:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="enabled.layout:25:9">
+        <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">enabled: false; on the Row</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="enabled.layout:26:9">
+        <rect x="224" y="33" width="192" height="61" rx="4" fill="rgba(27,30,35,0.5)"/>
+        <rect x="224.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="rgba(42,46,53,0.5)" stroke-width="1"/>
+        <g data-path="main/column1/row0/button0" data-type="Button" data-source="enabled.layout:31:13">
+          <rect x="232" y="49.5" width="38" height="28" rx="6" fill="rgba(29,33,39,0.5)"/>
+          <rect x="232.5" y="50" width="37" height="27" rx="5.5" fill="none" stroke="rgba(42,46,53,0.5)" stroke-width="1"/>
+          <text x="240" y="68" font-family="'sl-ui', sans-serif" font-size="10.74" fill="rgba(232,233,236,0.5)">Play</text>
+        </g>
+        <g data-path="main/column1/row0/toggle0" data-type="Toggle" data-source="enabled.layout:32:13">
+          <rect x="283" y="57" width="13" height="13" rx="3" fill="rgba(76,141,246,0.5)"/>
+          <text x="301" y="68" font-family="'sl-ui', sans-serif" font-size="10.74" fill="rgba(232,233,236,0.5)">Loop</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="enabled.layout:35:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="enabled.layout:37:9">
+        <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">enabled: false; with :disabled</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="enabled.layout:38:9">
+        <rect x="432" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="432.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/button0" data-type="Button" data-source="enabled.layout:42:13">
+          <rect x="440" y="49.5" width="42" height="28" rx="6" fill="#4c8df6"/>
+          <rect x="440.5" y="50" width="41" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <text x="448" y="68" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#ffffff">Save</text>
+        </g>
+        <g data-path="main/column2/row0/button1" data-type="Button" data-source="enabled.layout:43:13">
+          <rect x="490" y="49.5" width="42" height="28" rx="6" fill="#1d2127"/>
+          <rect x="490.5" y="50" width="41" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <text x="498" y="68" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#9ba1ab">Save</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

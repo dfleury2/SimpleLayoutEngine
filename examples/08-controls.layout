@@ -1,0 +1,110 @@
+// Controls: Button (text, icon, styles, children), Toggle, Combo, Slider,
+// TextEdit, event handlers; value displays a value (the static output draws the input controls as frames,
+// without interaction).
+import "shared/colors.layout";
+import "shared/buttons.layout";
+
+style Label {
+    font: ui 12px;
+}
+
+style caption {
+    color: muted;
+    width: 90px;
+}
+
+style round {
+    width: 36px;
+    height: 36px;
+    rounding: 18px;
+    padding: 0;
+    icon-size: 16px;
+}
+
+Column #main {
+    padding: 20px;
+    gap: 14px;
+
+    Label { text: "Button styles"; color: muted; }
+    Row {
+        gap: 8px;
+        Button { text: "default"; on click: choose("default"); }
+        for $s in $styles {
+            Button {
+                text: $s;
+                use $s;
+                on click: choose($s);
+            }
+        }
+    }
+
+    Row {
+        gap: 8px;
+        align: center;
+        Button { icon: play; use round primary; on click: play(); }
+        Button { icon: pause; use round; on click: pause(); }
+        Button { icon: stop; use round danger; on click: stop(); }
+        Separator { orientation: vertical; length: 24px; }
+        Button { icon: plus; text: "Add"; use teal; on click: add(); }
+        Button { icon: folder; text: "Open…"; use soft; on click: open("project"); }
+        Button {
+            text: "Custom";
+            background: $violet;
+            border: 1px $white;
+            color: contrast($violet);
+            rounding: 14px;
+        }
+    }
+
+    // Button with children: they inherit its text color.
+    Button {
+        use accent;
+        height: 48px;
+        content-align: left;
+        padding: 0 12px;
+        on click: open("settings");
+        Row {
+            gap: 10px;
+            align: center;
+            grow: 1;
+            Icon { icon: settings; size: 20px; }
+            Column {
+                grow: 1;
+                Label { text: "Settings"; font: ui 13px; }
+                Label { text: "Button with children"; font: ui 10px; opacity: 0.7; }
+            }
+            Icon { icon: chevron-right; size: 14px; }
+        }
+    }
+
+    Separator { }
+
+    Row {
+        gap: 10px;
+        align: center;
+        Label { use caption; text: "Toggle"; }
+        Toggle { text: "Metronome"; value: $metronome; width: 140px; height: 22px; on change: toggle($value); }
+        Toggle { text: "Loop"; value: true; width: 140px; height: 22px; on change: toggle($value); }
+    }
+    Row {
+        gap: 10px;
+        align: center;
+        Label { use caption; text: "Combo"; }
+        Combo { items: $keys; value: $key; width: 160px; on change: select($value); }
+        Combo { items: $signatures; value: 1; width: 90px; }
+    }
+    Row {
+        gap: 10px;
+        align: center;
+        Label { use caption; text: "Slider"; }
+        Slider { min: 40; max: 240; value: $tempo; width: 200px; height: 22px; on change: set("tempo", $value); }
+        Label { text: "{$tempo} BPM"; color: $amber; }
+    }
+    Row {
+        gap: 10px;
+        align: center;
+        Label { use caption; text: "TextEdit"; }
+        TextEdit { value: $query; grow: 1; height: 24px; on submit: search($value); }
+        Button { icon: search; use ghost; width: 28px; padding: 0; on click: search($query); }
+    }
+}

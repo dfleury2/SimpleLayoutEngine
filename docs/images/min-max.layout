@@ -1,0 +1,48 @@
+// 640x230: min-width, max-width, min-height, max-height
+import "shared/doc.layout";
+
+Column #main {
+    use page;
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "grow: 1; max-width: 120px;"; }
+            Row {
+                use frame;
+                align: start;
+                Item { text: "A"; grow: 1; max-width: 120px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "min-width: 120px;"; }
+            Row {
+                use frame;
+                align: start;
+                Item { text: "A"; min-width: 120px; }
+            }
+        }
+    }
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "min-height: 45px;"; }
+            Row {
+                use frame;
+                align: start;
+                Item { text: "A"; min-height: 45px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "height: 100%; max-height: 30px;"; }
+            Row {
+                use frame;
+                align: start;
+                Item { text: "A"; height: 100%; max-height: 30px; }
+            }
+        }
+    }
+}

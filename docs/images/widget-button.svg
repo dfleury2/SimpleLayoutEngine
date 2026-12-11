@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="110" viewBox="0 0 640 110">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-button.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-button.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-button.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">text</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="widget-button.layout:9:9">
+        <rect x="16" y="33" width="108.8" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="107.8" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/button0" data-type="Button" data-source="widget-button.layout:11:13">
+          <rect x="49.4" y="49.5" width="42" height="28" rx="6" fill="#1d2127"/>
+          <rect x="49.9" y="50" width="41" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <text x="57.4" y="68" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Save</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="widget-button.layout:14:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="widget-button.layout:16:9">
+        <text x="140.8" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">icon</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="widget-button.layout:17:9">
+        <rect x="140.8" y="33" width="108.8" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="141.3" y="33.5" width="107.8" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/button0" data-type="Button" data-source="widget-button.layout:19:13">
+          <rect x="180.7" y="49.5" width="29" height="28" rx="6" fill="#1d2127"/>
+          <rect x="181.2" y="50" width="28" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <path d="M192.49 59.17 L199.53 63.5 L192.49 67.83 Z" fill="#e8e9ec"/>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="widget-button.layout:22:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="widget-button.layout:24:9">
+        <text x="265.6" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">icon and text</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="widget-button.layout:25:9">
+        <rect x="265.6" y="33" width="108.8" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="266.1" y="33.5" width="107.8" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/button0" data-type="Button" data-source="widget-button.layout:27:13">
+          <rect x="292" y="49.5" width="56" height="28" rx="6" fill="#1d2127"/>
+          <rect x="292.5" y="50" width="55" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <path d="M303.79 59.17 L310.83 63.5 L303.79 67.83 Z" fill="#e8e9ec"/>
+          <text x="318" y="68" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Play</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column3" data-type="Column" data-source="widget-button.layout:30:5">
+      <g data-path="main/column3/label0" data-type="Label" data-source="widget-button.layout:32:9">
+        <text x="390.4" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">other appearance</text>
+      </g>
+      <g data-path="main/column3/row0" data-type="Row" data-source="widget-button.layout:33:9">
+        <rect x="390.4" y="33" width="108.8" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="390.9" y="33.5" width="107.8" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column3/row0/button0" data-type="Button" data-source="widget-button.layout:35:13">
+          <rect x="423.8" y="49.5" width="42" height="28" rx="6" fill="#4c8df6"/>
+          <rect x="424.3" y="50" width="41" height="27" rx="5.5" fill="none" stroke="#4c8df6" stroke-width="1"/>
+          <text x="431.8" y="68" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#ffffff">Save</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column4" data-type="Column" data-source="widget-button.layout:38:5">
+      <g data-path="main/column4/label0" data-type="Label" data-source="widget-button.layout:40:9">
+        <text x="515.2" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">children</text>
+      </g>
+      <g data-path="main/column4/row0" data-type="Row" data-source="widget-button.layout:41:9">
+        <rect x="515.2" y="33" width="108.8" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="515.7" y="33.5" width="107.8" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column4/row0/button0" data-type="Button" data-source="widget-button.layout:43:13">
+          <rect x="546.1" y="43.5" width="47" height="40" rx="6" fill="#1d2127"/>
+          <rect x="546.6" y="44" width="46" height="39" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/column4/row0/button0/column0" data-type="Column" data-source="widget-button.layout:45:17">
+            <g data-path="main/column4/row0/button0/column0/label0" data-type="Label" data-source="widget-button.layout:47:21">
+              <text x="554.1" y="61" font-family="'sl-ui', sans-serif" font-size="7.44" fill="#e8e9ec">Count-in</text>
+            </g>
+            <g data-path="main/column4/row0/button0/column0/label1" data-type="Label" data-source="widget-button.layout:48:21">
+              <text x="566.1" y="72" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">2</text>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

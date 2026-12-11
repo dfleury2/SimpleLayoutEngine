@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="07-stack.layout:49:1">
+    <g data-path="main/stack0" data-type="Stack" data-source="07-stack.layout:53:5">
+      <rect x="20" y="20" width="600" height="220" rx="8" fill="#1b1e23"/>
+      <rect x="20.5" y="20.5" width="599" height="219" rx="7.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+      <g data-path="main/stack0/corner0" data-type="Row" data-source="07-stack.layout:60:9">
+        <rect x="28" y="28" width="45" height="17" rx="4" fill="rgba(0,0,0,0.5)"/>
+        <g data-path="main/stack0/corner0/label0" data-type="Label" data-source="07-stack.layout:16:9">
+          <text x="34" y="40" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">top-left</text>
+        </g>
+      </g>
+      <g data-path="main/stack0/corner1" data-type="Row" data-source="07-stack.layout:61:9">
+        <rect x="307" y="28" width="26" height="17" rx="4" fill="rgba(0,0,0,0.5)"/>
+        <g data-path="main/stack0/corner1/label0" data-type="Label" data-source="07-stack.layout:16:9">
+          <text x="313" y="40" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">top</text>
+        </g>
+      </g>
+      <g data-path="main/stack0/corner2" data-type="Row" data-source="07-stack.layout:62:9">
+        <rect x="562" y="28" width="50" height="17" rx="4" fill="rgba(0,0,0,0.5)"/>
+        <g data-path="main/stack0/corner2/label0" data-type="Label" data-source="07-stack.layout:16:9">
+          <text x="568" y="40" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">top-right</text>
+        </g>
+      </g>
+      <g data-path="main/stack0/corner3" data-type="Row" data-source="07-stack.layout:63:9">
+        <rect x="28" y="121.5" width="26" height="17" rx="4" fill="rgba(0,0,0,0.5)"/>
+        <g data-path="main/stack0/corner3/label0" data-type="Label" data-source="07-stack.layout:16:9">
+          <text x="34" y="133.5" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">left</text>
+        </g>
+      </g>
+      <g data-path="main/stack0/corner4" data-type="Row" data-source="07-stack.layout:64:9">
+        <rect x="580" y="121.5" width="32" height="17" rx="4" fill="rgba(0,0,0,0.5)"/>
+        <g data-path="main/stack0/corner4/label0" data-type="Label" data-source="07-stack.layout:16:9">
+          <text x="586" y="133.5" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">right</text>
+        </g>
+      </g>
+      <g data-path="main/stack0/corner5" data-type="Row" data-source="07-stack.layout:65:9">
+        <rect x="28" y="215" width="61" height="17" rx="4" fill="rgba(0,0,0,0.5)"/>
+        <g data-path="main/stack0/corner5/label0" data-type="Label" data-source="07-stack.layout:16:9">
+          <text x="34" y="227" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">bottom-left</text>
+        </g>
+      </g>
+      <g data-path="main/stack0/corner6" data-type="Row" data-source="07-stack.layout:66:9">
+        <rect x="298.5" y="215" width="43" height="17" rx="4" fill="rgba(0,0,0,0.5)"/>
+        <g data-path="main/stack0/corner6/label0" data-type="Label" data-source="07-stack.layout:16:9">
+          <text x="304.5" y="227" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">bottom</text>
+        </g>
+      </g>
+      <g data-path="main/stack0/corner7" data-type="Row" data-source="07-stack.layout:67:9">
+        <rect x="545" y="215" width="67" height="17" rx="4" fill="rgba(0,0,0,0.5)"/>
+        <g data-path="main/stack0/corner7/label0" data-type="Label" data-source="07-stack.layout:16:9">
+          <text x="551" y="227" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">bottom-right</text>
+        </g>
+      </g>
+      <g data-path="main/stack0/row0" data-type="Row" data-source="07-stack.layout:70:9">
+        <rect x="88" y="88" width="120" height="80" rx="8" fill="rgba(76,141,246,0.63)"/>
+      </g>
+      <g data-path="main/stack0/row1" data-type="Row" data-source="07-stack.layout:78:9">
+        <rect x="148" y="118" width="120" height="80" rx="8" fill="rgba(242,165,65,0.75)"/>
+      </g>
+      <g data-path="main/stack0/column0" data-type="Column" data-source="07-stack.layout:86:9">
+        <g data-path="main/stack0/column0/icon0" data-type="Icon" data-source="07-stack.layout:90:13">
+          <path d="M325.83 120.75 C325.83 124.94 322.44 128.33 318.25 128.33 C314.06 128.33 310.67 124.94 310.67 120.75 C310.67 116.56 314.06 113.17 318.25 113.17 C322.44 113.17 325.83 116.56 325.83 120.75 Z" fill="none" stroke="#3cc6b4" stroke-width="2.33"/>
+          <path d="M324.08 126.58 L329.33 131.83" fill="none" stroke="#3cc6b4" stroke-width="2.33"/>
+        </g>
+        <g data-path="main/stack0/column0/label0" data-type="Label" data-source="07-stack.layout:91:13">
+          <text x="288.5" y="149.5" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#e8e9ec">anchor: center</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row0" data-type="Row" data-source="07-stack.layout:95:5">
+      <g data-path="main/row0/avatar0" data-type="Stack" data-source="07-stack.layout:99:9">
+        <g data-path="main/row0/avatar0/row0" data-type="Row" data-source="07-stack.layout:24:9">
+          <rect x="22" y="262" width="44" height="44" rx="22" fill="#f2a541"/>
+          <g data-path="main/row0/avatar0/row0/label0" data-type="Label" data-source="07-stack.layout:32:13">
+            <text x="35.5" y="289" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#000000">AL</text>
+          </g>
+        </g>
+        <g data-path="main/row0/avatar0/row1" data-type="Row" data-source="07-stack.layout:35:13">
+          <rect x="52" y="260" width="16" height="18" rx="8" fill="#e5534b"/>
+          <rect x="53" y="261" width="14" height="16" rx="7" fill="none" stroke="#14161a" stroke-width="2"/>
+          <g data-path="main/row0/avatar0/row1/label0" data-type="Label" data-source="07-stack.layout:43:17">
+            <text x="57" y="273" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#ffffff">3</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/avatar1" data-type="Stack" data-source="07-stack.layout:100:9">
+        <g data-path="main/row0/avatar1/row0" data-type="Row" data-source="07-stack.layout:24:9">
+          <rect x="84" y="262" width="44" height="44" rx="22" fill="#3cc6b4"/>
+          <g data-path="main/row0/avatar1/row0/label0" data-type="Label" data-source="07-stack.layout:32:13">
+            <text x="95.5" y="289" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#000000">MB</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/avatar2" data-type="Stack" data-source="07-stack.layout:101:9">
+        <g data-path="main/row0/avatar2/row0" data-type="Row" data-source="07-stack.layout:24:9">
+          <rect x="146" y="262" width="44" height="44" rx="22" fill="#a178f0"/>
+          <g data-path="main/row0/avatar2/row0/label0" data-type="Label" data-source="07-stack.layout:32:13">
+            <text x="158.5" y="289" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#000000">CK</text>
+          </g>
+        </g>
+        <g data-path="main/row0/avatar2/row1" data-type="Row" data-source="07-stack.layout:35:13">
+          <rect x="173" y="260" width="19" height="18" rx="9" fill="#e5534b"/>
+          <rect x="174" y="261" width="17" height="16" rx="8" fill="none" stroke="#14161a" stroke-width="2"/>
+          <g data-path="main/row0/avatar2/row1/label0" data-type="Label" data-source="07-stack.layout:43:17">
+            <text x="178" y="273" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#ffffff">12</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/separator0" data-type="Separator" data-source="07-stack.layout:102:9">
+        <rect x="206" y="264" width="1" height="40" fill="#2a2e35"/>
+      </g>
+      <g data-path="main/row0/column0" data-type="Column" data-source="07-stack.layout:103:9">
+        <g data-path="main/row0/column0/label0" data-type="Label" data-source="07-stack.layout:106:13">
+          <text x="221" y="283.5" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">Horizontal Separator, thickness 2:</text>
+        </g>
+        <g data-path="main/row0/column0/separator0" data-type="Separator" data-source="07-stack.layout:107:13">
+          <rect x="221" y="291.5" width="399" height="2" fill="#f2a541"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

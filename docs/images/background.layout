@@ -1,0 +1,42 @@
+// 640x110: background
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "background: $teal;"; }
+        Row {
+            use frame centered;
+            Row {
+                use box;
+                background: $teal;
+                Label { text: "Row"; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "background: #2f5fb3;"; }
+        Row {
+            use frame centered;
+            Row {
+                use box;
+                background: #2f5fb3;
+                Label { text: "Row"; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "background: rgb(60, 198, 180, 0.4);"; }
+        Row {
+            use frame centered;
+            Row {
+                use box;
+                background: rgb(60, 198, 180, 0.4);
+                Label { text: "Row"; }
+            }
+        }
+    }
+}

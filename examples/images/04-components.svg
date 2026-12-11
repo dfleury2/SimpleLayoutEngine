@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="04-components.layout:90:1">
+    <g data-path="main/header0" data-type="Row" data-source="04-components.layout:94:5">
+      <g data-path="main/header0/label0" data-type="Label" data-source="04-components.layout:72:9">
+        <text x="20" y="33" font-family="'sl-ui', sans-serif" font-size="12.4" fill="#e8e9ec">Dashboard</text>
+      </g>
+      <g data-path="main/header0/spacer0" data-type="Spacer" data-source="04-components.layout:76:9">
+      </g>
+      <g data-path="main/header0/tag0" data-type="Row" data-source="04-components.layout:79:9">
+        <rect x="508.5" y="21" width="64" height="13" rx="6.5" fill="none" stroke="#f2a541" stroke-width="1"/>
+        <g data-path="main/header0/tag0/label0" data-type="Label" data-source="04-components.layout:60:9">
+          <text x="516" y="31.5" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#f2a541">components</text>
+        </g>
+      </g>
+      <g data-path="main/header0/tag1" data-type="Row" data-source="04-components.layout:83:9">
+        <rect x="581.5" y="21" width="38" height="13" rx="6.5" fill="none" stroke="#3cc6b4" stroke-width="1"/>
+        <g data-path="main/header0/tag1/label0" data-type="Label" data-source="04-components.layout:60:9">
+          <text x="589" y="31.5" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#3cc6b4">styles</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row0" data-type="Row" data-source="04-components.layout:98:5">
+      <g data-path="main/row0/statcard0" data-type="Button" data-source="04-components.layout:100:9">
+        <rect x="20" y="51" width="205.67" height="62" rx="8" fill="#1d2127"/>
+        <rect x="20.5" y="51.5" width="204.67" height="61" rx="7.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/row0/statcard0/column0" data-type="Column" data-source="04-components.layout:29:9">
+          <g data-path="main/row0/statcard0/column0/label0" data-type="Label" data-source="04-components.layout:32:13">
+            <text x="32" y="72" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">Tempo</text>
+          </g>
+          <g data-path="main/row0/statcard0/column0/row0" data-type="Row" data-source="04-components.layout:36:13">
+            <g data-path="main/row0/statcard0/column0/row0/label0" data-type="Label" data-source="04-components.layout:39:17">
+              <text x="32" y="97" font-family="'sl-ui', sans-serif" font-size="19.84" fill="#f2a541">120</text>
+            </g>
+            <g data-path="main/row0/statcard0/column0/row0/label1" data-type="Label" data-source="04-components.layout:44:17">
+              <text x="69" y="99" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">BPM</text>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/statcard1" data-type="Button" data-source="04-components.layout:108:9">
+        <rect x="237.67" y="51" width="196.67" height="62" rx="8" fill="#1d2127"/>
+        <rect x="238.17" y="51.5" width="195.67" height="61" rx="7.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/row0/statcard1/column0" data-type="Column" data-source="04-components.layout:29:9">
+          <g data-path="main/row0/statcard1/column0/label0" data-type="Label" data-source="04-components.layout:32:13">
+            <text x="249.67" y="72" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">Bars</text>
+          </g>
+          <g data-path="main/row0/statcard1/column0/row0" data-type="Row" data-source="04-components.layout:36:13">
+            <g data-path="main/row0/statcard1/column0/row0/label0" data-type="Label" data-source="04-components.layout:39:17">
+              <text x="249.67" y="97" font-family="'sl-ui', sans-serif" font-size="19.84" fill="#3cc6b4">32</text>
+            </g>
+            <g data-path="main/row0/statcard1/column0/row0/label1" data-type="Label" data-source="04-components.layout:44:17">
+              <text x="278.67" y="99" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">bars</text>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/statcard2" data-type="Button" data-source="04-components.layout:116:9">
+        <rect x="446.33" y="51" width="173.67" height="62" rx="8" fill="#1d2127"/>
+        <rect x="446.83" y="51.5" width="172.67" height="61" rx="7.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/row0/statcard2/column0" data-type="Column" data-source="04-components.layout:29:9">
+          <g data-path="main/row0/statcard2/column0/label0" data-type="Label" data-source="04-components.layout:32:13">
+            <text x="458.33" y="72" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">Tracks</text>
+          </g>
+          <g data-path="main/row0/statcard2/column0/row0" data-type="Row" data-source="04-components.layout:36:13">
+            <g data-path="main/row0/statcard2/column0/row0/label0" data-type="Label" data-source="04-components.layout:39:17">
+              <text x="458.33" y="97" font-family="'sl-ui', sans-serif" font-size="19.84" fill="#a178f0">6</text>
+            </g>
+            <g data-path="main/row0/statcard2/column0/row0/label1" data-type="Label" data-source="04-components.layout:44:17">
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row1" data-type="Row" data-source="04-components.layout:125:5">
+      <g data-path="main/row1/tag0[0]" data-type="Row" data-source="04-components.layout:128:13">
+        <rect x="20.5" y="129.5" width="31" height="13" rx="6.5" fill="none" stroke="#f2a541" stroke-width="1"/>
+        <g data-path="main/row1/tag0[0]/label0" data-type="Label" data-source="04-components.layout:60:9">
+          <text x="28" y="140" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#f2a541">jazz</text>
+        </g>
+      </g>
+      <g data-path="main/row1/tag0[1]" data-type="Row" data-source="04-components.layout:128:13">
+        <rect x="58.5" y="129.5" width="39" height="13" rx="6.5" fill="none" stroke="#3cc6b4" stroke-width="1"/>
+        <g data-path="main/row1/tag0[1]/label0" data-type="Label" data-source="04-components.layout:60:9">
+          <text x="66" y="140" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#3cc6b4">swing</text>
+        </g>
+      </g>
+      <g data-path="main/row1/tag0[2]" data-type="Row" data-source="04-components.layout:128:13">
+        <rect x="104.5" y="129.5" width="39" height="13" rx="6.5" fill="none" stroke="#a178f0" stroke-width="1"/>
+        <g data-path="main/row1/tag0[2]/label0" data-type="Label" data-source="04-components.layout:60:9">
+          <text x="112" y="140" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#a178f0">ballad</text>
+        </g>
+      </g>
+      <g data-path="main/row1/tag0[3]" data-type="Row" data-source="04-components.layout:128:13">
+        <rect x="150.5" y="129.5" width="29" height="13" rx="6.5" fill="none" stroke="#9ba1ab" stroke-width="1"/>
+        <g data-path="main/row1/tag0[3]/label0" data-type="Label" data-source="04-components.layout:60:9">
+          <text x="158" y="140" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">4/4</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

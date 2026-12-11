@@ -1,0 +1,29 @@
+// 640x190: Column
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "Column {{ gap: 8px; }}"; }
+        Column {
+            use frame;
+            gap: 8px;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "Column {{ gap: 8px; align: start; }}"; }
+        Column {
+            use frame;
+            gap: 8px;
+            align: start;
+            Item { text: "A"; }
+            Item { text: "B, wider"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+}

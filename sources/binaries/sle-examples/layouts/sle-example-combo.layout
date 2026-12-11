@@ -1,0 +1,63 @@
+// Layout of sle-example-combo.
+//
+// Combo nodes at the top, in the middle and at the bottom of the window, with lists of several lengths. A list taller
+// than the room keeps the rows that fit and scrolls (wheel, bar); it opens on the chosen item.
+
+style case {
+    grow: 1;
+    color: muted;
+}
+
+style combo {
+    width: 160px;
+}
+
+style line {
+    gap: 8px;
+    align: center;
+}
+
+Column #main {
+    padding: 16px;
+    gap: 6px;
+
+    Label { text: "Top of the window"; }
+    Row {
+        use line;
+        Label { use case; text: "5 items: fits below (reference)"; }
+        Combo { use combo; items: $short; value: $short_index; on change: choose("short_index", $value); }
+    }
+    Row {
+        use line;
+        Label { use case; text: "40 items: below, scrolls"; }
+        Combo { use combo; items: $long; value: $long_index; on change: choose("long_index", $value); }
+    }
+
+    Spacer { grow: 1; }
+    Separator { height: 1px; }
+    Label { text: "Middle of the window"; }
+    Row {
+        use line;
+        Label { use case; text: "15 items: neither below nor above, scrolls"; }
+        Combo { use combo; items: $medium; value: $medium_index; on change: choose("medium_index", $value); }
+    }
+    Row {
+        use line;
+        Label { use case; text: "40 items: on the larger side, scrolls"; }
+        Combo { use combo; items: $long; value: $long_index; on change: choose("long_index", $value); }
+    }
+    Separator { height: 1px; }
+    Spacer { grow: 1; }
+
+    Label { text: "Bottom of the window"; }
+    Row {
+        use line;
+        Label { use case; text: "5 items: fits above (reference)"; }
+        Combo { use combo; items: $short; value: $short_index; on change: choose("short_index", $value); }
+    }
+    Row {
+        use line;
+        Label { use case; text: "40 items: above, scrolls"; }
+        Combo { use combo; items: $long; value: $long_index; on change: choose("long_index", $value); }
+    }
+}

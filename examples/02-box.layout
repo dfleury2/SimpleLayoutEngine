@@ -1,0 +1,117 @@
+// Box and decoration: padding, margin, background, border (uniform or per side), rounding,
+// border in px, colors #rrggbb, #rrggbbaa and rgb(r, g, b, a).
+
+import "shared/colors.layout";
+
+$radius = 10px;
+$card_bg = rgb(32, 35, 41);
+
+style card {
+    background: $card_bg;
+    rounding: $radius;
+    padding: 12px;
+    gap: 6px;
+    grow: 1;
+}
+
+style caption {
+    font: ui 10px;
+    color: muted;
+}
+
+Column #main {
+    padding: 20px;
+    gap: 16px;
+
+    Row {
+        gap: 16px;
+        Column {
+            use card;
+            Label { text: "padding: 12px"; }
+            Label { use caption; text: "background and rounded corners"; }
+        }
+        Column {
+            use card;
+            border: 1px border;
+            Label { text: "border: 1px border"; }
+            Label { use caption; text: "uniform border, follows the corners"; }
+        }
+        Column {
+            use card;
+            border: 2px $amber;
+            Label { text: "border: 2px $amber"; }
+            Label { use caption; text: "drawn over the padding"; }
+        }
+    }
+
+    Row {
+        gap: 16px;
+        Column {
+            use card;
+            rounding: 0;
+            border-left: 4px $teal;
+            Label { text: "border-left: 4px $teal"; }
+            Label { use caption; text: "border on a single side"; }
+        }
+        Column {
+            use card;
+            rounding: 0;
+            border-top: 1dpx $red;
+            border-bottom: 1dpx $red;
+            Label { text: "border-top / bottom: 1dpx"; }
+            Label { use caption; text: "1 pixel whatever the zoom"; }
+        }
+    }
+
+    Row {
+        gap: 0;
+        background: $panel;
+        rounding: 6px;
+        padding: 8px;
+        Column {
+            margin: 0 12px 0 0;
+            padding: 6px 10px;
+            background: #4c8df6;
+            rounding: 4px;
+            Label { text: "#4c8df6"; color: $white; }
+        }
+        Column {
+            margin-right: 12px;
+            padding: 6px 10px;
+            background: #4c8df680;
+            rounding: 4px;
+            Label { text: "#4c8df680"; color: $white; }
+        }
+        Column {
+            padding: 6px 10px;
+            background: rgb(76, 141, 246, 0.25);
+            rounding: 4px;
+            Label { text: "rgb(76, 141, 246, 0.25)"; color: $white; }
+        }
+    }
+
+    Row {
+        gap: 16px;
+        height: 60px;
+        Row {
+            grow: 1;
+            background: $amber_bg;
+            rounding: ($radius * 3);
+            border: 1px $amber;
+        }
+        Row {
+            width: 60px;
+            background: $teal_bg;
+            rounding: 30px;
+            border: 2px $teal;
+        }
+        Row {
+            width: 120px;
+            background: $violet;
+            rounding: 4px;
+            zoom: 1.5;
+            padding: 4px;
+            Row { grow: 1; background: #ffffff40; rounding: 4px; }
+        }
+    }
+}

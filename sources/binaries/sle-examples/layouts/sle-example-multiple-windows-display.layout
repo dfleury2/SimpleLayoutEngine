@@ -1,0 +1,15 @@
+// Layout of the "Display" window of sle-example-multiple-windows.
+//
+// Same data as the "Controls" window, drawn by another Engine, with its own colors, in its own window.
+
+Column #display {
+    padding: 16px;
+    gap: 8px;
+    align: center;
+    justify: center;
+
+    Label { text: "{$count}"; font-size: 64px; }
+    Label { text: ($message == "" ? "(no message)" : $message); color: muted; }
+    Button { text: "+10 from here"; on click: add(10); }
+    Button { text: "Close this window"; on click: close(); }
+}

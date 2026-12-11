@@ -1,0 +1,92 @@
+// Layout of sle-example-dialog.
+
+Column #main {
+    padding: 16px;
+    gap: 8px;
+    align: start;
+
+    Label { text: "Volume {$volume}, pan {$pan}, notes: {$notes}"; }
+    Row {
+        gap: 8px;
+        Button { text: "Mixer"; on click: set_open("mixer", true); }
+        Button { text: "Notes"; on click: set_open("notes", true); }
+        Button { text: "Reset..."; on click: set_open("confirm", true); }
+    }
+
+    // Still active under the Dialog nodes: a click in the list, next to them, or the wheel.
+    Scroll {
+        flex: 1 1 0;
+        width: 100%;
+        Column {
+            for $i in $lines {
+                Button { text: "Line {$i}"; on click: choose($i); }
+            }
+        }
+    }
+
+    Dialog #mixer;
+    Dialog #notes;
+    Overlay #confirm;
+}
+
+// Its place is the one written here until the user moves it; then it is kept, even when it is closed.
+Dialog #mixer {
+    title: "Mixer";
+    visible: $open.mixer;
+    anchor: top-right;
+    x: -16px;
+    y: 16px;
+    width: 240px;
+    on close: set_open("mixer", false);
+    Column {
+        gap: 8px;
+        Row {
+            gap: 8px;
+            align: center;
+            Label { text: "Volume"; width: 60px; }
+            Slider { grow: 1; min: 0; max: 100; value: $volume; on change: set_volume($value); }
+        }
+        Row {
+            gap: 8px;
+            align: center;
+            Label { text: "Pan"; width: 60px; }
+            Slider { grow: 1; min: -50; max: 50; value: $pan; on change: set_pan($value); }
+        }
+    }
+}
+
+// Without `on close`, there is no cross: it is closed by a button. Without `title`, the title bar is empty.
+Dialog #notes {
+    visible: $open.notes;
+    width: 220px;
+    height: 160px;
+    Column {
+        gap: 8px;
+        TextEdit { flex: 1 1 0; multiline: true; value: $notes; on change: set_notes($value); }
+        Row {
+            justify: end;
+            Button { text: "Close"; on click: set_open("notes", false); }
+        }
+    }
+}
+
+// A Dialog in an Overlay: modal, and still movable. `close` comes from its cross, and from Escape or the
+// backdrop for the Overlay.
+Overlay #confirm {
+    visible: $open.confirm;
+    on close: set_open("confirm", false);
+    Dialog {
+        title: "Reset";
+        on close: set_open("confirm", false);
+        Column {
+            gap: 12px;
+            Label { text: "Reset the mixer and the notes?"; }
+            Row {
+                gap: 8px;
+                justify: end;
+                Button { text: "Cancel"; on click: set_open("confirm", false); }
+                Button { text: "Reset"; on click: reset(); }
+            }
+        }
+    }
+}

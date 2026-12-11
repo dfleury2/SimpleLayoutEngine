@@ -1,0 +1,19 @@
+// Colors of the demo host, beyond the six colors of the engine (sle-lib-demo, demo::colors()): imported by the
+// examples and by docs/images/shared/doc.layout. This file has no root: it is not rendered on its own.
+
+$text = #e8e9ec;
+$dim = #6b717c;
+$bg = #14161a;
+$panel = #1b1e23;
+$bar = #202329;
+$border_ctl = #2e333c;
+$amber = #f2a541;
+$amber_bg = #3a2c17;
+$teal = #3cc6b4;
+$teal_bg = #163330;
+$red = #e5534b;
+$green = #57c27a;
+$blue = #4c8df6;
+$violet = #a178f0;
+$white = #ffffff;
+$black = #000000;

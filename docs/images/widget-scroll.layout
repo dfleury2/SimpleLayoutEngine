@@ -1,0 +1,40 @@
+// 640x160: Scroll
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "direction: vertical;"; }
+        Scroll {
+            use frame;
+            Column {
+                gap: 6px;
+                Item { text: "line 1"; tint: $blue; }
+                Item { text: "line 2"; tint: $teal; }
+                Item { text: "line 3"; tint: $violet; }
+                Item { text: "line 4"; tint: $blue; }
+                Item { text: "line 5"; tint: $teal; }
+                Item { text: "line 6"; tint: $violet; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "direction: horizontal;"; }
+        Scroll {
+            use frame;
+            direction: horizontal;
+            Row {
+                gap: 6px;
+                align: start;
+                Item { text: "column 1"; tint: $blue; }
+                Item { text: "column 2"; tint: $teal; }
+                Item { text: "column 3"; tint: $violet; }
+                Item { text: "column 4"; tint: $blue; }
+                Item { text: "column 5"; tint: $teal; }
+                Item { text: "column 6"; tint: $violet; }
+            }
+        }
+    }
+}

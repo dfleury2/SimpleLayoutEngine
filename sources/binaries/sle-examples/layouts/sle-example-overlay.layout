@@ -1,0 +1,108 @@
+// Layout of sle-example-overlay.
+//
+// #main only keeps one line per Overlay: two split nodes, and a component in #settings.
+
+style dialog {
+    padding: 14px;
+    gap: 12px;
+    background: background;
+    border: 1dpx border;
+    rounding: 8px;
+}
+
+// Reusable confirmation: the root of the component is the Overlay, `visible` is given by the instance.
+component ConfirmDialog($message, event cancel, event accept) {
+    Overlay {
+        on close: trigger cancel();
+        Column {
+            use dialog;
+            width: 260px;
+            Label { text: $message; }
+            Row {
+                gap: 8px;
+                justify: end;
+                Button { text: "Cancel"; on click: trigger cancel(); }
+                Button { text: "Reset"; on click: trigger accept(); }
+            }
+        }
+    }
+}
+
+Column #main {
+    padding: 16px;
+    gap: 8px;
+    align: start;
+
+    Label { text: "Volume {$volume}, quality {$qualities[$quality]}, name {$name}"; }
+    Button { text: "Settings"; on click: open_settings(); }
+    Button { text: "About"; on click: open_about(); }
+
+    // Under an open Overlay, neither the click nor the wheel gets here.
+    Scroll {
+        flex: 1 1 0;
+        width: 100%;
+        Column {
+            for $i in $lines {
+                Label { text: "Line {$i}"; }
+            }
+        }
+    }
+
+    Overlay #settings;
+    Overlay #about;
+}
+
+// Without `on close`, Escape and the backdrop would have no effect: a button would be needed to leave.
+Overlay #about {
+    visible: $about_open;
+    on close: close_about();
+    Column {
+        use dialog;
+        width: 220px;
+        Label { text: "SimpleLayout overlay"; }
+        Label { text: "Escape or click outside"; color: muted; }
+    }
+}
+
+// Escape first closes the list of the Combo, or removes the focus of the TextEdit.
+Overlay #settings {
+    visible: $settings_open;
+    on close: close_settings();
+    Column {
+        use dialog;
+        width: 320px;
+        Label { text: "Settings"; }
+        Row {
+            gap: 8px;
+            align: center;
+            Label { text: "Volume"; width: 80px; }
+            Slider { grow: 1; min: 0; max: 100; value: $volume; on change: set_volume($value); }
+        }
+        Row {
+            gap: 8px;
+            align: center;
+            Label { text: "Quality"; width: 80px; }
+            Combo { grow: 1; items: $qualities; value: $quality; on change: set_quality($value); }
+        }
+        Row {
+            gap: 8px;
+            align: center;
+            Label { text: "Name"; width: 80px; }
+            TextEdit { grow: 1; value: $name; on change: set_name($value); }
+        }
+        Row {
+            gap: 8px;
+            justify: end;
+            Button { text: "Reset..."; on click: ask_reset(); }
+            Button { text: "Close"; on click: close_settings(); }
+        }
+    }
+
+    // Nested Overlay: in front of #settings, which becomes active again when it closes.
+    ConfirmDialog {
+        visible: $confirm_open;
+        message: "Reset all settings?";
+        on cancel: cancel_reset();
+        on accept: reset();
+    }
+}

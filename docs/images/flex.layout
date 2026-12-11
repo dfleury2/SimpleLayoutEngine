@@ -1,0 +1,39 @@
+// 640x270: flex
+import "shared/doc.layout";
+
+Column #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "A: flex: 1 1 0;  B: flex: 2 1 0;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A"; flex: 1 1 0; }
+            Item { text: "B"; tint: $teal; flex: 2 1 0; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "A: flex: 0 0 160px;  B: flex: 1 1 0;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A"; flex: 0 0 160px; }
+            Item { text: "B"; tint: $teal; flex: 1 1 0; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "A: flex: 1;  B: flex: 1;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A, longer text"; flex: 1; }
+            Item { text: "B"; tint: $teal; flex: 1; }
+        }
+    }
+}

@@ -1,0 +1,39 @@
+// 640x190: flex-shrink
+import "shared/doc.layout";
+
+Column #main {
+    use page;
+    Column {
+        use cell;
+        Label {
+            use caption;
+            text: "A, B: width: 400px;  (B overflows, clipped here by a Scroll)";
+        }
+        Scroll {
+            use frame;
+            padding: 0;
+            direction: horizontal;
+            Row {
+                padding: 8px;
+                gap: 8px;
+                align: center;
+                Item { text: "A"; width: 400px; }
+                Item { text: "B"; tint: $teal; width: 400px; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label {
+            use caption;
+            text: "A: width: 400px; flex-shrink: 1;  B: width: 400px; flex-shrink: 3;";
+        }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A"; width: 400px; flex-shrink: 1; }
+            Item { text: "B"; tint: $teal; width: 400px; flex-shrink: 3; }
+        }
+    }
+}

@@ -1,0 +1,643 @@
+# SimpleLayout — C++ implementation
+
+Implementation choices of the engine described by [language.md](language.md): C++20, Conan 2,
+CMake, Windows and Linux. The references "L § n" point to the sections of the language
+specification.
+
+Status: prototype, with a static output (SVG) and an interactive output (ImGui).
+
+## 1. Libraries and dependencies
+
+| Target | Content | ImGui | State |
+|---|---|---|---|
+| `simple-layout-engine` | parsing, flex, `frame()`, `ImGuiPainter`, `SvgPainter` (§ 5.4) | yes | prototype |
+| `sle-viewer` | executable: `.layout` → SVG (§ 8.1) | no | prototype |
+| `sle-player` | executable: interactive `.layout` (§ 8.2) | yes | prototype |
+
+CMake target: `sle::sle`, the only target exported by the Conan package.
+
+SimpleLayoutEngine repository (Conan package `simple-layout-engine`, compatible with the editable
+mode): `sources/libraries/simple-layout-engine/`, `sources/binaries/sle-viewer/` (Conan option
+`with_viewer`, private dependency `cli11`), `sources/binaries/sle-player/` (Conan option
+`with_player`, which requires `with_sdl3` or `with_glfw`), `sources/binaries/sle-examples/`
+(examples of `Engine::run()`: `sle-example-hello`, `sle-example-textedit`, `sle-example-state`,
+`sle-example-multiple-screens`, `sle-example-overlay`, `sle-example-dialog`,
+`sle-example-colors`, `sle-example-theme` and `sle-example-style`, `--sdl` or `--glfw`),
+`sources/binaries/sle-lib-demo/` (shared demo host, not installed), `examples/`.
+
+Conan dependencies:
+
+| Package | CMake target | Use |
+|---|---|---|
+| `cpp-peglib/1.9.1` | `peglib` | parsing (§ 3) |
+| `nlohmann_json/3.12.0` | `nlohmann_json::nlohmann_json` | data document |
+| `stb/cci.20240531` | `stb::stb` | `stb_truetype` (§ 5.3), `stb_image_write` (capture) |
+| `imgui/1.93.0` | `imgui::imgui` | core (visible headers: same version in the client), capture |
+| `freetype/2.15.0` | `Freetype::Freetype` | glyphs of the ImGui output (§ 5.4) |
+| `fmt/12.2.0` | `fmt::fmt` | diagnostic messages |
+| `sdl/3.4.16` | `SDL3::SDL3` | SDL3 backend of `Engine::run()` (`with_sdl3`) |
+| `glfw/3.4`, `opengl/system` | `glfw`, `opengl::opengl` | GLFW backend (`with_glfw`) |
+
+`stb_truetype` is compiled in `font_metrics.cpp` with `STBTT_STATIC`: no conflict with the private
+copy of ImGui.
+
+## 2. Memory rules
+
+No raw pointer in the implementation.
+
+- **Ownership**: `std::unique_ptr` by default, created by `std::make_unique`; never `new` or
+  `delete`. `std::shared_ptr` only for a really shared ownership (font file read once, used by the
+  measurement and by several outputs).
+- **Access without ownership**: references (`T&`, `const T&`), `std::span`;
+  `std::reference_wrapper<T>` in a container; `std::optional<std::reference_wrapper<T>>` for an
+  optional access.
+- **Strings**: `std::string` for what is stored, `const std::string&` for parameters. Constants:
+  `static inline std::string` when short (15 characters at most with MSVC, and `std::array`
+  rather than a C array in a class), `const char*` or a function-local `static const std::string`
+  otherwise. `std::string_view` only to cut a text without copying it: lines of a `TextEdit`,
+  `Painter::text`, `FontMetrics::width` and `truncate`, tokens of the parser.
+- **Tree**: nodes are values (`std::vector<Node> children`), without a pointer to the parent. The
+  context (inherited styles, variables, path) is passed from top to bottom during the traversal.
+  `NodeRef` are resolved by **moving** the definition to their place (a single possible use,
+  L § 5.8); components by **copying** their body.
+- **Polymorphism**: interfaces with virtual functions (`Painter`, `Input`), owned by
+  `std::unique_ptr` and passed by reference to the engine. Virtual destructor, copy forbidden.
+- **Pimpl**: `Engine` hides its state in `std::unique_ptr<Impl>`.
+- **ImGui boundary**: ImGui returns raw pointers (`ImDrawList*`, `ImFont*`) that it keeps owning.
+  They are checked then converted to references as soon as they are received, and never kept as
+  pointers. The `const char*` passed to ImGui functions only live for the duration of the call.
+
+## 3. Parsing (cpp-peglib)
+
+The grammar of L § 4 is transcribed to the PEG format of cpp-peglib. Grammar checked with cpp-peglib
+1.9.1 (`src/parser.cpp`), in tree mode (`enable_ast()`, without optimization):
+
+```peg
+Document    <- Statement* !.
+InterpRoot  <- Inner !.
+Statement   <- Import / Declaration / Style / Component / Node
+
+Import      <- 'import' String ';'
+Declaration <- Variable '=' ValueList ';'
+Style       <- 'style' (Name / TypeName) StyleBlock
+StyleBlock  <- '{' StyleItem* '}'
+StyleItem   <- Use / Property / StateBlock
+StateBlock  <- ':' Name '{' StateItem* '}'
+StateItem   <- Use / Property
+Component   <- 'component' TypeName '(' Params? ')' Block
+Params      <- Param (',' Param)*
+Param       <- Variable / EventParam
+EventParam  <- 'event' Name
+
+Node        <- TypeName NodeId? Block
+NodeRef     <- TypeName NodeId ';'
+NodeId      <- < '#' [a-zA-Z0-9_-]+ >
+Block       <- '{' Member* '}'
+Member      <- Use / Property / StateBlock / Handler / Declaration / If / For / NodeRef / Node
+Use         <- 'use' ValueList ';'
+Property    <- Name ':' ValueList ';'
+ValueList   <- Expr+
+Handler     <- 'on' Name ':' (Trigger / Call) ';'
+Trigger     <- 'trigger' Name Args
+Call        <- Name Args
+Args        <- '(' (Expr (',' Expr)*)? ')'
+If          <- 'if' Expr Block Else?
+Else        <- 'else' (If / Block)
+For         <- 'for' Variable (',' Variable)? 'in' Expr Block
+
+Expr        <- Or (CoalesceOp Or)*
+Or          <- And (OrOp And)*
+And         <- Compare (AndOp Compare)*
+Compare     <- Unary (CmpOp Unary)?
+Unary       <- NotOp Unary / Primary
+Primary     <- Number / String / Color / Boolean / Null / Ref / Symbol / '(' Inner ')'
+
+Inner       <- InCoalesce ('?' Inner ':' Inner)?
+InCoalesce  <- InOr (CoalesceOp InOr)*
+InOr        <- InAnd (OrOp InAnd)*
+InAnd       <- InCompare (AndOp InCompare)*
+InCompare   <- Sum (CmpOp Sum)?
+Sum         <- Product (AddOp Product)*
+Product     <- InUnary (MulOp InUnary)*
+InUnary     <- UnOp InUnary / Primary
+
+CoalesceOp  <- < '??' >
+OrOp        <- < '||' >
+AndOp       <- < '&&' >
+NotOp       <- < '!' >
+UnOp        <- < '!' / '-' >
+AddOp       <- < '+' / '-' >
+MulOp       <- < '*' / '/' >
+CmpOp       <- < '==' / '!=' / '<=' / '>=' / '<' / '>' >
+
+Ref         <- Variable Access*
+Access      <- '.' Field / '[' Expr ']'
+Symbol      <- Name
+
+Variable    <- < '$' [a-z_] [a-zA-Z0-9_]* >
+Field       <- < [a-zA-Z_] [a-zA-Z0-9_-]* >
+TypeName    <- < [A-Z] [a-zA-Z0-9_]* >
+Name        <- !Keyword < [a-z_] [a-zA-Z0-9_-]* >
+Keyword     <- ('import' / 'style' / 'use' / 'component' / 'if' / 'else' / 'for' / 'in' / 'on'
+             / 'event' / 'trigger' / 'true' / 'false' / 'null' / 'rgb' / 'lighten' / 'darken' / 'mix'
+             / 'contrast')
+              ![a-zA-Z0-9_-]
+Boolean     <- < 'true' / 'false' >
+Null        <- < 'null' >
+Number      <- < '-'? [0-9]+ ('.' [0-9]+)? ('%' / 'dpx' / 'px' / 'em')? >
+Color       <- HexColor / RgbColor / LightenColor / DarkenColor / MixColor
+            / ContrastColor
+HexColor    <- < '#' [0-9a-zA-Z]+ >
+RgbColor    <- 'rgb' '(' Inner ',' Inner ',' Inner (',' Inner)? ')'
+LightenColor <- 'lighten' '(' Inner ',' Inner ')'
+DarkenColor <- 'darken' '(' Inner ',' Inner ')'
+MixColor    <- 'mix' '(' Inner ',' Inner ',' Inner ')'
+ContrastColor <- 'contrast' '(' Inner ')'
+String      <- < '"' ('\\' . / !'"' !'\n' .)* '"' >
+
+%whitespace <- ([ \t\r\n] / '//' (!'\n' .)*)*
+%word       <- [a-zA-Z0-9_]+
+```
+
+Choices imposed by cpp-peglib:
+
+- **`%word` without `-`**: with `[a-zA-Z0-9_-]+`, the literal `'-'` becomes a word, which cannot be
+  followed by a word character; `-2`, `(-3)` and `($a - 3)` no longer parse.
+- **Named operators** (`AddOp`, `CmpOp`…): cpp-peglib does not keep literals in the tree.
+- **`Color` split** into `HexColor` / `RgbColor`: a rule that contains `< >` becomes a token,
+  without children.
+- **`InterpRoot`**: start rule of a second instance of the parser
+  (`load_grammar(grammar, "InterpRoot")`), for the content of the `{…}` of strings (L § 3.3). The
+  log then reports unreferenced rules: to be ignored.
+- `NodeId` and `HexColor` accept more than L § 4.2; the exact form (identifier in `[a-z_]…`, color
+  of 6 or 8 digits) is checked when the tree is converted.
+
+Syntax errors come through the log (`set_logger`) with line and column; the parser is built once and
+copied for each file (log specific to the parsing).
+
+The cpp-peglib tree is converted to a syntax tree of values (`ast.hpp`), with the position of each
+node for diagnostics.
+
+## 4. Engine
+
+### 4.1 Files of `simple-layout-engine`
+
+Files of the prototype (`src/`, private, except the public headers of `include/`):
+
+| File | Content |
+|---|---|
+| `ast.hpp`, `value.hpp/.cpp` | syntax tree, positions in the source; evaluated values |
+| `parser.cpp` | cpp-peglib → tree, syntax diagnostics |
+| `resolve.cpp` | collection of definitions, `NodeRef`, checks on loading |
+| `schema.cpp` | builtin types, accepted properties and their kind, events |
+| `check_data.cpp` | strict mode: names and fields that are read, looked up in the data |
+| `build.cpp` | tree of a frame: variables, `if`, `for`, components, styles |
+| `render.cpp` | resolved boxes and inheritance, measurement, flex, drawing of the builtin types |
+| `font_metrics.cpp` | text measurement (stb_truetype) |
+| `font_loader.cpp` | glyphs of the ImGui output (FreeType) |
+| `engine.cpp` | `Engine`: registrations, imports, loading as a whole, drawing |
+| `color.hpp/.cpp` | `Color`: RGBA color |
+| `engine.hpp`, `painter.hpp`, `layout_box.hpp`, `geometry.hpp`, `color.hpp`, `font_metrics.hpp` | public headers |
+
+Still to be written: `input.hpp`, the event queue and `bind`, registered widgets.
+
+### 4.2 API
+
+```cpp
+namespace sle {
+
+// --------------------------------------------------------------------------
+struct Event
+{
+    std::string action;    // "chord_picker_open"
+    nlohmann::json args;   // array: [3]
+    std::string source;    // path of the node: "main/center/grid/2"
+};
+
+// --------------------------------------------------------------------------
+class Engine
+{
+public:
+    Engine();
+    ~Engine();
+    Engine(const Engine&) = delete;
+    Engine& operator=(const Engine&) = delete;
+
+    // Registrations, before loading (L § 13.2).
+    void color(std::string name, Color color);
+    void font(std::string name, std::shared_ptr<const FontFile> file);
+    void icon(std::string name, std::vector<PathCmd> path);
+    void widget(std::string type, WidgetSpec spec);
+    template <class F>
+    void on(std::string name, F&& handler);
+
+    // Loading (L § 13.1).
+    bool load_file(const std::filesystem::path& path);
+    bool load_text(const std::string& source, std::string name, std::filesystem::path base_dir);
+    // Strict mode: names and fields that are read, checked against `data`, which is not kept.
+    bool load_file(const std::filesystem::path& path, const nlohmann::json& data);
+    bool load_text(const std::string& source, const nlohmann::json& data, std::string name,
+                   std::filesystem::path base_dir);
+    std::span<const Diagnostic> diagnostics() const;
+
+    // Drawing of the node `id` in `area` (the window for the whole screen, L § 7.5):
+    // static output, then interactive output. Without `id`, the default root.
+    void draw(const std::string& id, const Rect& area, nlohmann::json& data, Painter& painter);
+    void draw(const std::string& id, const Rect& area, nlohmann::json& data, Painter& painter,
+              Input& input);
+    void draw(const Rect& area, nlohmann::json& data, Painter& painter, Input& input);
+
+    // Calls the actions of the events of the last frame, then empties the queue (L § 13.3).
+    void dispatch();
+    std::vector<Event> take_events();   // manual processing, instead of dispatch()
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+}   // namespace sle
+```
+
+`on` deduces the parameter types from the function (boolean, integer, floating point, string); each
+argument is converted by the engine (`call_action`). Actions are kept in `std::function` objects.
+
+The prototype differs from the API above on these points:
+
+- `icon(name, IconDef)`: an icon is a list of shapes (path, filled or stroked);
+- `on(name, lambda)` (and `register_action(name, ActionSpec)`): parameter types deduced from the
+  lambda (`action.hpp`), checked on loading; no more action declared by its arity;
+- `Engine(ThemeOptions)` (`theme.hpp`): the six colors of the engine, given once to the
+  constructor, by default those of ImGui; no other named color (L § 11.2). `font()`,
+  `default_font()` and `icon()` register the fonts and the icons; by default, the font `ui`
+  embedded in ImGui, at 14 px, and the icon `chevron` of the Combo;
+- `draw(id, area, data, painter, DrawOptions)` with `DrawOptions`: `scale`, `font_scale` (L § 7.1),
+  `round_font_size` and `border_takes_space` (false by default, L § 7.2; true: CSS model, kept for
+  comparison); the frames of the controls come from their `border` (2026-12-07), no longer from
+  the host;
+- `boxes()`: rectangle of each node computed by the last draw (debugging, tests), with its evaluated
+  properties (`properties`, JSON model) and its handlers (`handlers`);
+- `diagnostics()`: those of the last load, followed by those of the last draw only.
+
+Interaction (2026-11-29): `frame(id, data, FrameOptions)`, between `ImGui::NewFrame()` and
+`ImGui::Render()`, draws an interactive output then calls the actions. `Input` (internal) is the raw
+state of the input at the frame, read from ImGui (pointer, pointer over the area, buttons held down,
+double click `MouseClickedCount`, pressed editing keys, Ctrl, typed text `InputQueueCharacters`
+converted to UTF-8); the engine deduces press and release from the previous frame.
+`FrameOptions::in_window`: false, the whole display in the background list, the pointer taken by the
+ImGui windows above it; true, the remaining space of the current window, with an `InvisibleButton`
+that takes the press. When the engine takes the keyboard, it tells ImGui for the next frame
+(`SetNextFrameWantCaptureKeyboard`, `PlatformImeData.WantTextInput` of `imgui_internal.h`, which
+opens the text input of SDL3). The registered fonts are added to the atlas on the first frame (ImGui
+backend with `RendererHasTextures`), removed when the `Engine` is destroyed if its context is still
+the current one. The click and the `change` of a `Toggle` are emitted on release over the node that
+received the press; a `Slider` emits `change` during the drag then `release`. Events are
+queued then, at the end of `frame()`, passed to the lambdas registered by `on(name, lambda)`; no
+`take_events()`.
+
+The release over a `Combo` opens its list, drawn by the engine above the tree (below the control,
+above if there is not enough room); it takes the pointer, `change` gives the chosen index, a press
+elsewhere or Escape closes it. The press on a `TextEdit` gives it the focus and places the caret,
+always in the text; the drag or Shift selects, the double click selects a word. The engine handles
+the editing (text, Backspace, Delete, arrows, Home, End, Ctrl for a word or the whole text),
+Ctrl+A, the ImGui clipboard (Ctrl+C, Ctrl+X, Ctrl+V, and the variants with Insert and Delete),
+emits `change` on each modification and `submit` on Enter (when `multiline`, Enter inserts a line
+break, without `submit`, and Ctrl+Enter has no effect), and draws the text being edited, the
+selection (`primary`, at 35 % opacity) and the caret, which blinks except with
+`io.ConfigInputTextCursorBlink` set to false. The text scrolls when the caret moves. A `multiline`
+one that overflows has bars (12 px, taken from the space of the text) and responds to the wheel
+(Shift: horizontal), even without focus; its position is kept by path. With `in_window`, the wheel
+is then taken from the ImGui window (`SetItemKeyOwner`). The static output has no bars.
+`captures_keyboard()` tells the host that the keyboard is taken. The engine thus draws these two
+controls itself, without a native widget (L § 14.4).
+
+A `Scroll` has the same bars and the same wheel, which goes to the deepest node under the pointer
+that overflows on the requested axis; once at the end, it does not go to the enclosing node. Hit
+tests ignore the children outside the visible part. The caret of a `TextEdit` does not scroll the
+`Scroll` that contain it.
+
+A `Splitter` receives from the layout (`place_splitters`, `SplitInfo`) the neighbor to resize and
+its bounds. `Interaction` keeps the chosen size, in px, by path of that neighbor, with the size
+written at that time: if the latter changes, the chosen size is forgotten. The mouse cursor (double
+arrow) is requested from ImGui.
+
+`boxes()` always gives, for debugging (list of the handlers of the player), each `EventHandler`:
+the event, the action, its arguments evaluated when drawing (the data does not change during the
+frame, L § 13.3) and the position of the handler. The `trigger` of a component are followed up to
+the handler of the instance (L § 5.4), a `trigger` without a handler gives nothing. `$value`, only
+known on interaction, is left `null`; `value_args` gives the positions to replace. An expression
+that combines `$value` (`($value * 2)`) is `null` too, its position in `computed_args`: `Engine`
+evaluates it when the event occurs, before the end of the frame (`WidgetHandler::computed`),
+including through `trigger`.
+
+### 4.3 Usage
+
+```cpp
+sle::Engine engine(sle::ThemeOptions{.primary = sle::Color::rgb(0xF2A541)});
+engine.load_font_file("JetBrainsMono-SemiBold.ttf",
+                      {.family = "mono", .weight = sle::FontWeight::Bold});
+engine.on("transport_play", [&] { state.playing = !state.playing; });
+engine.on("chord_picker_open", [&](int bar) { open_chord_picker(state, bar); });
+
+if (!engine.load_file("ui/main.layout"))
+    for (const auto& d : engine.diagnostics())
+        log_error(d.to_string());   // "main.layout:42:17: ';' expected"
+
+// On each frame, between ImGui::NewFrame() and ImGui::Render(): input, drawing, actions.
+engine.frame("main", data);
+```
+
+## 5. Rendering
+
+### 5.1 `Painter`
+
+```cpp
+namespace sle {
+
+// --------------------------------------------------------------------------
+class Painter
+{
+public:
+    virtual ~Painter() = default;
+    Painter() = default;
+    Painter(const Painter&) = delete;
+    Painter& operator=(const Painter&) = delete;
+
+    virtual void rect(const Rect& r, const Fill& fill, const Stroke& line, const Corners& c) = 0;
+    virtual void circle(Vec2 center, float radius, const Fill& fill, const Stroke& line) = 0;
+    virtual void path(std::span<const PathCmd> cmds, const Fill& fill, const Stroke& line) = 0;
+    virtual void text(Vec2 baseline, const Font& font, Color color, std::string_view text) = 0;
+    virtual void push_clip(const Rect& r) = 0;
+    virtual void pop_clip() = 0;
+    virtual void begin_node(const LayoutBox&) {}
+    virtual void end_node() {}
+};
+
+// --------------------------------------------------------------------------
+std::unique_ptr<Painter> make_svg_painter(std::ostream& out, Vec2 size, const SvgOptions& options);
+
+// --------------------------------------------------------------------------
+std::unique_ptr<Painter> make_imgui_painter(ImDrawList& draw_list, const ImGuiFonts& fonts);
+
+}   // namespace sle
+```
+
+`ImGuiPainter` keeps `ImDrawList&` and a table family name → `std::reference_wrapper<ImFont>`.
+
+In the prototype, the SVG output is the class `SvgPainter` (`sle/painter_svg.hpp`), built directly;
+`finish()` closes the document. A `Stroke` has square caps and mitered joins by default, like the
+lines of ImGui.
+
+### 5.2 `Input`
+
+Internal structure (`internal/interaction.hpp`) filled by `Engine::frame()` from `ImGuiIO`; the
+tests of `Interaction` build it directly, without an ImGui context.
+
+### 5.3 `FontMetrics`
+
+Measurement from the TTF files embedded in the binary or read from disk, with stb_truetype.
+`FontFile` owns the bytes (or a view of the embedded data); `ImGuiPainter` loads the same files in
+the ImGui atlas. `FontMetrics` stores nothing: it is a view of the registered fonts
+(`FontMetrics{fonts}`), valid as long as they exist.
+
+The convention of L § 14.2 is that of ImGui 1.93 (stb_truetype loader), which `FontMetrics`
+reproduces exactly:
+
+- scale `size / (a − d)` (`stbtt_ScaleForPixelHeight`), final size rounded (`GetRoundedFontSize`):
+  `written size × FontScaleMain × FontScaleDpi`, that is `× font_scale × zoom × scale` here;
+- advances not rounded (`PixelSnapH` false), width rounded up to the pixel (`ImCeilFast` of
+  `CalcTextSize`);
+- baseline at `⌈a × scale⌉` (`baked->Ascent`);
+- fallback to another font for missing characters (`MergeMode` of `load_fonts()`).
+
+### 5.4 Outputs
+
+- **ImGui** (`ImGuiPainter`, `sle/painter_imgui.hpp`): `ImDrawList` chosen by `Engine::frame()` (or
+  by the host for a static drawing); input is read by `frame()`. Families (`ImGuiFontFace`: file
+  and fallbacks) are loaded once in the atlas of the current context by `ImGuiFonts`, from the
+  bytes of the `FontFile` objects (fallbacks in `MergeMode`). Text is placed on the given baseline
+  (`ImFontBaked::Ascent`), at the size of the engine (dynamic fonts of ImGui 1.92+). Glyphs are
+  drawn by FreeType (`internal/font_loader.hpp`, `ImFontConfig::FontLoader`) with the metrics of
+  stb_truetype, hence the measurement of § 5.3: vertical hinting only (instructions of the font,
+  like DirectWrite, or `FT_LOAD_TARGET_LIGHT` if it has none), advances not rounded, horizontal
+  oversampling (×4 up to 24 px, ×2 up to 48 px). `imgui_freetype` is not suitable: it rounds
+  advances. Each family has two variants with the same metrics, chosen by the luminance of the
+  text: light (reinforced coverage, `2c / (1 + c)`) and dark (raw coverage); settings adjusted to
+  the rendering of the SVG by Firefox on Windows. Differences: a filled path is filled sub-path by
+  sub-path (`AddConcavePolyFilled`, no holes); round caps drawn square.
+- **SVG**: `<rect>`, `<circle>`, `<path>`, `<text>`, `<clipPath>`, one `<g>` per node (`begin_node`,
+  attributes `data-path`, `data-type`, `data-source`). Fonts embedded in base64 (`@font-face`,
+  standalone file, 2 MB for the five fonts) or referenced by URL (`--font-url`); an SVG displayed by
+  `<img>` or drawn in a canvas does not load external fonts. `font-size` is the em size
+  (`Font::em_size`, L § 14.2); text without kerning or ligatures, the fallback font second in
+  `font-family`.
+- **PDF, HTML / CSS**: later. HTML may first be a `Painter` with absolutely positioned elements; a
+  translation of the tree to flexbox would require another interface.
+
+### 5.5 Native `TextEdit`
+
+In the ImGui output, `TextEdit` uses `InputText` / `InputTextMultiline`, styled to resemble the
+drawing of the engine (L § 14.4). The other outputs draw a frame and the text with the `Painter`.
+
+### 5.6 Debugging
+
+In the host (prototype): outline of the computed rectangles, tooltip with the path, the type and
+the position `file:line` of the node.
+
+### 5.5 Windows of `Engine::run()`
+
+`Engine::backend(sle::Backend, WindowOptions)` selects the window (title, size, optional position),
+`Engine::run(data)` opens it, creates an ImGui context and loops: `poll_events`, `new_frame`,
+`frame()` on the screen selected by `show(id)` or, otherwise, on the first root, `render`. A host
+that has its own loop calls `frame()`.
+
+`Engine::show(id)` (L § 7.5) sets the default root of `run()`, `frame()` and `draw()`, from an
+action or between two frames; `show("")` goes back to that of the layout. It calls
+`Interaction::cancel()` when the screen changes. After a reload without that node, the screen is
+again the root of the layout, with a warning.
+
+`Engine::run_loop(on_frame)` has the same window and the same loop, but the host does the
+frame (root, scale, ImGui windows, diagnostics). The engine has no shortcut API: both backends pass
+the keyboard to ImGui, so `on_frame` reads F1, F5… with `ImGui::IsKeyPressed` and ends the loop with
+`quit()`. It may reload the layout in the same `Engine`; the `Engine` of the loop must not be
+destroyed.
+
+`sle::run({{a, data_a}, {b, data_b}})` (`EngineRun`) runs several engines in one loop of the main
+thread, each in its own window and its own ImGui context: `run()` is `sle::run()` with one engine.
+On each turn, the events are read once per backend (`poll_events`), then each open window draws
+its frame. A window closed by the user, or whose engine calls `quit()`, is closed alone;
+`reopen()` opens it again after the current frame, with a new ImGui context, the state of the
+engine kept. The loop ends when no window is left. The engines can share their data, or call the
+`quit()` or `reopen()` of another one.
+With vsync on every window, the windows of a same backend may share the refresh rate.
+
+`BackendWindow` (`internal/backend.hpp`) is the internal interface of a window: opened on
+construction, in the current ImGui context, which becomes its own (`context()`), closed on
+destruction. The event queue is common to all the windows of a backend:
+
+- SDL3: `poll_sdl3` reads `SDL_PollEvent` once and gives each event to every window, in its
+  context; `imgui_impl_sdl3` ignores the events of another window (`windowID`).
+  `SDL_EVENT_QUIT` closes all the windows.
+- GLFW: `glfwPollEvents` once; the callbacks of `imgui_impl_glfw` find the context of each window
+  themselves. `glfwInit` / `glfwTerminate` are counted, and each window makes its OpenGL context
+  current before drawing and when it is closed.
+
+| Backend | ImGui platform | ImGui renderer | Source |
+|---|---|---|---|
+| `SDL3` | `imgui_impl_sdl3` (imgui package) | `imgui_impl_sdlrenderer3` | `backend_sdl3.cpp` |
+| `GLFW` | `imgui_impl_glfw` | `imgui_impl_opengl3` | `backend_glfw.cpp` |
+
+GLFW has no 2D rendering: the drawing goes through OpenGL 3, whose functions ImGui loads itself. A
+backend that is not compiled is an error at run time (`EXIT_FAILURE` and diagnostic). Adding a
+backend: a value of `Backend`, a class derived from `BackendWindow` and its `poll_*` function, a
+CMake and Conan option.
+
+## 6. Registered widgets
+
+A type of the host derives from `sle::WidgetType`, the class of the builtin types, and is added by
+`Engine::add_type()` before loading the layouts that use it. The API is provisional: it lives in an
+internal header, `sle/internal/widget_type.hpp`. Complete example: `sle-example-custom.cpp`
+(`Rating`).
+
+```cpp
+class RatingType final : public sle::WidgetType
+{
+  public:
+    RatingType() : WidgetType("Rating", properties(), {"click", "change"}) {}
+
+    // Size of the content, inside the padding, in output pixels (L § 7.6).
+    sle::Vec2 measure(const sle::Widget& w, const sle::MeasureContext&) const override
+    {
+        return {5 * 24 * w.box.k, 20 * w.box.k};
+    }
+
+    // Content, in w.rect, after the background and the border, before the children.
+    void draw(const sle::Widget& w, sle::DrawContext& context) const override
+    {
+        const double value = sle::get(w, "value").number();
+        draw_stars(context.painter(), w.rect, value, context.named(sle::EngineColor::Primary));
+    }
+
+    bool takes_clicks() const override { return true; }
+
+    void release(const sle::Widget& w, bool over, sle::PointerContext& context) const override
+    {
+        if (over) {
+            context.emit(w, "change", star_under(w, context.input().pointer.x));
+        }
+    }
+
+  private:
+    static std::vector<sle::PropertyDef> properties()
+    {
+        // size, margin, flex, color...
+        std::vector<sle::PropertyDef> out = sle::common_properties();
+        const sle::Fallback zero = sle::Fallback::Own(sle::Value::Number(0));
+        out.push_back({"value", sle::PropKind::Number, {}, zero});
+        return out;
+    }
+};
+
+engine.add_type(std::make_unique<RatingType>());
+```
+
+The constructor gives the name, the accepted properties and the events. Each property has a kind
+and a fallback (`Fallback`: `Own` value, `Inherited`, `Default`, `Shorthand`, `Side`, see
+`docs/architecture.md`). `common_properties()` gives those of every laid out node, the base of a
+type of the host.
+
+`add_type()` throws `std::invalid_argument` in these cases:
+
+- a name that does not start with an uppercase letter;
+- a type already known;
+- a floating type (`Overlay`, `Dialog` are reserved to the engine);
+- a property unknown to the language without an `Own` fallback;
+- a `Shorthand` or `Side` property that is not one of the language.
+
+The virtual functions all have a default that does nothing:
+
+- `measure()` receives a `MeasureContext`: the `FontMetrics&` and the `DrawOptions` (scale…).
+  Without it, an `auto` dimension of the content is 0.
+- `draw()` receives a `DrawContext`, valid for the duration of the call. It gives the `Painter&`,
+  the resolved colors (`color()`, `named()` for a color of the engine), and helpers for the text, the icons,
+  the background and the border. It also gives the hover state, the interaction state and
+  `warn()`.
+- `takes_clicks()` returns true for a type that receives the clicks without a handler. Then
+  `press()`, `drag()` and `release()` receive a `PointerContext`. It gives the input, `emit()` of
+  an event with a value, the capture of the pointer and a state kept from one frame to the next.
+  The `click` event itself is emitted by the engine after `release()`.
+
+The evaluated properties are read with `sle::get(w, name)`. A registered widget draws only through
+the `Painter`, to appear in all outputs; it must not call ImGui directly.
+
+## 7. Tests
+
+- `Engine::run()` with the "dummy" video driver of SDL (`test_run.cpp`): injected click, action,
+  modified data, `show()`, `quit()`; `run_loop()`: key, reload; `sle::run()`: two windows,
+  shared data, `quit()` and `reopen()` of the other engine. The GLFW backend has no automatic
+  test (OpenGL without a display).
+- doctest, without ImGui, for the whole `simple-layout-engine` library: parsing, resolution
+  (`NodeRef`, components, free order, dependencies), evaluation, flex. Prototype:
+  `sources/tests/test_simple_layout.cpp` (syntax, checks, flex, components, `if`, `for`,
+  interpolation).
+- A test `Painter` that records the primitives in a `std::vector`, compared with an expected list.
+- Reference SVG per screen (`tests/data/layout/`), compared as text.
+- ImGui context without a window (like the "null" backend) for the tests of `Engine::frame()`.
+
+## 8. Tools
+
+### 8.1 `sle-viewer` viewer
+
+Standalone tool of this repository:
+
+```
+sle-viewer examples/10-player.layout -o player.svg
+```
+
+It plays the role of the host with a demo theme (`demo_theme.cpp`: font `ui` = Inter, colors of the engine, icons,
+actions; list in [examples/README.md](../examples/README.md)). The data document is `--data`
+or the `.json` next to the `.layout`; its top-level keys are declared as global names.
+
+The CTest tests `example-<name>` render each `examples/*.layout` with `--strict` (failure on any
+diagnostic, including drawing warnings).
+The tests `check-sle-example-<name>` run each host example of `sources/binaries/sle-examples/`
+with `--check` (`check.hpp`): it registers its actions and loads its layout with its data, then
+draws the screen shown at start once, in its initial state, to SVG without a window; failure on
+any diagnostic. Neither the interactions nor the states they lead to (handlers, open `Overlay`,
+other screens) are drawn; the whole file is still checked on loading.
+
+### 8.2 `sle-player` player
+
+```
+sle-player examples/08-controls.layout [--glfw] [--size 900x620] [--data d.json]
+           [--root id]
+```
+
+SDL3 (default) or GLFW window opened by `Engine::run_loop()` (§ 5.5), same demo host as the viewer
+(`sle-lib-demo`). The player only contains the content of the frame: a transparent ImGui window
+covers the whole window, behind the others, and the layout is drawn in it on each frame by
+`Engine::frame()` with `in_window` (input, drawing, actions). Escape does not close the window when
+`io.WantCaptureKeyboard` is true (focused TextEdit, open Combo list).
+
+In that window, the player also declares one ImGui item without behavior per node (`ItemAdd` /
+`ItemHoverable` of `imgui_internal.h`), with one `PushID` per path segment. The deepest node under
+the pointer is thus the hovered item of ImGui, which the ID Stack Tool shows (F1 key).
+
+The interactions are those of the engine (§ 4.2). There is no application behind the actions: those
+of the demo theme are typed (`examples/README.md`) and write their call on the standard output
+(`action select(2)`); the data does not change, so a value displayed by `value:` remains that of the
+document. `--action name:types` adds an action.
+
+## 9. Implementation decisions
+
+- Interfaces with virtual functions for `Painter` and `Input`; type erasure or command list to be
+  reconsidered later.
+- No raw pointer; ownership by `std::unique_ptr`.
+- No hot reload for now.
+- Components instantiated when drawing (L § 5.4); `NodeRef` resolved on loading by copy.
+- Strict mode (L § 13.1): separate pass after the checks (`check_data.cpp`), which follows each
+  expression to the values of the document it may refer to.
+- Units (L § 7.1): loading types the values it can (literals, declared variables, computations) and
+  rejects a length without a unit or a computation mixing units; a value that depends on the global
+  scope, a parameter or a loop is checked when the frame is built, the rejected property being
+  removed with a warning.

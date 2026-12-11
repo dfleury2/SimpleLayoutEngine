@@ -1,0 +1,24 @@
+// 640x220: Dialog
+import "shared/doc.layout";
+
+Column #main {
+    padding: 16px;
+    gap: 8px;
+    Label { text: "The screen behind stays active."; }
+    Row {
+        gap: 8px;
+        Item { text: "A"; }
+        Item { text: "B"; tint: $teal; }
+        Item { text: "C"; tint: $violet; }
+    }
+    Dialog {
+        title: "Mixer";
+        width: 260px;
+        on close: click();
+        Column {
+            gap: 8px;
+            Slider { min: 0; max: 100; value: 70; }
+            Toggle { text: "Mute"; value: false; }
+        }
+    }
+}

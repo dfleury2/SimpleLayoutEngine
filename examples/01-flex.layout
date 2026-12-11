@@ -1,0 +1,78 @@
+// Flex layout: Row and Column, gap, grow, flex, bounds, align, justify.
+
+import "shared/colors.layout";
+
+$gap = 100px;
+
+style Label {
+    font: ui 18px;
+    color: muted;
+}
+
+style swatch {
+    height: 36px;
+    rounding: 4px;
+}
+
+Column #main {
+    padding: 16px;
+    gap: 14px;
+
+    Label {
+        text: "grow: the middle block takes the free space";
+    }
+    Row {
+        gap: $gap;
+        Row { use swatch; width: 80px; background: $blue; }
+        Row { use swatch; grow: 1; background: $teal; }
+        Row { use swatch; width: 80px; background: $blue; }
+    }
+
+    Label {
+        text: "flex: 1 1 200px with min-width / max-width";
+    }
+    Row {
+        gap: $gap;
+        Row { use swatch; flex: 1 1 200px; max-width: 160px; background: $amber; }
+        Row { use swatch; flex: 1 1 200px; min-width: 260px; background: $violet; }
+        Row { use swatch; grow: 1; background: border; }
+    }
+
+    Label {
+        text: "justify: start, center, end, space-between";
+    }
+    Column {
+        gap: 4px;
+        for $j in $justifications {
+            Row {
+                justify: $j;
+                gap: $gap;
+                padding: 4px;
+                background: $panel;
+                rounding: 4px;
+                Row { width: 40px; height: 14px; rounding: 3px; background: $green; }
+                Row { width: 40px; height: 14px; rounding: 3px; background: $green; }
+                Row { width: 40px; height: 14px; rounding: 3px; background: $green; }
+            }
+        }
+    }
+
+    Label {
+        text: "align: start, center, end, stretch (cross axis)";
+    }
+    Row {
+        gap: $gap;
+        height: 70px;
+        for $a in $alignments {
+            Column {
+                grow: 1;
+                align: $a;
+                padding: 4px;
+                background: $panel;
+                rounding: 4px;
+                Row { width: 30px; height: 14px; rounding: 3px; background: $red; }
+                Row { width: 50px; height: 14px; margin-top: 4px; rounding: 3px; background: $red; }
+            }
+        }
+    }
+}

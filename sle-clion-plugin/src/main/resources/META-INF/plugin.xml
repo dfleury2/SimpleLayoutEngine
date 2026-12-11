@@ -1,0 +1,34 @@
+<idea-plugin>
+    <id>fr.simplecpp.sle</id>
+    <name>SimpleLayout Language Support</name>
+    <vendor>Simple CPP</vendor>
+
+    <description><![CDATA[
+    Support of the SimpleLayout language (<code>.layout</code> files):
+    syntax and semantic highlighting, interpolations of the strings, completion that knows the builtin
+    types (properties, keywords of the properties, events, states, colors of the engine) and the
+    symbols of the file and of its imports, checks made by the engine on loading, navigation
+    (styles, components, NodeRef, variables, imports), structure view, quick documentation, preview
+    and picker of the colors, matching braces and quotes, comments (Ctrl+/) and folding.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="SimpleLayout" language="SLE" extensions="layout"
+                  implementationClass="fr.simplecpp.sle.SleFileType" fieldName="INSTANCE"/>
+        <lang.parserDefinition language="SLE" implementationClass="fr.simplecpp.sle.SleParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="SLE" implementationClass="fr.simplecpp.sle.SleSyntaxHighlighterFactory"/>
+        <colorSettingsPage implementation="fr.simplecpp.sle.SleColorSettingsPage"/>
+        <annotator language="SLE" implementationClass="fr.simplecpp.sle.SleAnnotator"/>
+        <lang.braceMatcher language="SLE" implementationClass="fr.simplecpp.sle.SleBraceMatcher"/>
+        <lang.quoteHandler language="SLE" implementationClass="fr.simplecpp.sle.SleQuoteHandler"/>
+        <lang.commenter language="SLE" implementationClass="fr.simplecpp.sle.SleCommenter"/>
+        <lang.foldingBuilder language="SLE" implementationClass="fr.simplecpp.sle.SleFoldingBuilder"/>
+        <lang.psiStructureViewFactory language="SLE" implementationClass="fr.simplecpp.sle.SleStructureViewFactory"/>
+        <lang.documentationProvider language="SLE" implementationClass="fr.simplecpp.sle.SleDocumentationProvider"/>
+        <completion.contributor language="SLE" implementationClass="fr.simplecpp.sle.SleCompletionContributor"/>
+        <gotoDeclarationHandler implementation="fr.simplecpp.sle.SleGotoDeclarationHandler"/>
+        <colorProvider implementation="fr.simplecpp.sle.SleColorProvider"/>
+    </extensions>
+</idea-plugin>

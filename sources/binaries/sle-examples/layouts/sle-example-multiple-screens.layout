@@ -1,0 +1,51 @@
+// Layout of sle-example-multiple-screens.
+//
+// Each file-level node is a screen; styles and components are shared. In separate files, the screens would be
+// gathered by `import`.
+
+style screen {
+    padding: 16px;
+    gap: 8px;
+}
+
+// Common header: title and action button.
+component Header($title, $button, event press) {
+    Row {
+        align: center;
+        Label { text: $title; grow: 1; }
+        Button { text: $button; on click: trigger press(); }
+    }
+}
+
+Column #home {
+    use screen;
+    Header { title: "Songs"; button: "Settings"; on press: open_settings(); }
+    Separator { }
+    Scroll {
+        flex: 1 1 0;
+        Column {
+            gap: 4px;
+            for $item, $i in $songs {
+                Button {
+                    text: $item.title;
+                    content-align: left;
+                    on click: open_song($i);
+                }
+            }
+        }
+    }
+}
+
+Column #song {
+    use screen;
+    Header { title: $song.title; button: "Back"; on press: back(); }
+    Separator { }
+    Label { text: "Tempo {$song.tempo}"; }
+}
+
+Column #settings {
+    use screen;
+    Header { title: "Settings"; button: "Back"; on press: back(); }
+    Separator { }
+    Toggle { padding: 10px; text-align: left; text: "Metronome"; value: $metronome; on change: set_metronome($value); }
+}

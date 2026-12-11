@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="09-import.layout:6:1">
+    <g data-path="main/toolbar" data-type="Row" data-source="09-import.layout:18:1">
+      <rect x="0" y="0" width="640" height="44" fill="#202329"/>
+      <rect x="0" y="43" width="640" height="1" fill="#2a2e35"/>
+      <g data-path="main/toolbar/icon0" data-type="Icon" data-source="09-import.layout:25:5">
+        <path d="M14.25 21.25 L21 15.25 L27.75 21.25" fill="none" stroke="#f2a541" stroke-width="1.5"/>
+        <path d="M16.12 20.12 L16.12 28 L25.88 28 L25.88 20.12" fill="none" stroke="#f2a541" stroke-width="1.5"/>
+      </g>
+      <g data-path="main/toolbar/label0" data-type="Label" data-source="09-import.layout:26:5">
+        <text x="38" y="27" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Project: Standards</text>
+      </g>
+      <g data-path="main/toolbar/spacer0" data-type="Spacer" data-source="09-import.layout:27:5">
+      </g>
+      <g data-path="main/toolbar/button0" data-type="Button" data-source="09-import.layout:28:5">
+        <path d="M542.21 21.19 C542.21 23.13 540.63 24.71 538.69 24.71 C536.74 24.71 535.17 23.13 535.17 21.19 C535.17 19.24 536.74 17.67 538.69 17.67 C540.63 17.67 542.21 19.24 542.21 21.19 Z" fill="none" stroke="#9ba1ab" stroke-width="1.08"/>
+        <path d="M541.4 23.9 L543.83 26.33" fill="none" stroke="#9ba1ab" stroke-width="1.08"/>
+      </g>
+      <g data-path="main/toolbar/button1" data-type="Button" data-source="09-import.layout:29:5">
+        <path d="M573.25 24.71 L573.25 20.92 L574.33 18.75 L576.5 17.94 L578.67 18.75 L579.75 20.92 L579.75 24.71 L580.83 25.25 L572.17 25.25 L573.25 24.71" fill="none" stroke="#9ba1ab" stroke-width="1.08"/>
+        <path d="M575.42 26.88 L577.58 26.88" fill="none" stroke="#9ba1ab" stroke-width="1.08"/>
+      </g>
+      <g data-path="main/toolbar/button2" data-type="Button" data-source="09-import.layout:30:5">
+        <rect x="599" y="8" width="29" height="28" rx="6" fill="#262a31"/>
+        <rect x="599.5" y="8.5" width="28" height="27" rx="5.5" fill="none" stroke="#262a31" stroke-width="1"/>
+        <path d="M615.67 19.83 C615.67 21.03 614.7 22 613.5 22 C612.3 22 611.33 21.03 611.33 19.83 C611.33 18.64 612.3 17.67 613.5 17.67 C614.7 17.67 615.67 18.64 615.67 19.83 Z" fill="none" stroke="#c9cdd4" stroke-width="1.08"/>
+        <path d="M609.17 26.88 L609.17 25.25 L611.33 23.35 L615.67 23.35 L617.83 25.25 L617.83 26.88" fill="none" stroke="#c9cdd4" stroke-width="1.08"/>
+      </g>
+    </g>
+    <g data-path="main/row0" data-type="Row" data-source="09-import.layout:8:5">
+      <g data-path="main/row0/sidebar" data-type="Column" data-source="09-import.layout:33:1">
+        <rect x="12" y="56" width="160" height="384" rx="8" fill="#1b1e23"/>
+        <rect x="12.5" y="56.5" width="159" height="383" rx="7.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/row0/sidebar/section0" data-type="Row" data-source="09-import.layout:36:5">
+          <g data-path="main/row0/sidebar/section0/label0" data-type="Label" data-source="common.layout:31:9">
+            <text x="24" y="78" font-family="'sl-ui', sans-serif" font-size="9.92" letter-spacing="0.96" fill="#6b717c">FILES</text>
+          </g>
+          <g data-path="main/row0/sidebar/section0/separator0" data-type="Separator" data-source="common.layout:32:9">
+            <rect x="61" y="73.5" width="99" height="1" fill="#2a2e35"/>
+          </g>
+        </g>
+        <g data-path="main/row0/sidebar/row0[0]" data-type="Row" data-source="09-import.layout:38:9">
+          <g data-path="main/row0/sidebar/row0[0]/icon0" data-type="Icon" data-source="09-import.layout:41:13">
+            <path d="M28.5 98 L28.5 91.5 L34 90.5 L34 97" fill="none" stroke="#9ba1ab" stroke-width="1"/>
+            <path d="M28.5 98 C28.5 98.69 27.94 99.25 27.25 99.25 C26.56 99.25 26 98.69 26 98 C26 97.31 26.56 96.75 27.25 96.75 C27.94 96.75 28.5 97.31 28.5 98 Z" fill="#9ba1ab"/>
+            <path d="M34 97 C34 97.69 33.44 98.25 32.75 98.25 C32.06 98.25 31.5 97.69 31.5 97 C31.5 96.31 32.06 95.75 32.75 95.75 C33.44 95.75 34 96.31 34 97 Z" fill="#9ba1ab"/>
+          </g>
+          <g data-path="main/row0/sidebar/row0[0]/label0" data-type="Label" data-source="09-import.layout:42:13">
+            <text x="42" y="100" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Autumn Leaves</text>
+          </g>
+        </g>
+        <g data-path="main/row0/sidebar/row0[1]" data-type="Row" data-source="09-import.layout:38:9">
+          <g data-path="main/row0/sidebar/row0[1]/icon0" data-type="Icon" data-source="09-import.layout:41:13">
+            <path d="M28.5 120 L28.5 113.5 L34 112.5 L34 119" fill="none" stroke="#9ba1ab" stroke-width="1"/>
+            <path d="M28.5 120 C28.5 120.69 27.94 121.25 27.25 121.25 C26.56 121.25 26 120.69 26 120 C26 119.31 26.56 118.75 27.25 118.75 C27.94 118.75 28.5 119.31 28.5 120 Z" fill="#9ba1ab"/>
+            <path d="M34 119 C34 119.69 33.44 120.25 32.75 120.25 C32.06 120.25 31.5 119.69 31.5 119 C31.5 118.31 32.06 117.75 32.75 117.75 C33.44 117.75 34 118.31 34 119 Z" fill="#9ba1ab"/>
+          </g>
+          <g data-path="main/row0/sidebar/row0[1]/label0" data-type="Label" data-source="09-import.layout:42:13">
+            <text x="42" y="122" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Blue Bossa</text>
+          </g>
+        </g>
+        <g data-path="main/row0/sidebar/row0[2]" data-type="Row" data-source="09-import.layout:38:9">
+          <g data-path="main/row0/sidebar/row0[2]/icon0" data-type="Icon" data-source="09-import.layout:41:13">
+            <path d="M28.5 142 L28.5 135.5 L34 134.5 L34 141" fill="none" stroke="#9ba1ab" stroke-width="1"/>
+            <path d="M28.5 142 C28.5 142.69 27.94 143.25 27.25 143.25 C26.56 143.25 26 142.69 26 142 C26 141.31 26.56 140.75 27.25 140.75 C27.94 140.75 28.5 141.31 28.5 142 Z" fill="#9ba1ab"/>
+            <path d="M34 141 C34 141.69 33.44 142.25 32.75 142.25 C32.06 142.25 31.5 141.69 31.5 141 C31.5 140.31 32.06 139.75 32.75 139.75 C33.44 139.75 34 140.31 34 141 Z" fill="#9ba1ab"/>
+          </g>
+          <g data-path="main/row0/sidebar/row0[2]/label0" data-type="Label" data-source="09-import.layout:42:13">
+            <text x="42" y="144" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">So What</text>
+          </g>
+        </g>
+        <g data-path="main/row0/sidebar/row0[3]" data-type="Row" data-source="09-import.layout:38:9">
+          <g data-path="main/row0/sidebar/row0[3]/icon0" data-type="Icon" data-source="09-import.layout:41:13">
+            <path d="M28.5 164 L28.5 157.5 L34 156.5 L34 163" fill="none" stroke="#9ba1ab" stroke-width="1"/>
+            <path d="M28.5 164 C28.5 164.69 27.94 165.25 27.25 165.25 C26.56 165.25 26 164.69 26 164 C26 163.31 26.56 162.75 27.25 162.75 C27.94 162.75 28.5 163.31 28.5 164 Z" fill="#9ba1ab"/>
+            <path d="M34 163 C34 163.69 33.44 164.25 32.75 164.25 C32.06 164.25 31.5 163.69 31.5 163 C31.5 162.31 32.06 161.75 32.75 161.75 C33.44 161.75 34 162.31 34 163 Z" fill="#9ba1ab"/>
+          </g>
+          <g data-path="main/row0/sidebar/row0[3]/label0" data-type="Label" data-source="09-import.layout:42:13">
+            <text x="42" y="166" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Take Five</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/content" data-type="Column" data-source="09-import.layout:48:1">
+        <rect x="184" y="56" width="444" height="384" rx="8" fill="#1b1e23"/>
+        <rect x="184.5" y="56.5" width="443" height="383" rx="7.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/row0/content/section0" data-type="Row" data-source="09-import.layout:51:5">
+          <g data-path="main/row0/content/section0/label0" data-type="Label" data-source="common.layout:31:9">
+            <text x="196" y="78" font-family="'sl-ui', sans-serif" font-size="9.92" letter-spacing="0.96" fill="#6b717c">NOTES</text>
+          </g>
+          <g data-path="main/row0/content/section0/separator0" data-type="Separator" data-source="common.layout:32:9">
+            <rect x="240" y="73.5" width="376" height="1" fill="#2a2e35"/>
+          </g>
+        </g>
+        <g data-path="main/row0/content/label0" data-type="Label" data-source="09-import.layout:52:5">
+          <text x="196" y="100" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#9ba1ab">References keep the same tree as a child written in place.</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/footer" data-type="Row" data-source="common.layout:37:1">
+      <rect x="0" y="452" width="640" height="28" fill="#202329"/>
+      <rect x="0" y="452" width="640" height="1" fill="#2a2e35"/>
+      <g data-path="main/footer/label0" data-type="Label" data-source="common.layout:44:5">
+        <text x="12" y="470" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">SimpleLayoutEngine</text>
+      </g>
+      <g data-path="main/footer/spacer0" data-type="Spacer" data-source="common.layout:45:5">
+      </g>
+      <g data-path="main/footer/label1" data-type="Label" data-source="common.layout:46:5">
+        <text x="590" y="470" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#3cc6b4">4 songs</text>
+      </g>
+    </g>
+  </g>
+</svg>

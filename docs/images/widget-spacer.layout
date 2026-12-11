@@ -1,0 +1,32 @@
+// 640x190: Spacer
+import "shared/doc.layout";
+
+Column #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "Spacer {{ grow: 1; }} between A and B"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A"; }
+            Spacer { grow: 1; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "Spacer {{ width: 60px; }} between A and B"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A"; }
+            Spacer { width: 60px; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+}

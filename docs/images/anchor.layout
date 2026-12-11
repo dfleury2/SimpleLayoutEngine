@@ -1,0 +1,22 @@
+// 640x190: anchor
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "anchor, in a Stack"; }
+        Stack {
+            use frame;
+            Item { text: "top-left"; anchor: top-left; }
+            Item { text: "top"; anchor: top; }
+            Item { text: "top-right"; anchor: top-right; }
+            Item { text: "left"; anchor: left; }
+            Item { text: "center"; tint: $violet; anchor: center; }
+            Item { text: "right"; anchor: right; }
+            Item { text: "bottom-left"; anchor: bottom-left; }
+            Item { text: "bottom"; anchor: bottom; }
+            Item { text: "bottom-right"; anchor: bottom-right; }
+        }
+    }
+}

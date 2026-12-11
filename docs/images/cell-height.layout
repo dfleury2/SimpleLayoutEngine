@@ -1,0 +1,34 @@
+// 640x150: cell-height
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "cell-height: 24px;"; }
+        Grid {
+            use frame;
+            gap: 6px;
+            columns: 2;
+            cell-height: 24px;
+            Item { text: "1"; }
+            Item { text: "2"; }
+            Item { text: "3"; }
+            Item { text: "4"; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "cell-height: 36px;"; }
+        Grid {
+            use frame;
+            gap: 6px;
+            columns: 2;
+            cell-height: 36px;
+            Item { text: "1"; }
+            Item { text: "2"; }
+            Item { text: "3"; }
+            Item { text: "4"; }
+        }
+    }
+}

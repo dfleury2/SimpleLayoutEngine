@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="120" viewBox="0 0 640 120">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-textedit.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-textedit.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-textedit.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">multiline: false;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="widget-textedit.layout:9:9">
+        <rect x="16" y="33" width="296" height="71" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="295" height="70" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/textedit0" data-type="TextEdit" data-source="widget-textedit.layout:11:13">
+          <rect x="74.5" y="58" width="179" height="21" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <clipPath id="clip1"><rect x="74" y="57.5" width="180" height="22"/></clipPath>
+          <g clip-path="url(#clip1)">
+            <text x="79" y="73" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Autumn Leaves</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="widget-textedit.layout:14:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="widget-textedit.layout:16:9">
+        <text x="328" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">multiline: true;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="widget-textedit.layout:17:9">
+        <rect x="328" y="33" width="296" height="71" rx="4" fill="#1b1e23"/>
+        <rect x="328.5" y="33.5" width="295" height="70" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/textedit0" data-type="TextEdit" data-source="widget-textedit.layout:19:13">
+          <rect x="386.5" y="47" width="179" height="43" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <clipPath id="clip2"><rect x="386" y="46.5" width="180" height="44"/></clipPath>
+          <g clip-path="url(#clip2)">
+            <text x="391" y="60.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">First line</text>
+            <text x="391" y="73.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Second line</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

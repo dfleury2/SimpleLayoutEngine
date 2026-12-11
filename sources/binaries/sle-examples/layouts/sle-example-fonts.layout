@@ -1,0 +1,55 @@
+// Layout of sle-example-fonts.
+//
+// A text typed at the top, drawn below in each face given by the host ($faces: label, family, weight, style), at the
+// size chosen by the slider.
+
+Column #main {
+    padding: 16px;
+    gap: 10px;
+    Row {
+        gap: 12px;
+        align: center;
+        Label { text: "Text"; color: muted; }
+        TextEdit {
+            grow: 1;
+            height: 52px;
+            multiline: true;
+            value: $text;
+            on change: edit($value);
+        }
+    }
+    Row {
+        gap: 12px;
+        align: center;
+        Label { text: "Size"; color: muted; }
+        Slider {
+            width: 240px;
+            min: 8;
+            max: 48;
+            value: $size;
+            on change: resize($value);
+        }
+        Label { text: "{$size} px"; }
+    }
+    Separator {}
+    Scroll {
+        // Height given by the column, not that of the list: grow alone (flex: 1 0 auto) would not scroll.
+        flex: 1 1 0;
+        Column {
+            gap: 14px;
+            for $face in $faces {
+                Column {
+                    gap: 2px;
+                    Label { text: $face.label; font: ui 14px; color: muted; }
+                    Label {
+                        text: $text;
+                        font-name: $face.family;
+                        font-weight: $face.weight;
+                        font-style: $face.style;
+                        font-size: ($size * 1px);
+                    }
+                }
+            }
+        }
+    }
+}

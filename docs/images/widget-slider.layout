@@ -1,0 +1,22 @@
+// 640x100: Slider
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "text-align: left;"; }
+        Row {
+            use frame centered;
+            Slider { min: 0; max: 100; value: 70; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "text-align: center;"; }
+        Row {
+            use frame centered;
+            Slider { min: 0; max: 100; value: 70; text-align: center; }
+        }
+    }
+}

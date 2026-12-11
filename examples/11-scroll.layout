@@ -1,0 +1,73 @@
+// Scroll: vertical, horizontal and both direction; the size comes from the parent, the content
+// overflows. Splitter: when dragged, it changes the width of the list on the left.
+
+import "shared/colors.layout";
+
+Row #main {
+    font-size: 22px;
+    padding: 20px;
+    gap: 4px;
+
+    Column {
+        width: 300px;
+        min-width: 120px;
+        gap: 6px;
+        Label { text: "vertical"; color: muted; }
+        Scroll {
+            flex: 1 1 0;
+            padding: 8px;
+            rounding: 6px;
+            background: $panel;
+            Column {
+                gap: 6px;
+                for $item, $i in $items {
+                    Row {
+                        height: 32px;
+                        padding: 0 8px;
+                        align: center;
+                        rounding: 4px;
+                        background: $bar;
+                        Label { text: "{($i + 1)}. {$item}"; }
+                        on click: select($i);
+                    }
+                }
+            }
+        }
+    }
+
+    Splitter {}
+
+    Column {
+        flex: 1 1 0;
+        min-width: 160px;
+        gap: 6px;
+        Label { text: "horizontal"; color: muted; }
+        Scroll {
+            height: 80px;
+            padding: 8px;
+            rounding: 6px;
+            background: $panel;
+            direction: horizontal;
+            Row {
+                gap: 6px;
+                for $item in $items {
+                    Button { text: $item; width: 90px; }
+                }
+            }
+        }
+        Label { text: "both"; color: muted; }
+        Scroll {
+            flex: 1 1 0;
+            rounding: 6px;
+            background: $panel;
+            direction: both;
+            Column {
+                padding: 8px;
+                gap: 6px;
+                for $item, $i in $items {
+                    Label { text: "{$item}: a line long enough to exceed the width of the area, even in a large window"; overflow: clip; }
+                }
+            }
+        }
+    }
+}

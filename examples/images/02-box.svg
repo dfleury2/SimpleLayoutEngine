@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="02-box.layout:22:1">
+    <g data-path="main/row0" data-type="Row" data-source="02-box.layout:26:5">
+      <g data-path="main/row0/column0" data-type="Column" data-source="02-box.layout:28:9">
+        <rect x="20" y="20" width="197" height="53" rx="10" fill="#202329"/>
+        <g data-path="main/row0/column0/label0" data-type="Label" data-source="02-box.layout:30:13">
+          <text x="32" y="43" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">padding: 12px</text>
+        </g>
+        <g data-path="main/row0/column0/label1" data-type="Label" data-source="02-box.layout:31:13">
+          <text x="32" y="60" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">background and rounded corners</text>
+        </g>
+      </g>
+      <g data-path="main/row0/column1" data-type="Column" data-source="02-box.layout:33:9">
+        <rect x="233" y="20" width="204" height="53" rx="10" fill="#202329"/>
+        <rect x="233.5" y="20.5" width="203" height="52" rx="9.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/row0/column1/label0" data-type="Label" data-source="02-box.layout:36:13">
+          <text x="245" y="43" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">border: 1px border</text>
+        </g>
+        <g data-path="main/row0/column1/label1" data-type="Label" data-source="02-box.layout:37:13">
+          <text x="245" y="60" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">uniform border, follows the corners</text>
+        </g>
+      </g>
+      <g data-path="main/row0/column2" data-type="Column" data-source="02-box.layout:39:9">
+        <rect x="453" y="20" width="167" height="53" rx="10" fill="#202329"/>
+        <rect x="454" y="21" width="165" height="51" rx="9" fill="none" stroke="#f2a541" stroke-width="2"/>
+        <g data-path="main/row0/column2/label0" data-type="Label" data-source="02-box.layout:42:13">
+          <text x="465" y="43" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">border: 2px $amber</text>
+        </g>
+        <g data-path="main/row0/column2/label1" data-type="Label" data-source="02-box.layout:43:13">
+          <text x="465" y="60" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">drawn over the padding</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row1" data-type="Row" data-source="02-box.layout:47:5">
+      <g data-path="main/row1/column0" data-type="Column" data-source="02-box.layout:49:9">
+        <rect x="20" y="89" width="281.5" height="53" fill="#202329"/>
+        <rect x="20" y="89" width="4" height="53" fill="#3cc6b4"/>
+        <g data-path="main/row1/column0/label0" data-type="Label" data-source="02-box.layout:53:13">
+          <text x="32" y="112" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">border-left: 4px $teal</text>
+        </g>
+        <g data-path="main/row1/column0/label1" data-type="Label" data-source="02-box.layout:54:13">
+          <text x="32" y="129" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">border on a single side</text>
+        </g>
+      </g>
+      <g data-path="main/row1/column1" data-type="Column" data-source="02-box.layout:56:9">
+        <rect x="317.5" y="89" width="302.5" height="53" fill="#202329"/>
+        <rect x="317.5" y="89" width="302.5" height="1" fill="#e5534b"/>
+        <rect x="317.5" y="141" width="302.5" height="1" fill="#e5534b"/>
+        <g data-path="main/row1/column1/label0" data-type="Label" data-source="02-box.layout:61:13">
+          <text x="329.5" y="112" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">border-top / bottom: 1dpx</text>
+        </g>
+        <g data-path="main/row1/column1/label1" data-type="Label" data-source="02-box.layout:62:13">
+          <text x="329.5" y="129" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">1 pixel whatever the zoom</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row2" data-type="Row" data-source="02-box.layout:66:5">
+      <rect x="20" y="158" width="600" height="41" rx="6" fill="#1b1e23"/>
+      <g data-path="main/row2/column0" data-type="Column" data-source="02-box.layout:71:9">
+        <rect x="28" y="166" width="64" height="25" rx="4" fill="#4c8df6"/>
+        <g data-path="main/row2/column0/label0" data-type="Label" data-source="02-box.layout:76:13">
+          <text x="38" y="183" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#ffffff">#4c8df6</text>
+        </g>
+      </g>
+      <g data-path="main/row2/column1" data-type="Column" data-source="02-box.layout:78:9">
+        <rect x="104" y="166" width="78" height="25" rx="4" fill="rgba(76,141,246,0.5)"/>
+        <g data-path="main/row2/column1/label0" data-type="Label" data-source="02-box.layout:83:13">
+          <text x="114" y="183" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#ffffff">#4c8df680</text>
+        </g>
+      </g>
+      <g data-path="main/row2/column2" data-type="Column" data-source="02-box.layout:85:9">
+        <rect x="194" y="166" width="135" height="25" rx="4" fill="rgba(76,141,246,0.25)"/>
+        <g data-path="main/row2/column2/label0" data-type="Label" data-source="02-box.layout:89:13">
+          <text x="204" y="183" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#ffffff">rgb(76, 141, 246, 0.25)</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row3" data-type="Row" data-source="02-box.layout:93:5">
+      <g data-path="main/row3/row0" data-type="Row" data-source="02-box.layout:96:9">
+        <rect x="20" y="215" width="328" height="60" rx="30" fill="#3a2c17"/>
+        <rect x="20.5" y="215.5" width="327" height="59" rx="29.5" fill="none" stroke="#f2a541" stroke-width="1"/>
+      </g>
+      <g data-path="main/row3/row1" data-type="Row" data-source="02-box.layout:102:9">
+        <rect x="364" y="215" width="60" height="60" rx="30" fill="#163330"/>
+        <rect x="365" y="216" width="58" height="58" rx="29" fill="none" stroke="#3cc6b4" stroke-width="2"/>
+      </g>
+      <g data-path="main/row3/row2" data-type="Row" data-source="02-box.layout:108:9">
+        <rect x="440" y="215" width="180" height="60" rx="6" fill="#a178f0"/>
+        <g data-path="main/row3/row2/row0" data-type="Row" data-source="02-box.layout:114:13">
+          <rect x="446" y="221" width="168" height="48" rx="6" fill="rgba(255,255,255,0.25)"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

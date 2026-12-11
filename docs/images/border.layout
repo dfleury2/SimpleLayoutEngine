@@ -1,0 +1,54 @@
+// 640x110: border
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "border: 1px muted;"; }
+        Row {
+            use frame centered;
+            Row {
+                use box;
+                border: 1px muted;
+                Label { text: "Row"; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "border: 3px $amber;"; }
+        Row {
+            use frame centered;
+            Row {
+                use box;
+                border: 3px $amber;
+                Label { text: "Row"; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "border-bottom: 2px $teal;"; }
+        Row {
+            use frame centered;
+            Row {
+                use box;
+                border-bottom: 2px $teal;
+                Label { text: "Row"; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "border-left: 4px red;"; }
+        Row {
+            use frame centered;
+            Row {
+                use box;
+                border-left: 4px $red;
+                Label { text: "Row"; }
+            }
+        }
+    }
+}

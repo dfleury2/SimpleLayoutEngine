@@ -1,0 +1,87 @@
+// Layout of sle-example-disabled.
+//
+// The Toggle at the top enables or disables the panel and the nodes under it. To be checked by hand:
+// - disabled, the panel and its content are drawn at half opacity, the clicks do nothing, the tooltips stay;
+// - the text of the TextEdit can still be selected and copied, not modified; the Scroll still scrolls;
+// - the Save button has its own :disabled block, so it is not drawn at half opacity;
+// - the right click on the last label opens a menu with a disabled item and a disabled submenu.
+
+style panel {
+    padding: 8px;
+    gap: 8px;
+    border: 1dpx border;
+    rounding: 6px;
+}
+
+style save {
+    background: primary;
+    color: #ffffff;
+    :hover { background: lighten(primary, 15%); }
+    :pressed { background: darken(primary, 15%); }
+    :disabled { background: control; color: muted; }
+}
+
+Column #main {
+    padding: 16px;
+    gap: 12px;
+
+    Toggle { text: "Controls enabled"; value: $enabled; on change: set_bool("enabled", $value); }
+    Label { text: "Last action: {$last}"; color: muted; }
+
+    Column {
+        use panel;
+        enabled: $enabled;
+        Row {
+            gap: 8px;
+            Button { text: "Play"; tooltip: "Starts the playback"; on click: say("play"); }
+            Button { text: "Stop"; tooltip: "Stops the playback"; on click: say("stop"); }
+            Toggle { text: "Loop"; value: $loop; on change: set_bool("loop", $value); }
+        }
+        Row {
+            gap: 8px;
+            align: center;
+            Label { text: "Volume {$volume}"; width: 90px; }
+            Slider { grow: 1; min: 0; max: 100; value: $volume; on change: set_number("volume", $value); }
+        }
+        Combo { items: $modes; value: $mode; tooltip: "Mode of the scale"; on change: set_number("mode", $value); }
+        TextEdit { value: $name; tooltip: "Selectable, not editable when disabled"; on change: set_text("name", $value); }
+        Scroll {
+            height: 60px;
+            Column {
+                for $line in $lines {
+                    Label { text: $line; }
+                }
+            }
+        }
+    }
+
+    // Own :disabled block: no half opacity.
+    Button { use save; enabled: $enabled; text: "Save"; width: auto; on click: say("save"); }
+
+    // The click on the disabled Button goes nowhere, not to the Row.
+    Row {
+        use panel;
+        background: control;
+        on click: say("row");
+        Label { text: "Clickable row"; grow: 1; }
+        Button { text: "Disabled"; enabled: false; tooltip: "Always disabled"; on click: say("never"); }
+    }
+
+    Label {
+        text: "Right click here: a disabled item and a disabled submenu";
+        ContextMenu {
+            MenuItem { text: "Cut"; enabled: false; on click: say("cut"); }
+            MenuItem { text: "Copy"; on click: say("copy"); }
+            Menu {
+                text: "Export";
+                enabled: false;
+                MenuItem { text: "PDF"; on click: say("pdf"); }
+            }
+            Menu {
+                text: "Share";
+                MenuItem { text: "Mail"; on click: say("mail"); }
+                MenuItem { text: "Chat"; enabled: $enabled; on click: say("chat"); }
+            }
+        }
+    }
+}

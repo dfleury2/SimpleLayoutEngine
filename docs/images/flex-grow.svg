@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="190" viewBox="0 0 640 190">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="flex-grow.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="flex-grow.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="flex-grow.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">flex-grow: 0;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="flex-grow.layout:9:9">
+        <rect x="16" y="33" width="608" height="54" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="607" height="53" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/item0" data-type="Row" data-source="flex-grow.layout:13:13">
+          <rect x="24" y="48" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="34" y="64" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/item1" data-type="Row" data-source="flex-grow.layout:14:13">
+          <rect x="59" y="48" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column0/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="69" y="64" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/item2" data-type="Row" data-source="flex-grow.layout:15:13">
+          <rect x="94" y="48" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column0/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="104" y="64" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="flex-grow.layout:18:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="flex-grow.layout:20:9">
+        <text x="16" y="112" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">B: flex-grow: 1;  C: flex-grow: 2;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="flex-grow.layout:21:9">
+        <rect x="16" y="120" width="608" height="54" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="120.5" width="607" height="53" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/item0" data-type="Row" data-source="flex-grow.layout:25:13">
+          <rect x="24" y="135" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column1/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="34" y="151" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column1/row0/item1" data-type="Row" data-source="flex-grow.layout:26:13">
+          <rect x="59" y="135" width="191.67" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column1/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="151.33" y="151" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column1/row0/item2" data-type="Row" data-source="flex-grow.layout:27:13">
+          <rect x="258.67" y="135" width="357.33" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column1/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="433.33" y="151" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

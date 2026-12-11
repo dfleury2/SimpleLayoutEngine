@@ -1,0 +1,228 @@
+// Layout of sle-example-stack.
+
+style note {
+    color: #9ba1ab;
+    font-size: 12px;
+}
+
+style section {
+    gap: 24px;
+    align: start;
+}
+
+style area {
+    background: #1b1e23;
+    border: 1dpx #3a3f48;
+    rounding: 8px;
+}
+
+style action {
+    background: #2a4a80;
+    border: 1dpx #2a4a80;
+    color: contrast(#2a4a80);
+    :hover { background: #4c8df6; border: 1dpx #ffffff; }
+    :pressed { background: #10306a; }
+}
+
+// ------------------------------------------------------------ Badge
+// The round count is over the corner of the Button. It has a background, so it hides it.
+component Badged($label, $count, event open) {
+    Stack {
+        width: 120px;
+        height: 52px;
+        Button {
+            use action;
+            anchor: bottom-left;
+            width: 108px;
+            height: 40px;
+            text: $label;
+            on click: trigger open();
+        }
+        if $count > 0 {
+            Row {
+                anchor: top-right;
+                height: 22px;
+                padding: 0 8px;
+                rounding: 11px;
+                background: #d03030;
+                align: center;
+                Label { text: "{$count}"; color: contrast(#d03030); font-size: 12px; }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------ Keyboard
+style white_key {
+    width: 44px;
+    height: 150px;
+    background: #f0f0f0;
+    border: 1dpx #404040;
+    rounding: 4px;
+    :hover { background: #bcd4ff; }
+    :pressed { background: #4c8df6; }
+}
+
+// In front of the white keys, because they are written after them.
+style black_key {
+    width: 28px;
+    height: 92px;
+    background: #181818;
+    border: 1dpx #000000;
+    rounding: 4px;
+    :hover { background: #35507f; }
+    :pressed { background: #4c8df6; }
+}
+
+// ------------------------------------------------------------ Card
+style tool {
+    width: 30px;
+    padding: 0;
+    background: #00000080;
+    border: 0;
+    color: #ffffff;
+    :hover { background: #000000c0; color: #ffff00; }
+    :pressed { background: #4c8df6; }
+}
+
+component Card($name, $tint) {
+    Stack {
+        width: 190px;
+        height: 120px;
+        background: $tint;
+        border: 1dpx #3a3f48;
+        rounding: 8px;
+        on click: report("card {$name}: open");
+        :hover { border: 2dpx #ffffff; }
+        :pressed { border: 2dpx #ffff00; }
+
+        Label { anchor: center; text: $name; color: contrast($tint); font-size: 22px; }
+        Row {
+            anchor: bottom;
+            width: 188px;
+            height: 26px;
+            justify: center;
+            align: center;
+            background: #00000090;
+            Label { text: "caption over the picture"; color: #ffffff; font-size: 12px; }
+        }
+        Row {
+            anchor: top-right;
+            x: -6px;
+            y: 6px;
+            gap: 4px;
+            Button { use tool; text: "+"; on click: report("card {$name}: add"); }
+            Button { use tool; text: "x"; on click: report("card {$name}: delete"); }
+        }
+    }
+}
+
+Column #main {
+    padding: 16px;
+    gap: 10px;
+
+    Label { text: "Last event ({$count}): {$event}"; font-size: 16px; }
+
+    Label { text: "1. Badge over a Button"; color: #f2a541; }
+    Row {
+        use section;
+        Badged { label: "Messages"; count: $messages; on open: read("messages"); }
+        Badged { label: "Alerts"; count: $alerts; on open: read("alerts"); }
+        Column {
+            gap: 3px;
+            Label { use note; text: "The click removes the badge of its Button."; }
+            Label { use note; text: "The badge has a background: it hides the corner of the Button, which neither lights up nor reacts there."; }
+        }
+    }
+
+    Label { text: "2. Black keys over white keys"; color: #f2a541; }
+    Row {
+        use section;
+        Stack {
+            width: 308px;
+            height: 150px;
+            for $note, $i in $whites {
+                Button { use white_key; x: ($i * 44px); on click: report("key {$note}"); }
+            }
+            for $key in $blacks {
+                Button { use black_key; x: ($key.place * 44px - 14px); on click: report("key {$key.name}"); }
+            }
+        }
+        Column {
+            gap: 3px;
+            Label { use note; text: "A single key lights up: the front one. The white keys remain usable under the black ones."; }
+            Label { use note; text: "Press a white key, move to a black one: nothing lit; release: no event."; }
+        }
+    }
+
+    Label { text: "3. Caption and tools over a picture"; color: #f2a541; }
+    Row {
+        use section;
+        Card { name: "Lake"; tint: #2f6f8f; }
+        Card { name: "Forest"; tint: #2f7f4f; }
+        Column {
+            gap: 3px;
+            Label { use note; text: "The whole card is clickable: name and caption included."; }
+            Label { use note; text: "A tool lights up with its card (hover goes up), but only the tool is pressed, and the card has no event."; }
+        }
+    }
+
+    Label { text: "4. Text over a level, veil over a panel"; color: #f2a541; }
+    Row {
+        use section;
+        Stack {
+            width: 260px;
+            height: 24px;
+            background: #303540;
+            rounding: 4px;
+            Row { width: ($level * 2.6px); height: 24px; rounding: 4px; background: #207040; }
+            Label { anchor: center; text: "{$level} %"; color: #ffffff; }
+        }
+        Button { use action; text: "-"; width: 32px; on click: set_level(($level - 10)); }
+        Button { use action; text: "+"; width: 32px; on click: set_level(($level + 10)); }
+        Label { use note; text: "The text stays centered, whatever the length of the bar behind it."; }
+    }
+    Row {
+        use section;
+        Stack {
+            use area;
+            width: 360px;
+            height: 120px;
+            Column {
+                anchor: top-left;
+                width: 358px;
+                height: 118px;
+                padding: 12px;
+                gap: 8px;
+                align: start;
+                Label { text: "Panel"; }
+                Button { use action; text: "Work"; on click: report("work"); }
+                Toggle { text: "Option"; value: $option; on change: set_option($value); :hover { color: #ffff00; } }
+            }
+            if $busy {
+                Column {
+                    anchor: top-left;
+                    width: 358px;
+                    height: 118px;
+                    rounding: 8px;
+                    background: #000000b0;
+                    justify: center;
+                    align: center;
+                    gap: 8px;
+                    Label { text: "Please wait..."; color: #ffffff; }
+                    Button { use action; text: "Cancel"; on click: set_busy(false); }
+                }
+            }
+        }
+        Column {
+            gap: 8px;
+            align: start;
+            Button { use action; text: "Show the veil: {$busy}"; on click: set_busy(!$busy); }
+            Column {
+                gap: 3px;
+                Label { use note; text: "The veil has a background: under it, nothing lights up nor reacts. Only this panel is blocked."; }
+                Label { use note; text: "An Overlay would block the whole window."; }
+            }
+        }
+    }
+}

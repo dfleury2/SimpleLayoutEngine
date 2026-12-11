@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="130" viewBox="0 0 640 130">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="columns.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="columns.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="columns.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">columns: 1;</text>
+      </g>
+      <g data-path="main/column0/grid0" data-type="Grid" data-source="columns.layout:9:9">
+        <rect x="16" y="33" width="192" height="81" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="191" height="80" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/grid0/item0" data-type="Row" data-source="columns.layout:14:13">
+          <rect x="24" y="41" width="176" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/grid0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="109.5" y="59" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">1</text>
+          </g>
+        </g>
+        <g data-path="main/column0/grid0/item1" data-type="Row" data-source="columns.layout:15:13">
+          <rect x="24" y="75" width="176" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/grid0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="108.5" y="93" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">2</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="columns.layout:18:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="columns.layout:20:9">
+        <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">columns: 2;</text>
+      </g>
+      <g data-path="main/column1/grid0" data-type="Grid" data-source="columns.layout:21:9">
+        <rect x="224" y="33" width="192" height="81" rx="4" fill="#1b1e23"/>
+        <rect x="224.5" y="33.5" width="191" height="80" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/grid0/item0" data-type="Row" data-source="columns.layout:26:13">
+          <rect x="232" y="41" width="85" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column1/grid0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="272" y="59" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">1</text>
+          </g>
+        </g>
+        <g data-path="main/column1/grid0/item1" data-type="Row" data-source="columns.layout:27:13">
+          <rect x="323" y="41" width="85" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column1/grid0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="362" y="59" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">2</text>
+          </g>
+        </g>
+        <g data-path="main/column1/grid0/item2" data-type="Row" data-source="columns.layout:28:13">
+          <rect x="232" y="75" width="85" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column1/grid0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="271" y="93" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">3</text>
+          </g>
+        </g>
+        <g data-path="main/column1/grid0/item3" data-type="Row" data-source="columns.layout:29:13">
+          <rect x="323" y="75" width="85" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column1/grid0/item3/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="362" y="93" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">4</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="columns.layout:32:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="columns.layout:34:9">
+        <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">columns: 3;</text>
+      </g>
+      <g data-path="main/column2/grid0" data-type="Grid" data-source="columns.layout:35:9">
+        <rect x="432" y="33" width="192" height="81" rx="4" fill="#1b1e23"/>
+        <rect x="432.5" y="33.5" width="191" height="80" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/grid0/item0" data-type="Row" data-source="columns.layout:40:13">
+          <rect x="440" y="41" width="54.67" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column2/grid0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="464.83" y="59" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">1</text>
+          </g>
+        </g>
+        <g data-path="main/column2/grid0/item1" data-type="Row" data-source="columns.layout:41:13">
+          <rect x="500.67" y="41" width="54.67" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column2/grid0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="524.5" y="59" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">2</text>
+          </g>
+        </g>
+        <g data-path="main/column2/grid0/item2" data-type="Row" data-source="columns.layout:42:13">
+          <rect x="561.33" y="41" width="54.67" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column2/grid0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="585.17" y="59" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">3</text>
+          </g>
+        </g>
+        <g data-path="main/column2/grid0/item3" data-type="Row" data-source="columns.layout:43:13">
+          <rect x="440" y="75" width="54.67" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column2/grid0/item3/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="463.83" y="93" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">4</text>
+          </g>
+        </g>
+        <g data-path="main/column2/grid0/item4" data-type="Row" data-source="columns.layout:44:13">
+          <rect x="500.67" y="75" width="54.67" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column2/grid0/item4/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="525" y="93" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">5</text>
+          </g>
+        </g>
+        <g data-path="main/column2/grid0/item5" data-type="Row" data-source="columns.layout:45:13">
+          <rect x="561.33" y="75" width="54.67" height="28" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column2/grid0/item5/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="585.17" y="93" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">6</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

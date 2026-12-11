@@ -1,0 +1,28 @@
+// 640x190: flex-basis
+import "shared/doc.layout";
+
+Column #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "A: flex-basis: 25%;  B: grow: 1;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A"; flex-basis: 25%; }
+            Item { text: "B"; tint: $teal; grow: 1; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "A: flex-basis: 200px;  B: flex-basis: auto;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A"; flex-basis: 200px; }
+            Item { text: "B"; tint: $teal; flex-basis: auto; }
+        }
+    }
+}

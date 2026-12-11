@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="170" viewBox="0 0 640 170">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="text-align.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="text-align.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="text-align.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">text-align: left;</text>
+      </g>
+      <g data-path="main/column0/column0" data-type="Column" data-source="text-align.layout:9:9">
+        <rect x="16" y="33" width="192" height="121" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="191" height="120" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/column0/label0" data-type="Label" data-source="text-align.layout:14:13">
+          <text x="24" y="70.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Label</text>
+        </g>
+        <g data-path="main/column0/column0/textedit0" data-type="TextEdit" data-source="text-align.layout:15:13">
+          <rect x="24.5" y="81" width="175" height="21" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <clipPath id="clip1"><rect x="24" y="80.5" width="176" height="22"/></clipPath>
+          <g clip-path="url(#clip1)">
+            <text x="29" y="96" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">TextEdit</text>
+          </g>
+        </g>
+        <g data-path="main/column0/column0/slider0" data-type="Slider" data-source="text-align.layout:16:13">
+          <rect x="24.5" y="111" width="175" height="15" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <path d="M29 118.5 L34 114.5 L34 122.5 Z" fill="#9ba1ab"/>
+          <path d="M195 118.5 L190 122.5 L190 114.5 Z" fill="#9ba1ab"/>
+          <text x="39" y="123" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">5</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="text-align.layout:19:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="text-align.layout:21:9">
+        <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">text-align: center;</text>
+      </g>
+      <g data-path="main/column1/column0" data-type="Column" data-source="text-align.layout:22:9">
+        <rect x="224" y="33" width="192" height="121" rx="4" fill="#1b1e23"/>
+        <rect x="224.5" y="33.5" width="191" height="120" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/column0/label0" data-type="Label" data-source="text-align.layout:27:13">
+          <text x="307" y="70.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Label</text>
+        </g>
+        <g data-path="main/column1/column0/textedit0" data-type="TextEdit" data-source="text-align.layout:28:13">
+          <rect x="232.5" y="81" width="175" height="21" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <clipPath id="clip2"><rect x="232" y="80.5" width="176" height="22"/></clipPath>
+          <g clip-path="url(#clip2)">
+            <text x="298.5" y="96" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">TextEdit</text>
+          </g>
+        </g>
+        <g data-path="main/column1/column0/slider0" data-type="Slider" data-source="text-align.layout:29:13">
+          <rect x="232.5" y="111" width="175" height="15" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <path d="M237 118.5 L242 114.5 L242 122.5 Z" fill="#9ba1ab"/>
+          <path d="M403 118.5 L398 122.5 L398 114.5 Z" fill="#9ba1ab"/>
+          <text x="316.5" y="123" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">5</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="text-align.layout:32:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="text-align.layout:34:9">
+        <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">text-align: right;</text>
+      </g>
+      <g data-path="main/column2/column0" data-type="Column" data-source="text-align.layout:35:9">
+        <rect x="432" y="33" width="192" height="121" rx="4" fill="#1b1e23"/>
+        <rect x="432.5" y="33.5" width="191" height="120" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/column0/label0" data-type="Label" data-source="text-align.layout:40:13">
+          <text x="590" y="70.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Label</text>
+        </g>
+        <g data-path="main/column2/column0/textedit0" data-type="TextEdit" data-source="text-align.layout:41:13">
+          <rect x="440.5" y="81" width="175" height="21" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <clipPath id="clip3"><rect x="440" y="80.5" width="176" height="22"/></clipPath>
+          <g clip-path="url(#clip3)">
+            <text x="568" y="96" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">TextEdit</text>
+          </g>
+        </g>
+        <g data-path="main/column2/column0/slider0" data-type="Slider" data-source="text-align.layout:42:13">
+          <rect x="440.5" y="111" width="175" height="15" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <path d="M445 118.5 L450 114.5 L450 122.5 Z" fill="#9ba1ab"/>
+          <path d="M611 118.5 L606 122.5 L606 114.5 Z" fill="#9ba1ab"/>
+          <text x="594" y="123" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">5</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

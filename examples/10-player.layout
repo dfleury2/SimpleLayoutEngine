@@ -1,0 +1,151 @@
+// Complete screen: header enlarged by zoom (set by the host), bounded flex panels, list in a Scroll, repeated
+// mixer, components with events and imported footer.
+import "shared/colors.layout";
+import "shared/common.layout";
+
+$header_zoom = $theme.header_zoom ?? 1.5;   // appearance setting that the host can change
+
+component Transport($playing) {
+    Row {
+        gap: 6px;
+        align: center;
+        Button { icon: stop; use soft; on click: stop(); }
+        Button {
+            icon: play;
+            width: 34px;
+            height: 34px;
+            rounding: 17px;
+            padding: 0;
+            use primary;
+            if $playing {
+                icon: pause;
+                background: $amber;
+                border: 1px $amber;
+            }
+            on click: play();
+        }
+    }
+}
+
+component Channel($name, $level, $tint, $muted, $index, event mute) {
+    Column {
+        width: 64px;
+        gap: 6px;
+        align: center;
+        padding: 8px 0;
+        rounding: 6px;
+        background: $bar;
+        Label { text: $name; font: ui 10px; color: muted; }
+        // Level: two children of basis 0, the space is shared according to their growth.
+        Column {
+            width: 10px;
+            flex: 1 1 0;
+            rounding: 5px;
+            background: border;
+            Spacer { flex: (100 - $level) 0 0; }
+            Row {
+                flex: $level 0 0;
+                rounding: 5px;
+                background: $tint;
+                if $muted {
+                    background: $dim;
+                }
+            }
+        }
+        Button {
+            text: "M";
+            width: 28px;
+            height: 20px;
+            padding: 0;
+            font: ui 10px;
+            use soft;
+            if $muted {
+                use danger;
+            }
+            on click: trigger mute($index);
+        }
+    }
+}
+
+Column #main {
+    Row #header;
+    Row {
+        flex: 1 1 0;            // takes the remaining height, whatever its content
+        padding: $pad;
+        gap: $pad;
+        Column #library;
+        Column #center;
+    }
+    Row #footer;
+}
+
+Row #header {
+    zoom: $header_zoom;
+    height: 40px;
+    padding: 0 $pad 1px $pad;      // bottom border excluded from the centering
+    gap: $gap;
+    align: center;
+    background: $bar;
+    border-bottom: 1px border;
+    Icon { icon: music; size: 16px; color: $amber; }
+    Label { text: $song.title; font: ui 13px; flex: 1 1 160px; min-width: 60px; max-width: 220px; }
+    Spacer { grow: 1; min-width: 10px; }
+    Transport { playing: $playing; }
+    Row {
+        margin-left: 10px;
+        padding: 3px 8px;
+        rounding: 4px;
+        border: 1dpx $border_ctl;
+        Label { text: "{$song.tempo} BPM"; font: ui 11px; color: $amber; }
+    }
+}
+
+Column #library {
+    use panel;
+    flex: 1 1 200px;
+    min-width: 160px;
+    max-width: 240px;
+    Section { title: "LIBRARY"; }
+    Scroll {
+        flex: 1 1 0;            // height given by the panel; the content scrolls
+        direction: vertical;
+        Column {
+            gap: 2px;
+            for $item, $i in $library {
+                Row {
+                    padding: 5px 6px;
+                    gap: 6px;
+                    rounding: 4px;
+                    align: center;
+                    if $i == $selected {
+                        background: $amber_bg;
+                    }
+                    Label { text: "{($i + 1)}"; width: 18px; font: ui 10px; color: $dim; }
+                    Label { text: $item; grow: 1; }
+                    on click: select($i);
+                }
+            }
+        }
+    }
+}
+
+Column #center {
+    use panel;
+    flex: 999 1 320px;
+    Section { title: "MIXER"; }
+    Row {
+        flex: 1 1 0;
+        gap: 8px;
+        for $ch, $i in $channels {
+            Channel {
+                name: $ch.name;
+                level: $ch.level;
+                tint: $ch.color;
+                muted: $ch.muted;
+                index: $i;
+                on mute: mute($value);
+            }
+        }
+        Spacer { grow: 1; }
+    }
+}

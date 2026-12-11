@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="330" viewBox="0 0 640 330">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="justify.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="justify.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="justify.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">justify: start;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="justify.layout:9:9">
+        <rect x="16" y="33" width="608" height="45.5" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="607" height="44.5" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/item0" data-type="Row" data-source="justify.layout:14:13">
+          <rect x="24" y="43.75" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="34" y="59.75" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/item1" data-type="Row" data-source="justify.layout:15:13">
+          <rect x="57" y="43.75" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column0/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="67" y="59.75" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/item2" data-type="Row" data-source="justify.layout:16:13">
+          <rect x="90" y="43.75" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column0/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="100" y="59.75" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="justify.layout:19:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="justify.layout:21:9">
+        <text x="16" y="103.5" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">justify: center;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="justify.layout:22:9">
+        <rect x="16" y="111.5" width="608" height="45.5" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="112" width="607" height="44.5" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/item0" data-type="Row" data-source="justify.layout:27:13">
+          <rect x="273" y="122.25" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column1/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="283" y="138.25" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column1/row0/item1" data-type="Row" data-source="justify.layout:28:13">
+          <rect x="306" y="122.25" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column1/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="316" y="138.25" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column1/row0/item2" data-type="Row" data-source="justify.layout:29:13">
+          <rect x="339" y="122.25" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column1/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="349" y="138.25" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="justify.layout:32:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="justify.layout:34:9">
+        <text x="16" y="182" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">justify: end;</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="justify.layout:35:9">
+        <rect x="16" y="190" width="608" height="45.5" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="190.5" width="607" height="44.5" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/item0" data-type="Row" data-source="justify.layout:40:13">
+          <rect x="522" y="200.75" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column2/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="532" y="216.75" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column2/row0/item1" data-type="Row" data-source="justify.layout:41:13">
+          <rect x="555" y="200.75" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column2/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="565" y="216.75" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column2/row0/item2" data-type="Row" data-source="justify.layout:42:13">
+          <rect x="588" y="200.75" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column2/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="598" y="216.75" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column3" data-type="Column" data-source="justify.layout:45:5">
+      <g data-path="main/column3/label0" data-type="Label" data-source="justify.layout:47:9">
+        <text x="16" y="260.5" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">justify: space-between;</text>
+      </g>
+      <g data-path="main/column3/row0" data-type="Row" data-source="justify.layout:48:9">
+        <rect x="16" y="268.5" width="608" height="45.5" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="269" width="607" height="44.5" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column3/row0/item0" data-type="Row" data-source="justify.layout:53:13">
+          <rect x="24" y="279.25" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column3/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="34" y="295.25" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column3/row0/item1" data-type="Row" data-source="justify.layout:54:13">
+          <rect x="306" y="279.25" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column3/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="316" y="295.25" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column3/row0/item2" data-type="Row" data-source="justify.layout:55:13">
+          <rect x="588" y="279.25" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column3/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="598" y="295.25" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

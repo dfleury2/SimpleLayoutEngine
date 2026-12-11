@@ -1,0 +1,76 @@
+// 640x230: font, font-name, font-size, font-style, font-weight
+import "shared/doc.layout";
+
+Column #main {
+    use page;
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "font: ui 10px;"; }
+            Row {
+                use frame centered;
+                Label { text: "Aa"; font: ui 10px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "font: ui 20px;"; }
+            Row {
+                use frame centered;
+                Label { text: "Aa"; font: ui 20px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "font-size: 32px;"; }
+            Row {
+                use frame centered;
+                Label { text: "Aa"; font-size: 32px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "font-size: 1.5em;"; }
+            Row {
+                use frame centered;
+                Label { text: "Aa"; font-size: 1.5em; }
+            }
+        }
+    }
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "font: ui bold 20px;"; }
+            Row {
+                use frame centered;
+                Label { text: "Aa"; font: ui bold 20px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "font: ui italic 20px;"; }
+            Row {
+                use frame centered;
+                Label { text: "Aa"; font: ui italic 20px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "font: ui bold italic 20px;"; }
+            Row {
+                use frame centered;
+                Label { text: "Aa"; font: ui bold italic 20px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "font: mono bold 20px;"; }
+            Row {
+                use frame centered;
+                Label { text: "Aa"; font: mono bold 20px; }
+            }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "styles": ["soft", "accent", "primary", "teal", "danger", "ghost"],
+  "metronome": true,
+  "keys": ["F major", "C major", "B flat major", "D minor"],
+  "key": 2,
+  "signatures": ["4/4", "3/4", "6/8"],
+  "tempo": 132,
+  "query": "Autumn Leaves"
+}

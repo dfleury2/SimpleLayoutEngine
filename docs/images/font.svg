@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="230" viewBox="0 0 640 230">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="font.layout:4:1">
+    <g data-path="main/row0" data-type="Row" data-source="font.layout:6:5">
+      <g data-path="main/row0/column0" data-type="Column" data-source="font.layout:8:9">
+        <g data-path="main/row0/column0/label0" data-type="Label" data-source="font.layout:10:13">
+          <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">font: ui 10px;</text>
+        </g>
+        <g data-path="main/row0/column0/row0" data-type="Row" data-source="font.layout:11:13">
+          <rect x="16" y="33" width="140" height="74" rx="4" fill="#1b1e23"/>
+          <rect x="16.5" y="33.5" width="139" height="73" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row0/column0/row0/label0" data-type="Label" data-source="font.layout:13:17">
+            <text x="80.5" y="74" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#e8e9ec">Aa</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/column1" data-type="Column" data-source="font.layout:16:9">
+        <g data-path="main/row0/column1/label0" data-type="Label" data-source="font.layout:18:13">
+          <text x="172" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">font: ui 20px;</text>
+        </g>
+        <g data-path="main/row0/column1/row0" data-type="Row" data-source="font.layout:19:13">
+          <rect x="172" y="33" width="140" height="74" rx="4" fill="#1b1e23"/>
+          <rect x="172.5" y="33.5" width="139" height="73" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row0/column1/row0/label0" data-type="Label" data-source="font.layout:21:17">
+            <text x="231.5" y="77" font-family="'sl-ui', sans-serif" font-size="16.53" fill="#e8e9ec">Aa</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/column2" data-type="Column" data-source="font.layout:24:9">
+        <g data-path="main/row0/column2/label0" data-type="Label" data-source="font.layout:26:13">
+          <text x="328" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">font-size: 32px;</text>
+        </g>
+        <g data-path="main/row0/column2/row0" data-type="Row" data-source="font.layout:27:13">
+          <rect x="328" y="33" width="140" height="74" rx="4" fill="#1b1e23"/>
+          <rect x="328.5" y="33.5" width="139" height="73" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row0/column2/row0/label0" data-type="Label" data-source="font.layout:29:17">
+            <text x="381" y="80" font-family="'sl-ui', sans-serif" font-size="26.45" fill="#e8e9ec">Aa</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/column3" data-type="Column" data-source="font.layout:32:9">
+        <g data-path="main/row0/column3/label0" data-type="Label" data-source="font.layout:34:13">
+          <text x="484" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">font-size: 1.5em;</text>
+        </g>
+        <g data-path="main/row0/column3/row0" data-type="Row" data-source="font.layout:35:13">
+          <rect x="484" y="33" width="140" height="74" rx="4" fill="#1b1e23"/>
+          <rect x="484.5" y="33.5" width="139" height="73" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row0/column3/row0/label0" data-type="Label" data-source="font.layout:37:17">
+            <text x="543.5" y="77" font-family="'sl-ui', sans-serif" font-size="16.53" fill="#e8e9ec">Aa</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row1" data-type="Row" data-source="font.layout:41:5">
+      <g data-path="main/row1/column0" data-type="Column" data-source="font.layout:43:9">
+        <g data-path="main/row1/column0/label0" data-type="Label" data-source="font.layout:45:13">
+          <text x="16" y="132" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">font: ui bold 20px;</text>
+        </g>
+        <g data-path="main/row1/column0/row0" data-type="Row" data-source="font.layout:46:13">
+          <rect x="16" y="140" width="140" height="74" rx="4" fill="#1b1e23"/>
+          <rect x="16.5" y="140.5" width="139" height="73" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row1/column0/row0/label0" data-type="Label" data-source="font.layout:48:17">
+            <text x="75" y="184" font-family="'sl-ui', sans-serif" font-size="16.53" font-weight="bold" fill="#e8e9ec">Aa</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row1/column1" data-type="Column" data-source="font.layout:51:9">
+        <g data-path="main/row1/column1/label0" data-type="Label" data-source="font.layout:53:13">
+          <text x="172" y="132" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">font: ui italic 20px;</text>
+        </g>
+        <g data-path="main/row1/column1/row0" data-type="Row" data-source="font.layout:54:13">
+          <rect x="172" y="140" width="140" height="74" rx="4" fill="#1b1e23"/>
+          <rect x="172.5" y="140.5" width="139" height="73" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row1/column1/row0/label0" data-type="Label" data-source="font.layout:56:17">
+            <text x="231" y="184" font-family="'sl-ui', sans-serif" font-size="16.53" font-style="italic" fill="#e8e9ec">Aa</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row1/column2" data-type="Column" data-source="font.layout:59:9">
+        <g data-path="main/row1/column2/label0" data-type="Label" data-source="font.layout:61:13">
+          <text x="328" y="132" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">font: ui bold italic 20px;</text>
+        </g>
+        <g data-path="main/row1/column2/row0" data-type="Row" data-source="font.layout:62:13">
+          <rect x="328" y="140" width="140" height="74" rx="4" fill="#1b1e23"/>
+          <rect x="328.5" y="140.5" width="139" height="73" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row1/column2/row0/label0" data-type="Label" data-source="font.layout:64:17">
+            <text x="386.5" y="184" font-family="'sl-ui', sans-serif" font-size="16.53" font-weight="bold" font-style="italic" fill="#e8e9ec">Aa</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row1/column3" data-type="Column" data-source="font.layout:67:9">
+        <g data-path="main/row1/column3/label0" data-type="Label" data-source="font.layout:69:13">
+          <text x="484" y="132" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">font: mono bold 20px;</text>
+        </g>
+        <g data-path="main/row1/column3/row0" data-type="Row" data-source="font.layout:70:13">
+          <rect x="484" y="140" width="140" height="74" rx="4" fill="#1b1e23"/>
+          <rect x="484.5" y="140.5" width="139" height="73" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row1/column3/row0/label0" data-type="Label" data-source="font.layout:72:17">
+            <text x="544.5" y="183" font-family="'sl-mono', sans-serif" font-size="15.15" font-weight="bold" fill="#e8e9ec">Aa</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

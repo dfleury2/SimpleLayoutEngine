@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="100" viewBox="0 0 640 100">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="content-align.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="content-align.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="content-align.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">content-align: center;</text>
+      </g>
+      <g data-path="main/column0/column0" data-type="Column" data-source="content-align.layout:9:9">
+        <rect x="16" y="33" width="296" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="295" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/column0/button0" data-type="Button" data-source="content-align.layout:12:13">
+          <rect x="24" y="44.5" width="280" height="28" rx="6" fill="#1d2127"/>
+          <rect x="24.5" y="45" width="279" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <path d="M147.79 54.17 L154.83 58.5 L147.79 62.83 Z" fill="#e8e9ec"/>
+          <text x="162" y="63" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Play</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="content-align.layout:15:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="content-align.layout:17:9">
+        <text x="328" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">content-align: left;</text>
+      </g>
+      <g data-path="main/column1/column0" data-type="Column" data-source="content-align.layout:18:9">
+        <rect x="328" y="33" width="296" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="328.5" y="33.5" width="295" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/column0/button0" data-type="Button" data-source="content-align.layout:21:13">
+          <rect x="336" y="44.5" width="280" height="28" rx="6" fill="#1d2127"/>
+          <rect x="336.5" y="45" width="279" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <path d="M347.79 54.17 L354.83 58.5 L347.79 62.83 Z" fill="#e8e9ec"/>
+          <text x="362" y="63" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Play</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

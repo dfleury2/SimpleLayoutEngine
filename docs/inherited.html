@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inherited properties in CSS</title>
+    <!--
+        How inherited properties (color, font, text-align) behave in CSS, against the values that a type gets by
+        default (style sheet of the browser, or a weaker layer). Each case has its own <style>, shown above its
+        elements. Under them, the computed values of each element.
+
+        The page itself writes no color, font or text-align on html, body or the sections: the demos inherit
+        nothing from it, what they show starts at the initial values of the properties.
+    -->
+    <style>
+        body {
+            margin: 24px;
+            max-width: 1200px;
+        }
+
+        h1 {
+            font: bold 20px system-ui, sans-serif;
+        }
+
+        .cases {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 16px;
+        }
+
+        section {
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        section h2 {
+            font: bold 15px system-ui, sans-serif;
+            margin: 0 0 8px 0;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 8px;
+            margin: 0 0 10px 0;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+
+        .demo {
+            padding: 12px;
+            border: 1px dashed #bbb;
+        }
+
+        .demo > * + * {
+            margin-top: 6px;
+        }
+
+        .computed {
+            font: 12px monospace;
+            color: #555;
+            margin-top: 8px;
+            white-space: pre-wrap;
+        }
+
+        section p, .summary {
+            font: 13px system-ui, sans-serif;
+            color: #222;
+            margin: 8px 0 0 0;
+        }
+
+        .summary {
+            margin-top: 24px;
+            max-width: 900px;
+        }
+
+        .summary h2 {
+            font-size: 16px;
+        }
+    </style>
+
+    <!-- 1 -->
+    <style data-case="1">
+        /* no style of the author */
+    </style>
+
+    <!-- 2 -->
+    <style data-case="2">
+        .c2 {
+            color: darkred;
+            font-family: Georgia, serif;
+            font-size: 20px;
+            text-align: right;
+        }
+    </style>
+
+    <!-- 3 -->
+    <style data-case="3">
+        .c3 {
+            color: darkred;
+            font-family: Georgia, serif;
+            font-size: 20px;
+        }
+
+        .c3 button {
+            color: inherit;
+            font: inherit;
+        }
+    </style>
+
+    <!-- 4 -->
+    <style data-case="4">
+        .c4 {
+            background: khaki;
+            border: 2px solid olive;
+            padding: 6px;
+        }
+    </style>
+
+    <!-- 5 -->
+    <style data-case="5">
+        .c5 {
+            background: khaki;
+            border: 2px solid olive;
+            padding: 6px;
+        }
+
+        .c5 .forced {
+            background: inherit;
+            border: inherit;
+        }
+    </style>
+
+    <!-- 6 -->
+    <style data-case="6">
+        .c6 {
+            color: darkred;
+        }
+
+        .c6 .initial {
+            color: initial;
+        }
+
+        .c6 .unset {
+            color: unset;
+        }
+
+        .c6 .revert {
+            color: revert;
+        }
+    </style>
+
+    <!-- 7 -->
+    <style data-case="7">
+        @layer defaults {
+            .btn {
+                color: white;
+                background: steelblue;
+            }
+        }
+
+        .c7 {
+            color: darkred;
+        }
+    </style>
+
+    <!-- 8 -->
+    <style data-case="8">
+        @layer defaults {
+            .panel {
+                color: steelblue;
+            }
+        }
+
+        .c8 {
+            color: darkred;
+        }
+    </style>
+
+    <!-- 9 -->
+    <style data-case="9">
+        .c9 {
+            font-size: 20px;
+        }
+
+        .c9 .em {
+            font-size: 1.5em;
+        }
+    </style>
+
+    <!-- 10 -->
+    <style data-case="10">
+        .c10 {
+            color: darkred;
+        }
+
+        .c10 .boxed {
+            border: 2px solid;
+            padding: 4px;
+        }
+    </style>
+</head>
+<body>
+<h1>Inherited properties in CSS: inherited value, default value of a type, initial value</h1>
+
+<div class="cases">
+    <section data-props="color font-family font-size text-align">
+        <h2>1. No style: the root and the native controls</h2>
+        <pre></pre>
+        <div class="demo c1">
+            <div data-name="div">A div</div>
+            <span data-name="span">A span</span>
+            <div><button data-name="button">A button</button></div>
+            <div><input data-name="input" value="An input"></div>
+        </div>
+        <div class="computed"></div>
+        <p>Nothing written on <code>html</code>: the root has the <em>initial value</em> of each property
+            (<code>canvastext</code>, the default font of the browser, 16px, <code>start</code>). The div and
+            the span inherit it. The button and the input do not: the style sheet of the browser writes
+            <code>color</code>, <code>font</code> and <code>text-align</code> on them.</p>
+    </section>
+
+    <section data-props="color font-family font-size text-align">
+        <h2>2. Inherited values written on a parent</h2>
+        <pre></pre>
+        <div class="demo c2">
+            <div data-name="div">A div</div>
+            <span data-name="span">A span</span>
+            <div><button data-name="button">A button</button></div>
+            <div><input data-name="input" value="An input"></div>
+        </div>
+        <div class="computed"></div>
+        <p>The div and the span inherit the values of the author. The button and the input keep those of
+            the browser: a declaration on the element, even of the weakest origin, wins over the inherited
+            value, even one written by the author.</p>
+    </section>
+
+    <section data-props="color font-family font-size">
+        <h2>3. <code>inherit</code>: the button follows its parent</h2>
+        <pre></pre>
+        <div class="demo c3">
+            <span data-name="span">A span</span>
+            <div><button data-name="button">A button</button></div>
+        </div>
+        <div class="computed"></div>
+        <p>To make a control follow its parent, the author must ask for it on the control. This is the
+            usual reset of the CSS frameworks (<code>button { font: inherit; }</code>).</p>
+    </section>
+
+    <section data-props="background-color border-top-width border-top-color padding-top">
+        <h2>4. Non-inherited properties</h2>
+        <pre></pre>
+        <div class="demo">
+            <div class="c4" data-name="parent">
+                <span data-name="span">A span</span>
+                <button data-name="button">A button</button>
+            </div>
+        </div>
+        <div class="computed"></div>
+        <p><code>background</code>, <code>border</code> and <code>padding</code> do not pass to the
+            children: the span has its initial values (transparent, no border, 0). It looks khaki only
+            because it is transparent over its parent. The button keeps its own background, from the browser.
+        </p>
+    </section>
+
+    <section data-props="background-color border-top-width border-top-color">
+        <h2>5. <code>inherit</code> on a non-inherited property</h2>
+        <pre></pre>
+        <div class="demo">
+            <div class="c5" data-name="parent">
+                <span data-name="span">A span</span>
+                <span class="forced" data-name="forced">A forced span</span>
+            </div>
+        </div>
+        <div class="computed"></div>
+        <p><code>inherit</code> works on any property: the value of the parent is taken explicitly, even
+            for a property that is not inherited by default.</p>
+    </section>
+
+    <section data-props="color">
+        <h2>6. <code>initial</code>, <code>unset</code>, <code>revert</code></h2>
+        <pre></pre>
+        <div class="demo c6">
+            <div><a href="#" data-name="link">A link</a></div>
+            <div><a href="#" class="initial" data-name="initial">initial</a></div>
+            <div><a href="#" class="unset" data-name="unset">unset</a></div>
+            <div><a href="#" class="revert" data-name="revert">revert</a></div>
+        </div>
+        <div class="computed"></div>
+        <p>Three different "default values": <code>initial</code> is the initial value of the property
+            (black), not the default of the link; <code>unset</code> inherits for an inherited property
+            (dark red), takes the initial value otherwise; <code>revert</code> goes back to the style sheet
+            of the browser, the default value of the type (<code>linktext</code>, blue). A link, because
+            the default color of a button is black, like the initial value.</p>
+    </section>
+
+    <section data-props="color">
+        <h2>7. Default of a type in a weaker layer</h2>
+        <pre></pre>
+        <div class="demo c7">
+            <span data-name="span">A span</span>
+            <div><span class="btn" data-name="btn">A .btn</span></div>
+        </div>
+        <div class="computed"></div>
+        <p>The layer <code>defaults</code> plays the style sheet of the browser, as in case 6 of
+            <code>button.html</code>. Same result as case 2: the default written on the type wins over the
+            value of the author inherited from the parent. The <code>.btn</code> stays white.</p>
+    </section>
+
+    <section data-props="color">
+        <h2>8. Default of an inherited property on a container type</h2>
+        <pre></pre>
+        <div class="demo c8">
+            <span data-name="span">A span</span>
+            <div class="panel" data-name="panel">
+                <span data-name="in panel">A span in the panel</span>
+            </div>
+        </div>
+        <div class="computed"></div>
+        <p>A default <code>color</code> on a container type stops the color of the author at that
+            container, for all its content. This is why the style sheet of the browser writes
+            <code>color</code> on so few elements (controls, links, <code>mark</code>): the others have no
+            default, they inherit.</p>
+    </section>
+
+    <section data-props="font-size">
+        <h2>9. Relative value: the computed value is inherited</h2>
+        <pre></pre>
+        <div class="demo c9">
+            <div data-name="parent">20px
+                <div class="em" data-name="child">1.5em
+                    <div class="em" data-name="grandchild">1.5em</div>
+                </div>
+            </div>
+        </div>
+        <div class="computed"></div>
+        <p>The child inherits the computed value (20px), not the written one: 1.5em gives 30px, then 45px
+            for the grandchild.</p>
+    </section>
+
+    <section data-props="color border-top-color">
+        <h2>10. <code>currentColor</code>: a border without a color</h2>
+        <pre></pre>
+        <div class="demo c10">
+            <div class="boxed" data-name="boxed">A border without a color</div>
+        </div>
+        <div class="computed"></div>
+        <p><code>border-color</code> is not inherited, but its initial value is <code>currentColor</code>:
+            a border written without a color takes the color of the text, itself inherited.</p>
+    </section>
+</div>
+
+<div class="summary">
+    <h2>The rule of CSS, for one property of one element</h2>
+    <ol>
+        <li>A declaration that applies to the element: the cascade chooses among them (author, then weaker
+            layers, then the style sheet of the browser). The keywords <code>inherit</code>,
+            <code>initial</code>, <code>unset</code> and <code>revert</code> are declarations too.</li>
+        <li>Otherwise, for an inherited property (<code>color</code>, <code>font-*</code>,
+            <code>text-align</code>…): the computed value of the parent, whatever its origin.</li>
+        <li>Otherwise, or for the root: the initial value of the property, the same for all the elements.
+        </li>
+    </ol>
+    <p>The default of a type (style sheet of the browser) is a declaration on the element: it wins over
+        inheritance, even over a value of the author on a parent (cases 2, 7). The only way to follow the
+        parent is to write <code>inherit</code> on the element (case 3). So the types that must follow their
+        parent have no default for the inherited properties (case 8).</p>
+</div>
+
+<script>
+    // Code of each case, taken from its own <style>: what is shown is what is applied.
+    for (const style of document.querySelectorAll('style[data-case]')) {
+        const section = document.querySelector('.c' + style.dataset.case).closest('section');
+        const lines = style.textContent.replace(/^\n/, '').replace(/\s+$/, '').split('\n');
+        const indent = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+        section.querySelector('pre').textContent = lines.map(l => l.slice(indent)).join('\n');
+    }
+
+    // Computed values of the named elements of each case, for the properties of the section.
+    for (const section of document.querySelectorAll('section')) {
+        const props = section.dataset.props.split(' ');
+        const text = [...section.querySelectorAll('[data-name]')].map((e) => {
+            const s = getComputedStyle(e);
+            return `${e.dataset.name}: ` + props.map((p) => `${p} ${s.getPropertyValue(p)}`).join(', ');
+        });
+        section.querySelector('.computed').textContent = text.join('\n');
+    }
+</script>
+</body>
+</html>

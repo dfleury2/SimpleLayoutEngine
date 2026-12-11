@@ -1,0 +1,22 @@
+// 640x190: Stack
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "children placed by anchor, x and y, the last one on top"; }
+        Stack {
+            use frame;
+            Item { text: "anchor: center;"; anchor: center; width: 220px; height: 90px; }
+            Item { text: "anchor: top-right;"; tint: $teal; anchor: top-right; }
+            Item {
+                text: "anchor: center; x: 90px; y: 40px;";
+                tint: $violet;
+                anchor: center;
+                x: 90px;
+                y: 40px;
+            }
+        }
+    }
+}

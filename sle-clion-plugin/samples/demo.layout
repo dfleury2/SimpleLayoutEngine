@@ -1,0 +1,56 @@
+// Sample to try the plugin: open it in the IDE started by `gradle runIde`.
+import "../../examples/shared/colors.layout";
+
+$pad = 12px;
+$accent = lighten(primary, 15%);
+
+style accent {
+    padding: 0 $pad;
+    background: $accent;
+    color: contrast($accent);
+    :hover {
+        background: darken($accent, 10%);
+    }
+}
+
+component Caption($caption, $checked, event change) {
+    Row {
+        gap: 6px;
+        align: center;
+        Label { text: "{$caption}:"; color: muted; }
+        Toggle {
+            value: $checked;
+            on change: trigger change($value);
+        }
+    }
+}
+
+Column #main {
+    padding: $pad;
+    gap: 8px;
+    Row #header;
+    if $visible && !$locked {
+        for $item, $i in $items {
+            Caption {
+                caption: $item.name ?? "None";
+                checked: $item.checked;
+                on change: item_set($i, $value);
+            }
+        }
+    } else {
+        Label { text: "Nothing to show"; }
+    }
+    Button {
+        use accent;
+        text: "Add";
+        width: ($pad * 10);
+        on click: item_add();
+    }
+}
+
+Row #header {
+    height: 40px;
+    background: rgb(32, 35, 41);
+    border-bottom: 1px border;
+    Label { text: "{{literal braces}} and {$title}"; font: ui bold 13px; }
+}

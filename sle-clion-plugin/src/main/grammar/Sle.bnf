@@ -1,0 +1,144 @@
+// Grammar of the SimpleLayout language (docs/language.md § 3 and 4), for Grammar-Kit.
+// The rule names differ from the token names: `style` gives the token STYLE, `style_definition` the
+// element STYLE_DEFINITION.
+{
+  parserClass="fr.simplecpp.sle.parser.SleParser"
+  extends="com.intellij.extapi.psi.ASTWrapperPsiElement"
+
+  psiClassPrefix="Sle"
+  psiImplClassSuffix="Impl"
+  psiPackage="fr.simplecpp.sle.psi"
+  psiImplPackage="fr.simplecpp.sle.psi.impl"
+
+  elementTypeHolderClass="fr.simplecpp.sle.psi.SleTypes"
+  elementTypeClass="fr.simplecpp.sle.psi.SleElementType"
+  tokenTypeClass="fr.simplecpp.sle.psi.SleTokenType"
+
+  // No getName() returning a token: it would clash with that of NavigationItem
+  generateTokenAccessors=false
+
+  tokens=[
+    LBRACE='{'
+    RBRACE='}'
+    LPAREN='('
+    RPAREN=')'
+    LBRACKET='['
+    RBRACKET=']'
+    SEMI=';'
+    COLON=':'
+    COMMA=','
+    DOT='.'
+    EQ='='
+    QQ='??'
+    QUESTION='?'
+    OROR='||'
+    ANDAND='&&'
+    NOT='!'
+    EQEQ='=='
+    NE='!='
+    LE='<='
+    GE='>='
+    LT='<'
+    GT='>'
+    PLUS='+'
+    MINUS='-'
+    MUL='*'
+    DIV='/'
+
+    IMPORT='import'
+    STYLE='style'
+    USE='use'
+    COMPONENT='component'
+    IF='if'
+    ELSE='else'
+    FOR='for'
+    IN='in'
+    ON='on'
+    EVENT='event'
+    TRIGGER='trigger'
+    TRUE='true'
+    FALSE='false'
+    NULL='null'
+    RGB='rgb'
+    LIGHTEN='lighten'
+    DARKEN='darken'
+    MIX='mix'
+    CONTRAST='contrast'
+
+    VARIABLE='regexp:\$[a-z_][A-Za-z0-9_]*'
+    TYPE_NAME='regexp:[A-Z][A-Za-z0-9_]*'
+    NAME='regexp:[a-z_][A-Za-z0-9_-]*'
+    HASH='regexp:#[A-Za-z0-9_-]+'
+    STRING="regexp:\"([^\"\\\n]|\\.)*\""
+    NUMBER='regexp:-?\d+(\.\d+)?(px|dpx|%|em)?'
+  ]
+}
+
+document ::= statement*
+
+private statement ::= !<<eof>> (import_statement | style_definition | component_definition | declaration | node)
+    {recoverWhile=statement_recover}
+private statement_recover ::= !(IMPORT | STYLE | COMPONENT | VARIABLE | TYPE_NAME)
+
+import_statement ::= IMPORT STRING SEMI {pin=1}
+declaration ::= VARIABLE EQ value_list SEMI {pin=2}
+
+style_definition ::= STYLE (NAME | TYPE_NAME) LBRACE style_item* RBRACE {pin=1}
+private style_item ::= use_statement | property | state_block {recoverWhile=member_recover}
+state_block ::= COLON NAME LBRACE state_item* RBRACE {pin=1}
+private state_item ::= use_statement | property {recoverWhile=member_recover}
+
+component_definition ::= COMPONENT TYPE_NAME LPAREN param_list? RPAREN block {pin=1}
+private param_list ::= param (COMMA param)*
+param ::= VARIABLE | EVENT NAME
+
+node ::= TYPE_NAME node_id? block
+node_ref ::= TYPE_NAME node_id SEMI
+node_id ::= HASH
+block ::= LBRACE member* RBRACE {pin=1}
+
+private member ::= use_statement | property | state_block | handler | declaration | if_statement | for_statement
+    | node_ref | node {recoverWhile=member_recover}
+private member_recover ::= !(RBRACE | USE | NAME | COLON | ON | VARIABLE | IF | FOR | TYPE_NAME)
+
+use_statement ::= USE value_list SEMI {pin=1}
+property ::= NAME COLON value_list SEMI {pin=2}
+handler ::= ON NAME COLON (trigger_call | call) SEMI {pin=1}
+trigger_call ::= TRIGGER NAME arguments {pin=1}
+call ::= NAME arguments
+arguments ::= LPAREN (expr (COMMA expr)*)? RPAREN {pin=1}
+if_statement ::= IF expr block (ELSE (if_statement | block))? {pin=1}
+for_statement ::= FOR VARIABLE (COMMA VARIABLE)? IN expr block {pin=1}
+private value_list ::= expr+
+
+// Outside parentheses: comparisons and logic, without arithmetic
+expr ::= or_expr (QQ or_expr)*
+private or_expr ::= and_expr (OROR and_expr)*
+private and_expr ::= compare (ANDAND compare)*
+private compare ::= unary (comparison_operator unary)?
+private unary ::= NOT unary | primary
+private primary ::= literal | reference | symbol | paren_expr
+symbol ::= NAME
+paren_expr ::= LPAREN inner_expr RPAREN
+literal ::= NUMBER | STRING | color | TRUE | FALSE | NULL
+color ::= HASH
+    | RGB LPAREN inner_expr COMMA inner_expr COMMA inner_expr (COMMA inner_expr)? RPAREN
+    | (LIGHTEN | DARKEN) LPAREN inner_expr COMMA inner_expr RPAREN
+    | MIX LPAREN inner_expr COMMA inner_expr COMMA inner_expr RPAREN
+    | CONTRAST LPAREN inner_expr RPAREN
+reference ::= VARIABLE access*
+private access ::= DOT field | LBRACKET expr RBRACKET
+// A field may have the name of a keyword (`$face.style`), as in the engine
+private field ::= NAME | TYPE_NAME | IMPORT | STYLE | USE | COMPONENT | IF | ELSE | FOR | IN | ON | EVENT | TRIGGER
+    | TRUE | FALSE | NULL | RGB | LIGHTEN | DARKEN | MIX | CONTRAST
+
+/* Between parentheses: arithmetic and conditional expression in addition */
+private inner_expr ::= in_coalesce (QUESTION inner_expr COLON inner_expr)?
+private in_coalesce ::= in_or (QQ in_or)*
+private in_or ::= in_and (OROR in_and)*
+private in_and ::= in_compare (ANDAND in_compare)*
+private in_compare ::= sum (comparison_operator sum)?
+private sum ::= product ((PLUS | MINUS) product)*
+private product ::= in_unary ((MUL | DIV) in_unary)*
+private in_unary ::= (NOT | MINUS) in_unary | primary
+private comparison_operator ::= EQEQ | NE | LE | GE | LT | GT

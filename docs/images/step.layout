@@ -1,0 +1,30 @@
+// 640x100: step
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "step: 1;"; }
+        Row {
+            use frame centered;
+            Slider { min: 0; max: 1; value: 0.6; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "step: 0.25;"; }
+        Row {
+            use frame centered;
+            Slider { min: 0; max: 1; value: 0.6; step: 0.25; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "step: 0.1;"; }
+        Row {
+            use frame centered;
+            Slider { min: 0; max: 1; value: 0.6; step: 0.1; }
+        }
+    }
+}

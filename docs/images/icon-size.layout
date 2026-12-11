@@ -1,0 +1,30 @@
+// 640x100: icon-size
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "icon-size: 8px;"; }
+        Row {
+            use frame centered;
+            Button { icon: play; text: "Play"; icon-size: 8px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "icon-size: 13px;"; }
+        Row {
+            use frame centered;
+            Button { icon: play; text: "Play"; icon-size: 13px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "icon-size: 20px;"; }
+        Row {
+            use frame centered;
+            Button { icon: play; text: "Play"; icon-size: 20px; }
+        }
+    }
+}

@@ -1,0 +1,13 @@
+// Layout of sle-example-hello.
+//
+// The root fills the whole window; justify centers vertically, align horizontally.
+
+Column #main {
+    justify: center;
+    align: center;
+    Button {
+        text: "Click me";
+        width: 160px;
+        on click: hello("World!");
+    }
+}

@@ -1,0 +1,48 @@
+// 640x130: zoom
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "zoom: 0.75;"; }
+        Row {
+            use frame centered;
+            Row {
+                gap: 6px;
+                align: center;
+                zoom: 0.75;
+                Icon { icon: music; }
+                Button { text: "Play"; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "zoom: 1;"; }
+        Row {
+            use frame centered;
+            Row {
+                gap: 6px;
+                align: center;
+                zoom: 1;
+                Icon { icon: music; }
+                Button { text: "Play"; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "zoom: 1.5;"; }
+        Row {
+            use frame centered;
+            Row {
+                gap: 6px;
+                align: center;
+                zoom: 1.5;
+                Icon { icon: music; }
+                Button { text: "Play"; }
+            }
+        }
+    }
+}

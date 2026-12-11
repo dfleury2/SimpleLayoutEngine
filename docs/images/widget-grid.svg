@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" viewBox="0 0 640 160">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-grid.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-grid.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-grid.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">Grid { columns: 4; cell-height: 40px; gap: 8px; }</text>
+      </g>
+      <g data-path="main/column0/grid0" data-type="Grid" data-source="widget-grid.layout:9:9">
+        <rect x="16" y="33" width="608" height="111" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="607" height="110" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/grid0/item0" data-type="Row" data-source="widget-grid.layout:14:13">
+          <rect x="24" y="41" width="142" height="40" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/grid0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="92.5" y="65" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">1</text>
+          </g>
+        </g>
+        <g data-path="main/column0/grid0/item1" data-type="Row" data-source="widget-grid.layout:15:13">
+          <rect x="174" y="41" width="142" height="40" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column0/grid0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="241.5" y="65" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">2</text>
+          </g>
+        </g>
+        <g data-path="main/column0/grid0/item2" data-type="Row" data-source="widget-grid.layout:16:13">
+          <rect x="324" y="41" width="142" height="40" rx="3" fill="#a178f0"/>
+          <g data-path="main/column0/grid0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="391.5" y="65" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">3</text>
+          </g>
+        </g>
+        <g data-path="main/column0/grid0/item3" data-type="Row" data-source="widget-grid.layout:17:13">
+          <rect x="474" y="41" width="142" height="40" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/grid0/item3/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="541.5" y="65" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">4</text>
+          </g>
+        </g>
+        <g data-path="main/column0/grid0/item4" data-type="Row" data-source="widget-grid.layout:18:13">
+          <rect x="24" y="89" width="142" height="40" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column0/grid0/item4/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="92" y="113" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">5</text>
+          </g>
+        </g>
+        <g data-path="main/column0/grid0/item5" data-type="Row" data-source="widget-grid.layout:19:13">
+          <rect x="174" y="89" width="142" height="40" rx="3" fill="#a178f0"/>
+          <g data-path="main/column0/grid0/item5/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="241.5" y="113" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">6</text>
+          </g>
+        </g>
+        <g data-path="main/column0/grid0/item6" data-type="Row" data-source="widget-grid.layout:20:13">
+          <rect x="324" y="89" width="142" height="40" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/grid0/item6/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="392" y="113" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">7</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

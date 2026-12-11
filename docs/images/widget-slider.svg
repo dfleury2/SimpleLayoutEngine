@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="100" viewBox="0 0 640 100">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-slider.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-slider.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-slider.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">text-align: left;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="widget-slider.layout:9:9">
+        <rect x="16" y="33" width="296" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="295" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/slider0" data-type="Slider" data-source="widget-slider.layout:11:13">
+          <rect x="104.5" y="51" width="119" height="15" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <path d="M109 58.5 L114 54.5 L114 62.5 Z" fill="#9ba1ab"/>
+          <path d="M219 58.5 L214 62.5 L214 54.5 Z" fill="#9ba1ab"/>
+          <text x="119" y="63" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">70</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="widget-slider.layout:14:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="widget-slider.layout:16:9">
+        <text x="328" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">text-align: center;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="widget-slider.layout:17:9">
+        <rect x="328" y="33" width="296" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="328.5" y="33.5" width="295" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/slider0" data-type="Slider" data-source="widget-slider.layout:19:13">
+          <rect x="416.5" y="51" width="119" height="15" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <path d="M421 58.5 L426 54.5 L426 62.5 Z" fill="#9ba1ab"/>
+          <path d="M531 58.5 L526 62.5 L526 54.5 Z" fill="#9ba1ab"/>
+          <text x="469.5" y="63" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">70</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

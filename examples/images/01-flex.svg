@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="01-flex.layout:17:1">
+    <g data-path="main/label0" data-type="Label" data-source="01-flex.layout:21:5">
+      <text x="16" y="31" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#9ba1ab">grow: the middle block takes the free space</text>
+    </g>
+    <g data-path="main/row0" data-type="Row" data-source="01-flex.layout:24:5">
+      <g data-path="main/row0/row0" data-type="Row" data-source="01-flex.layout:26:9">
+        <rect x="16" y="48" width="80" height="36" rx="4" fill="#4c8df6"/>
+      </g>
+      <g data-path="main/row0/row1" data-type="Row" data-source="01-flex.layout:27:9">
+        <rect x="196" y="48" width="248" height="36" rx="4" fill="#3cc6b4"/>
+      </g>
+      <g data-path="main/row0/row2" data-type="Row" data-source="01-flex.layout:28:9">
+        <rect x="544" y="48" width="80" height="36" rx="4" fill="#4c8df6"/>
+      </g>
+    </g>
+    <g data-path="main/label1" data-type="Label" data-source="01-flex.layout:31:5">
+      <text x="16" y="113" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#9ba1ab">flex: 1 1 200px with min-width / max-width</text>
+    </g>
+    <g data-path="main/row1" data-type="Row" data-source="01-flex.layout:34:5">
+      <g data-path="main/row1/row0" data-type="Row" data-source="01-flex.layout:36:9">
+        <rect x="16" y="130" width="148" height="36" rx="4" fill="#f2a541"/>
+      </g>
+      <g data-path="main/row1/row1" data-type="Row" data-source="01-flex.layout:37:9">
+        <rect x="264" y="130" width="260" height="36" rx="4" fill="#a178f0"/>
+      </g>
+      <g data-path="main/row1/row2" data-type="Row" data-source="01-flex.layout:38:9">
+        <rect x="624" y="130" width="0" height="36" fill="#2a2e35"/>
+      </g>
+    </g>
+    <g data-path="main/label2" data-type="Label" data-source="01-flex.layout:41:5">
+      <text x="16" y="195" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#9ba1ab">justify: start, center, end, space-between</text>
+    </g>
+    <g data-path="main/column0" data-type="Column" data-source="01-flex.layout:44:5">
+      <g data-path="main/column0/row0[0]" data-type="Row" data-source="01-flex.layout:47:13">
+        <rect x="16" y="212" width="608" height="22" rx="4" fill="#1b1e23"/>
+        <g data-path="main/column0/row0[0]/row0" data-type="Row" data-source="01-flex.layout:53:17">
+          <rect x="20" y="216" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+        <g data-path="main/column0/row0[0]/row1" data-type="Row" data-source="01-flex.layout:54:17">
+          <rect x="160" y="216" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+        <g data-path="main/column0/row0[0]/row2" data-type="Row" data-source="01-flex.layout:55:17">
+          <rect x="300" y="216" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+      </g>
+      <g data-path="main/column0/row0[1]" data-type="Row" data-source="01-flex.layout:47:13">
+        <rect x="16" y="238" width="608" height="22" rx="4" fill="#1b1e23"/>
+        <g data-path="main/column0/row0[1]/row0" data-type="Row" data-source="01-flex.layout:53:17">
+          <rect x="160" y="242" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+        <g data-path="main/column0/row0[1]/row1" data-type="Row" data-source="01-flex.layout:54:17">
+          <rect x="300" y="242" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+        <g data-path="main/column0/row0[1]/row2" data-type="Row" data-source="01-flex.layout:55:17">
+          <rect x="440" y="242" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+      </g>
+      <g data-path="main/column0/row0[2]" data-type="Row" data-source="01-flex.layout:47:13">
+        <rect x="16" y="264" width="608" height="22" rx="4" fill="#1b1e23"/>
+        <g data-path="main/column0/row0[2]/row0" data-type="Row" data-source="01-flex.layout:53:17">
+          <rect x="300" y="268" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+        <g data-path="main/column0/row0[2]/row1" data-type="Row" data-source="01-flex.layout:54:17">
+          <rect x="440" y="268" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+        <g data-path="main/column0/row0[2]/row2" data-type="Row" data-source="01-flex.layout:55:17">
+          <rect x="580" y="268" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+      </g>
+      <g data-path="main/column0/row0[3]" data-type="Row" data-source="01-flex.layout:47:13">
+        <rect x="16" y="290" width="608" height="22" rx="4" fill="#1b1e23"/>
+        <g data-path="main/column0/row0[3]/row0" data-type="Row" data-source="01-flex.layout:53:17">
+          <rect x="20" y="294" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+        <g data-path="main/column0/row0[3]/row1" data-type="Row" data-source="01-flex.layout:54:17">
+          <rect x="300" y="294" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+        <g data-path="main/column0/row0[3]/row2" data-type="Row" data-source="01-flex.layout:55:17">
+          <rect x="580" y="294" width="40" height="14" rx="3" fill="#57c27a"/>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/label3" data-type="Label" data-source="01-flex.layout:60:5">
+      <text x="16" y="341" font-family="'sl-ui', sans-serif" font-size="14.88" fill="#9ba1ab">align: start, center, end, stretch (cross axis)</text>
+    </g>
+    <g data-path="main/row2" data-type="Row" data-source="01-flex.layout:63:5">
+      <g data-path="main/row2/column0[0]" data-type="Column" data-source="01-flex.layout:67:13">
+        <rect x="16" y="358" width="77" height="70" rx="4" fill="#1b1e23"/>
+        <g data-path="main/row2/column0[0]/row0" data-type="Row" data-source="01-flex.layout:73:17">
+          <rect x="20" y="362" width="30" height="14" rx="3" fill="#e5534b"/>
+        </g>
+        <g data-path="main/row2/column0[0]/row1" data-type="Row" data-source="01-flex.layout:74:17">
+          <rect x="20" y="380" width="50" height="14" rx="3" fill="#e5534b"/>
+        </g>
+      </g>
+      <g data-path="main/row2/column0[1]" data-type="Column" data-source="01-flex.layout:67:13">
+        <rect x="193" y="358" width="77" height="70" rx="4" fill="#1b1e23"/>
+        <g data-path="main/row2/column0[1]/row0" data-type="Row" data-source="01-flex.layout:73:17">
+          <rect x="216.5" y="362" width="30" height="14" rx="3" fill="#e5534b"/>
+        </g>
+        <g data-path="main/row2/column0[1]/row1" data-type="Row" data-source="01-flex.layout:74:17">
+          <rect x="206.5" y="380" width="50" height="14" rx="3" fill="#e5534b"/>
+        </g>
+      </g>
+      <g data-path="main/row2/column0[2]" data-type="Column" data-source="01-flex.layout:67:13">
+        <rect x="370" y="358" width="77" height="70" rx="4" fill="#1b1e23"/>
+        <g data-path="main/row2/column0[2]/row0" data-type="Row" data-source="01-flex.layout:73:17">
+          <rect x="413" y="362" width="30" height="14" rx="3" fill="#e5534b"/>
+        </g>
+        <g data-path="main/row2/column0[2]/row1" data-type="Row" data-source="01-flex.layout:74:17">
+          <rect x="393" y="380" width="50" height="14" rx="3" fill="#e5534b"/>
+        </g>
+      </g>
+      <g data-path="main/row2/column0[3]" data-type="Column" data-source="01-flex.layout:67:13">
+        <rect x="547" y="358" width="77" height="70" rx="4" fill="#1b1e23"/>
+        <g data-path="main/row2/column0[3]/row0" data-type="Row" data-source="01-flex.layout:73:17">
+          <rect x="551" y="362" width="30" height="14" rx="3" fill="#e5534b"/>
+        </g>
+        <g data-path="main/row2/column0[3]/row1" data-type="Row" data-source="01-flex.layout:74:17">
+          <rect x="551" y="380" width="50" height="14" rx="3" fill="#e5534b"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

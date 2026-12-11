@@ -1,0 +1,24 @@
+// 640x100: content-align
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "content-align: center;"; }
+        Column {
+            use frame;
+            justify: center;
+            Button { icon: play; text: "Play"; content-align: center; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "content-align: left;"; }
+        Column {
+            use frame;
+            justify: center;
+            Button { icon: play; text: "Play"; content-align: left; }
+        }
+    }
+}

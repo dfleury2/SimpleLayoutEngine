@@ -1,0 +1,311 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="10-player.layout:70:1">
+    <g data-path="main/header" data-type="Row" data-source="10-player.layout:82:1">
+      <rect x="0" y="0" width="640" height="48" fill="#202329"/>
+      <rect x="0" y="46.8" width="640" height="1.2" fill="#2a2e35"/>
+      <g data-path="main/header/icon0" data-type="Icon" data-source="10-player.layout:90:5">
+        <path d="M21.6 28.2 L21.6 17.8 L30.4 16.2 L30.4 26.6" fill="none" stroke="#f2a541" stroke-width="1.6"/>
+        <path d="M21.6 28.2 C21.6 29.3 20.7 30.2 19.6 30.2 C18.5 30.2 17.6 29.3 17.6 28.2 C17.6 27.1 18.5 26.2 19.6 26.2 C20.7 26.2 21.6 27.1 21.6 28.2 Z" fill="#f2a541"/>
+        <path d="M30.4 26.6 C30.4 27.7 29.5 28.6 28.4 28.6 C27.3 28.6 26.4 27.7 26.4 26.6 C26.4 25.5 27.3 24.6 28.4 24.6 C29.5 24.6 30.4 25.5 30.4 26.6 Z" fill="#f2a541"/>
+      </g>
+      <g data-path="main/header/label0" data-type="Label" data-source="10-player.layout:91:5">
+        <text x="43.2" y="28.4" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Autumn Leaves</text>
+      </g>
+      <g data-path="main/header/spacer0" data-type="Spacer" data-source="10-player.layout:92:5">
+      </g>
+      <g data-path="main/header/transport0" data-type="Row" data-source="10-player.layout:93:5">
+        <g data-path="main/header/transport0/button0" data-type="Button" data-source="10-player.layout:12:9">
+          <rect x="457" y="6.6" width="34.8" height="33.6" rx="7.2" fill="#262a31"/>
+          <rect x="457.5" y="7.1" width="33.8" height="32.6" rx="6.7" fill="none" stroke="#262a31" stroke-width="1"/>
+          <path d="M469.85 18.85 L478.95 18.85 L478.95 27.95 L469.85 27.95 Z" fill="#c9cdd4"/>
+        </g>
+        <g data-path="main/header/transport0/button1" data-type="Button" data-source="10-player.layout:13:9">
+          <rect x="499" y="3" width="40.8" height="40.8" rx="20.4" fill="#f2a541"/>
+          <rect x="499.6" y="3.6" width="39.6" height="39.6" rx="19.8" fill="none" stroke="#f2a541" stroke-width="1.2"/>
+          <path d="M515.5 18.2 L518.1 18.2 L518.1 28.6 L515.5 28.6 Z" fill="#ffffff"/>
+          <path d="M520.7 18.2 L523.3 18.2 L523.3 28.6 L520.7 28.6 Z" fill="#ffffff"/>
+        </g>
+      </g>
+      <g data-path="main/header/row0" data-type="Row" data-source="10-player.layout:94:5">
+        <rect x="561.9" y="13.8" width="63.2" height="19.2" rx="4.3" fill="none" stroke="#2e333c" stroke-width="1"/>
+        <g data-path="main/header/row0/label0" data-type="Label" data-source="10-player.layout:99:9">
+          <text x="571" y="27.9" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#f2a541">132 BPM</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row0" data-type="Row" data-source="10-player.layout:72:5">
+      <g data-path="main/row0/library" data-type="Column" data-source="10-player.layout:103:1">
+        <rect x="12" y="60" width="200.08" height="380" rx="8" fill="#1b1e23"/>
+        <rect x="12.5" y="60.5" width="199.08" height="379" rx="7.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/row0/library/section0" data-type="Row" data-source="10-player.layout:108:5">
+          <g data-path="main/row0/library/section0/label0" data-type="Label" data-source="common.layout:31:9">
+            <text x="24" y="82" font-family="'sl-ui', sans-serif" font-size="9.92" letter-spacing="0.96" fill="#6b717c">LIBRARY</text>
+          </g>
+          <g data-path="main/row0/library/section0/separator0" data-type="Separator" data-source="common.layout:32:9">
+            <rect x="77" y="77.5" width="123.08" height="1" fill="#2a2e35"/>
+          </g>
+        </g>
+        <g data-path="main/row0/library/scroll0" data-type="Scroll" data-source="10-player.layout:109:5">
+          <clipPath id="clip1"><rect x="24" y="92" width="176.08" height="336"/></clipPath>
+          <g clip-path="url(#clip1)">
+            <g data-path="main/row0/library/scroll0/column0" data-type="Column" data-source="10-player.layout:112:9">
+              <g data-path="main/row0/library/scroll0/column0/row0[0]" data-type="Row" data-source="10-player.layout:115:17">
+                <rect x="24" y="92" width="176.08" height="24" rx="4" fill="#3a2c17"/>
+                <g data-path="main/row0/library/scroll0/column0/row0[0]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="108" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">1</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[0]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="109" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Autumn Leaves</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[1]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[1]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="134" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">2</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[1]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="135" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Blue Bossa</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[2]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[2]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="160" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">3</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[2]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="161" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">So What</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[3]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[3]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="186" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">4</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[3]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="187" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Take Five</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[4]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[4]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="212" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">5</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[4]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="213" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">All the Things You Are</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[5]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[5]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="238" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">6</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[5]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="239" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Giant Steps</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[6]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[6]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="264" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">7</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[6]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="265" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Footprints</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[7]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[7]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="290" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">8</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[7]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="291" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Solar</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[8]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[8]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="316" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">9</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[8]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="317" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Stella by Starlight</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[9]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[9]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="342" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">10</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[9]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="343" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">There Will Never Be Another You</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[10]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[10]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="368" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">11</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[10]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="369" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Night and Day</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[11]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[11]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="394" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">12</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[11]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="395" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Body and Soul</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[12]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[12]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="420" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">13</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[12]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="421" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Misty</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[13]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[13]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="446" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">14</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[13]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="447" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Round Midnight</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[14]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[14]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="472" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">15</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[14]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="473" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Summertime</text>
+                </g>
+              </g>
+              <g data-path="main/row0/library/scroll0/column0/row0[15]" data-type="Row" data-source="10-player.layout:115:17">
+                <g data-path="main/row0/library/scroll0/column0/row0[15]/label0" data-type="Label" data-source="10-player.layout:123:21">
+                  <text x="30" y="498" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#6b717c">16</text>
+                </g>
+                <g data-path="main/row0/library/scroll0/column0/row0[15]/label1" data-type="Label" data-source="10-player.layout:124:21">
+                  <text x="54" y="499" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Caravan</text>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/center" data-type="Column" data-source="10-player.layout:132:1">
+        <rect x="224.08" y="60" width="403.92" height="380" rx="8" fill="#1b1e23"/>
+        <rect x="224.58" y="60.5" width="402.92" height="379" rx="7.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/row0/center/section0" data-type="Row" data-source="10-player.layout:135:5">
+          <g data-path="main/row0/center/section0/label0" data-type="Label" data-source="common.layout:31:9">
+            <text x="236.08" y="82" font-family="'sl-ui', sans-serif" font-size="9.92" letter-spacing="0.96" fill="#6b717c">MIXER</text>
+          </g>
+          <g data-path="main/row0/center/section0/separator0" data-type="Separator" data-source="common.layout:32:9">
+            <rect x="277.08" y="77.5" width="338.92" height="1" fill="#2a2e35"/>
+          </g>
+        </g>
+        <g data-path="main/row0/center/row0" data-type="Row" data-source="10-player.layout:136:5">
+          <g data-path="main/row0/center/row0/channel0[0]" data-type="Column" data-source="10-player.layout:140:13">
+            <rect x="236.08" y="92" width="64" height="336" rx="6" fill="#202329"/>
+            <g data-path="main/row0/center/row0/channel0[0]/label0" data-type="Label" data-source="10-player.layout:38:9">
+              <text x="255.08" y="109" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">Drums</text>
+            </g>
+            <g data-path="main/row0/center/row0/channel0[0]/column0" data-type="Column" data-source="10-player.layout:40:9">
+              <rect x="263.08" y="116" width="10" height="278" rx="5" fill="#2a2e35"/>
+              <g data-path="main/row0/center/row0/channel0[0]/column0/spacer0" data-type="Spacer" data-source="10-player.layout:45:13">
+              </g>
+              <g data-path="main/row0/center/row0/channel0[0]/column0/row0" data-type="Row" data-source="10-player.layout:46:13">
+                <rect x="263.08" y="177.16" width="10" height="216.84" rx="5" fill="#f2a541"/>
+              </g>
+            </g>
+            <g data-path="main/row0/center/row0/channel0[0]/button0" data-type="Button" data-source="10-player.layout:55:9">
+              <rect x="254.08" y="400" width="28" height="20" rx="6" fill="#262a31"/>
+              <rect x="254.58" y="400.5" width="27" height="19" rx="5.5" fill="none" stroke="#262a31" stroke-width="1"/>
+              <text x="264.08" y="414" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#c9cdd4">M</text>
+            </g>
+          </g>
+          <g data-path="main/row0/center/row0/channel0[1]" data-type="Column" data-source="10-player.layout:140:13">
+            <rect x="308.08" y="92" width="64" height="336" rx="6" fill="#202329"/>
+            <g data-path="main/row0/center/row0/channel0[1]/label0" data-type="Label" data-source="10-player.layout:38:9">
+              <text x="330.58" y="109" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">Bass</text>
+            </g>
+            <g data-path="main/row0/center/row0/channel0[1]/column0" data-type="Column" data-source="10-player.layout:40:9">
+              <rect x="335.08" y="116" width="10" height="278" rx="5" fill="#2a2e35"/>
+              <g data-path="main/row0/center/row0/channel0[1]/column0/spacer0" data-type="Spacer" data-source="10-player.layout:45:13">
+              </g>
+              <g data-path="main/row0/center/row0/channel0[1]/column0/row0" data-type="Row" data-source="10-player.layout:46:13">
+                <rect x="335.08" y="216.08" width="10" height="177.92" rx="5" fill="#3cc6b4"/>
+              </g>
+            </g>
+            <g data-path="main/row0/center/row0/channel0[1]/button0" data-type="Button" data-source="10-player.layout:55:9">
+              <rect x="326.08" y="400" width="28" height="20" rx="6" fill="#262a31"/>
+              <rect x="326.58" y="400.5" width="27" height="19" rx="5.5" fill="none" stroke="#262a31" stroke-width="1"/>
+              <text x="336.08" y="414" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#c9cdd4">M</text>
+            </g>
+          </g>
+          <g data-path="main/row0/center/row0/channel0[2]" data-type="Column" data-source="10-player.layout:140:13">
+            <rect x="380.08" y="92" width="64" height="336" rx="6" fill="#202329"/>
+            <g data-path="main/row0/center/row0/channel0[2]/label0" data-type="Label" data-source="10-player.layout:38:9">
+              <text x="401.08" y="109" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">Piano</text>
+            </g>
+            <g data-path="main/row0/center/row0/channel0[2]/column0" data-type="Column" data-source="10-player.layout:40:9">
+              <rect x="407.08" y="116" width="10" height="278" rx="5" fill="#2a2e35"/>
+              <g data-path="main/row0/center/row0/channel0[2]/column0/spacer0" data-type="Spacer" data-source="10-player.layout:45:13">
+              </g>
+              <g data-path="main/row0/center/row0/channel0[2]/column0/row0" data-type="Row" data-source="10-player.layout:46:13">
+                <rect x="407.08" y="249.44" width="10" height="144.56" rx="5" fill="#6b717c"/>
+              </g>
+            </g>
+            <g data-path="main/row0/center/row0/channel0[2]/button0" data-type="Button" data-source="10-player.layout:55:9">
+              <rect x="398.08" y="400" width="28" height="20" rx="6" fill="#3a1c1b"/>
+              <rect x="398.58" y="400.5" width="27" height="19" rx="5.5" fill="none" stroke="#6e2b28" stroke-width="1"/>
+              <text x="408.08" y="414" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#e5534b">M</text>
+            </g>
+          </g>
+          <g data-path="main/row0/center/row0/channel0[3]" data-type="Column" data-source="10-player.layout:140:13">
+            <rect x="452.08" y="92" width="64" height="336" rx="6" fill="#202329"/>
+            <g data-path="main/row0/center/row0/channel0[3]/label0" data-type="Label" data-source="10-player.layout:38:9">
+              <text x="472.08" y="109" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">Guitar</text>
+            </g>
+            <g data-path="main/row0/center/row0/channel0[3]/column0" data-type="Column" data-source="10-player.layout:40:9">
+              <rect x="479.08" y="116" width="10" height="278" rx="5" fill="#2a2e35"/>
+              <g data-path="main/row0/center/row0/channel0[3]/column0/spacer0" data-type="Spacer" data-source="10-player.layout:45:13">
+              </g>
+              <g data-path="main/row0/center/row0/channel0[3]/column0/row0" data-type="Row" data-source="10-player.layout:46:13">
+                <rect x="479.08" y="282.8" width="10" height="111.2" rx="5" fill="#4c8df6"/>
+              </g>
+            </g>
+            <g data-path="main/row0/center/row0/channel0[3]/button0" data-type="Button" data-source="10-player.layout:55:9">
+              <rect x="470.08" y="400" width="28" height="20" rx="6" fill="#262a31"/>
+              <rect x="470.58" y="400.5" width="27" height="19" rx="5.5" fill="none" stroke="#262a31" stroke-width="1"/>
+              <text x="480.08" y="414" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#c9cdd4">M</text>
+            </g>
+          </g>
+          <g data-path="main/row0/center/row0/channel0[4]" data-type="Column" data-source="10-player.layout:140:13">
+            <rect x="524.08" y="92" width="64" height="336" rx="6" fill="#202329"/>
+            <g data-path="main/row0/center/row0/channel0[4]/label0" data-type="Label" data-source="10-player.layout:38:9">
+              <text x="542.58" y="109" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#9ba1ab">Vocals</text>
+            </g>
+            <g data-path="main/row0/center/row0/channel0[4]/column0" data-type="Column" data-source="10-player.layout:40:9">
+              <rect x="551.08" y="116" width="10" height="278" rx="5" fill="#2a2e35"/>
+              <g data-path="main/row0/center/row0/channel0[4]/column0/spacer0" data-type="Spacer" data-source="10-player.layout:45:13">
+              </g>
+              <g data-path="main/row0/center/row0/channel0[4]/column0/row0" data-type="Row" data-source="10-player.layout:46:13">
+                <rect x="551.08" y="149.36" width="10" height="244.64" rx="5" fill="#57c27a"/>
+              </g>
+            </g>
+            <g data-path="main/row0/center/row0/channel0[4]/button0" data-type="Button" data-source="10-player.layout:55:9">
+              <rect x="542.08" y="400" width="28" height="20" rx="6" fill="#262a31"/>
+              <rect x="542.58" y="400.5" width="27" height="19" rx="5.5" fill="none" stroke="#262a31" stroke-width="1"/>
+              <text x="552.08" y="414" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#c9cdd4">M</text>
+            </g>
+          </g>
+          <g data-path="main/row0/center/row0/spacer0" data-type="Spacer" data-source="10-player.layout:149:9">
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/footer" data-type="Row" data-source="common.layout:37:1">
+      <rect x="0" y="452" width="640" height="28" fill="#202329"/>
+      <rect x="0" y="452" width="640" height="1" fill="#2a2e35"/>
+      <g data-path="main/footer/label0" data-type="Label" data-source="common.layout:44:5">
+        <text x="12" y="470" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">SimpleLayoutEngine</text>
+      </g>
+      <g data-path="main/footer/spacer0" data-type="Spacer" data-source="common.layout:45:5">
+      </g>
+      <g data-path="main/footer/label1" data-type="Label" data-source="common.layout:46:5">
+        <text x="594" y="470" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#3cc6b4">playing</text>
+      </g>
+    </g>
+  </g>
+</svg>

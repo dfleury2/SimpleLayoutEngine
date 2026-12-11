@@ -1,0 +1,56 @@
+// 640x110: colors
+import "shared/doc.layout";
+
+$accent = #f2a541;
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "#4c8df6"; }
+        Row {
+            use frame;
+            Row { grow: 1; background: #4c8df6; rounding: 3px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "#4c8df680"; }
+        Row {
+            use frame;
+            Row { grow: 1; background: #4c8df680; rounding: 3px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "rgb(76, 141, 246)"; }
+        Row {
+            use frame;
+            Row { grow: 1; background: rgb(76, 141, 246); rounding: 3px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "rgb(…, 0.5)"; }
+        Row {
+            use frame;
+            Row { grow: 1; background: rgb(76, 141, 246, 0.5); rounding: 3px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "$teal"; }
+        Row {
+            use frame;
+            Row { grow: 1; background: $teal; rounding: 3px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "$accent"; }
+        Row {
+            use frame;
+            Row { grow: 1; background: $accent; rounding: 3px; }
+        }
+    }
+}

@@ -1,0 +1,22 @@
+// 640x100: Combo
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "value: 0;"; }
+        Row {
+            use frame centered;
+            Combo { items: $keys; value: 0; width: 120px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "value: 2;"; }
+        Row {
+            use frame centered;
+            Combo { items: $keys; value: 2; width: 120px; }
+        }
+    }
+}

@@ -1,0 +1,134 @@
+// Components and styles: parameters, component event (event / trigger), properties of the
+// instance applied to the root, type style, combined styles.
+
+import "shared/colors.layout";
+
+style Label {
+    font: ui 12px;
+}
+
+style title {
+    font: ui 15px;
+}
+
+style dim {
+    color: muted;
+}
+
+style small {
+    font: ui 10px;
+}
+
+// Card: title, subtitle and value; `event pick` forwards the click to the instance.
+component StatCard($title, $value, $unit, $tint, event pick) {
+    Button {
+        height: auto;
+        rounding: 8px;
+        padding: 12px;
+        content-align: left;
+        Column {
+            gap: 4px;
+            grow: 1;
+            Label {
+                text: $title;
+                use dim small;
+            }
+            Row {
+                gap: 4px;
+                align: end;
+                Label {
+                    text: "{$value}";
+                    font: ui 24px;
+                    color: $tint;
+                }
+                Label {
+                    text: $unit;
+                    use dim;
+                }
+            }
+        }
+        on click: trigger pick($title);
+    }
+}
+
+// Badge: a component can use another one.
+component Tag($text, $tint) {
+    Row {
+        padding: 2px 8px;
+        rounding: 9px;
+        border: 1px $tint;
+        Label {
+            text: $text;
+            color: $tint;
+            use small;
+        }
+    }
+}
+
+component Header($caption) {
+    Row {
+        gap: 8px;
+        align: center;
+        Label {
+            text: $caption;
+            use title;
+        }
+        Spacer {
+            grow: 1;
+        }
+        Tag {
+            text: "components";
+            tint: $amber;
+        }
+        Tag {
+            text: "styles";
+            tint: $teal;
+        }
+    }
+}
+
+Column #main {
+    padding: 20px;
+    gap: 16px;
+
+    Header {
+        caption: "Dashboard";
+    }
+
+    Row {
+        gap: 12px;
+        StatCard {
+            title: "Tempo";
+            value: 120;
+            unit: "BPM";
+            tint: $amber;
+            grow: 1;               // property of the root of the component
+            on pick: open($value);
+        }
+        StatCard {
+            title: "Bars";
+            value: 32;
+            unit: "bars";
+            tint: $teal;
+            grow: 1;
+            on pick: open($value);
+        }
+        StatCard {
+            title: "Tracks";
+            value: 6;
+            unit: "";
+            tint: $violet;
+            grow: 1;
+        }
+    }
+
+    Row {
+        gap: 6px;
+        for $t in $tags {
+            Tag {
+                text: $t.name;
+                tint: $t.color;
+            }
+        }
+    }
+}

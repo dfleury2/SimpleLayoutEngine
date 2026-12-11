@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="120" viewBox="0 0 640 120">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="margin.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="margin.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="margin.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">B: margin: 0;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="margin.layout:9:9">
+        <rect x="16" y="33" width="140" height="71" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="139" height="70" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/item0" data-type="Row" data-source="margin.layout:13:13">
+          <rect x="16" y="33" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="26" y="49" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/item1" data-type="Row" data-source="margin.layout:14:13">
+          <rect x="43" y="33" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column0/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="53" y="49" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/item2" data-type="Row" data-source="margin.layout:15:13">
+          <rect x="70" y="33" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column0/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="80" y="49" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="margin.layout:18:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="margin.layout:20:9">
+        <text x="172" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">B: margin: 12px;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="margin.layout:21:9">
+        <rect x="172" y="33" width="140" height="71" rx="4" fill="#1b1e23"/>
+        <rect x="172.5" y="33.5" width="139" height="70" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/item0" data-type="Row" data-source="margin.layout:25:13">
+          <rect x="172" y="33" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column1/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="182" y="49" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column1/row0/item1" data-type="Row" data-source="margin.layout:26:13">
+          <rect x="211" y="45" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column1/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="221" y="61" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column1/row0/item2" data-type="Row" data-source="margin.layout:27:13">
+          <rect x="250" y="33" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column1/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="260" y="49" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="margin.layout:30:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="margin.layout:32:9">
+        <text x="328" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">B: margin: 4px 24px;</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="margin.layout:33:9">
+        <rect x="328" y="33" width="140" height="71" rx="4" fill="#1b1e23"/>
+        <rect x="328.5" y="33.5" width="139" height="70" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/item0" data-type="Row" data-source="margin.layout:37:13">
+          <rect x="328" y="33" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column2/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="338" y="49" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column2/row0/item1" data-type="Row" data-source="margin.layout:38:13">
+          <rect x="379" y="37" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column2/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="389" y="53" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column2/row0/item2" data-type="Row" data-source="margin.layout:39:13">
+          <rect x="430" y="33" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column2/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="440" y="49" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column3" data-type="Column" data-source="margin.layout:42:5">
+      <g data-path="main/column3/label0" data-type="Label" data-source="margin.layout:44:9">
+        <text x="484" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">B: margin-left: 40px;</text>
+      </g>
+      <g data-path="main/column3/row0" data-type="Row" data-source="margin.layout:45:9">
+        <rect x="484" y="33" width="140" height="71" rx="4" fill="#1b1e23"/>
+        <rect x="484.5" y="33.5" width="139" height="70" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column3/row0/item0" data-type="Row" data-source="margin.layout:49:13">
+          <rect x="484" y="33" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column3/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="494" y="49" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column3/row0/item1" data-type="Row" data-source="margin.layout:50:13">
+          <rect x="551" y="33" width="27" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column3/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="561" y="49" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column3/row0/item2" data-type="Row" data-source="margin.layout:51:13">
+          <rect x="578" y="33" width="28" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column3/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="588" y="49" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

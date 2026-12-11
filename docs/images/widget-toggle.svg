@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="100" viewBox="0 0 640 100">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-toggle.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-toggle.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-toggle.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">value: false;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="widget-toggle.layout:9:9">
+        <rect x="16" y="33" width="192" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="191" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/toggle0" data-type="Toggle" data-source="widget-toggle.layout:11:13">
+          <rect x="90.5" y="52.5" width="12" height="12" rx="2.5" fill="none" stroke="rgba(232,233,236,0.4)" stroke-width="1"/>
+          <text x="108" y="63" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Loop</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="widget-toggle.layout:14:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="widget-toggle.layout:16:9">
+        <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">value: true;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="widget-toggle.layout:17:9">
+        <rect x="224" y="33" width="192" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="224.5" y="33.5" width="191" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/toggle0" data-type="Toggle" data-source="widget-toggle.layout:19:13">
+          <rect x="298" y="52" width="13" height="13" rx="3" fill="#4c8df6"/>
+          <text x="316" y="63" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Loop</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="widget-toggle.layout:22:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="widget-toggle.layout:24:9">
+        <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">without text</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="widget-toggle.layout:25:9">
+        <rect x="432" y="33" width="192" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="432.5" y="33.5" width="191" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/toggle0" data-type="Toggle" data-source="widget-toggle.layout:27:13">
+          <rect x="521.5" y="52" width="13" height="13" rx="3" fill="#4c8df6"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

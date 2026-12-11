@@ -1,0 +1,45 @@
+// 640x110: rounding
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "rounding: 0;"; }
+        Row {
+            use frame centered;
+            Row {
+                use box;
+                background: $blue;
+                rounding: 0;
+                Label { text: "Row"; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "rounding: 6px;"; }
+        Row {
+            use frame centered;
+            Row {
+                use box;
+                background: $blue;
+                rounding: 6px;
+                Label { text: "Row"; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "rounding: 22px;"; }
+        Row {
+            use frame centered;
+            Row {
+                use box;
+                background: $blue;
+                rounding: 22px;
+                Label { text: "Row"; }
+            }
+        }
+    }
+}

@@ -1,0 +1,27 @@
+// 640x120: TextEdit
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "multiline: false;"; }
+        Row {
+            use frame centered;
+            TextEdit { value: "Autumn Leaves"; width: 180px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "multiline: true;"; }
+        Row {
+            use frame centered;
+            TextEdit {
+                multiline: true;
+                value: "First line\nSecond line";
+                width: 180px;
+                height: 44px;
+            }
+        }
+    }
+}

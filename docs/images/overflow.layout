@@ -1,0 +1,22 @@
+// 640x100: overflow
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "overflow: ellipsis;"; }
+        Column {
+            use frame centered;
+            Label { width: 90px; overflow: ellipsis; text: "A text too long for its width"; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "overflow: clip;"; }
+        Column {
+            use frame centered;
+            Label { width: 90px; overflow: clip; text: "A text too long for its width"; }
+        }
+    }
+}

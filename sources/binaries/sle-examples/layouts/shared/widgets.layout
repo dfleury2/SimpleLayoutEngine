@@ -1,0 +1,11 @@
+// Components of sle-example-import, in the memory tree as shared/widgets.layout. "styles.layout" is
+// found next to this file, in the folder shared/ of the memory tree.
+import "styles.layout";
+
+component Card($title, $text) {
+    Column {
+        use card;
+        Label { text: $title; use heading; }
+        Label { text: $text; use note; }
+    }
+}

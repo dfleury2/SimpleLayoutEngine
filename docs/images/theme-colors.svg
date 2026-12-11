@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="170" viewBox="0 0 640 170">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="theme-colors.layout:12:1">
+    <g data-path="main/row0" data-type="Row" data-source="theme-colors.layout:14:5">
+      <g data-path="main/row0/swatch0" data-type="Column" data-source="theme-colors.layout:16:9">
+        <g data-path="main/row0/swatch0/label0" data-type="Label" data-source="theme-colors.layout:7:9">
+          <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">background</text>
+        </g>
+        <g data-path="main/row0/swatch0/row0" data-type="Row" data-source="theme-colors.layout:8:9">
+          <rect x="16" y="33" width="192" height="44" rx="4" fill="#0f0f0f"/>
+          <rect x="16.5" y="33.5" width="191" height="43" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        </g>
+      </g>
+      <g data-path="main/row0/swatch1" data-type="Column" data-source="theme-colors.layout:17:9">
+        <g data-path="main/row0/swatch1/label0" data-type="Label" data-source="theme-colors.layout:7:9">
+          <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">foreground</text>
+        </g>
+        <g data-path="main/row0/swatch1/row0" data-type="Row" data-source="theme-colors.layout:8:9">
+          <rect x="224" y="33" width="192" height="44" rx="4" fill="#ffffff"/>
+          <rect x="224.5" y="33.5" width="191" height="43" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        </g>
+      </g>
+      <g data-path="main/row0/swatch2" data-type="Column" data-source="theme-colors.layout:18:9">
+        <g data-path="main/row0/swatch2/label0" data-type="Label" data-source="theme-colors.layout:7:9">
+          <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">control</text>
+        </g>
+        <g data-path="main/row0/swatch2/row0" data-type="Row" data-source="theme-colors.layout:8:9">
+          <rect x="432" y="33" width="192" height="44" rx="4" fill="#23456d"/>
+          <rect x="432.5" y="33.5" width="191" height="43" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row1" data-type="Row" data-source="theme-colors.layout:20:5">
+      <g data-path="main/row1/swatch0" data-type="Column" data-source="theme-colors.layout:22:9">
+        <g data-path="main/row1/swatch0/label0" data-type="Label" data-source="theme-colors.layout:7:9">
+          <text x="16" y="102" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">border</text>
+        </g>
+        <g data-path="main/row1/swatch0/row0" data-type="Row" data-source="theme-colors.layout:8:9">
+          <rect x="16" y="110" width="192" height="44" rx="4" fill="#3f3f48"/>
+          <rect x="16.5" y="110.5" width="191" height="43" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        </g>
+      </g>
+      <g data-path="main/row1/swatch1" data-type="Column" data-source="theme-colors.layout:23:9">
+        <g data-path="main/row1/swatch1/label0" data-type="Label" data-source="theme-colors.layout:7:9">
+          <text x="224" y="102" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">primary</text>
+        </g>
+        <g data-path="main/row1/swatch1/row0" data-type="Row" data-source="theme-colors.layout:8:9">
+          <rect x="224" y="110" width="192" height="44" rx="4" fill="#4296fa"/>
+          <rect x="224.5" y="110.5" width="191" height="43" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        </g>
+      </g>
+      <g data-path="main/row1/swatch2" data-type="Column" data-source="theme-colors.layout:24:9">
+        <g data-path="main/row1/swatch2/label0" data-type="Label" data-source="theme-colors.layout:7:9">
+          <text x="432" y="102" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">muted</text>
+        </g>
+        <g data-path="main/row1/swatch2/row0" data-type="Row" data-source="theme-colors.layout:8:9">
+          <rect x="432" y="110" width="192" height="44" rx="4" fill="#808080"/>
+          <rect x="432.5" y="110.5" width="191" height="43" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

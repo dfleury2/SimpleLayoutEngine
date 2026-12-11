@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="110" viewBox="0 0 640 110">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="color-functions.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="color-functions.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="color-functions.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">lighten($blue, 30%)</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="color-functions.layout:9:9">
+        <rect x="16" y="33" width="140" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="139" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/row0" data-type="Row" data-source="color-functions.layout:11:13">
+          <rect x="24" y="41" width="124" height="45" rx="3" fill="#80b1ff"/>
+          <g data-path="main/column0/row0/row0/label0" data-type="Label" data-source="color-functions.layout:16:17">
+            <text x="79.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#000000">Aa</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="color-functions.layout:20:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="color-functions.layout:22:9">
+        <text x="172" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">darken($blue, 30%)</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="color-functions.layout:23:9">
+        <rect x="172" y="33" width="140" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="172.5" y="33.5" width="139" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/row0" data-type="Row" data-source="color-functions.layout:25:13">
+          <rect x="180" y="41" width="124" height="45" rx="3" fill="#0d50b4"/>
+          <g data-path="main/column1/row0/row0/label0" data-type="Label" data-source="color-functions.layout:30:17">
+            <text x="235.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">Aa</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="color-functions.layout:34:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="color-functions.layout:36:9">
+        <text x="328" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">mix($blue, $red, 50%)</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="color-functions.layout:37:9">
+        <rect x="328" y="33" width="140" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="328.5" y="33.5" width="139" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/row0" data-type="Row" data-source="color-functions.layout:39:13">
+          <rect x="336" y="41" width="124" height="45" rx="3" fill="#9970a1"/>
+          <g data-path="main/column2/row0/row0/label0" data-type="Label" data-source="color-functions.layout:44:17">
+            <text x="391.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#000000">Aa</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column3" data-type="Column" data-source="color-functions.layout:48:5">
+      <g data-path="main/column3/label0" data-type="Label" data-source="color-functions.layout:50:9">
+        <text x="484" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">lighten(control, 20%)</text>
+      </g>
+      <g data-path="main/column3/row0" data-type="Row" data-source="color-functions.layout:51:9">
+        <rect x="484" y="33" width="140" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="484.5" y="33.5" width="139" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column3/row0/row0" data-type="Row" data-source="color-functions.layout:53:13">
+          <rect x="492" y="41" width="124" height="45" rx="3" fill="#43474e"/>
+          <g data-path="main/column3/row0/row0/label0" data-type="Label" data-source="color-functions.layout:58:17">
+            <text x="547.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">Aa</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

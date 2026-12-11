@@ -1,0 +1,65 @@
+// Layout of sle-example-theme: the six colors of the engine, then the controls drawn with them. The texts over a
+// color take the more readable of white and black, given by contrast().
+
+style cell {
+    height: 40px;
+    flex: 1 1 0;
+    rounding: 4px;
+    justify: center;
+    align: center;
+    border: 1dpx border;
+}
+
+// Button of the main action: text white or black, whatever the primary color of the palette.
+style accent {
+    background: primary;
+    color: contrast(primary);
+    :hover { background: lighten(primary, 10%); }
+    :pressed { background: darken(primary, 10%); }
+}
+
+component Swatch($name, $tint) {
+    Column {
+        flex: 1 1 0;
+        gap: 4px;
+        Label { text: $name; color: muted; font-size: 12px; }
+        Row {
+            use cell;
+            background: $tint;
+            Label { text: "Aa"; color: contrast($tint); }
+        }
+    }
+}
+
+Column #main {
+    padding: 16px;
+    gap: 12px;
+
+    Label { text: "{$mode} mode"; font-size: 18px; }
+
+    Row {
+        gap: 8px;
+        Swatch { name: "background"; tint: background; }
+        Swatch { name: "foreground"; tint: foreground; }
+        Swatch { name: "control"; tint: control; }
+    }
+    Row {
+        gap: 8px;
+        Swatch { name: "border"; tint: border; }
+        Swatch { name: "primary"; tint: primary; }
+        Swatch { name: "muted"; tint: muted; }
+    }
+
+    Separator {}
+
+    Row {
+        gap: 8px;
+        Button { text: "Button"; flex: 1 1 0; use accent; on click: report("Button ({$mode})"); }
+        Button { text: "Write the colors"; flex: 1 1 0; on click: dump_colors(); }
+    }
+    Toggle { text: "Toggle"; value: $on; on change: set_on($value); }
+    Slider { value: $level; on change: set_level($value); }
+    Combo { items: $choices; value: $choice; on change: set_choice($value); }
+    TextEdit { value: $text; on change: set_text($value); }
+    Label { text: "Last event: {$event}"; color: muted; }
+}

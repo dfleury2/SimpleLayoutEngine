@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="110" viewBox="0 0 640 110">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-row.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-row.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-row.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">Row { gap: 8px; align: center; }</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="widget-row.layout:9:9">
+        <rect x="16" y="33" width="608" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="607" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/item0" data-type="Row" data-source="widget-row.layout:13:13">
+          <rect x="24" y="51.5" width="27" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="34" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/item1" data-type="Row" data-source="widget-row.layout:14:13">
+          <rect x="59" y="43.5" width="27" height="40" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column0/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="69" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/item2" data-type="Row" data-source="widget-row.layout:15:13">
+          <rect x="94" y="51.5" width="486" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column0/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="318.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">grow: 1;</text>
+          </g>
+        </g>
+        <g data-path="main/column0/row0/item3" data-type="Row" data-source="widget-row.layout:16:13">
+          <rect x="588" y="51.5" width="28" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/row0/item3/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="598" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

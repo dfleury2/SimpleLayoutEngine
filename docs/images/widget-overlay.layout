@@ -1,0 +1,31 @@
+// 640x220: Overlay
+import "shared/doc.layout";
+
+Column #main {
+    padding: 16px;
+    gap: 8px;
+    Label { text: "The screen behind is veiled and inert."; }
+    Row {
+        gap: 8px;
+        Item { text: "A"; }
+        Item { text: "B"; tint: $teal; }
+        Item { text: "C"; tint: $violet; }
+    }
+    Overlay {
+        Column {
+            width: 260px;
+            padding: 16px;
+            gap: 16px;
+            background: $panel;
+            border: 1px border;
+            rounding: 8px;
+            Label { text: "Delete this song?"; }
+            Row {
+                gap: 8px;
+                justify: end;
+                Button { text: "Cancel"; }
+                Button { text: "Delete"; background: $red; color: $white; }
+            }
+        }
+    }
+}

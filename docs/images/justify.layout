@@ -1,0 +1,58 @@
+// 640x330: justify
+import "shared/doc.layout";
+
+Column #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "justify: start;"; }
+        Row {
+            use frame;
+            gap: 6px;
+            align: center;
+            justify: start;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "justify: center;"; }
+        Row {
+            use frame;
+            gap: 6px;
+            align: center;
+            justify: center;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "justify: end;"; }
+        Row {
+            use frame;
+            gap: 6px;
+            align: center;
+            justify: end;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "justify: space-between;"; }
+        Row {
+            use frame;
+            gap: 6px;
+            align: center;
+            justify: space-between;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+}

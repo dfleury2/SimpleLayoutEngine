@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="130" viewBox="0 0 640 130">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="zoom.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="zoom.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="zoom.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">zoom: 0.75;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="zoom.layout:9:9">
+        <rect x="16" y="33" width="192" height="81" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="191" height="80" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/row0" data-type="Row" data-source="zoom.layout:11:13">
+          <g data-path="main/column0/row0/row0/icon0" data-type="Icon" data-source="zoom.layout:15:17">
+            <path d="M93.75 76.5 L93.75 70 L99.25 69 L99.25 75.5" fill="none" stroke="#e8e9ec" stroke-width="1"/>
+            <path d="M93.75 76.5 C93.75 77.19 93.19 77.75 92.5 77.75 C91.81 77.75 91.25 77.19 91.25 76.5 C91.25 75.81 91.81 75.25 92.5 75.25 C93.19 75.25 93.75 75.81 93.75 76.5 Z" fill="#e8e9ec"/>
+            <path d="M99.25 75.5 C99.25 76.19 98.69 76.75 98 76.75 C97.31 76.75 96.75 76.19 96.75 75.5 C96.75 74.81 97.31 74.25 98 74.25 C98.69 74.25 99.25 74.81 99.25 75.5 Z" fill="#e8e9ec"/>
+          </g>
+          <g data-path="main/column0/row0/row0/button0" data-type="Button" data-source="zoom.layout:16:17">
+            <rect x="105.75" y="63" width="29" height="21" rx="4.5" fill="#1d2127"/>
+            <rect x="106.25" y="63.5" width="28" height="20" rx="4" fill="none" stroke="#2a2e35" stroke-width="1"/>
+            <text x="111.75" y="77.5" font-family="'sl-ui', sans-serif" font-size="8.26" fill="#e8e9ec">Play</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="zoom.layout:20:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="zoom.layout:22:9">
+        <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">zoom: 1;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="zoom.layout:23:9">
+        <rect x="224" y="33" width="192" height="81" rx="4" fill="#1b1e23"/>
+        <rect x="224.5" y="33.5" width="191" height="80" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/row0" data-type="Row" data-source="zoom.layout:25:13">
+          <g data-path="main/column1/row0/row0/icon0" data-type="Icon" data-source="zoom.layout:29:17">
+            <path d="M296 77.5 L296 68.83 L303.33 67.5 L303.33 76.17" fill="none" stroke="#e8e9ec" stroke-width="1.33"/>
+            <path d="M296 77.5 C296 78.42 295.25 79.17 294.33 79.17 C293.41 79.17 292.67 78.42 292.67 77.5 C292.67 76.58 293.41 75.83 294.33 75.83 C295.25 75.83 296 76.58 296 77.5 Z" fill="#e8e9ec"/>
+            <path d="M303.33 76.17 C303.33 77.09 302.59 77.83 301.67 77.83 C300.75 77.83 300 77.09 300 76.17 C300 75.25 300.75 74.5 301.67 74.5 C302.59 74.5 303.33 75.25 303.33 76.17 Z" fill="#e8e9ec"/>
+          </g>
+          <g data-path="main/column1/row0/row0/button0" data-type="Button" data-source="zoom.layout:30:17">
+            <rect x="312" y="59.5" width="38" height="28" rx="6" fill="#1d2127"/>
+            <rect x="312.5" y="60" width="37" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+            <text x="320" y="78" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Play</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="zoom.layout:34:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="zoom.layout:36:9">
+        <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">zoom: 1.5;</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="zoom.layout:37:9">
+        <rect x="432" y="33" width="192" height="81" rx="4" fill="#1b1e23"/>
+        <rect x="432.5" y="33.5" width="191" height="80" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/row0" data-type="Row" data-source="zoom.layout:39:13">
+          <g data-path="main/column2/row0/row0/icon0" data-type="Icon" data-source="zoom.layout:43:17">
+            <path d="M491.5 79.5 L491.5 66.5 L502.5 64.5 L502.5 77.5" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+            <path d="M491.5 79.5 C491.5 80.88 490.38 82 489 82 C487.62 82 486.5 80.88 486.5 79.5 C486.5 78.12 487.62 77 489 77 C490.38 77 491.5 78.12 491.5 79.5 Z" fill="#e8e9ec"/>
+            <path d="M502.5 77.5 C502.5 78.88 501.38 80 500 80 C498.62 80 497.5 78.88 497.5 77.5 C497.5 76.12 498.62 75 500 75 C501.38 75 502.5 76.12 502.5 77.5 Z" fill="#e8e9ec"/>
+          </g>
+          <g data-path="main/column2/row0/row0/button0" data-type="Button" data-source="zoom.layout:44:17">
+            <rect x="515.5" y="52.5" width="58" height="42" rx="9" fill="#1d2127"/>
+            <rect x="516" y="53" width="57" height="41" rx="8.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+            <text x="527.5" y="80.5" font-family="'sl-ui', sans-serif" font-size="16.53" fill="#e8e9ec">Play</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

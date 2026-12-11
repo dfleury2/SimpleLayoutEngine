@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="110" viewBox="0 0 640 110">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="thickness.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="thickness.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="thickness.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">Separator: thickness: 1px;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="thickness.layout:9:9">
+        <rect x="16" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/separator0" data-type="Separator" data-source="thickness.layout:11:13">
+          <rect x="42" y="63" width="140" height="1" fill="#f2a541"/>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="thickness.layout:14:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="thickness.layout:16:9">
+        <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">Separator: thickness: 4px;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="thickness.layout:17:9">
+        <rect x="224" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="224.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/separator0" data-type="Separator" data-source="thickness.layout:19:13">
+          <rect x="250" y="61.5" width="140" height="4" fill="#f2a541"/>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="thickness.layout:22:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="thickness.layout:24:9">
+        <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">Splitter: thickness: 24px;</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="thickness.layout:25:9">
+        <rect x="432" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="432.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/item0" data-type="Row" data-source="thickness.layout:27:13">
+          <rect x="440" y="41" width="60" height="45" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column2/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="466.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+          </g>
+        </g>
+        <g data-path="main/column2/row0/splitter0" data-type="Splitter" data-source="thickness.layout:28:13">
+          <rect x="511.5" y="41" width="1" height="45" fill="#9ba1ab"/>
+        </g>
+        <g data-path="main/column2/row0/item1" data-type="Row" data-source="thickness.layout:29:13">
+          <rect x="524" y="41" width="92" height="45" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column2/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="566.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

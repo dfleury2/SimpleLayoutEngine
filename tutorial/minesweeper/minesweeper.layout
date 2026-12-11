@@ -1,0 +1,166 @@
+// Layout of the minesweeper of the tutorial.
+//
+// Data given by the host:
+//   $levels, $level  names of the levels, index of the current one
+//   $columns         number of columns of the board
+//   $mines_left      mines minus flags
+//   $time            seconds since the first click
+//   $face            ":)" while playing, ":(" when lost, "B)" when won
+//   $cells           cells of the board, row by row: open, flag, mine, boom, wrong (flag without a mine) and
+//                    count (mines around)
+// Actions of the host: reveal(index), flag(index), new_game(level).
+
+// ------------------------------------------------------------ Colors and styles
+$gray = #c0c0c0;
+$light = #ffffff;
+$shadow = #808080;
+$cell_size = 24px;
+
+// Relief of the classic Windows look: light on the top and left edges, dark on the others.
+style raised {
+    background: $gray;
+    border-top: 2px $light;
+    border-left: 2px $light;
+    border-bottom: 2px $shadow;
+    border-right: 2px $shadow;
+}
+style sunken {
+    border-top: 2px $shadow;
+    border-left: 2px $shadow;
+    border-bottom: 2px $light;
+    border-right: 2px $light;
+}
+
+// Cell not revealed yet: raised, flat while the button is held down on it.
+style hidden {
+    use raised;
+    :pressed {
+        border: 0;
+        border-right: 1px $shadow;
+        border-bottom: 1px $shadow;
+    }
+}
+
+// Revealed cell: flat, a thin line on the right and at the bottom draws the grid.
+style open {
+    background: $gray;
+    border-right: 1px $shadow;
+    border-bottom: 1px $shadow;
+}
+
+// Counters of the mines and of the time: red digits on black.
+style counter {
+    width: 64px;
+    height: 34px;
+    padding: 0 6px;
+    background: #000000;
+    color: #ff0000;
+    font: ui bold 24px;
+    justify: end;
+    align: center;
+}
+
+// ------------------------------------------------------------ Components
+// A cell of the board. Left click: reveal; right click: flag.
+component Cell($cell, $index) {
+    Row {
+        justify: center;
+        align: center;
+        // Revealed cells, and the mines shown at the end, are flat.
+        use ($cell.open || $cell.mine ? open : hidden);
+        if $cell.boom {
+            background: #ff0000;
+        }
+        on click: reveal($index);
+        on right-click: flag($index);
+
+        // Flag: a black pole and a red cloth, two icons stacked. Grey when it was wrong.
+        if $cell.flag {
+            Stack {
+                Icon { icon: pole; size: 16px; color: #000000; }
+                Icon { icon: cloth; size: 16px; color: ($cell.wrong ? $shadow : #ff0000); }
+            }
+        }
+        if $cell.mine {
+            Icon { icon: mine; size: 18px; color: #000000; }
+        }
+        if $cell.open && $cell.count > 0 {
+            // Each count has its color, as in the original game.
+            Label {
+                text: "{$cell.count}";
+                font: ui bold 16px;
+                color: ($cell.count == 1 ? #0000ff
+                      : $cell.count == 2 ? #008000
+                      : $cell.count == 3 ? #ff0000
+                      : $cell.count == 4 ? #000080
+                      : $cell.count == 5 ? #800000
+                      : $cell.count == 6 ? #008080
+                      : $cell.count == 7 ? #000000
+                      : $shadow);
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------ Window
+Column #main {
+    background: $gray;
+    color: #000000;
+    padding: 10px;
+    gap: 10px;
+    align: center;
+
+    // Level: a new game starts as soon as it is chosen.
+    Row {
+        gap: 8px;
+        align: center;
+        Label { text: "Level"; }
+        Combo { width: 220px; items: $levels; value: $level; on change: new_game($value); }
+    }
+
+    // Board: counters and face above the cells, in a sunken frame.
+    Column {
+        use raised;
+        padding: 8px;
+        gap: 8px;
+
+        // Mines left, face (new game), time.
+        Row {
+            use sunken;
+            padding: 4px;
+            align: center;
+            Row {
+                use counter;
+                Label { text: "{$mines_left}"; }
+            }
+            Spacer { grow: 1; }
+            Button {
+                use raised;
+                width: 36px;
+                height: 34px;
+                rounding: 0;
+                text: $face;
+                font: ui bold 18px;
+                :pressed { use sunken; }
+                on click: new_game($level);
+            }
+            Spacer { grow: 1; }
+            Row {
+                use counter;
+                Label { text: "{$time}"; }
+            }
+        }
+
+        // Cells: the Grid makes the rows, one cell per element of $cells.
+        Grid {
+            use sunken;
+            width: ($columns * $cell_size + 4px);
+            padding: 2px;
+            columns: $columns;
+            cell-height: $cell_size;
+            for $item, $index in $cells {
+                Cell { cell: $item; index: $index; }
+            }
+        }
+    }
+}

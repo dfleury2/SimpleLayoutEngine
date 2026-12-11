@@ -1,0 +1,21 @@
+// 640x150: title, title-background
+import "shared/doc.layout";
+
+Row #main {
+    Dialog {
+        title: "Mixer";
+        anchor: left;
+        x: 16px;
+        width: 290px;
+        on close: click();
+        Label { text: "title: \"Mixer\";"; }
+    }
+    Dialog {
+        title: "Mixer";
+        title-background: $blue;
+        anchor: right;
+        x: -16px;
+        width: 290px;
+        Label { text: "title-background: blue;"; }
+    }
+}

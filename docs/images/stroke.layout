@@ -1,0 +1,30 @@
+// 640x110: stroke
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "stroke: 1;"; }
+        Row {
+            use frame centered;
+            Icon { icon: home; size: 40px; stroke: 1; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "stroke: 2;"; }
+        Row {
+            use frame centered;
+            Icon { icon: home; size: 40px; stroke: 2; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "stroke: 4;"; }
+        Row {
+            use frame centered;
+            Icon { icon: home; size: 40px; stroke: 4; }
+        }
+    }
+}

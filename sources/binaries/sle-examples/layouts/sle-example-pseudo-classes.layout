@@ -1,0 +1,438 @@
+// Layout of sle-example-pseudo-classes.
+
+style plain {
+    background: #2a4a80;
+    border: 1dpx #2a4a80;
+    color: contrast(#2a4a80);
+}
+
+style primary {
+    use plain;
+    :hover { background: #4c8df6; border: 1dpx #ffffff; color: #ffff00; }
+    :pressed { background: #10306a; }
+}
+
+style hover_only {
+    use plain;
+    :hover { background: #4c8df6; }
+}
+
+style lit {
+    border: 1dpx #ffffff;
+    background: #207040;
+}
+
+style row {
+    padding: 8px;
+    gap: 8px;
+    align: center;
+    background: #23262c;
+    :hover { background: #34404f; }
+}
+
+style line {
+    gap: 12px;
+    align: center;
+}
+
+style cell {
+    padding: 14px;
+    gap: 8px;
+    align: center;
+    background: #23262c;
+    border: 1dpx #4a5060;
+    :hover { border: 1dpx #ffff00; }
+    :pressed { background: #10306a; }
+}
+
+style layer {
+    width: 260px;
+    height: 70px;
+    background: #23262c;
+}
+
+// Type style: all the Toggle nodes.
+style Toggle {
+    :hover { color: #ffff00; }
+}
+
+component Pill($text) {
+    Button {
+        use plain;
+        text: $text;
+        :hover { background: #4c8df6; }
+    }
+}
+
+component Case($number, $text) {
+    Label { text: "{$number}. {$text}"; font-size: 12px; color: #9ba1ab; }
+}
+
+component Title($text) {
+    Label { text: $text; color: #f2a541; }
+}
+
+Column #main {
+    padding: 12px;
+    gap: 8px;
+
+    Label { text: "Last event ({$count}): {$event}"; font-size: 16px; }
+
+    Scroll {
+        flex: 1 1 0;
+        Column {
+            gap: 8px;
+            Column #order;
+            Column #target;
+            Column #nested;
+            Column #stack;
+            Column #press;
+            Column #size;
+            Column #layers;
+        }
+    }
+}
+
+Column #order {
+    gap: 8px;
+    Title { text: "Order"; }
+    Row {
+        use line;
+        Button { use primary; text: "Save"; on click: report("1"); }
+        Case { number: 1; text: "hover: blue, yellow text, white border. Pressed: dark blue, still yellow and white"; }
+    }
+    Row {
+        use line;
+        Button { use primary; background: #803030; text: "Save"; on click: report("2"); }
+        Case { number: 2; text: "red; hover: blue, the state wins over the written background"; }
+    }
+    Row {
+        use line;
+        Button {
+            use primary;
+            :hover { background: #c04040; }
+            text: "Save";
+            on click: report("3");
+        }
+        Case { number: 3; text: "hover: red (that of the node), yellow text (style). Pressed: dark blue"; }
+    }
+    Row {
+        use line;
+        Button { use hover_only; text: "Save"; on click: report("4"); }
+        Case { number: 4; text: "no :pressed: keeps the hover when pressed"; }
+    }
+    Row {
+        use line;
+        Button {
+            use plain;
+            if $alternate {
+                :hover { use lit; }
+            }
+            text: "Alternate: {$alternate}";
+            on click: toggle("alternate");
+        }
+        Case { number: 5; text: "`use` and `if`: hover green when true, nothing when false"; }
+    }
+    Row {
+        use line;
+        Pill { text: "Component"; on click: report("6"); }
+        Pill { text: "Instance"; :hover { background: #c04040; } on click: report("6 bis"); }
+        Case { number: 6; text: "hover: blue, then red (the instance wins)"; }
+    }
+}
+
+Column #target {
+    gap: 8px;
+    Title { text: "Who is hovered, who takes the click"; }
+    Row {
+        use line;
+        Button { use primary; text: "No handler"; }
+        Case { number: 7; text: "hover and press, without an event"; }
+    }
+    Row {
+        use row;
+        on click: report("8: row");
+        on right-click: report("8: row, right");
+        on double-click: report("8: row, double");
+        Label { text: "Row"; }
+        Button { use primary; text: "Delete"; on click: report("8: delete"); }
+        Button { use primary; text: "No handler"; }
+        Case { number: 8; text: "the Row stays lit under its Buttons. A Button consumes all the clicks (left, right, double): no event of the Row"; }
+    }
+    Row {
+        use row;
+        Label { text: "Row without handler"; }
+        Button { use primary; text: "Button"; on click: report("9"); }
+        Case { number: 9; text: "the Row stays lit under the Button"; }
+    }
+    Row {
+        use row;
+        on click: report("10: row");
+        Label { text: "Plain label"; }
+        Label { text: "Label with :hover"; :hover { color: #ffff00; } }
+        Case { number: 10; text: "both Labels: click of the Row. The second one becomes yellow, with the Row lit"; }
+    }
+    Button {
+        use primary;
+        height: 48px;
+        padding: 0 12px;
+        content-align: left;
+        on click: report("11: button");
+        Row {
+            gap: 12px;
+            align: center;
+            Column {
+                Label {
+                    text: "Button with children";
+                    :hover { color: #FF0000; }
+                }
+                Label { text: "They inherit its color"; font-size: 11px; }
+            }
+            Case { number: 11; text: "hover and click everywhere, labels included; the labels on the left become yellow"; }
+        }
+    }
+    Row {
+        use row;
+        on click: report("12: row");
+        Toggle { text: "Toggle"; value: $toggle; on change: set_bool("toggle", $value); }
+        Slider {
+            width: 120px;
+            min: 0;
+            max: 100;
+            value: $slider;
+            on change: set_number("slider", $value);
+            :hover { color: #ffff00; }
+            :pressed { color: #ff5050; }
+        }
+        Combo {
+            width: 110px;
+            items: $items;
+            value: $combo;
+            on change: set_number("combo", $value);
+            :hover { color: #ffff00; }
+        }
+        TextEdit { width: 110px; value: $text; on change: set_text("text", $value); :hover { color: #ffff00; } }
+        Case { number: 12; text: "yellow on hover, Row lit but without event. Slider red until release. List open: no hover"; }
+    }
+}
+
+Column #nested {
+    gap: 8px;
+    Title { text: "Nested containers: yellow border on hover, dark blue background when pressed"; }
+    Row {
+        use line;
+        Column {
+            use cell;
+            on click: report("20: outer Column");
+            Row {
+                use cell;
+                Column {
+                    use cell;
+                    on click: report("20: inner Column");
+                    Row {
+                        use cell;
+                        Label { text: "Label"; }
+                        Button { use primary; text: "Button"; on click: report("20: button"); }
+                        Button { use primary; text: "No handler"; }
+                    }
+                }
+            }
+        }
+        Column {
+            gap: 4px;
+            Case { number: 20; text: "Column (click) > Row > Column (click) > Row > Label, Buttons"; }
+            Case { number: 20; text: "hover: all those under the pointer are yellow"; }
+            Case { number: 20; text: "a click runs one handler only: the closest one; only this node is pressed"; }
+            Case { number: 20; text: "Button without handler: no event at all"; }
+        }
+    }
+    Row {
+        use line;
+        Column {
+            use cell;
+            on click: report("21: outer Column");
+            Row {
+                use cell;
+                Column {
+                    use cell;
+                    Row {
+                        use cell;
+                        Label { text: "Label"; }
+                    }
+                }
+            }
+        }
+        Column {
+            gap: 4px;
+            Case { number: 21; text: "only the outer Column has a click: it receives that of the Label, through three containers"; }
+            Case { number: 21; text: "to be judged: is it what you expect?"; }
+        }
+    }
+    Row {
+        use line;
+        Column {
+            use cell;
+            on right-click: report("22: outer Column, right");
+            on double-click: report("22: outer Column, double");
+            Row {
+                use cell;
+                on click: report("22: Row, click");
+                Label { text: "Label"; }
+                Button { use primary; text: "Button"; on click: report("22: button"); }
+            }
+        }
+        Column {
+            gap: 4px;
+            Case { number: 22; text: "Label, right click: goes up to the Column"; }
+            Case { number: 22; text: "Label, double click: does not go up, the Row has a click (two click events)"; }
+            Case { number: 22; text: "Button: nothing goes up"; }
+        }
+    }
+}
+
+// The children of a Stack are drawn on top of one another, the last one in front.
+Column #stack {
+    gap: 8px;
+    Title { text: "Stack: children on top of one another"; }
+    Row {
+        use line;
+        Stack {
+            use layer;
+            Button { use primary; text: "Back"; width: 260px; height: 70px; on click: report("23: back"); }
+            Label { text: "badge"; anchor: top-right; x: -8px; y: 6px; color: #f2a541; }
+        }
+        Case { number: 23; text: "Label over a Button: hover and click go through it"; }
+    }
+    Row {
+        use line;
+        Stack {
+            use layer;
+            Button { use primary; text: "Back"; width: 260px; height: 70px; on click: report("24: back"); }
+            Column {
+                width: 260px;
+                height: 70px;
+                padding: 8px;
+                align: end;
+                Button { use lit; :hover { background: #30a060; } text: "Front"; on click: report("24: front"); }
+            }
+        }
+        Case { number: 24; text: "transparent Column in front: the back Button reacts, except under the front one"; }
+    }
+    Row {
+        use line;
+        Stack {
+            use layer;
+            Button { use primary; text: "Back"; width: 260px; height: 70px; on click: report("25: back"); }
+            Column {
+                anchor: right;
+                width: 130px;
+                height: 70px;
+                padding: 8px;
+                background: #404040;
+                Label { text: "Panel"; }
+            }
+        }
+        Case { number: 25; text: "panel with a background in front: it hides the back Button (no hover, no click)"; }
+    }
+}
+
+Column #press {
+    gap: 8px;
+    Title { text: "Press"; }
+    Row {
+        use line;
+        Button { use primary; text: "Left"; on click: report("13: left"); }
+        Button { use primary; text: "Right"; on click: report("13: right"); }
+        Case { number: 13; text: "press Left, move to Right: no Button lit; come back: pressed again; release outside: no event"; }
+    }
+}
+
+Column #size {
+    gap: 8px;
+    Title { text: "Any property"; }
+    Row {
+        use line;
+        height: 60px;
+        Button {
+            use plain;
+            text: "Grows";
+            on click: report("14");
+            :hover { width: 140px; height: 50px; font-size: 20px; }
+        }
+        Button { use primary; text: "Neighbor"; on click: report("14: neighbor"); }
+        Case { number: 14; text: "grows and pushes its neighbor; clicks follow what is displayed"; }
+    }
+    Row {
+        use line;
+        height: 40px;
+        Button {
+            use plain;
+            text: "I disappear";
+            :hover { visible: false; }
+        }
+        Case { number: 15; text: "blinks under the pointer, with its neighbor: accepted, the author must know"; }
+    }
+    Row {
+        use line;
+        Button { use plain; text: "Text"; width: 120px; :hover { text: "Hovered"; } :pressed { text: "Pressed"; } }
+        Case { number: 16; text: "the text changes"; }
+    }
+}
+
+Column #layers {
+    gap: 8px;
+    Title { text: "Layers, drag and wheel"; }
+    Row {
+        use row;
+        on click: report("17: row");
+        Button { use primary; text: "Dialog"; on click: toggle("dialog"); }
+        Button { use primary; text: "Overlay"; on click: toggle("overlay"); }
+        Case { number: 17; text: "nothing lit nor clicked under the Dialog, nor around the Overlay; this Row, that contains them, neither"; }
+        Dialog {
+            title: "Over the rows";
+            visible: $dialog;
+            width: 220px;
+            on close: toggle("dialog");
+            Column {
+                gap: 8px;
+                Button { use primary; text: "In the Dialog"; on click: report("17: dialog"); }
+                Label { text: "Move me over the rows"; }
+            }
+        }
+        Overlay {
+            visible: $overlay;
+            on close: toggle("overlay");
+            Column {
+                padding: 16px;
+                background: #1b1e23;
+                Button { use primary; text: "In the Overlay"; on click: report("17: overlay"); }
+            }
+        }
+    }
+    Row {
+        use line;
+        Button { use primary; text: "Under"; on click: report("26: main screen"); }
+        Toggle { text: "Under"; value: $toggle; on change: set_bool("toggle", $value); }
+        Case { number: 26; text: "open the Dialog (17), put it over these: in its Button, its Label or its empty part, nothing reacts here"; }
+    }
+    Row {
+        height: 40px;
+        Row { use row; flex: 1 1 0; min-width: 100px; Label { text: "Left"; } }
+        Splitter { :hover { color: #ff5050; } }
+        Row {
+            use row;
+            width: 460px;
+            min-width: 100px;
+            Case { number: 18; text: "Splitter red on hover and drag; nothing else lit during the drag"; }
+        }
+    }
+    for $i in $lines {
+        Row {
+            use row;
+            on click: report("19: line {$i}");
+            Label { text: "Line {$i}"; width: 60px; }
+            Button { use primary; text: "x"; on click: report("19: delete {$i}"); }
+            Case { number: 19; text: "wheel: the hover follows the pointer"; }
+        }
+    }
+}

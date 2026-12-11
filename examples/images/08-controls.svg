@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="08-controls.layout:24:1">
+    <g data-path="main/label0" data-type="Label" data-source="08-controls.layout:28:5">
+      <text x="20" y="30" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">Button styles</text>
+    </g>
+    <g data-path="main/row0" data-type="Row" data-source="08-controls.layout:29:5">
+      <g data-path="main/row0/button0" data-type="Button" data-source="08-controls.layout:31:9">
+        <rect x="20" y="46" width="52" height="28" rx="6" fill="#1d2127"/>
+        <rect x="20.5" y="46.5" width="51" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <text x="28" y="64.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">default</text>
+      </g>
+      <g data-path="main/row0/button1[0]" data-type="Button" data-source="08-controls.layout:33:13">
+        <rect x="80" y="46" width="36" height="28" rx="6" fill="#262a31"/>
+        <rect x="80.5" y="46.5" width="35" height="27" rx="5.5" fill="none" stroke="#262a31" stroke-width="1"/>
+        <text x="88" y="64.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#c9cdd4">soft</text>
+      </g>
+      <g data-path="main/row0/button1[1]" data-type="Button" data-source="08-controls.layout:33:13">
+        <rect x="124" y="46" width="51" height="28" rx="6" fill="#3a2c17"/>
+        <rect x="124.5" y="46.5" width="50" height="27" rx="5.5" fill="none" stroke="#6b4f24" stroke-width="1"/>
+        <text x="132" y="64.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#f2a541">accent</text>
+      </g>
+      <g data-path="main/row0/button1[2]" data-type="Button" data-source="08-controls.layout:33:13">
+        <rect x="183" y="46" width="55" height="28" rx="6" fill="#4c8df6"/>
+        <rect x="183.5" y="46.5" width="54" height="27" rx="5.5" fill="none" stroke="#4c8df6" stroke-width="1"/>
+        <text x="191" y="64.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#ffffff">primary</text>
+      </g>
+      <g data-path="main/row0/button1[3]" data-type="Button" data-source="08-controls.layout:33:13">
+        <rect x="246" y="46" width="35" height="28" rx="6" fill="#163330"/>
+        <rect x="246.5" y="46.5" width="34" height="27" rx="5.5" fill="none" stroke="#23574f" stroke-width="1"/>
+        <text x="254" y="64.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#3cc6b4">teal</text>
+      </g>
+      <g data-path="main/row0/button1[4]" data-type="Button" data-source="08-controls.layout:33:13">
+        <rect x="289" y="46" width="52" height="28" rx="6" fill="#3a1c1b"/>
+        <rect x="289.5" y="46.5" width="51" height="27" rx="5.5" fill="none" stroke="#6e2b28" stroke-width="1"/>
+        <text x="297" y="64.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e5534b">danger</text>
+      </g>
+      <g data-path="main/row0/button1[5]" data-type="Button" data-source="08-controls.layout:33:13">
+        <text x="357" y="64.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#9ba1ab">ghost</text>
+      </g>
+    </g>
+    <g data-path="main/row1" data-type="Row" data-source="08-controls.layout:41:5">
+      <g data-path="main/row1/button0" data-type="Button" data-source="08-controls.layout:44:9">
+        <rect x="20" y="88" width="36" height="36" rx="18" fill="#4c8df6"/>
+        <rect x="20.5" y="88.5" width="35" height="35" rx="17.5" fill="none" stroke="#4c8df6" stroke-width="1"/>
+        <path d="M34.67 100.67 L43.33 106 L34.67 111.33 Z" fill="#ffffff"/>
+      </g>
+      <g data-path="main/row1/button1" data-type="Button" data-source="08-controls.layout:45:9">
+        <rect x="64" y="88" width="36" height="36" rx="18" fill="#1d2127"/>
+        <rect x="64.5" y="88.5" width="35" height="35" rx="17.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <path d="M78 100.67 L80.67 100.67 L80.67 111.33 L78 111.33 Z" fill="#e8e9ec"/>
+        <path d="M83.33 100.67 L86 100.67 L86 111.33 L83.33 111.33 Z" fill="#e8e9ec"/>
+      </g>
+      <g data-path="main/row1/button2" data-type="Button" data-source="08-controls.layout:46:9">
+        <rect x="108" y="88" width="36" height="36" rx="18" fill="#3a1c1b"/>
+        <rect x="108.5" y="88.5" width="35" height="35" rx="17.5" fill="none" stroke="#6e2b28" stroke-width="1"/>
+        <path d="M121.33 101.33 L130.67 101.33 L130.67 110.67 L121.33 110.67 Z" fill="#e5534b"/>
+      </g>
+      <g data-path="main/row1/separator0" data-type="Separator" data-source="08-controls.layout:47:9">
+        <rect x="152" y="94" width="1" height="24" fill="#2a2e35"/>
+      </g>
+      <g data-path="main/row1/button3" data-type="Button" data-source="08-controls.layout:48:9">
+        <rect x="161" y="92" width="55" height="28" rx="6" fill="#163330"/>
+        <rect x="161.5" y="92.5" width="54" height="27" rx="5.5" fill="none" stroke="#23574f" stroke-width="1"/>
+        <path d="M175.5 102.21 L175.5 109.79" fill="none" stroke="#3cc6b4" stroke-width="1.08"/>
+        <path d="M171.71 106 L179.29 106" fill="none" stroke="#3cc6b4" stroke-width="1.08"/>
+        <text x="187" y="110.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#3cc6b4">Add</text>
+      </g>
+      <g data-path="main/row1/button4" data-type="Button" data-source="08-controls.layout:49:9">
+        <rect x="224" y="92" width="71" height="28" rx="6" fill="#262a31"/>
+        <rect x="224.5" y="92.5" width="70" height="27" rx="5.5" fill="none" stroke="#262a31" stroke-width="1"/>
+        <path d="M233.62 102.75 L236.88 102.75 L237.96 103.83 L243.38 103.83 L243.38 109.79 L233.62 109.79 Z" fill="none" stroke="#c9cdd4" stroke-width="1.08"/>
+        <text x="250" y="110.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#c9cdd4">Open…</text>
+      </g>
+      <g data-path="main/row1/button5" data-type="Button" data-source="08-controls.layout:50:9">
+        <rect x="303" y="92" width="56" height="28" rx="14" fill="#a178f0"/>
+        <rect x="303.5" y="92.5" width="55" height="27" rx="13.5" fill="none" stroke="#ffffff" stroke-width="1"/>
+        <text x="311" y="110.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#000000">Custom</text>
+      </g>
+    </g>
+    <g data-path="main/button0" data-type="Button" data-source="08-controls.layout:60:5">
+      <rect x="20" y="138" width="600" height="48" rx="6" fill="#3a2c17"/>
+      <rect x="20.5" y="138.5" width="599" height="47" rx="5.5" fill="none" stroke="#6b4f24" stroke-width="1"/>
+      <g data-path="main/button0/row0" data-type="Row" data-source="08-controls.layout:66:9">
+        <g data-path="main/button0/row0/icon0" data-type="Icon" data-source="08-controls.layout:70:13">
+          <path d="M35.33 157.83 L48.67 157.83" fill="none" stroke="#f2a541" stroke-width="1.67"/>
+          <path d="M41.33 157.83 C41.33 158.85 40.51 159.67 39.5 159.67 C38.49 159.67 37.67 158.85 37.67 157.83 C37.67 156.82 38.49 156 39.5 156 C40.51 156 41.33 156.82 41.33 157.83 Z" fill="#f2a541"/>
+          <path d="M35.33 166.17 L48.67 166.17" fill="none" stroke="#f2a541" stroke-width="1.67"/>
+          <path d="M46.33 166.17 C46.33 167.18 45.51 168 44.5 168 C43.49 168 42.67 167.18 42.67 166.17 C42.67 165.15 43.49 164.33 44.5 164.33 C45.51 164.33 46.33 165.15 46.33 166.17 Z" fill="#f2a541"/>
+        </g>
+        <g data-path="main/button0/row0/column0" data-type="Column" data-source="08-controls.layout:71:13">
+          <g data-path="main/button0/row0/column0/label0" data-type="Label" data-source="08-controls.layout:73:17">
+            <text x="62" y="161.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#f2a541">Settings</text>
+          </g>
+          <g data-path="main/button0/row0/column0/label1" data-type="Label" data-source="08-controls.layout:74:17">
+            <text x="62" y="172.5" font-family="'sl-ui', sans-serif" font-size="8.26" fill="rgba(242,165,65,0.7)">Button with children</text>
+          </g>
+        </g>
+        <g data-path="main/button0/row0/icon1" data-type="Icon" data-source="08-controls.layout:76:13">
+          <path d="M599.25 158.5 L602.75 162 L599.25 165.5" fill="none" stroke="#f2a541" stroke-width="1.17"/>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/separator0" data-type="Separator" data-source="08-controls.layout:80:5">
+      <rect x="20" y="200" width="600" height="1" fill="#2a2e35"/>
+    </g>
+    <g data-path="main/row2" data-type="Row" data-source="08-controls.layout:82:5">
+      <g data-path="main/row2/label0" data-type="Label" data-source="08-controls.layout:85:9">
+        <text x="20" y="230" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">Toggle</text>
+      </g>
+      <g data-path="main/row2/toggle0" data-type="Toggle" data-source="08-controls.layout:86:9">
+        <rect x="125" y="219.5" width="13" height="13" rx="3" fill="#4c8df6"/>
+        <text x="143" y="230.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Metronome</text>
+      </g>
+      <g data-path="main/row2/toggle1" data-type="Toggle" data-source="08-controls.layout:87:9">
+        <rect x="275" y="219.5" width="13" height="13" rx="3" fill="#4c8df6"/>
+        <text x="293" y="230.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Loop</text>
+      </g>
+    </g>
+    <g data-path="main/row3" data-type="Row" data-source="08-controls.layout:89:5">
+      <g data-path="main/row3/label0" data-type="Label" data-source="08-controls.layout:92:9">
+        <text x="20" y="266" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">Combo</text>
+      </g>
+      <g data-path="main/row3/combo0" data-type="Combo" data-source="08-controls.layout:93:9">
+        <rect x="120" y="251" width="160" height="22" rx="6" fill="#1d2127"/>
+        <rect x="120.5" y="251.5" width="159" height="21" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <text x="125" y="266.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">B flat major</text>
+        <path d="M267.5 260.75 L270 263.25 L272.5 260.75" fill="none" stroke="#9ba1ab" stroke-width="1"/>
+      </g>
+      <g data-path="main/row3/combo1" data-type="Combo" data-source="08-controls.layout:94:9">
+        <rect x="290" y="251" width="90" height="22" rx="6" fill="#1d2127"/>
+        <rect x="290.5" y="251.5" width="89" height="21" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <text x="295" y="266.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">3/4</text>
+        <path d="M367.5 260.75 L370 263.25 L372.5 260.75" fill="none" stroke="#9ba1ab" stroke-width="1"/>
+      </g>
+    </g>
+    <g data-path="main/row4" data-type="Row" data-source="08-controls.layout:96:5">
+      <g data-path="main/row4/label0" data-type="Label" data-source="08-controls.layout:99:9">
+        <text x="20" y="302" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">Slider</text>
+      </g>
+      <g data-path="main/row4/slider0" data-type="Slider" data-source="08-controls.layout:100:9">
+        <rect x="120.5" y="287.5" width="199" height="21" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <path d="M125 298 L130 294 L130 302 Z" fill="#9ba1ab"/>
+        <path d="M315 298 L310 302 L310 294 Z" fill="#9ba1ab"/>
+        <text x="135" y="302.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">132</text>
+      </g>
+      <g data-path="main/row4/label1" data-type="Label" data-source="08-controls.layout:101:9">
+        <text x="330" y="302" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#f2a541">132 BPM</text>
+      </g>
+    </g>
+    <g data-path="main/row5" data-type="Row" data-source="08-controls.layout:103:5">
+      <g data-path="main/row5/label0" data-type="Label" data-source="08-controls.layout:106:9">
+        <text x="20" y="341" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#9ba1ab">TextEdit</text>
+      </g>
+      <g data-path="main/row5/textedit0" data-type="TextEdit" data-source="08-controls.layout:107:9">
+        <rect x="120.5" y="325.5" width="461" height="23" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <clipPath id="clip1"><rect x="120" y="325" width="462" height="24"/></clipPath>
+        <g clip-path="url(#clip1)">
+          <text x="125" y="341.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Autumn Leaves</text>
+        </g>
+      </g>
+      <g data-path="main/row5/button0" data-type="Button" data-source="08-controls.layout:108:9">
+        <path d="M608.71 336.19 C608.71 338.13 607.13 339.71 605.19 339.71 C603.24 339.71 601.67 338.13 601.67 336.19 C601.67 334.24 603.24 332.67 605.19 332.67 C607.13 332.67 608.71 334.24 608.71 336.19 Z" fill="none" stroke="#9ba1ab" stroke-width="1.08"/>
+        <path d="M607.9 338.9 L610.33 341.33" fill="none" stroke="#9ba1ab" stroke-width="1.08"/>
+      </g>
+    </g>
+  </g>
+</svg>

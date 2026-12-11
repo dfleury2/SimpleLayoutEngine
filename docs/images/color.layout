@@ -1,0 +1,20 @@
+// 640x100: color
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "color: $amber; on the Row, color: $teal; on the last Label"; }
+        Row {
+            use frame;
+            color: $amber;
+            gap: 8px;
+            align: center;
+            justify: center;
+            Icon { icon: star; }
+            Label { text: "inherited"; }
+            Label { text: "color: teal;"; color: $teal; }
+        }
+    }
+}

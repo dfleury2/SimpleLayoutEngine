@@ -1,0 +1,19 @@
+// 640x110: Row
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "Row {{ gap: 8px; align: center; }}"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; height: 40px; }
+            Item { text: "grow: 1;"; tint: $violet; grow: 1; }
+            Item { text: "C"; }
+        }
+    }
+}

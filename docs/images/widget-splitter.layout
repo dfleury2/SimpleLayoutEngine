@@ -1,0 +1,26 @@
+// 640x140: Splitter
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "Row: dragging it changes the width of A"; }
+        Row {
+            use frame;
+            Item { text: "A"; width: 120px; }
+            Splitter { color: muted; }
+            Item { text: "B"; tint: $teal; grow: 1; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "Column: dragging it changes the height of A"; }
+        Column {
+            use frame;
+            Item { text: "A"; height: 30px; }
+            Splitter { color: muted; }
+            Item { text: "B"; tint: $teal; grow: 1; }
+        }
+    }
+}

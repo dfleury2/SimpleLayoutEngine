@@ -1,0 +1,62 @@
+// 640x110: color functions
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "lighten($blue, 30%)"; }
+        Row {
+            use frame;
+            Row {
+                grow: 1;
+                background: lighten($blue, 30%);
+                rounding: 3px;
+                use centered;
+                Label { text: "Aa"; color: contrast(lighten($blue, 30%)); }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "darken($blue, 30%)"; }
+        Row {
+            use frame;
+            Row {
+                grow: 1;
+                background: darken($blue, 30%);
+                rounding: 3px;
+                use centered;
+                Label { text: "Aa"; color: contrast(darken($blue, 30%)); }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "mix($blue, $red, 50%)"; }
+        Row {
+            use frame;
+            Row {
+                grow: 1;
+                background: mix($blue, $red, 50%);
+                rounding: 3px;
+                use centered;
+                Label { text: "Aa"; color: contrast(mix($blue, $red, 50%)); }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "lighten(control, 20%)"; }
+        Row {
+            use frame;
+            Row {
+                grow: 1;
+                background: lighten(control, 20%);
+                rounding: 3px;
+                use centered;
+                Label { text: "Aa"; color: contrast(lighten(control, 20%)); }
+            }
+        }
+    }
+}

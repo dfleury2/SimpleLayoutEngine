@@ -1,0 +1,31 @@
+// 640x120: Separator
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "orientation: horizontal;"; }
+        Column {
+            use frame;
+            gap: 8px;
+            justify: center;
+            Label { text: "above"; }
+            Separator { color: muted; }
+            Label { text: "below"; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "orientation: vertical;"; }
+        Row {
+            use frame;
+            gap: 12px;
+            align: center;
+            justify: center;
+            Label { text: "left"; }
+            Separator { orientation: vertical; length: 40px; color: muted; }
+            Label { text: "right"; }
+        }
+    }
+}

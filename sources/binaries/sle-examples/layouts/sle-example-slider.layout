@@ -1,0 +1,98 @@
+// Layout of sle-example-slider.
+//
+// One row per case: properties, Slider, value read back from the data (shown without rounding by the Label).
+
+style case {
+    width: 260px;
+    color: muted;
+}
+
+style read-back {
+    width: 90px;
+    text-align: right;
+}
+
+style slider {
+    grow: 1;
+    text-align: center;
+}
+
+style line {
+    gap: 8px;
+    align: center;
+}
+
+Column #main {
+    padding: 16px;
+    gap: 6px;
+
+    Label { text: "Integer value (step: 1, the default)"; }
+    Row {
+        use line;
+        Label { use case; text: "default bounds (0 to 100)"; }
+        Slider { use slider; value: $percent; on change: set_number("percent", $value); }
+        Label { use read-back; text: "{$percent}"; }
+    }
+    Row {
+        use line;
+        Label { use case; text: "min: -1; max: 1;"; }
+        Slider { use slider; min: -1; max: 1; value: $pan; on change: set_number("pan", $value); }
+        Label { use read-back; text: "{$pan}"; }
+    }
+    Row {
+        use line;
+        Label { use case; text: "min: 20; max: 20000;"; }
+        Slider { use slider; min: 20; max: 20000; value: $frequency; on change: set_number("frequency", $value); }
+        Label { use read-back; text: "{$frequency}"; }
+    }
+    Row {
+        use line;
+        Label { use case; text: "min: 0.5; max: 10.5;"; }
+        Slider { use slider; min: 0.5; max: 10.5; value: $offset; on change: set_number("offset", $value); }
+        Label { use read-back; text: "{$offset}"; }
+    }
+    Row {
+        use line;
+        Label { use case; text: "min: 0; max: 10; (data 2.5)"; }
+        Slider { use slider; min: 0; max: 10; value: $steps; on change: set_number("steps", $value); }
+        Label { use read-back; text: "{$steps}"; }
+    }
+    Separator { height: 1px; }
+    Label { text: "Other steps"; }
+    Row {
+        use line;
+        Label { use case; text: "step: 5;"; }
+        Slider { use slider; step: 5; value: $percent; on change: set_number("percent", $value); }
+        Label { use read-back; text: "{$percent}"; }
+    }
+    Row {
+        use line;
+        Label { use case; text: "min: 0; max: 1; step: 0.01;"; }
+        Slider { use slider; min: 0; max: 1; step: 0.01; value: $gain; on change: set_number("gain", $value); }
+        Label { use read-back; text: "{$gain}"; }
+    }
+    Row {
+        use line;
+        Label { use case; text: "min: 0; max: 10; step: 0.1;"; }
+        Slider { use slider; min: 0; max: 10; step: 0.1; value: $steps; on change: set_number("steps", $value); }
+        Label { use read-back; text: "{$steps}"; }
+    }
+    Row {
+        use line;
+        Label { use case; text: "min: 0.5; max: 2.5; step: 0.5;"; }
+        Slider { use slider; min: 0.5; max: 2.5; step: 0.5; value: $speed; on change: set_number("speed", $value); }
+        Label { use read-back; text: "{$speed}"; }
+    }
+    Row {
+        use line;
+        Label { use case; text: "min: -12.5; max: 12.5; step: 0.5;"; }
+        Slider { use slider; min: -12.5; max: 12.5; step: 0.5; value: $semitones; on change: set_number("semitones", $value); }
+        Label { use read-back; text: "{$semitones}"; }
+    }
+    Row {
+        use line;
+        Label { use case; text: "min: 0; max: 0.5; step: 0.125;"; }
+        Slider { use slider; min: 0; max: 0.5; step: 0.125; value: $depth; on change: set_number("depth", $value); }
+        Label { use read-back; text: "{$depth}"; }
+    }
+}

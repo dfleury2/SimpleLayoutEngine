@@ -1,0 +1,62 @@
+// sle-example-colors: predefined colors of sle::Colors, in grids. The colors come from the host data;
+// the Slider lightens or darkens those of the middle column. The text over a color is white or black, given by
+// contrast().
+
+component Swatch($color) {
+    Column {
+        background: $color.value;
+        rounding: 4px;
+        justify: center;
+        align: center;
+        Label { text: $color.name; color: contrast($color.value); font-size: 14px; }
+        Label { text: $color.value; color: contrast($color.value); font-size: 12px; }
+    }
+}
+
+component Line($name, $colors, $columns) {
+    Row {
+        gap: 12px;
+        align: center;
+        Label { text: $name; width: 60px; }
+        Grid {
+            flex: 1 1 0;
+            columns: $columns;
+            cell-height: 44px;
+            gap: 6px;
+            for $color in $colors {
+                Swatch { color: $color; }
+            }
+        }
+    }
+}
+
+Column #main {
+    Row {
+        padding: 16px 16px 0 16px;
+        gap: 12px;
+        align: center;
+        Label { text: "500"; width: 60px; }
+        Slider {
+            flex: 1 1 0;
+            height: 24px;
+            text-align: center;
+            min: 0;
+            max: 100;
+            value: $level;
+            on change: set_level($value);
+        }
+        Label { text: $effect; width: 110px; }
+    }
+    Scroll {
+        flex: 1 1 0;
+        Column {
+            padding: 16px;
+            gap: 6px;
+            for $hue in $hues {
+                Line { name: $hue.name; colors: $hue.colors; columns: 9; }
+            }
+            Line { name: "Gray"; colors: $grays; columns: 9; }
+            Line { name: ""; colors: $extremes; columns: 2; }
+        }
+    }
+}

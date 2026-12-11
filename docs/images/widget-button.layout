@@ -1,0 +1,53 @@
+// 640x110: Button
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "text"; }
+        Row {
+            use frame centered;
+            Button { text: "Save"; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "icon"; }
+        Row {
+            use frame centered;
+            Button { icon: play; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "icon and text"; }
+        Row {
+            use frame centered;
+            Button { icon: play; text: "Play"; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "other appearance"; }
+        Row {
+            use frame centered;
+            Button { text: "Save"; background: $blue; border: 1dpx $blue; color: $white; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "children"; }
+        Row {
+            use frame centered;
+            Button {
+                height: 40px;
+                Column {
+                    align: center;
+                    Label { text: "Count-in"; font: ui 9px; }
+                    Label { text: "2"; }
+                }
+            }
+        }
+    }
+}

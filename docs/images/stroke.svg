@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="110" viewBox="0 0 640 110">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="stroke.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="stroke.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="stroke.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">stroke: 1;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="stroke.layout:9:9">
+        <rect x="16" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/icon0" data-type="Icon" data-source="stroke.layout:11:13">
+          <path d="M97 61.83 L112 48.5 L127 61.83" fill="none" stroke="#e8e9ec" stroke-width="1.67"/>
+          <path d="M101.17 59.33 L101.17 76.83 L122.83 76.83 L122.83 59.33" fill="none" stroke="#e8e9ec" stroke-width="1.67"/>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="stroke.layout:14:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="stroke.layout:16:9">
+        <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">stroke: 2;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="stroke.layout:17:9">
+        <rect x="224" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="224.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/icon0" data-type="Icon" data-source="stroke.layout:19:13">
+          <path d="M305 61.83 L320 48.5 L335 61.83" fill="none" stroke="#e8e9ec" stroke-width="3.33"/>
+          <path d="M309.17 59.33 L309.17 76.83 L330.83 76.83 L330.83 59.33" fill="none" stroke="#e8e9ec" stroke-width="3.33"/>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="stroke.layout:22:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="stroke.layout:24:9">
+        <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">stroke: 4;</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="stroke.layout:25:9">
+        <rect x="432" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="432.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/icon0" data-type="Icon" data-source="stroke.layout:27:13">
+          <path d="M513 61.83 L528 48.5 L543 61.83" fill="none" stroke="#e8e9ec" stroke-width="6.67"/>
+          <path d="M517.17 59.33 L517.17 76.83 L538.83 76.83 L538.83 59.33" fill="none" stroke="#e8e9ec" stroke-width="6.67"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="100" viewBox="0 0 640 100">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-icon.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-icon.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-icon.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">icons registered by the host</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="widget-icon.layout:9:9">
+        <rect x="16" y="33" width="608" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="607" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/icon0" data-type="Icon" data-source="widget-icon.layout:14:13">
+          <path d="M135 50.5 L148 58.5 L135 66.5 Z" fill="#e8e9ec"/>
+        </g>
+        <g data-path="main/column0/row0/icon1" data-type="Icon" data-source="widget-icon.layout:15:13">
+          <path d="M174 50.5 L178 50.5 L178 66.5 L174 66.5 Z" fill="#e8e9ec"/>
+          <path d="M182 50.5 L186 50.5 L186 66.5 L182 66.5 Z" fill="#e8e9ec"/>
+        </g>
+        <g data-path="main/column0/row0/icon2" data-type="Icon" data-source="widget-icon.layout:16:13">
+          <path d="M213 51.5 L227 51.5 L227 65.5 L213 65.5 Z" fill="#e8e9ec"/>
+        </g>
+        <g data-path="main/column0/row0/icon3" data-type="Icon" data-source="widget-icon.layout:17:13">
+          <path d="M260 51.5 L260 65.5" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+          <path d="M253 58.5 L267 58.5" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+        </g>
+        <g data-path="main/column0/row0/icon4" data-type="Icon" data-source="widget-icon.layout:18:13">
+          <path d="M294 52.5 L306 64.5" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+          <path d="M306 52.5 L294 64.5" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+        </g>
+        <g data-path="main/column0/row0/icon5" data-type="Icon" data-source="widget-icon.layout:19:13">
+          <path d="M345 57 C345 60.59 342.09 63.5 338.5 63.5 C334.91 63.5 332 60.59 332 57 C332 53.41 334.91 50.5 338.5 50.5 C342.09 50.5 345 53.41 345 57 Z" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+          <path d="M343.5 62 L348 66.5" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+        </g>
+        <g data-path="main/column0/row0/icon6" data-type="Icon" data-source="widget-icon.layout:20:13">
+          <path d="M380 49 L382.47 55.6 L389.51 55.91 L383.99 60.3 L385.88 67.09 L380 63.2 L374.12 67.09 L376.01 60.3 L370.49 55.91 L377.53 55.6 Z" fill="#e8e9ec"/>
+        </g>
+        <g data-path="main/column0/row0/icon7" data-type="Icon" data-source="widget-icon.layout:21:13">
+          <path d="M411 57.5 L420 49.5 L429 57.5" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+          <path d="M413.5 56 L413.5 66.5 L426.5 66.5 L426.5 56" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+        </g>
+        <g data-path="main/column0/row0/icon8" data-type="Icon" data-source="widget-icon.layout:22:13">
+          <path d="M457 64.5 L457 51.5 L468 49.5 L468 62.5" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+          <path d="M457 64.5 C457 65.88 455.88 67 454.5 67 C453.12 67 452 65.88 452 64.5 C452 63.12 453.12 62 454.5 62 C455.88 62 457 63.12 457 64.5 Z" fill="#e8e9ec"/>
+          <path d="M468 62.5 C468 63.88 466.88 65 465.5 65 C464.12 65 463 63.88 463 62.5 C463 61.12 464.12 60 465.5 60 C466.88 60 468 61.12 468 62.5 Z" fill="#e8e9ec"/>
+        </g>
+        <g data-path="main/column0/row0/icon9" data-type="Icon" data-source="widget-icon.layout:23:13">
+          <path d="M494 63.5 L494 56.5 L496 52.5 L500 51 L504 52.5 L506 56.5 L506 63.5 L508 64.5 L492 64.5 L494 63.5" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+          <path d="M498 67.5 L502 67.5" fill="none" stroke="#e8e9ec" stroke-width="2"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,48 @@
+// 640x230: width, height
+import "shared/doc.layout";
+
+Column #main {
+    use page;
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "width: auto; height: auto;"; }
+            Row {
+                use frame;
+                align: start;
+                Item { text: "A"; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "width: 120px; height: 50px;"; }
+            Row {
+                use frame;
+                align: start;
+                Item { text: "A"; width: 120px; height: 50px; }
+            }
+        }
+    }
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "width: 50%;"; }
+            Row {
+                use frame;
+                align: start;
+                Item { text: "A"; width: 50%; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "height: 100%;"; }
+            Row {
+                use frame;
+                align: start;
+                Item { text: "A"; height: 100%; }
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+// Styles of sle-example-import, in the memory tree as shared/styles.layout.
+
+style card {
+    background: control;
+    border: 1px border;
+    rounding: 6px;
+    padding: 12px;
+    gap: 4px;
+}
+
+style heading {
+    font-size: 16px;
+}
+
+style note {
+    color: muted;
+}

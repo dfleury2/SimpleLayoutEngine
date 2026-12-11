@@ -1,0 +1,30 @@
+// 640x110: size
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "size: 16px;"; }
+        Row {
+            use frame centered;
+            Icon { icon: home; size: 16px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "size: 24px;"; }
+        Row {
+            use frame centered;
+            Icon { icon: home; size: 24px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "size: 40px;"; }
+        Row {
+            use frame centered;
+            Icon { icon: home; size: 40px; }
+        }
+    }
+}

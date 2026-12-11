@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="190" viewBox="0 0 640 190">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="anchor.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="anchor.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="anchor.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">anchor, in a Stack</text>
+      </g>
+      <g data-path="main/column0/stack0" data-type="Stack" data-source="anchor.layout:9:9">
+        <rect x="16" y="33" width="608" height="141" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="607" height="140" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/stack0/item0" data-type="Row" data-source="anchor.layout:11:13">
+          <rect x="24" y="41" width="55" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/stack0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="34" y="57" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">top-left</text>
+          </g>
+        </g>
+        <g data-path="main/column0/stack0/item1" data-type="Row" data-source="anchor.layout:12:13">
+          <rect x="302" y="41" width="36" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/stack0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="312" y="57" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">top</text>
+          </g>
+        </g>
+        <g data-path="main/column0/stack0/item2" data-type="Row" data-source="anchor.layout:13:13">
+          <rect x="554" y="41" width="62" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/stack0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="564" y="57" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">top-right</text>
+          </g>
+        </g>
+        <g data-path="main/column0/stack0/item3" data-type="Row" data-source="anchor.layout:14:13">
+          <rect x="24" y="91.5" width="36" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/stack0/item3/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="34" y="107.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">left</text>
+          </g>
+        </g>
+        <g data-path="main/column0/stack0/item4" data-type="Row" data-source="anchor.layout:15:13">
+          <rect x="294.5" y="91.5" width="51" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column0/stack0/item4/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="304.5" y="107.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">center</text>
+          </g>
+        </g>
+        <g data-path="main/column0/stack0/item5" data-type="Row" data-source="anchor.layout:16:13">
+          <rect x="574" y="91.5" width="42" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/stack0/item5/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="584" y="107.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">right</text>
+          </g>
+        </g>
+        <g data-path="main/column0/stack0/item6" data-type="Row" data-source="anchor.layout:17:13">
+          <rect x="24" y="142" width="73" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/stack0/item6/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="34" y="158" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">bottom-left</text>
+          </g>
+        </g>
+        <g data-path="main/column0/stack0/item7" data-type="Row" data-source="anchor.layout:18:13">
+          <rect x="293" y="142" width="54" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/stack0/item7/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="303" y="158" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">bottom</text>
+          </g>
+        </g>
+        <g data-path="main/column0/stack0/item8" data-type="Row" data-source="anchor.layout:19:13">
+          <rect x="536" y="142" width="80" height="24" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/stack0/item8/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="546" y="158" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">bottom-right</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

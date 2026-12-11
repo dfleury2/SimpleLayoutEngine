@@ -1,0 +1,26 @@
+// 640x170: colors of the engine
+import "shared/doc.layout";
+
+component Swatch($name, $color) {
+    Column {
+        use cell;
+        Label { use caption; text: $name; }
+        Row { flex: 1 1 0; background: $color; border: 1px border; rounding: 4px; }
+    }
+}
+
+Column #main {
+    use page;
+    Row {
+        use line;
+        Swatch { name: "background"; color: #0f0f0f; }
+        Swatch { name: "foreground"; color: #ffffff; }
+        Swatch { name: "control"; color: #23456d; }
+    }
+    Row {
+        use line;
+        Swatch { name: "border"; color: #3f3f48; }
+        Swatch { name: "primary"; color: #4296fa; }
+        Swatch { name: "muted"; color: #808080; }
+    }
+}

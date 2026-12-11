@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="190" viewBox="0 0 640 190">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-stack.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-stack.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-stack.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">children placed by anchor, x and y, the last one on top</text>
+      </g>
+      <g data-path="main/column0/stack0" data-type="Stack" data-source="widget-stack.layout:9:9">
+        <rect x="16" y="33" width="608" height="141" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="607" height="140" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/stack0/item0" data-type="Row" data-source="widget-stack.layout:11:13">
+          <rect x="210" y="58.5" width="220" height="90" rx="3" fill="#4c8df6"/>
+          <g data-path="main/column0/stack0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="284" y="107.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">anchor: center;</text>
+          </g>
+        </g>
+        <g data-path="main/column0/stack0/item1" data-type="Row" data-source="widget-stack.layout:12:13">
+          <rect x="513" y="41" width="103" height="24" rx="3" fill="#3cc6b4"/>
+          <g data-path="main/column0/stack0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="523" y="57" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">anchor: top-right;</text>
+          </g>
+        </g>
+        <g data-path="main/column0/stack0/item2" data-type="Row" data-source="widget-stack.layout:13:13">
+          <rect x="323" y="131.5" width="174" height="24" rx="3" fill="#a178f0"/>
+          <g data-path="main/column0/stack0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+            <text x="333" y="147.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">anchor: center; x: 90px; y: 40px;</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+// 640x100: Toggle
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "value: false;"; }
+        Row {
+            use frame centered;
+            Toggle { text: "Loop"; value: false; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "value: true;"; }
+        Row {
+            use frame centered;
+            Toggle { text: "Loop"; value: true; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "without text"; }
+        Row {
+            use frame centered;
+            Toggle { value: true; }
+        }
+    }
+}

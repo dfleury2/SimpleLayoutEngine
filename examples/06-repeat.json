@@ -1,0 +1,13 @@
+{
+  "title": "Blues in F",
+  "current": 2,
+  "bars": [
+    { "chord": "F7" }, { "chord": "Bb7" }, { "chord": "F7" }, { "chord": "F7", "repeat": true },
+    { "chord": "Bb7" }, { "chord": "Bb7" }, { "chord": "F7" }, { "chord": "D7", "repeat": true }
+  ],
+  "tracks": [
+    { "name": "Drums", "color": "#f2a541", "steps": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0] },
+    { "name": "Bass", "color": "#3cc6b4", "steps": [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1] },
+    { "name": "Piano", "color": "#a178f0", "steps": [0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0] }
+  ]
+}

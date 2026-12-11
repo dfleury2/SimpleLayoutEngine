@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="120" viewBox="0 0 640 120">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-separator.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-separator.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-separator.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">orientation: horizontal;</text>
+      </g>
+      <g data-path="main/column0/column0" data-type="Column" data-source="widget-separator.layout:9:9">
+        <rect x="16" y="33" width="296" height="71" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="295" height="70" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/column0/label0" data-type="Label" data-source="widget-separator.layout:13:13">
+          <text x="24" y="58" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">above</text>
+        </g>
+        <g data-path="main/column0/column0/separator0" data-type="Separator" data-source="widget-separator.layout:14:13">
+          <rect x="24" y="68" width="280" height="1" fill="#9ba1ab"/>
+        </g>
+        <g data-path="main/column0/column0/label1" data-type="Label" data-source="widget-separator.layout:15:13">
+          <text x="24" y="87" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">below</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="widget-separator.layout:18:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="widget-separator.layout:20:9">
+        <text x="328" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">orientation: vertical;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="widget-separator.layout:21:9">
+        <rect x="328" y="33" width="296" height="71" rx="4" fill="#1b1e23"/>
+        <rect x="328.5" y="33.5" width="295" height="70" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/label0" data-type="Label" data-source="widget-separator.layout:26:13">
+          <text x="444.5" y="72.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">left</text>
+        </g>
+        <g data-path="main/column1/row0/separator0" data-type="Separator" data-source="widget-separator.layout:27:13">
+          <rect x="472.5" y="48.5" width="1" height="40" fill="#9ba1ab"/>
+        </g>
+        <g data-path="main/column1/row0/label1" data-type="Label" data-source="widget-separator.layout:28:13">
+          <text x="485.5" y="72.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">right</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

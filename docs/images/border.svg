@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="110" viewBox="0 0 640 110">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="border.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="border.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="border.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">border: 1px muted;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="border.layout:9:9">
+        <rect x="16" y="33" width="140" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="139" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/row0" data-type="Row" data-source="border.layout:11:13">
+          <rect x="36.5" y="42" width="99" height="43" fill="none" stroke="#9ba1ab" stroke-width="1"/>
+          <g data-path="main/column0/row0/row0/label0" data-type="Label" data-source="border.layout:14:17">
+            <text x="75.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Row</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="border.layout:18:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="border.layout:20:9">
+        <text x="172" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">border: 3px $amber;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="border.layout:21:9">
+        <rect x="172" y="33" width="140" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="172.5" y="33.5" width="139" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/row0" data-type="Row" data-source="border.layout:23:13">
+          <rect x="193.5" y="43" width="97" height="41" fill="none" stroke="#f2a541" stroke-width="3"/>
+          <g data-path="main/column1/row0/row0/label0" data-type="Label" data-source="border.layout:26:17">
+            <text x="231.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Row</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="border.layout:30:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="border.layout:32:9">
+        <text x="328" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">border-bottom: 2px $teal;</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="border.layout:33:9">
+        <rect x="328" y="33" width="140" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="328.5" y="33.5" width="139" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/row0" data-type="Row" data-source="border.layout:35:13">
+          <rect x="348" y="83.5" width="100" height="2" fill="#3cc6b4"/>
+          <g data-path="main/column2/row0/row0/label0" data-type="Label" data-source="border.layout:38:17">
+            <text x="387.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Row</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column3" data-type="Column" data-source="border.layout:42:5">
+      <g data-path="main/column3/label0" data-type="Label" data-source="border.layout:44:9">
+        <text x="484" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">border-left: 4px red;</text>
+      </g>
+      <g data-path="main/column3/row0" data-type="Row" data-source="border.layout:45:9">
+        <rect x="484" y="33" width="140" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="484.5" y="33.5" width="139" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column3/row0/row0" data-type="Row" data-source="border.layout:47:13">
+          <rect x="504" y="41.5" width="4" height="44" fill="#e5534b"/>
+          <g data-path="main/column3/row0/row0/label0" data-type="Label" data-source="border.layout:50:17">
+            <text x="543.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Row</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

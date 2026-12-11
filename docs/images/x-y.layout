@@ -1,0 +1,30 @@
+// 640x130: x, y
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "anchor: top-left;"; }
+        Stack {
+            use frame;
+            Item { text: "A"; anchor: top-left; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "x: 40px; y: 20px;"; }
+        Stack {
+            use frame;
+            Item { text: "A"; x: 40px; y: 20px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "anchor: bottom-right; x: -40px;"; }
+        Stack {
+            use frame;
+            Item { text: "A"; anchor: bottom-right; x: -40px; }
+        }
+    }
+}

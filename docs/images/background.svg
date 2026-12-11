@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="110" viewBox="0 0 640 110">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="background.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="background.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="background.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">background: $teal;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="background.layout:9:9">
+        <rect x="16" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/row0" data-type="Row" data-source="background.layout:11:13">
+          <rect x="62" y="41.5" width="100" height="44" fill="#3cc6b4"/>
+          <g data-path="main/column0/row0/row0/label0" data-type="Label" data-source="background.layout:14:17">
+            <text x="101.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Row</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="background.layout:18:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="background.layout:20:9">
+        <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">background: #2f5fb3;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="background.layout:21:9">
+        <rect x="224" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="224.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/row0" data-type="Row" data-source="background.layout:23:13">
+          <rect x="270" y="41.5" width="100" height="44" fill="#2f5fb3"/>
+          <g data-path="main/column1/row0/row0/label0" data-type="Label" data-source="background.layout:26:17">
+            <text x="309.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Row</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="background.layout:30:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="background.layout:32:9">
+        <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">background: rgb(60, 198, 180, 0.4);</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="background.layout:33:9">
+        <rect x="432" y="33" width="192" height="61" rx="4" fill="#1b1e23"/>
+        <rect x="432.5" y="33.5" width="191" height="60" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/row0" data-type="Row" data-source="background.layout:35:13">
+          <rect x="478" y="41.5" width="100" height="44" fill="rgba(60,198,180,0.4)"/>
+          <g data-path="main/column2/row0/row0/label0" data-type="Label" data-source="background.layout:38:17">
+            <text x="517.5" y="67.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Row</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

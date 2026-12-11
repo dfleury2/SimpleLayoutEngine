@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="100" viewBox="0 0 640 100">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="opacity.layout:4:1">
+    <g data-path="main/column0" data-type="Column" data-source="opacity.layout:6:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="opacity.layout:8:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">opacity: 1;</text>
+      </g>
+      <g data-path="main/column0/row0" data-type="Row" data-source="opacity.layout:9:9">
+        <rect x="16" y="33" width="192" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="191" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/row0/icon0" data-type="Icon" data-source="opacity.layout:14:13">
+          <path d="M95 52.17 L96.65 56.57 L101.34 56.77 L97.66 59.7 L98.92 64.23 L95 61.63 L91.08 64.23 L92.34 59.7 L88.66 56.77 L93.35 56.57 Z" fill="#e8e9ec"/>
+        </g>
+        <g data-path="main/column0/row0/label0" data-type="Label" data-source="opacity.layout:15:13">
+          <text x="111" y="62.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Label</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="opacity.layout:18:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="opacity.layout:20:9">
+        <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">opacity: 0.5;</text>
+      </g>
+      <g data-path="main/column1/row0" data-type="Row" data-source="opacity.layout:21:9">
+        <rect x="224" y="33" width="192" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="224.5" y="33.5" width="191" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/row0/icon0" data-type="Icon" data-source="opacity.layout:26:13">
+          <path d="M303 52.17 L304.65 56.57 L309.34 56.77 L305.66 59.7 L306.92 64.23 L303 61.63 L299.08 64.23 L300.34 59.7 L296.66 56.77 L301.35 56.57 Z" fill="rgba(232,233,236,0.5)"/>
+        </g>
+        <g data-path="main/column1/row0/label0" data-type="Label" data-source="opacity.layout:27:13">
+          <text x="319" y="62.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="rgba(232,233,236,0.5)">Label</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column2" data-type="Column" data-source="opacity.layout:30:5">
+      <g data-path="main/column2/label0" data-type="Label" data-source="opacity.layout:32:9">
+        <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">opacity: 0.2;</text>
+      </g>
+      <g data-path="main/column2/row0" data-type="Row" data-source="opacity.layout:33:9">
+        <rect x="432" y="33" width="192" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="432.5" y="33.5" width="191" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column2/row0/icon0" data-type="Icon" data-source="opacity.layout:38:13">
+          <path d="M511 52.17 L512.65 56.57 L517.34 56.77 L513.66 59.7 L514.92 64.23 L511 61.63 L507.08 64.23 L508.34 59.7 L504.66 56.77 L509.35 56.57 Z" fill="rgba(232,233,236,0.2)"/>
+        </g>
+        <g data-path="main/column2/row0/label0" data-type="Label" data-source="opacity.layout:39:13">
+          <text x="527" y="62.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="rgba(232,233,236,0.2)">Label</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

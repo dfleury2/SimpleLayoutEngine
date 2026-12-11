@@ -1,0 +1,23 @@
+// 640x160: Grid
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "Grid {{ columns: 4; cell-height: 40px; gap: 8px; }}"; }
+        Grid {
+            use frame;
+            columns: 4;
+            cell-height: 40px;
+            gap: 8px;
+            Item { text: "1"; tint: $blue; }
+            Item { text: "2"; tint: $teal; }
+            Item { text: "3"; tint: $violet; }
+            Item { text: "4"; tint: $blue; }
+            Item { text: "5"; tint: $teal; }
+            Item { text: "6"; tint: $violet; }
+            Item { text: "7"; tint: $blue; }
+        }
+    }
+}

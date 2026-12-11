@@ -1,0 +1,58 @@
+// 640x120: padding
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "padding: 0;"; }
+        Row {
+            use frame centered;
+            padding: 0;
+            Row {
+                background: $blue;
+                padding: 0;
+                Item { text: "A"; tint: $teal; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "padding: 12px;"; }
+        Row {
+            use frame centered;
+            padding: 0;
+            Row {
+                background: $blue;
+                padding: 12px;
+                Item { text: "A"; tint: $teal; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "padding: 4px 24px;"; }
+        Row {
+            use frame centered;
+            padding: 0;
+            Row {
+                background: $blue;
+                padding: 4px 24px;
+                Item { text: "A"; tint: $teal; }
+            }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "padding-left: 40px;"; }
+        Row {
+            use frame centered;
+            padding: 0;
+            Row {
+                background: $blue;
+                padding-left: 40px;
+                Item { text: "A"; tint: $teal; }
+            }
+        }
+    }
+}

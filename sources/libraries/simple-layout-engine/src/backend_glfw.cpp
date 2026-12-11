@@ -1,0 +1,166 @@
+// GLFW backend: GLFW window, OpenGL 3 rendering.
+#include <sle/internal/backend.hpp>
+
+#include <GLFW/glfw3.h>   // includes the OpenGL header of the platform
+#include <fmt/format.h>
+#include <imgui.h>
+#include <imgui_impl_glfw.h>
+#include <imgui_impl_opengl3.h>
+
+#include <stdexcept>
+
+namespace sle {
+
+namespace {
+
+// --------------------------------------------------------------------------
+[[noreturn]] void fail(const char* function)
+{
+    const char* description = nullptr;
+    glfwGetError(&description);
+    throw std::runtime_error(fmt::format("{}: {}", function, description ? description : "unknown error"));
+}
+
+// --------------------------------------------------------------------------
+// Library initialized by the first window, terminated after the last one: glfwTerminate() destroys all the
+// windows. The windows are opened and closed in the main thread.
+// --------------------------------------------------------------------------
+struct GlfwLibrary
+{
+    GlfwLibrary()
+    {
+        if (users_ == 0 && !glfwInit()) {
+            fail("glfwInit");
+        }
+        ++users_;
+    }
+    ~GlfwLibrary()
+    {
+        if (--users_ == 0) {
+            glfwTerminate();
+        }
+    }
+    GlfwLibrary(const GlfwLibrary&) = delete;
+    GlfwLibrary& operator=(const GlfwLibrary&) = delete;
+
+  private:
+    static inline int users_ = 0;
+};
+
+using WindowPtr = std::unique_ptr<GLFWwindow, decltype(&glfwDestroyWindow)>;
+
+// --------------------------------------------------------------------------
+// ImGui backends: initialized and shut down together, in the OpenGL context of the window (made current by
+// create_window()). The GLSL version is chosen by ImGui.
+// --------------------------------------------------------------------------
+struct ImGuiOutputs
+{
+    explicit ImGuiOutputs(GLFWwindow& window) : window_(window)
+    {
+        if (!ImGui_ImplGlfw_InitForOpenGL(&window, true)) {
+            throw std::runtime_error("ImGui_ImplGlfw_InitForOpenGL failed");
+        }
+        if (!ImGui_ImplOpenGL3_Init()) {
+            ImGui_ImplGlfw_Shutdown();
+            throw std::runtime_error("ImGui_ImplOpenGL3_Init failed");
+        }
+    }
+    ~ImGuiOutputs()
+    {
+        glfwMakeContextCurrent(&window_);   // OpenGL objects of this window
+        ImGui_ImplOpenGL3_Shutdown();
+        ImGui_ImplGlfw_Shutdown();
+    }
+    ImGuiOutputs(const ImGuiOutputs&) = delete;
+    ImGuiOutputs& operator=(const ImGuiOutputs&) = delete;
+
+  private:
+    GLFWwindow& window_;
+};
+
+// --------------------------------------------------------------------------
+WindowPtr create_window(const WindowOptions& options)
+{
+    glfwDefaultWindowHints();
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
+    glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
+    WindowPtr window(glfwCreateWindow(options.width, options.height, options.title.c_str(), nullptr, nullptr), &glfwDestroyWindow);
+    if (!window) {
+        fail("glfwCreateWindow");
+    }
+    if (options.x || options.y) {
+        int x = 0;
+        int y = 0;
+        glfwGetWindowPos(window.get(), &x, &y);
+        glfwSetWindowPos(window.get(), options.x.value_or(x), options.y.value_or(y));
+    }
+    glfwMakeContextCurrent(window.get());
+    glfwSwapInterval(1);
+    return window;
+}
+
+// --------------------------------------------------------------------------
+class GlfwWindow final : public BackendWindow
+{
+  public:
+    explicit GlfwWindow(const WindowOptions& options) : window_(create_window(options)), outputs_(*window_) { backend_ = Backend::GLFW; }
+
+    // ----------------------------------------------------------------------
+    bool close_requested() const override { return glfwWindowShouldClose(window_.get()) != 0; }
+
+    // ----------------------------------------------------------------------
+    bool minimized() const override { return glfwGetWindowAttrib(window_.get(), GLFW_ICONIFIED) != 0; }
+
+    // ----------------------------------------------------------------------
+    float scale() const override
+    {
+        const float s = ImGui_ImplGlfw_GetContentScaleForWindow(window_.get());
+        return s > 0 ? s : 1.0f;
+    }
+
+    // ----------------------------------------------------------------------
+    void new_frame() override
+    {
+        glfwMakeContextCurrent(window_.get());   // each window has its own OpenGL context
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+    }
+
+    // ----------------------------------------------------------------------
+    void render(const Color& background) override
+    {
+        int width = 0;
+        int height = 0;
+        glfwGetFramebufferSize(window_.get(), &width, &height);
+        glViewport(0, 0, width, height);
+        glClearColor(float(background.r) / 255.0f, float(background.g) / 255.0f, float(background.b) / 255.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+        glfwSwapBuffers(window_.get());
+    }
+
+  private:
+    GlfwLibrary library_;
+    WindowPtr window_;
+    ImGuiOutputs outputs_;
+};
+
+}   // namespace
+
+// --------------------------------------------------------------------------
+std::unique_ptr<BackendWindow> open_glfw(const WindowOptions& options)
+{
+    return std::make_unique<GlfwWindow>(options);
+}
+
+// --------------------------------------------------------------------------
+// The callbacks installed by ImGui_ImplGlfw_InitForOpenGL() pass the events of each window to its ImGui context,
+// whatever the current one.
+// --------------------------------------------------------------------------
+void poll_glfw(std::span<BackendWindow* const>)
+{
+    glfwPollEvents();
+}
+
+}   // namespace sle

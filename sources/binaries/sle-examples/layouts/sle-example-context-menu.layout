@@ -1,0 +1,184 @@
+// Layout of sle-example-context-menu.
+
+$danger = #dc3545;
+
+style panel {
+    padding: 8px;
+    gap: 4px;
+    border: 1dpx border;
+    rounding: 6px;
+}
+
+style title {
+    font-size: 15px;
+    color: primary;
+}
+
+// Menu of a file of the list: its items call the actions with the name of the file.
+component FileMenu($name) {
+    ContextMenu {
+        MenuItem { text: "Open {$name}"; icon: open; shortcut: "Enter"; on click: act("open", $name); }
+        MenuItem { text: "Rename…"; shortcut: "F2"; on click: act("rename", $name); }
+        Menu {
+            text: "Copy";
+            icon: copy;
+            MenuItem { text: "Name"; on click: act("copy name", $name); }
+            MenuItem { text: "Full path"; on click: act("copy path", "songs/{$name}"); }
+        }
+        Separator { }
+        MenuItem { text: "Delete"; icon: trash; shortcut: "Del"; color: $danger; on click: act("delete", $name); }
+    }
+}
+
+Column #main {
+    padding: 16px;
+    gap: 12px;
+
+    Label { text: "Right click on the nodes below. The last action is written here and on the console:"; }
+    Label { text: "Last action: {$last}"; color: primary; }
+
+    Row {
+        gap: 12px;
+        flex: 1 1 0;
+
+        // List of files: a right click selects the row (on right-click), then opens its menu, evaluated after the
+        // selection.
+        Column {
+            use panel;
+            width: 220px;
+            Label { use title; text: "Files (select, then menu)"; }
+            for $f, $i in $files {
+                Row {
+                    padding: 2px 6px;
+                    rounding: 3px;
+                    background: ($i == $selected ? border : rgb(0, 0, 0, 0));
+                    on click: select($i);
+                    on right-click: select($i);
+                    Label { text: $f; }
+                    FileMenu { name: $f; }
+                }
+            }
+            Label { text: "Selected: {$files[$selected]}"; color: muted; }
+        }
+
+        // Controls: a Button and a Toggle consume their right click, which opens their menu.
+        Column {
+            use panel;
+            width: 220px;
+            Label { use title; text: "Controls"; }
+            Button {
+                text: "Play";
+                on click: act("play", "button");
+                ContextMenu {
+                    MenuItem { text: "Play"; shortcut: "Space"; on click: act("play", "menu"); }
+                    MenuItem { text: "Play from start"; shortcut: "Home"; on click: act("play from start", ""); }
+                    MenuItem { text: "Loop"; on click: set_loop(!$loop); }
+                }
+            }
+            Toggle {
+                text: "Loop";
+                value: $loop;
+                on change: set_loop($value);
+                // The content follows the data at each opening.
+                ContextMenu {
+                    if $loop {
+                        MenuItem { text: "Stop looping"; on click: set_loop(false); }
+                    }
+                    else {
+                        MenuItem { text: "Start looping"; on click: set_loop(true); }
+                    }
+                }
+            }
+            TextEdit {
+                value: $text;
+                on change: set_text($value);
+                ContextMenu {
+                    MenuItem { text: "Clear"; icon: trash; on click: set_text(""); }
+                    MenuItem { text: "Upper case"; on click: act("upper", $text); }
+                }
+            }
+            // A menu written in a zoomed row: its px and its font follow the zoom.
+            Row {
+                zoom: 1.5;
+                padding: 4px;
+                background: control;
+                rounding: 4px;
+                Label { text: "Zoom 1.5"; }
+                ContextMenu {
+                    MenuItem { text: "Zoomed item"; icon: open; shortcut: "Ctrl+Z"; on click: act("zoom", ""); }
+                    Menu { text: "Zoomed submenu"; MenuItem { text: "Inside"; on click: act("zoom", "inside"); } }
+                }
+            }
+        }
+
+        // Canvas: nested submenus, items repeated from the data, a long menu that scrolls, an empty submenu.
+        Column {
+            use panel;
+            flex: 1 1 0;
+            background: control;
+            Label { use title; text: "Canvas (submenus, long menu)"; }
+            Label { text: "Right click anywhere in this panel, also near the edges of the window."; color: muted; }
+            ContextMenu {
+                min-width: 160px;
+                Menu {
+                    text: "Add";
+                    icon: plus;
+                    Menu {
+                        text: "Shape";
+                        MenuItem { text: "Rectangle"; on click: act("add", "rectangle"); }
+                        MenuItem { text: "Circle"; on click: act("add", "circle"); }
+                    }
+                    Menu {
+                        text: "Instrument";
+                        for $i in $instruments {
+                            MenuItem { text: $i; on click: act("add", $i); }
+                        }
+                    }
+                    Menu { text: "Nothing (empty)"; }
+                }
+                Menu {
+                    text: "Long menu";
+                    for $n in $numbers {
+                        MenuItem { text: "Item {$n}"; on click: act("item", "{$n}"); }
+                    }
+                }
+                Separator { }
+                MenuItem { text: "A very long item whose text is truncated by the max-width of its menu"; on click: act("long", ""); }
+                MenuItem { text: "Select all"; shortcut: "Ctrl+A"; on click: act("select all", ""); }
+            }
+            Spacer { grow: 1; }
+            // A deeper node with its own menu: the deepest one opens.
+            Row {
+                padding: 8px;
+                background: background;
+                rounding: 4px;
+                Label { text: "Node with its own menu"; }
+                ContextMenu {
+                    MenuItem { text: "Only this menu"; on click: act("own menu", ""); }
+                }
+            }
+        }
+    }
+
+    Row {
+        gap: 8px;
+        Button { text: "Dialog"; on click: set_dialog(true); }
+        Dialog #dialog;
+    }
+}
+
+// A menu in a Dialog: it opens above the Dialog.
+Dialog #dialog {
+    title: "Dialog";
+    visible: $dialog;
+    width: 240px;
+    on close: set_dialog(false);
+    Column {
+        gap: 8px;
+        Label { text: "Right click on this label"; }
+        ContextMenu {
+            MenuItem { text: "From the dialog"; on click: act("dialog", ""); }
+            MenuItem { text: "Close the dialog"; on click: set_dialog(false); }
+        }
+    }
+}

@@ -1,0 +1,30 @@
+// 640x100: visible
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "B: visible: true;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "B: visible: false;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Item { text: "A"; }
+            Item { text: "B"; tint: $teal; visible: false; }
+            Item { text: "C"; tint: $violet; }
+        }
+    }
+}

@@ -1,0 +1,128 @@
+// Layout of the calculator of the tutorial.
+//
+// Data given by the host:
+//   $display     number being typed, or result
+//   $expression  operation in progress, above the number ("12 + ")
+//   $memory      true if a number is in memory
+// Each key calls the action press(key) of the host.
+
+// ------------------------------------------------------------ Colors and styles
+$window = #f3f3f3;
+$text = #1a1a1a;
+$accent = #005fb8;
+
+// All the keys: light, with a thin border, darker when hovered and pressed.
+style Button {
+    background: #fbfbfb;
+    border: 1dpx #e5e5e5;
+    rounding: 4px;
+    color: $text;
+    :hover { background: #f6f6f6; }
+    :pressed { background: #f0f0f0; color: #5d5d5d; }
+}
+
+// Digits: white, like on Windows.
+style digit {
+    background: #ffffff;
+    font: ui bold 20px;
+}
+
+// Operations: on the background of the window.
+style operation {
+    background: #f9f9f9;
+}
+
+// Result key: accent color, white text.
+style equals {
+    background: $accent;
+    border: 1dpx $accent;
+    color: #ffffff;
+    :hover { background: lighten($accent, 10%); }
+    :pressed { background: darken($accent, 10%); color: #ffffff; }
+}
+
+// Memory keys: flat, without border, no background until hovered.
+style memory {
+    background: $window;
+    border: 0;
+    font-size: 13px;
+    :hover { background: #eaeaea; }
+}
+
+// ------------------------------------------------------------ Components
+// A key of the keypad: its caption, and the key sent to the host when it differs from the caption.
+component Key($caption, $key) {
+    Button {
+        text: $caption;
+        gap: 2px;
+        font-size: 18px;
+        on click: press($key ?? $caption);
+    }
+}
+
+// ------------------------------------------------------------ Window
+Column #main {
+    background: $window;
+    color: $text;
+    padding: 6px;
+    gap: 4px;
+
+    // Display: the operation in progress, small and grey, then the number, large, on the right.
+    Column {
+        height: 110px;
+        padding: 8px 12px;
+        justify: end;
+        align: end;
+        Label { text: $expression; color: #5d5d5d; font-size: 14px; }
+        Label { text: $display; font: ui bold 44px; }
+    }
+
+    // Memory: MC and MR are disabled while the memory is empty.
+    Row {
+        height: 34px;
+        gap: 4px;
+        Key { use memory; grow: 1; caption: "MC"; enabled: $memory; }
+        Key { use memory; grow: 1; caption: "MR"; enabled: $memory; }
+        Key { use memory; grow: 1; caption: "M+"; }
+        Key { use memory; grow: 1; caption: "M-"; }
+        Key { use memory; grow: 1; caption: "MS"; }
+    }
+
+    // Keypad: four columns, row by row.
+    Grid {
+        grow: 1;
+        columns: 4;
+        cell-height: 58px;
+        gap: 3px;
+
+        Key { use operation; caption: "%"; }
+        Key { use operation; caption: "CE"; }
+        Key { use operation; caption: "C"; }
+        Key { use operation; caption: ""; key: "back"; icon: backspace; }
+
+        Key { use operation; caption: "1/x"; key: "inverse"; }
+        Key { use operation; caption: "x²"; key: "square"; }
+        Key { use operation; caption: "x"; key: "root"; icon: root; }
+        Key { use operation; caption: "÷"; }
+
+        Key { use digit; caption: "7"; }
+        Key { use digit; caption: "8"; }
+        Key { use digit; caption: "9"; }
+        Key { use operation; caption: "×"; }
+
+        Key { use digit; caption: "4"; }
+        Key { use digit; caption: "5"; }
+        Key { use digit; caption: "6"; }
+        Key { use operation; caption: "-"; }
+
+        Key { use digit; caption: "1"; }
+        Key { use digit; caption: "2"; }
+        Key { use digit; caption: "3"; }
+        Key { use operation; caption: "+"; }
+
+        Key { use digit; caption: "±"; key: "negate"; }
+        Key { use digit; caption: "0"; }
+        Key { use digit; caption: "."; }
+        Key { use equals; caption: "="; }
+    }
+}

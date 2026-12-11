@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hover of a button in CSS</title>
+    <!--
+        How :hover behaves on a <button>, with and without the styles of the author. Each case has its own
+        <style>, shown above its button. Under the button, the computed colors, updated when the pointer
+        enters or leaves it.
+    -->
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 24px;
+            max-width: 1100px;
+            color: #222;
+        }
+
+        h1 {
+            font-size: 20px;
+        }
+
+        .cases {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 16px;
+        }
+
+        section {
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        section h2 {
+            font-size: 15px;
+            margin: 0 0 8px 0;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 8px;
+            margin: 0 0 10px 0;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+
+        .demo {
+            padding: 12px;
+            border: 1px dashed #bbb;
+        }
+
+        .computed {
+            font: 12px monospace;
+            color: #555;
+            margin-top: 8px;
+            min-height: 2.6em;
+        }
+
+        section p {
+            font-size: 13px;
+            margin: 8px 0 0 0;
+        }
+    </style>
+
+    <!-- 1 -->
+    <style data-case="1">
+        /* no style of the author */
+    </style>
+
+    <!-- 2 -->
+    <style data-case="2">
+        .c2 {
+            color: darkred;
+        }
+    </style>
+
+    <!-- 3 -->
+    <style data-case="3">
+        .c3 {
+            background: red;
+        }
+    </style>
+
+    <!-- 4 -->
+    <style data-case="4">
+        .c4 {
+            border: 2px solid red;
+        }
+    </style>
+
+    <!-- 5 -->
+    <style data-case="5">
+        .c5 {
+            background: red;
+
+            &:hover {
+                background: blue;
+            }
+        }
+    </style>
+
+    <!-- 6 -->
+    <style data-case="6">
+        @layer defaults {
+            .c6 {
+                background: lightgray;
+                border: 2px solid gray;
+            }
+
+            .c6:hover {
+                background: gray;
+                border-color: black;
+                color: white;
+            }
+        }
+
+        .c6.red {
+            background: red;
+        }
+    </style>
+
+    <!-- 7 -->
+    <style data-case="7">
+        @layer defaults {
+            .c7 {
+                background: lightgray;
+                border: 2px solid gray;
+            }
+
+            .c7:hover {
+                background: gray;
+                border-color: black;
+                color: white;
+            }
+        }
+
+        .c7.red {
+            background: red;
+        }
+
+        .c7.red:hover {
+            background: darkred;
+        }
+    </style>
+
+    <!-- 8 -->
+    <style data-case="8">
+        .c8 {
+            background: lightgray;
+            border: 2px solid gray;
+        }
+
+        .c8:hover {
+            background: gray;
+            border-color: black;
+            color: white;
+        }
+
+        .mine {
+            background: red;
+        }
+    </style>
+
+    <!-- 9 -->
+    <style data-case="9">
+        .c9 {
+            background: lightgray;
+            border: 2px solid gray;
+        }
+
+        .c9:hover {
+            background: gray;
+            color: white;
+        }
+    </style>
+
+    <!-- 10 -->
+    <style data-case="10">
+        @layer defaults {
+            .c10 {
+                background: lightgray;
+            }
+
+            .c10:hover {
+                background: gray !important;
+            }
+        }
+
+        .c10.red {
+            background: red;
+        }
+    </style>
+
+    <!-- 11 -->
+    <style data-case="11">
+        .c11 {
+            appearance: none;
+        }
+    </style>
+</head>
+<body>
+<h1>Hover of a button in CSS: what disables what, and when</h1>
+
+<div class="cases">
+    <section>
+        <h2>1. No style: native appearance</h2>
+        <pre></pre>
+        <div class="demo"><button class="c1">Test</button></div>
+        <div class="computed"></div>
+        <p>The button is drawn by the system (<code>appearance: auto</code>). Its hover comes from this
+            drawing, not from a <code>:hover</code> rule: the computed colors do not change.</p>
+    </section>
+
+    <section>
+        <h2>2. Only <code>color</code></h2>
+        <pre></pre>
+        <div class="demo"><button class="c2">Test</button></div>
+        <div class="computed"></div>
+        <p><code>color</code> does not touch the drawing of the system: the native appearance and its hover
+            stay.</p>
+    </section>
+
+    <section>
+        <h2>3. Only <code>background</code></h2>
+        <pre></pre>
+        <div class="demo"><button class="c3">Test</button></div>
+        <div class="computed"></div>
+        <p>A <code>background</code> or a <code>border</code> of the author disables the native appearance:
+            the whole drawing of the system goes away, its hover with it. Red, and still red when
+            hovered.</p>
+    </section>
+
+    <section>
+        <h2>4. Only <code>border</code></h2>
+        <pre></pre>
+        <div class="demo"><button class="c4">Test</button></div>
+        <div class="computed"></div>
+        <p>Same as 3: the native appearance goes away, the background becomes the flat one of the style
+            sheet of the browser, and there is no hover any more.</p>
+    </section>
+
+    <section>
+        <h2>5. <code>background</code> and <code>:hover</code></h2>
+        <pre></pre>
+        <div class="demo"><button class="c5">Test</button></div>
+        <div class="computed"></div>
+        <p>The native appearance is gone, as in 3; the <code>:hover</code> of the author is the only one:
+            red, blue when hovered.</p>
+    </section>
+
+    <section>
+        <h2>6. Defaults in a weaker layer, author writes <code>background</code></h2>
+        <pre></pre>
+        <div class="demo">
+            <button class="c6">Default</button>
+            <button class="c6 red">Author</button>
+        </div>
+        <div class="computed"></div>
+        <p>The layer <code>defaults</code> plays the style sheet of the browser: everything outside it wins,
+            whatever the specificity. The red button stays red when hovered, but its border and its text
+            still change: the author wrote only <code>background</code>. This is the rule decided for
+            SLE.</p>
+    </section>
+
+    <section>
+        <h2>7. Same, author writes its own <code>:hover</code></h2>
+        <pre></pre>
+        <div class="demo">
+            <button class="c7">Default</button>
+            <button class="c7 red">Author</button>
+        </div>
+        <div class="computed"></div>
+        <p>The <code>:hover</code> of the author replaces the default one for <code>background</code> only:
+            dark red when hovered, border and text still those of the default state.</p>
+    </section>
+
+    <section>
+        <h2>8. Defaults in the same layer as the author (Bootstrap)</h2>
+        <pre></pre>
+        <div class="demo">
+            <button class="c8">Default</button>
+            <button class="c8 mine">Author</button>
+        </div>
+        <div class="computed"></div>
+        <p>No origin: only the specificity decides. <code>.c8:hover</code> (a class and a pseudo-class)
+            wins over <code>.mine</code> (a class): red, then gray when hovered. This is why Bootstrap gives
+            a variable for the background of the hover (<code>--bs-btn-hover-bg</code>).</p>
+    </section>
+
+    <section>
+        <h2>9. Attribute <code>style</code> on the element</h2>
+        <pre></pre>
+        <div class="demo">
+            <button class="c9">Default</button>
+            <button class="c9" style="background: red">Author</button>
+        </div>
+        <div class="computed"></div>
+        <p>A declaration written on the element wins over all the rules, <code>:hover</code> included: red
+            when hovered. The text still turns white: the attribute writes only <code>background</code>.</p>
+    </section>
+
+    <section>
+        <h2>10. <code>!important</code> in the defaults</h2>
+        <pre></pre>
+        <div class="demo">
+            <button class="c10">Default</button>
+            <button class="c10 red">Author</button>
+        </div>
+        <div class="computed"></div>
+        <p>For <code>!important</code>, the order of the layers is reversed: the important default wins over
+            the author. Gray when hovered, even for the red one. This is how a browser forces something.</p>
+    </section>
+
+    <section>
+        <h2>11. <code>appearance: none</code></h2>
+        <pre></pre>
+        <div class="demo"><button class="c11">Test</button></div>
+        <div class="computed"></div>
+        <p>The native appearance is removed explicitly: what remains is the style sheet of the browser,
+            flat, without hover.</p>
+    </section>
+</div>
+
+<script>
+    // Code of each case, taken from its own <style>: what is shown is what is applied.
+    for (const style of document.querySelectorAll('style[data-case]')) {
+        const section = document.querySelector('.c' + style.dataset.case).closest('section');
+        const lines = style.textContent.replace(/^\n/, '').replace(/\s+$/, '').split('\n');
+        const indent = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+        section.querySelector('pre').textContent = lines.map(l => l.slice(indent)).join('\n');
+    }
+
+    // Computed colors of the buttons of a case, at rest or hovered.
+    const show = (section) => {
+        const text = [...section.querySelectorAll('button')].map((b) => {
+            const s = getComputedStyle(b);
+            return `${b.textContent}: bg ${s.backgroundColor}, border ${s.borderTopColor}, text ${s.color}`;
+        });
+        section.querySelector('.computed').textContent = text.join('\n');
+        section.querySelector('.computed').style.whiteSpace = 'pre-wrap';
+    };
+    for (const section of document.querySelectorAll('section')) {
+        show(section);
+        for (const button of section.querySelectorAll('button')) {
+            button.addEventListener('mouseenter', () => requestAnimationFrame(() => show(section)));
+            button.addEventListener('mouseleave', () => requestAnimationFrame(() => show(section)));
+        }
+    }
+</script>
+</body>
+</html>

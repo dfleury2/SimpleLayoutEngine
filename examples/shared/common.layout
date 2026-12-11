@@ -1,0 +1,47 @@
+// Shared definitions, imported by several examples: variables, styles, components and a file-level
+// node that can be referenced by its identifier. This file has no root: it is not rendered on its own.
+import "colors.layout";
+import "buttons.layout";
+
+$pad = 12px;
+$gap = 8px;
+$bar_height = 44px;
+$status = $status ?? "ready";   // provided by the host, or default value
+
+style Label {
+    font: ui 14px;
+}
+
+style muted {
+    color: muted;
+}
+
+style panel {
+    background: $panel;
+    rounding: 8px;
+    border: 1px border;
+    padding: $pad;
+    gap: $gap;
+}
+
+component Section($title) {
+    Row {
+        gap: 6px;
+        align: center;
+        Label { text: $title; font: ui 12px; color: $dim; letter-spacing: 0.08; }
+        Separator { grow: 1; }
+    }
+}
+
+// Footer, referenced by `Row #footer;` in the file that imports it.
+Row #footer {
+    height: 28px;
+    padding: 0 $pad;
+    align: center;
+    gap: $gap;
+    background: $bar;
+    border-top: 1px border;
+    Label { text: "SimpleLayoutEngine"; use muted; font: ui 12px; }
+    Spacer { grow: 1; }
+    Label { text: $status; font: ui 12px; color: $teal; }
+}

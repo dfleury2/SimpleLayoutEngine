@@ -1,0 +1,107 @@
+# SimpleLayoutEngine (SLE)
+
+Engine of the SimpleLayout language (`.layout`): parsing, checking, flex, drawing through an
+abstract `Painter`, and SVG output. Dear ImGui is a dependency of the core: the interactive output
+is `Engine::frame()`, which reads the input from ImGui. `Engine::run()` is
+a complete application on top of `frame()`, with the window of a `sle::Backend` (SDL3 or GLFW),
+compiled in the core (Conan options `with_sdl3`, `with_glfw`); `sle::run()` runs several engines,
+one window each, in one loop. Used by host applications (Conan package, possibly in editable mode).
+
+## Language
+
+- Code, comments, documentation, layouts (comments and displayed texts) and test names: in English.
+- The terms of the specification are the names of the C++ code (`Node`, `NodeRef`, `Handler`, scope,
+  shorthand, builtin type, backdrop…).
+- `docs/language.md` (English) is the reference of the language. `docs/langage.md` is its French
+  mirror: always update both in the same change, with the same sections, the same code blocks (in
+  English) and the same inline code.
+
+## Tree
+
+- `sources/libraries/simple-layout-engine/`: engine (`sle::sle`, namespace `sle`), with
+  `Engine::frame()`, `ImGuiPainter` / `ImGuiFonts` (`painter_imgui.hpp`) and `SvgPainter`
+  (`painter_svg.hpp`). Internal headers in `include/sle/internal/`, classes described in
+  `docs/architecture.md`.
+- `sources/binaries/sle-viewer/`: `.layout` → SVG viewer, with a demo theme (CMake option
+  `SIMPLE_LAYOUT_BUILD_VIEWER`, Conan `with_viewer`).
+- `sources/binaries/sle-player/`: interactive player on `Engine::run_loop()`, SDL3 backend by
+  default, GLFW with `--glfw`, actions written on the console (CMake option
+  `SIMPLE_LAYOUT_BUILD_PLAYER`, Conan `with_player`, enabled by default for now).
+- `sources/binaries/sle-examples/`: host examples, one executable per source, built as soon as a
+  backend is, not installed. Layout of each one in `layouts/<name>.layout`, embedded at build
+  time by `simple_layout_embed` (`kLayout`, loaded by `load_text`). With `--check` (`check.hpp`),
+  an example loads and draws its layout once to SVG, without a window, and fails on any diagnostic
+  (tests `check-sle-example-*`). `sle-example-hello.cpp`: minimal example of
+  `Engine::run()`, backend chosen by `--sdl` (default) or `--glfw`: centered button,
+  "Hello World!" on the console on click. `sle-example-textedit.cpp`: multiline `TextEdit`, text kept in the host data,
+  buttons to write it on the console and to clear it. `sle-example-state.cpp`: state in the host
+  data, modified by the layout with three generic actions. `sle-example-multiple-screens.cpp`:
+  three screens in a layout, changed by `Engine::show()`. `sle-example-pseudo-classes.cpp`: `:hover`
+  and `:pressed`, cases to be checked by hand. `sle-example-disabled.cpp`: nodes disabled by
+  `enabled` (half opacity, clicks without effect, tooltips kept, selectable text), a `Button` with
+  its own `:disabled` block, a context menu with disabled items.
+  `sle-example-stack.cpp`: uses of a `Stack` (badge,
+  piano keys, card, veil). `sle-example-overlay.cpp`: two `Overlay`, one of them with a nested
+  `Overlay`. `sle-example-dialog.cpp`: two movable `Dialog`, and a modal one in an `Overlay`.
+  `sle-example-colors.cpp`: predefined colors of `sle::Colors`, in `Grid`.
+  `sle-example-theme.cpp`: colors of the engine computed by `ThemeOptions::CreateTheme()`, one
+  window dark, one light.
+  `sle-example-slider.cpp`: `Slider` with and without `step`.
+  `sle-example-combo.cpp`: open lists of `Combo`, short and long, at the top, in the middle and at
+  the bottom of the window; a list taller than the room scrolls.
+  `sle-example-custom.cpp`: type of the host `Rating` (`Engine::add_type`), stars measured, drawn
+  and clicked by the type.
+  `sle-example-tooltip.cpp`: tooltips of a toolbar, of labels, under a zoom, at the edges of the
+  window, in a `Dialog` and in an `Overlay`, with the type style `Tooltip`.
+  `sle-example-context-menu.cpp`: `ContextMenu` on rows of a list (selected by `on right-click`),
+  a `Button`, a `Toggle` whose menu follows the data, a `TextEdit`, a zoomed row, a canvas with
+  submenus and a long menu that scrolls, a deeper node with its own menu, and a `Dialog`.
+  `sle-example-multiple-windows.cpp`: two engines, two layouts, two windows in one loop
+  (`sle::run`), shared data, each window closed alone, the display opened again by `reopen()`.
+  `sle-example-import.cpp`: imports from the memory tree, `layouts/shared/` embedded by
+  `simple_layout_embed_tree` (`kSources`) and given to `Engine::add_source`.
+  `sle-example-fonts.cpp`: a typed text in several font faces, size chosen by a slider; by default
+  the faces of `sources/tests/data/fonts` (Inter, JetBrains Mono), otherwise the files given on the
+  command line (`file.ttf`, `family[:face]=file.ttf`, or `--dir folder` for all its `.ttf`).
+- `tutorial/`: two small applications that show how easy a host is, built as soon as a backend is,
+  not installed (`tutorial/README.md`): `tutorial-calculator` (calculator like the standard mode of
+  Windows, one action, `Engine::run()`) and `tutorial-minesweeper` (board from the data in a `Grid`,
+  right click, timer updated by `Engine::run_loop()`). Each one reads its `.layout` from the sources
+  (path given by CMake), loads Inter from `sources/tests/data/fonts`, and has `--check` (tests
+  `check-tutorial-*`).
+- `sources/binaries/sle-bench/`: time per frame of `.layout` files with the demo host (load,
+  `Engine::frame()`, then build / layout / draw); built with the viewer, not installed.
+- `scripts/bench.py`: runs `sle-bench` by hand on `examples/` and on synthetic lists of N rows
+  (`--rows`, `--frames`, `--history file.csv` to keep the results with date and commit).
+- `scripts/profile.py`: CPU profile of `sle-bench` with gperftools (Linux), run by hand; builds
+  its own `sle-bench` with symbols in `build/profile`, one profile per input in
+  `build/profile/results/` (`--rows`, `--cum`, `--svg`, `--no-build`).
+- `sources/binaries/sle-lib-demo/`: demo host shared by the viewer and the player (theme, fonts,
+  data); internal library, not installed.
+- `sources/cmake/simple-layout.cmake`: common CMake functions (prefix `simple_layout_`).
+- `sources/tests/`: doctest tests, data in `sources/tests/data/`; one unit test per internal header
+  (`test_<header>.cpp`); `example-*` tests that render each example with the viewer;
+  `check-sle-example-*` tests that run each host example with `--check`; `check-tutorial-*`, the same
+  for the applications of `tutorial/`.
+- `examples/`: `.layout` examples (+ `.json` data); `examples/shared/` is imported, not rendered on
+  its own. `examples/images/`: their renders, shown in `examples/README.md`, written by the target
+  `examples-images`; build it after a change of the drawing or of an example.
+- `docs/`: language specification (`language.md`, French mirror `langage.md`) and C++ implementation
+  choices. `docs/images/`: illustrations of the specification, one `.layout` per image. The target
+  `docs-images` renders them and copies their code in `language.md` and `langage.md` (test
+  `doc-code`); build it after a change of the drawing or of a `.layout`.
+- `build/`: generated. Do not read or modify it.
+
+## Building and testing
+
+```
+conan install . -pr default -b missing
+cmake --preset conan-default
+cmake --build --config Release --preset conan-release
+ctest --preset conan-release
+```
+
+## Editable mode
+
+`conanfile.py` declares in `layout()` the headers of the sources and the library of the build folder
+(`build/<config>`, set by `simple-layout.cmake`). Do not change one without the other.

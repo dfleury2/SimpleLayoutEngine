@@ -1,0 +1,59 @@
+// Styles and components of the illustrations of docs/language.md.
+
+import "../../../examples/shared/colors.layout";
+
+style Label {
+    font: ui 12px;
+}
+
+// Whole image, line of several cells, cell: caption and frame.
+style page {
+    padding: 16px;
+    gap: 16px;
+}
+style line {
+    flex: 1 1 0;
+    gap: 16px;
+}
+style cell {
+    flex: 1 1 0;
+    gap: 6px;
+}
+
+// Text of the property shown, above its frame.
+style caption {
+    font: ui 11px;
+    color: muted;
+}
+
+// Parent of the nodes shown.
+style frame {
+    flex: 1 1 0;
+    background: $panel;
+    border: 1px border;
+    rounding: 4px;
+    padding: 8px;
+}
+
+style centered {
+    align: center;
+    justify: center;
+}
+
+// Node of a fixed size, with a text.
+style box {
+    width: 100px;
+    height: 44px;
+    use centered;
+}
+
+// Node of the size of its text.
+component Item($text, $tint) {
+    Row {
+        padding: 6px 10px;
+        rounding: 3px;
+        background: ($tint ?? $blue);
+        use centered;
+        Label { text: $text; color: $white; }
+    }
+}

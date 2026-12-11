@@ -1,0 +1,45 @@
+// 640x170: text-align
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "text-align: left;"; }
+        Column {
+            use frame;
+            text-align: left;
+            gap: 8px;
+            justify: center;
+            Label { text: "Label"; }
+            TextEdit { value: "TextEdit"; }
+            Slider { value: 5; max: 10; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "text-align: center;"; }
+        Column {
+            use frame;
+            text-align: center;
+            gap: 8px;
+            justify: center;
+            Label { text: "Label"; }
+            TextEdit { value: "TextEdit"; }
+            Slider { value: 5; max: 10; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "text-align: right;"; }
+        Column {
+            use frame;
+            text-align: right;
+            gap: 8px;
+            justify: center;
+            Label { text: "Label"; }
+            TextEdit { value: "TextEdit"; }
+            Slider { value: 5; max: 10; }
+        }
+    }
+}

@@ -1,0 +1,46 @@
+// 640x110: enabled
+import "shared/doc.layout";
+
+style save {
+    background: primary;
+    color: #ffffff;
+    :disabled { background: control; color: muted; }
+}
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "enabled: true;"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Button { text: "Play"; }
+            Toggle { text: "Loop"; value: true; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "enabled: false; on the Row"; }
+        Row {
+            use frame;
+            enabled: false;
+            gap: 8px;
+            align: center;
+            Button { text: "Play"; }
+            Toggle { text: "Loop"; value: true; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "enabled: false; with :disabled"; }
+        Row {
+            use frame;
+            gap: 8px;
+            align: center;
+            Button { use save; text: "Save"; }
+            Button { use save; text: "Save"; enabled: false; }
+        }
+    }
+}

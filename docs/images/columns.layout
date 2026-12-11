@@ -1,0 +1,48 @@
+// 640x130: columns
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "columns: 1;"; }
+        Grid {
+            use frame;
+            gap: 6px;
+            cell-height: 28px;
+            columns: 1;
+            Item { text: "1"; }
+            Item { text: "2"; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "columns: 2;"; }
+        Grid {
+            use frame;
+            gap: 6px;
+            cell-height: 28px;
+            columns: 2;
+            Item { text: "1"; }
+            Item { text: "2"; }
+            Item { text: "3"; }
+            Item { text: "4"; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "columns: 3;"; }
+        Grid {
+            use frame;
+            gap: 6px;
+            cell-height: 28px;
+            columns: 3;
+            Item { text: "1"; }
+            Item { text: "2"; }
+            Item { text: "3"; }
+            Item { text: "4"; }
+            Item { text: "5"; }
+            Item { text: "6"; }
+        }
+    }
+}

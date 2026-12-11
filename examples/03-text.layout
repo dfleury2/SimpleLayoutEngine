@@ -1,0 +1,90 @@
+// Text: sizes, colors, inherited text-align, truncation with "…" or clipping, letter-spacing,
+// opacity, string interpolation with arithmetic.
+
+import "shared/colors.layout";
+
+$size = 13px;
+
+Column #main {
+    padding: 20px;
+    gap: 10px;
+
+    Label {
+        text: "SimpleLayout";
+        font: ui 28px;
+        color: $amber;
+    }
+    Label {
+        text: "Size = line height, like ImGui";
+        font: ui 12px;
+        color: muted;
+    }
+
+    Row {
+        gap: 12px;
+        align: end;
+        for $s in $sizes {
+            Label {
+                text: "{$s} px";
+                font-size: ($s * 1px);   // size only, inherited family; number of the global scope converted to a length
+            }
+        }
+    }
+
+    Row {
+        font-size: 16px;
+        gap: 12px;
+        align: end;
+        Label { text: "0.75em"; font-size: 0.75em; }   // factor of the inherited size (16px)
+        Label { text: "1em"; }
+        Label { text: "1.5em"; font-size: 1.5em; }
+    }
+
+    Separator { }
+
+    Column {
+        gap: 4px;
+        padding: 8px;
+        background: $panel;
+        rounding: 6px;
+        text-align: center;     // inherited by the Label nodes
+        Label { text: "centered (inherited from the parent)"; }
+        Label { text: "on the right"; text-align: right; }
+        Label { text: "on the left"; text-align: left; }
+    }
+
+    Row {
+        gap: 12px;
+        Column {
+            width: 180px;
+            padding: 6px;
+            background: $panel;
+            rounding: 4px;
+            Label { text: "overflow: ellipsis — this text is much too long for the box"; }
+        }
+        Column {
+            width: 180px;
+            padding: 6px;
+            background: $panel;
+            rounding: 4px;
+            Label { text: "overflow: clip — this text is much too long for the box"; overflow: clip; }
+        }
+    }
+
+    Row {
+        gap: 16px;
+        Label { text: "opacity 1"; color: $teal; }
+        Label { text: "opacity 0.6"; color: $teal; opacity: 0.6; }
+        Label { text: "opacity 0.3"; color: $teal; opacity: 0.3; }
+        Label { text: "SPACED"; letter-spacing: 0.2; color: $violet; }
+    }
+
+    Label {
+        text: "{$song.title} — {$song.artist}, {$song.tempo} BPM ({($song.tempo / 60)} beats/s)";
+        font: ui ($size + 1px);
+    }
+    Label {
+        text: "Literal braces: {{ and }}; accents and symbols: é à ç œ « » €";
+        color: muted;
+    }
+}

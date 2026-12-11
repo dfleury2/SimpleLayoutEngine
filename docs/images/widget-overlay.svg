@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="220" viewBox="0 0 640 220">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="widget-overlay.layout:4:1">
+    <g data-path="main/label0" data-type="Label" data-source="widget-overlay.layout:7:5">
+      <text x="16" y="26" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">The screen behind is veiled and inert.</text>
+    </g>
+    <g data-path="main/row0" data-type="Row" data-source="widget-overlay.layout:8:5">
+      <g data-path="main/row0/item0" data-type="Row" data-source="widget-overlay.layout:10:9">
+        <rect x="16" y="36" width="27" height="24" rx="3" fill="#4c8df6"/>
+        <g data-path="main/row0/item0/label0" data-type="Label" data-source="doc.layout:57:9">
+          <text x="26" y="52" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">A</text>
+        </g>
+      </g>
+      <g data-path="main/row0/item1" data-type="Row" data-source="widget-overlay.layout:11:9">
+        <rect x="51" y="36" width="27" height="24" rx="3" fill="#3cc6b4"/>
+        <g data-path="main/row0/item1/label0" data-type="Label" data-source="doc.layout:57:9">
+          <text x="61" y="52" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">B</text>
+        </g>
+      </g>
+      <g data-path="main/row0/item2" data-type="Row" data-source="widget-overlay.layout:12:9">
+        <rect x="86" y="36" width="28" height="24" rx="3" fill="#a178f0"/>
+        <g data-path="main/row0/item2/label0" data-type="Label" data-source="doc.layout:57:9">
+          <text x="96" y="52" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#ffffff">C</text>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g data-path="main/overlay0" data-type="Overlay" data-source="widget-overlay.layout:14:5">
+    <rect x="0" y="0" width="640" height="220" fill="rgba(0,0,0,0.5)"/>
+    <g data-path="main/overlay0/column0" data-type="Column" data-source="widget-overlay.layout:15:9">
+      <rect x="190" y="66" width="260" height="88" rx="8" fill="#1b1e23"/>
+      <rect x="190.5" y="66.5" width="259" height="87" rx="7.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+      <g data-path="main/overlay0/column0/label0" data-type="Label" data-source="widget-overlay.layout:22:13">
+        <text x="206" y="92" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">Delete this song?</text>
+      </g>
+      <g data-path="main/overlay0/column0/row0" data-type="Row" data-source="widget-overlay.layout:23:13">
+        <g data-path="main/overlay0/column0/row0/button0" data-type="Button" data-source="widget-overlay.layout:26:17">
+          <rect x="325" y="110" width="52" height="28" rx="6" fill="#1d2127"/>
+          <rect x="325.5" y="110.5" width="51" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <text x="333" y="128.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Cancel</text>
+        </g>
+        <g data-path="main/overlay0/column0/row0/button1" data-type="Button" data-source="widget-overlay.layout:27:17">
+          <rect x="385" y="110" width="49" height="28" rx="6" fill="#e5534b"/>
+          <rect x="385.5" y="110.5" width="48" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <text x="393" y="128.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#ffffff">Delete</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

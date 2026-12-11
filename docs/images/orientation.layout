@@ -1,0 +1,22 @@
+// 640x120: orientation
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "orientation: horizontal;"; }
+        Row {
+            use frame centered;
+            Separator { orientation: horizontal; length: 60px; color: $amber; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "orientation: vertical;"; }
+        Row {
+            use frame centered;
+            Separator { orientation: vertical; length: 60px; color: $amber; }
+        }
+    }
+}
