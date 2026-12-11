@@ -1,0 +1,117 @@
+// Layout of the color palette of the tutorial.
+//
+// Data given by the host:
+//   $red, $green, $blue  components of the base color, from 0 to 255
+//   $hex                 base color, written "#rrggbb"
+// Action of the host: set_number(name, value), called by the three sliders.
+//
+// Every shade is computed here, by the color functions of the language: the host only keeps three
+// numbers.
+
+// ------------------------------------------------------------ Styles
+// Line of a slider: its name, then the slider.
+style channel {
+    gap: 10px;
+    align: center;
+}
+
+// All the sliders: value written in the middle.
+style Slider {
+    text-align: center;
+}
+
+// Name of a channel, in a fixed width so that the sliders line up.
+style channel-name {
+    width: 50px;
+}
+
+// Title of a row of swatches.
+style section {
+    font: ui bold 14px;
+}
+
+// Row of swatches, side by side.
+style swatches {
+    height: 64px;
+    gap: 4px;
+}
+
+// ------------------------------------------------------------ Components
+// A swatch: the color, and its caption written in black or white, whichever reads best on it.
+component Swatch($fill, $caption) {
+    Column {
+        flex: 1 1 0;
+        padding: 6px;
+        background: $fill;
+        rounding: 4px;
+        justify: end;
+        align: center;
+        Label { text: $caption; color: contrast($fill); font-size: 12px; }
+    }
+}
+
+// ------------------------------------------------------------ Window
+Column #main {
+    background: #f5f5f5;
+    color: #1a1a1a;
+    padding: 16px;
+    gap: 12px;
+
+    // Base color, from the three sliders, and the opposite color on the color wheel.
+    $base = rgb($red, $green, $blue);
+    $complement = rgb(255 - $red, 255 - $green, 255 - $blue);
+
+    // Preview: the base color, its code written over it.
+    Column {
+        height: 120px;
+        background: $base;
+        rounding: 8px;
+        justify: center;
+        align: center;
+        Label { text: $hex; color: contrast($base); font: ui bold 28px; }
+    }
+
+    // Sliders: red, green and blue, from 0 to 255.
+    Row {
+        use channel;
+        Label { use channel-name; text: "Red"; }
+        Slider { grow: 1; max: 255; value: $red; on change: set_number("red", $value); }
+    }
+    Row {
+        use channel;
+        Label { use channel-name; text: "Green"; }
+        Slider { grow: 1; max: 255; value: $green; on change: set_number("green", $value); }
+    }
+    Row {
+        use channel;
+        Label { use channel-name; text: "Blue"; }
+        Slider { grow: 1; max: 255; value: $blue; on change: set_number("blue", $value); }
+    }
+
+    // Shades: darker on the left, lighter on the right, the base in the middle.
+    Label { use section; text: "Shades (darken, lighten)"; }
+    Row {
+        use swatches;
+        Swatch { fill: darken($base, 40%); caption: "-40%"; }
+        Swatch { fill: darken($base, 30%); caption: "-30%"; }
+        Swatch { fill: darken($base, 20%); caption: "-20%"; }
+        Swatch { fill: darken($base, 10%); caption: "-10%"; }
+        Swatch { fill: $base; caption: "base"; }
+        Swatch { fill: lighten($base, 10%); caption: "+10%"; }
+        Swatch { fill: lighten($base, 20%); caption: "+20%"; }
+        Swatch { fill: lighten($base, 30%); caption: "+30%"; }
+        Swatch { fill: lighten($base, 40%); caption: "+40%"; }
+    }
+
+    // Mixes: toward white, toward black, toward the complementary color.
+    Label { use section; text: "Mixes (mix)"; }
+    Row {
+        use swatches;
+        Swatch { fill: mix($base, #ffffff, 50%); caption: "white 50%"; }
+        Swatch { fill: mix($base, #ffffff, 25%); caption: "white 25%"; }
+        Swatch { fill: mix($base, #000000, 25%); caption: "black 25%"; }
+        Swatch { fill: mix($base, #000000, 50%); caption: "black 50%"; }
+        Swatch { fill: mix($base, $complement, 50%); caption: "opposite 50%"; }
+        Swatch { fill: $complement; caption: "opposite"; }
+    }
+}

@@ -1,13 +1,15 @@
 # SimpleLayout tutorial
 
-Two small desktop applications, written with SimpleLayout to show how little a host has to do:
+Small desktop applications, written with SimpleLayout to show how little a host has to do:
 
 | Application | What it shows |
 |---|---|
 | [calculator](calculator/) | a whole window in a `.layout`, one action, `Engine::run()` |
 | [minesweeper](minesweeper/) | board from the data (`Grid`, `for`), right click, `run_loop()` |
+| [tictactoe](tictactoe/) | the shortest host: nine cells from the data, two actions |
+| [palette](palette/) | colors computed by the layout (`lighten`, `darken`, `mix`, `contrast`) |
 
-In both, the split is the same:
+In all of them, the split is the same:
 
 - the **`.layout` file** describes everything that is seen: nodes, sizes, colors, fonts, hover and
   pressed states, what each click calls;
@@ -25,8 +27,8 @@ cmake --preset conan-default
 cmake --build --config Release --preset conan-release
 ```
 
-Then run `build/Release/tutorial-calculator` or `build/Release/tutorial-minesweeper` (`--glfw` for
-the GLFW backend, SDL3 by default).
+Then run `build/Release/tutorial-<name>`, for example `build/Release/tutorial-calculator` (`--glfw`
+for the GLFW backend, SDL3 by default).
 
 Each application reads its `.layout` from this folder: change a color, a size or a caption, start
 the application again, no rebuild needed. A mistake in the layout is reported on the standard error
@@ -129,6 +131,41 @@ return engine.run_loop([&](const float scale) {
     engine.frame({}, data, {.draw = {.scale = scale}});
 });
 ```
+
+## Step 3: the tic-tac-toe
+
+[tictactoe.layout](tictactoe/tictactoe.layout) is the minesweeper in small: a `Grid` of three
+columns whose nine cells come from the data, each one a `Cell` component. The lines of the board
+are not drawn: the `Grid` has a grey background, and its `gap` lets it through between the white
+cells. A free cell is tinted under the pointer only while the game goes on, by a conditional
+expression in its `:hover` block:
+
+```
+:hover {
+    background: ($cell.win ? $win : $cell.mark == "" && !$over ? $hover : $board);
+}
+```
+
+[tictactoe.cpp](tictactoe/tictactoe.cpp) holds the rules in a `TicTacToe` class (eight lines to
+check after each move) and registers two actions, `play(index)` and `new_game()`. A click on a
+taken cell is simply ignored by the host.
+
+## Step 4: the color palette
+
+Here the host does almost nothing: it keeps three numbers, the red, green and blue components set
+by three `Slider`, and writes the code of the color (`"#3a7bd5"`). Everything else is computed by
+[palette.layout](palette/palette.layout), with the color functions of the language:
+
+```
+$base = rgb($red, $green, $blue);
+$complement = rgb(255 - $red, 255 - $green, 255 - $blue);
+
+Swatch { fill: darken($base, 20%); caption: "-20%"; }
+Swatch { fill: mix($base, #ffffff, 25%); caption: "white 25%"; }
+```
+
+and each caption is written in black or white, whichever reads best on its swatch:
+`color: contrast($fill);`.
 
 ## Going further
 

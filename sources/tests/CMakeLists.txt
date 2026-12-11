@@ -50,7 +50,7 @@ foreach (source IN LISTS SIMPLE_LAYOUT_HOST_EXAMPLES)
 endforeach ()
 
 # Applications of the tutorial (tutorial/), checked in the same way.
-foreach (name IN ITEMS tutorial-calculator tutorial-minesweeper)
+foreach (name IN ITEMS tutorial-calculator tutorial-minesweeper tutorial-palette tutorial-tictactoe)
     if (TARGET ${name})
         add_test(NAME check-${name} COMMAND ${name} --check)
     endif ()

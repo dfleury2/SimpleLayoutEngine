@@ -63,11 +63,12 @@ one window each, in one loop. Used by host applications (Conan package, possibly
   `sle-example-fonts.cpp`: a typed text in several font faces, size chosen by a slider; by default
   the faces of `sources/tests/data/fonts` (Inter, JetBrains Mono), otherwise the files given on the
   command line (`file.ttf`, `family[:face]=file.ttf`, or `--dir folder` for all its `.ttf`).
-- `tutorial/`: two small applications that show how easy a host is, built as soon as a backend is,
+- `tutorial/`: small applications that show how easy a host is, built as soon as a backend is,
   not installed (`tutorial/README.md`): `tutorial-calculator` (calculator like the standard mode of
-  Windows, one action, `Engine::run()`) and `tutorial-minesweeper` (board from the data in a `Grid`,
-  right click, timer updated by `Engine::run_loop()`). Each one reads its `.layout` from the sources
-  (path given by CMake), loads Inter from `sources/tests/data/fonts`, and has `--check` (tests
+  Windows, one action, `Engine::run()`), `tutorial-minesweeper` (board from the data in a `Grid`,
+  right click, timer updated by `Engine::run_loop()`), `tutorial-tictactoe` (shortest host, nine
+  cells in a `Grid`) and `tutorial-palette` (shades computed by the color functions of the layout).
+  Each one reads its `.layout` from the sources (path given by CMake), loads Inter from `sources/tests/data/fonts`, and has `--check` (tests
   `check-tutorial-*`).
 - `sources/binaries/sle-bench/`: time per frame of `.layout` files with the demo host (load,
   `Engine::frame()`, then build / layout / draw); built with the viewer, not installed.

@@ -1,0 +1,65 @@
+// Layout of the tic-tac-toe of the tutorial.
+//
+// Data given by the host:
+//   $cells   the nine cells, row by row: mark ("", "X" or "O") and win (part of the winning line)
+//   $status  line above the board ("X to play", "O wins", "Draw")
+//   $over    true when the game is finished
+// Actions of the host: play(index), new_game().
+
+// ------------------------------------------------------------ Colors
+$board = #ffffff;
+$grid_line = #d0d7de;
+$hover = #eef1f4;
+$win = #fff3b0;
+$x_color = #0969da;
+$o_color = #cf222e;
+$cell_size = 96px;
+$line_width = 4px;
+
+// ------------------------------------------------------------ Components
+// A cell of the board: its mark, yellow on the winning line. A free cell is tinted under the pointer
+// while the game goes on; a click on any other one is ignored by the host.
+component Cell($cell, $index) {
+    Row {
+        justify: center;
+        align: center;
+        background: ($cell.win ? $win : $board);
+        :hover {
+            background: ($cell.win ? $win : $cell.mark == "" && !$over ? $hover : $board);
+        }
+        on click: play($index);
+
+        if $cell.mark != "" {
+            Label {
+                text: $cell.mark;
+                font: ui bold 56px;
+                color: ($cell.mark == "X" ? $x_color : $o_color);
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------ Window
+Column #main {
+    background: #f6f8fa;
+    color: #1f2328;
+    padding: 20px;
+    gap: 16px;
+    align: center;
+
+    Label { text: $status; font: ui bold 22px; }
+
+    // Board: three columns; the gaps let the background through, as the lines of the grid.
+    Grid {
+        width: (3 * $cell_size + 2 * $line_width);
+        columns: 3;
+        cell-height: $cell_size;
+        gap: $line_width;
+        background: $grid_line;
+        for $item, $index in $cells {
+            Cell { cell: $item; index: $index; }
+        }
+    }
+
+    Button { text: "New game"; padding: 6px 16px; on click: new_game(); }
+}

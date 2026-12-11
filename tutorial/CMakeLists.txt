@@ -1,4 +1,4 @@
-# Tutorial: two small applications built with SimpleLayout, a calculator and a minesweeper (README.md).
+# Tutorial: small applications built with SimpleLayout (README.md).
 # Compiled with SIMPLE_LAYOUT_WITH_SDL3 or SIMPLE_LAYOUT_WITH_GLFW, not installed.
 #
 # Each application reads its layout from the sources (path given by a compile definition): a change of the
@@ -25,3 +25,5 @@ endfunction()
 
 simple_layout_tutorial(calculator)
 simple_layout_tutorial(minesweeper)
+simple_layout_tutorial(palette)
+simple_layout_tutorial(tictactoe)
