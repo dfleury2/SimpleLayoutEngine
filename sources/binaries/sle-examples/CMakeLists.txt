@@ -168,16 +168,13 @@ simple_layout_embed(sle-example-tabs layouts/sle-example-tabs.layout kLayout)
 target_link_libraries(sle-example-tabs PRIVATE sle::sle)
 
 # sle-example-host-loop-*: a host that has its own window and event loop (a ball on a grid, game in
-# host_loop_game.hpp), with SimpleLayout added with as few changes as possible: Engine::frame() in an ImGui frame drawn
-# after the game, a panel that shows the score of the game. The host calls the ImGui backends itself; their headers
-# are in the res/bindings folder of the imgui package, their sources compiled in sle::sle (imgui_impl_sdl3 in
-# imgui::imgui).
+# host_loop_game.hpp), with SimpleLayout added with as few changes as possible: the window given to the engine
+# (Engine::set_window), the layout drawn after the game (Engine::render), a panel that shows the score of the game.
 # sle-example-host-loop-sdl3: SDL3 window and SDL_Renderer.
 if (SIMPLE_LAYOUT_WITH_SDL3)
     find_package(SDL3 CONFIG REQUIRED)
     add_executable(sle-example-host-loop-sdl3 sle-example-host-loop-sdl3.cpp host_loop_game.hpp)
     simple_layout_embed(sle-example-host-loop-sdl3 layouts/sle-example-host-loop.layout kLayout)
-    target_include_directories(sle-example-host-loop-sdl3 PRIVATE ${SIMPLE_LAYOUT_IMGUI_BINDINGS_DIR})
     target_link_libraries(sle-example-host-loop-sdl3 PRIVATE sle::sle SDL3::SDL3)
 endif ()
 # sle-example-host-loop-glfw: GLFW window, GLFW callbacks and OpenGL drawing.
@@ -186,7 +183,6 @@ if (SIMPLE_LAYOUT_WITH_GLFW)
     find_package(opengl_system CONFIG REQUIRED)
     add_executable(sle-example-host-loop-glfw sle-example-host-loop-glfw.cpp host_loop_game.hpp)
     simple_layout_embed(sle-example-host-loop-glfw layouts/sle-example-host-loop.layout kLayout)
-    target_include_directories(sle-example-host-loop-glfw PRIVATE ${SIMPLE_LAYOUT_IMGUI_BINDINGS_DIR})
     target_link_libraries(sle-example-host-loop-glfw PRIVATE sle::sle glfw opengl::opengl)
 endif ()
 

@@ -449,7 +449,8 @@ the position `file:line` of the node.
 `Engine::backend(sle::Backend, WindowOptions)` selects the window (title, size, optional position),
 `Engine::run(data)` opens it, creates an ImGui context and loops: `poll_events`, `new_frame`,
 `frame()` on the screen selected by `show(id)` or, otherwise, on the first root, `render`. A host
-that has its own loop calls `frame()`.
+that has its own window and its own loop calls `set_window()` and `render()` (below), or `frame()`
+if it handles Dear ImGui itself.
 
 `Engine::show(id)` (L § 7.5) sets the default root of `run()`, `frame()` and `draw()`, from an
 action or between two frames; `show("")` goes back to that of the layout. It calls
@@ -470,6 +471,19 @@ its frame. A window closed by the user, or whose engine calls `quit()`, is close
 engine kept. The loop ends when no window is left. The engines can share their data, or call the
 `quit()` or `reopen()` of another one.
 With vsync on every window, the windows of a same backend may share the refresh rate.
+
+`Engine::set_window(SDL_Window&, SDL_Renderer&)` and `Engine::set_window(GLFWwindow&)` give the
+engine a window of the host, which keeps its loop, its events and its drawing. The engine creates
+an ImGui context and opens on the window the ImGui backends compiled in `sle::sle` (`HostWindow`,
+`attach_window`); the window is not owned. In the loop, `process(SDL_Event)` gives each SDL3 event
+to ImGui and returns true if the layout takes it (key or text while the engine has the keyboard,
+pointer over an ImGui window); with GLFW, the callbacks installed by ImGui call those of the host,
+installed before `set_window()`. `render(data)` draws an ImGui frame after the drawing of the host,
+without clearing nor presenting: `frame()` on the screen of `show()`, at the display density, then
+the diagnostics written once each, like `run()`. `release_window()` closes the backends and the
+context before the host destroys its window (the destructor of the engine does it too, if the
+window still exists then). Each call makes the ImGui context of the host current again. Examples:
+`sle-example-host-loop-sdl3`, `sle-example-host-loop-glfw`.
 
 `BackendWindow` (`internal/backend.hpp`) is the internal interface of a window: opened on
 construction, in the current ImGui context, which becomes its own (`context()`), closed on

@@ -18,6 +18,7 @@ classDiagram
             +draw(id, area, data, Painter, DrawOptions)
             +frame(id, data, FrameOptions)
             +backend(Backend, WindowOptions) run(data) run_loop(on_frame) quit()
+            +set_window(window) release_window() process(event) render(data)
             +show(id)
             +diagnostics() boxes()
         }
@@ -360,7 +361,8 @@ flowchart TB
   disabled without a `:disabled` block.
 - `internal/backend.hpp`: `BackendWindow`, `open_backend`, `poll_events` (`backend.cpp`,
   `backend_sdl3.cpp`, `backend_glfw.cpp`); windows of `Engine::run()`, `run_loop()` and
-  `sle::run()`, events of all the windows of a backend read together.
+  `sle::run()`, events of all the windows of a backend read together. `HostWindow`,
+  `attach_window`: ImGui backends on a window of the host (`Engine::set_window()`), not owned.
 - `internal/font_loader.hpp`: `freetype_font_loader`, `GlyphContrast`, `glyph_coverage`,
   `filter_glyph`, `glyph_oversampling` (`font_loader.cpp`); FreeType glyphs of the fonts of
   `ImGuiFonts`.

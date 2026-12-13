@@ -54,6 +54,18 @@ std::optional<std::string> read_text_file(const std::filesystem::path& path)
     return text.str();
 }
 
+// --------------------------------------------------------------------------
+// The ImGui context current at construction is made current again on destruction.
+// --------------------------------------------------------------------------
+struct RestoreContext
+{
+    ImGuiContext* context = ImGui::GetCurrentContext();
+    RestoreContext() = default;
+    ~RestoreContext() { ImGui::SetCurrentContext(context); }
+    RestoreContext(const RestoreContext&) = delete;
+    RestoreContext& operator=(const RestoreContext&) = delete;
+};
+
 }   // namespace
 
 // --------------------------------------------------------------------------
@@ -120,6 +132,11 @@ struct Engine::Impl
     // Registered fonts in the atlas of the ImGui context where they were added (frame()).
     ImGuiContext* imgui_context = nullptr;
     std::unique_ptr<ImGuiFonts> imgui_fonts;
+
+    // Window of the host (set_window): its ImGui context, its ImGui backends, the diagnostics written by render().
+    ImGuiContext* host_context = nullptr;
+    std::unique_ptr<HostWindow> host_window;
+    std::unordered_set<std::string> host_printed;
 
     // Window of run() and run_loop().
     std::optional<Backend> backend;
@@ -547,6 +564,65 @@ struct Engine::Impl
 
         return true;
     }
+
+    // ----------------------------------------------------------------------
+    // Window of the host (set_window): the previous one released, an ImGui context created, the ImGui backends opened
+    // on the window by `attach`. False, with an error, if they cannot be opened. The current context is unchanged.
+    // ----------------------------------------------------------------------
+    bool attach_host(const std::function<std::unique_ptr<HostWindow>()>& attach)
+    {
+        release_host();
+        const RestoreContext restore;
+
+        // Fonts of the context of the host removed while it is current; those of the window added on its first frame.
+        imgui_fonts.reset();
+        imgui_context = nullptr;
+
+        // ImGui context of the window.
+        ImGuiContext* const context = ImGui::CreateContext();
+        ImGui::SetCurrentContext(context);
+        ImGui::GetIO().IniFilename = nullptr;
+
+        // ImGui backends on the window of the host.
+        try {
+            host_window = attach();
+        }
+        catch (const std::runtime_error& exception) {
+            ImGui::DestroyContext(context);
+            set_error(exception.what());
+            return false;
+        }
+        host_context = context;
+        host_printed.clear();
+
+        return true;
+    }
+
+    // ----------------------------------------------------------------------
+    // ImGui backends of the window of the host closed, then its context destroyed, with the fonts added to it. The
+    // current context is unchanged, unless it was that of the window: then there is none.
+    // ----------------------------------------------------------------------
+    void release_host()
+    {
+        if (!host_window) {
+            return;
+        }
+
+        // Backends closed in their context, then the context destroyed.
+        ImGuiContext* const previous = ImGui::GetCurrentContext();
+        ImGui::SetCurrentContext(host_context);
+        host_window.reset();
+        ImGui::DestroyContext(host_context);
+
+        // Fonts of that context: nothing to remove from a destroyed atlas.
+        if (imgui_context == host_context) {
+            imgui_fonts.reset();
+            imgui_context = nullptr;
+        }
+
+        ImGui::SetCurrentContext(previous == host_context ? nullptr : previous);
+        host_context = nullptr;
+    }
 };
 
 namespace {
@@ -734,7 +810,10 @@ Engine::Engine(const ThemeOptions& colors) : impl_(std::make_unique<Impl>(colors
 }
 
 // --------------------------------------------------------------------------
-Engine::~Engine() = default;
+Engine::~Engine()
+{
+    impl_->release_host();
+}
 
 // --------------------------------------------------------------------------
 const ThemeOptions& Engine::colors() const
@@ -920,6 +999,68 @@ void Engine::reopen()
 }
 
 // --------------------------------------------------------------------------
+bool Engine::set_window(SDL_Window& window, SDL_Renderer& renderer)
+{
+    return impl_->attach_host([&] { return attach_window(window, renderer); });
+}
+
+// --------------------------------------------------------------------------
+bool Engine::set_window(GLFWwindow& window)
+{
+    return impl_->attach_host([&] { return attach_window(window); });
+}
+
+// --------------------------------------------------------------------------
+void Engine::release_window()
+{
+    impl_->release_host();
+}
+
+// --------------------------------------------------------------------------
+bool Engine::process(const SDL_Event& event)
+{
+    if (!impl_->host_window) {
+        return false;
+    }
+
+    const RestoreContext restore;
+    ImGui::SetCurrentContext(impl_->host_context);
+
+    return impl_->host_window->process(event);
+}
+
+// --------------------------------------------------------------------------
+std::size_t Engine::render(const nlohmann::json& data)
+{
+    Impl& impl = *impl_;
+    if (!impl.host_window) {
+        impl.set_error("no window: call Engine::set_window() before Engine::render()");
+        report(impl.diagnostics, impl.host_printed);
+        return 0;
+    }
+
+    // ImGui frame of the window, the layout drawn in it at the display density.
+    const RestoreContext restore;
+    ImGui::SetCurrentContext(impl.host_context);
+    impl.host_window->new_frame();
+    ImGui::NewFrame();
+    const FrameOptions options{
+        .draw =
+            {
+                .scale = impl.host_window->scale(),
+            },
+    };
+    const std::size_t called = frame({}, data, options);
+    ImGui::Render();
+    impl.host_window->render();
+
+    // Diagnostics written once each, like run().
+    report(impl.diagnostics, impl.host_printed);
+
+    return called;
+}
+
+// --------------------------------------------------------------------------
 int Engine::run(const nlohmann::json& data)
 {
     const EngineRun engines[] = {{*this, data}};
@@ -1009,11 +1150,7 @@ int Engine::loop(const std::span<Engine* const> engines, const std::function<voi
     };
 
     // The ImGui context of the host is made current again at the end, after the destruction of the windows.
-    struct RestoreContext
-    {
-        ImGuiContext* context = ImGui::GetCurrentContext();
-        ~RestoreContext() { ImGui::SetCurrentContext(context); }
-    } restore;
+    const RestoreContext restore;
 
     // A window per engine.
     std::vector<std::unique_ptr<Window>> windows(engines.size());

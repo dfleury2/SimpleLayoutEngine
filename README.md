@@ -233,6 +233,25 @@ return engine.run_loop([&](float scale) {
 });
 ```
 
+A host that already has its window and its loop, like an SDL3 or GLFW game, gives its window to
+the engine and draws the layout after its own drawing:
+
+```cpp
+engine.set_window(*window, *renderer);   // SDL3; GLFW: engine.set_window(*window)
+while (running) {
+    while (SDL_PollEvent(&event)) {
+        if (engine.process(event)) {     // taken by the layout (focused TextEdit…)
+            continue;
+        }
+        // … events of the game
+    }
+    // … drawing of the game
+    engine.render({{"score", game.score}});
+    SDL_RenderPresent(renderer);
+}
+engine.release_window();                 // before destroying the window
+```
+
 Several engines, each with its layout, run in one loop with `sle::run()`, one window each; they
 can share their data:
 

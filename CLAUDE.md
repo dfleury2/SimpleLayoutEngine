@@ -5,7 +5,8 @@ abstract `Painter`, and SVG output. Dear ImGui is a dependency of the core: the 
 is `Engine::frame()`, which reads the input from ImGui. `Engine::run()` is
 a complete application on top of `frame()`, with the window of a `sle::Backend` (SDL3 or GLFW),
 compiled in the core (Conan options `with_sdl3`, `with_glfw`); `sle::run()` runs several engines,
-one window each, in one loop. Used by host applications (Conan package, possibly in editable mode).
+one window each, in one loop. A host with its own window and loop gives it to
+`Engine::set_window()` and calls `Engine::render()`. Used by host applications (Conan package, possibly in editable mode).
 
 ## Language
 
@@ -68,8 +69,9 @@ one window each, in one loop. Used by host applications (Conan package, possibly
   `sle-example-host-loop-sdl3.cpp` and `sle-example-host-loop-glfw.cpp`: a host that has its own
   window and event loop (a ball on a grid, `host_loop_game.hpp`; SDL_Renderer, or GLFW callbacks
   and OpenGL), with SimpleLayout added with as few changes as possible (lines marked
-  "SimpleLayout:"): `Engine::frame()` in an ImGui frame drawn after the game, a panel at the top
-  right that only shows the score of the game; each one built with its backend.
+  "SimpleLayout:"): the window given to `Engine::set_window()`, the layout drawn after the game by
+  `Engine::render()`, a panel at the top right that only shows the score of the game; each one built
+  with its backend.
   `sle-example-import.cpp`: imports from the memory tree, `layouts/shared/` embedded by
   `simple_layout_embed_tree` (`kSources`) and given to `Engine::add_source`.
   `sle-example-fonts.cpp`: a typed text in several font faces, size chosen by a slider; by default

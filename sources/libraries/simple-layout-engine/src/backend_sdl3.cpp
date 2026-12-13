@@ -155,7 +155,68 @@ class Sdl3Window final : public BackendWindow
     bool close_requested_ = false;
 };
 
+// --------------------------------------------------------------------------
+// Window and renderer of the host: only the ImGui backends belong to the engine.
+// --------------------------------------------------------------------------
+class Sdl3HostWindow final : public HostWindow
+{
+  public:
+    Sdl3HostWindow(SDL_Window& window, SDL_Renderer& renderer) : window_(window), renderer_(renderer), outputs_(window, renderer) {}
+
+    // ----------------------------------------------------------------------
+    float scale() const override
+    {
+        const float density = SDL_GetWindowDisplayScale(&window_);
+        return density > 0 ? density : 1.0f;
+    }
+
+    // ----------------------------------------------------------------------
+    void new_frame() override
+    {
+        ImGui_ImplSDLRenderer3_NewFrame();
+        ImGui_ImplSDL3_NewFrame();
+    }
+
+    // ----------------------------------------------------------------------
+    void render() override { ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), &renderer_); }
+
+    // ----------------------------------------------------------------------
+    // Event given to ImGui; taken by the kind of event: keys and text by the keyboard, pointer by the mouse.
+    // ----------------------------------------------------------------------
+    bool process(const SDL_Event& event) override
+    {
+        ImGui_ImplSDL3_ProcessEvent(&event);
+
+        const ImGuiIO& io = ImGui::GetIO();
+        switch (event.type) {
+            case SDL_EVENT_KEY_DOWN:
+            case SDL_EVENT_KEY_UP:
+            case SDL_EVENT_TEXT_INPUT:
+            case SDL_EVENT_TEXT_EDITING:
+                return io.WantCaptureKeyboard;
+            case SDL_EVENT_MOUSE_MOTION:
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            case SDL_EVENT_MOUSE_BUTTON_UP:
+            case SDL_EVENT_MOUSE_WHEEL:
+                return io.WantCaptureMouse;
+            default:
+                return false;
+        }
+    }
+
+  private:
+    SDL_Window& window_;
+    SDL_Renderer& renderer_;
+    ImGuiOutputs outputs_;
+};
+
 }   // namespace
+
+// --------------------------------------------------------------------------
+std::unique_ptr<HostWindow> attach_sdl3(SDL_Window& window, SDL_Renderer& renderer)
+{
+    return std::make_unique<Sdl3HostWindow>(window, renderer);
+}
 
 // --------------------------------------------------------------------------
 std::unique_ptr<BackendWindow> open_sdl3(const WindowOptions& options)

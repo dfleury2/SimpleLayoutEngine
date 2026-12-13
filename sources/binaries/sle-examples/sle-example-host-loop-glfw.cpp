@@ -5,22 +5,16 @@
 // The game takes its events from GLFW callbacks and draws with the fixed pipeline of OpenGL (context 3.0, which keeps
 // it).
 //
-// SimpleLayout added with as few changes as possible (lines marked "SimpleLayout:"): a Dear ImGui context on the window
-// of the game, and one ImGui frame drawn after the game, where Engine::frame() draws the layout. ImGui installs its
-// own GLFW callbacks after those of the game and calls them in turn: the events of the game do not change. The logic
-// stays in the game: the layout only shows its score, in a panel at the top right of the window.
-//
-// ImGui backends: imgui_impl_glfw and imgui_impl_opengl3 are compiled in sle::sle (with_glfw); the host does not
-// compile its own.
+// SimpleLayout added with as few changes as possible (lines marked "SimpleLayout:"): the window of the game given to
+// the engine (Engine::set_window), after the callbacks of the game: the engine installs its own and calls them in
+// turn, the events of the game do not change. The layout is drawn after the game (Engine::render), the window
+// released before it is destroyed. The logic stays in the game: the layout only shows its score, in a panel at the
+// top right of the window.
 //
 // Layout: layouts/sle-example-host-loop.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <GLFW/glfw3.h>   // includes the OpenGL header of the platform
 
-// SimpleLayout: the engine, Dear ImGui and its backends for GLFW and OpenGL 3.
-#include <imgui.h>
-#include <imgui_impl_glfw.h>
-#include <imgui_impl_opengl3.h>
-#include <sle/engine.hpp>
+#include <sle/engine.hpp>   // SimpleLayout
 
 #include "check.hpp"
 #include "embedded/sle-example-host-loop.layout.hpp"
@@ -33,7 +27,7 @@
 
 namespace host_loop {
 
-constexpr int kContextMajor = 3;   // OpenGL 3.0: fixed pipeline of the game, shaders of ImGui
+constexpr int kContextMajor = 3;   // OpenGL 3.0: fixed pipeline of the game, shaders of the layout
 constexpr int kContextMinor = 0;
 
 // --------------------------------------------------------------------------
@@ -192,11 +186,7 @@ int main(int argc, char** argv)
     glfwSetKeyCallback(window, on_key);
     glfwSetMouseButtonCallback(window, on_mouse_button);
 
-    // SimpleLayout: a Dear ImGui context on the window of the game; its callbacks call those of the game.
-    ImGui::CreateContext();
-    ImGui::GetIO().IniFilename = nullptr;
-    ImGui_ImplGlfw_InitForOpenGL(window, true);
-    ImGui_ImplOpenGL3_Init();
+    engine.set_window(*window);   // SimpleLayout: after the callbacks of the game
 
     while (!glfwWindowShouldClose(window)) {
         // Events: through the callbacks.
@@ -205,22 +195,13 @@ int main(int argc, char** argv)
         // Drawing of the game.
         draw_board(*window, window_board(*window), game);
 
-        // SimpleLayout: one ImGui frame over the game, the layout drawn with the score of the game.
-        ImGui_ImplOpenGL3_NewFrame();
-        ImGui_ImplGlfw_NewFrame();
-        ImGui::NewFrame();
-        engine.frame({}, {{"score", game.score}});
-        ImGui::Render();
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+        engine.render({{"score", game.score}});   // SimpleLayout: the layout over the game
 
         glfwSwapBuffers(window);
     }
 
     // Shutdown in the reverse order.
-    ImGui_ImplOpenGL3_Shutdown();   // SimpleLayout
-    ImGui_ImplGlfw_Shutdown();      // SimpleLayout
-    ImGui::DestroyContext();        // SimpleLayout
-
+    engine.release_window();   // SimpleLayout
     glfwDestroyWindow(window);
     glfwTerminate();
 }

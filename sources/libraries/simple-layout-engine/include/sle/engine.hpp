@@ -17,6 +17,12 @@
 #include <string>
 #include <vector>
 
+// Windows of the host given to Engine::set_window(): types of SDL3 and GLFW, declared without their headers.
+struct SDL_Window;
+struct SDL_Renderer;
+union SDL_Event;
+struct GLFWwindow;
+
 // SimpleLayout engine: loading of .layout files, checking, flex layout, drawing through a Painter.
 // Specification: docs/language.md.
 namespace sle {
@@ -173,8 +179,9 @@ class Engine
     std::size_t frame(const std::string& id = {}, const nlohmann::json& data = {}, const FrameOptions& options = {});
 
     // Complete application, on top of frame(): window of the selected backend, Dear ImGui context, loop until
-    // the window is closed or quit() is called. A host that has its own window or its own loop calls frame();
-    // to select a root, read keys or add ImGui windows, run_loop(); for several windows, sle::run().
+    // the window is closed or quit() is called. A host that has its own window and its own loop calls set_window()
+    // and render(), or frame() if it handles Dear ImGui itself; to select a root, read keys or add ImGui windows,
+    // run_loop(); for several windows, sle::run().
     // run() draws the screen selected by show(), otherwise the first root of the layout, in the whole window,
     // over the color `background` of the engine; `data` is read again on every frame, an action may modify it.
     // Diagnostics are written to the standard error, once each. Returns EXIT_SUCCESS, or EXIT_FAILURE, with
@@ -194,6 +201,27 @@ class Engine
     // opened again after the current frame, with a new Dear ImGui context; the state of the engine (screen,
     // scroll positions, place of a Dialog…) is kept. No effect if the window is open or outside a loop.
     void reopen();
+
+    // Window of the host, which keeps its loop, its events and its own drawing: the engine opens a Dear ImGui
+    // context on it, with the ImGui backends of SDL3 (SDL_Renderer) or of GLFW (OpenGL 3, in the OpenGL context of
+    // the window, which must be current). In the loop, the host gives each SDL3 event to process() (with GLFW,
+    // ImGui installs its callbacks after those of the host and calls them in turn), then calls render() after its
+    // own drawing, before presenting. The window is not owned: release_window() closes the ImGui backends and the
+    // context, before the host destroys its window; the destructor of the engine does it too, if the window still
+    // exists then. set_window() releases the previous window. Returns false, with an error in the diagnostics, if the
+    // backend is not compiled (Conan options with_sdl3, with_glfw) or if ImGui cannot be initialized on the window.
+    // Not from an action. The ImGui context current before each call is current again after it.
+    bool set_window(SDL_Window& window, SDL_Renderer& renderer);
+    bool set_window(GLFWwindow& window);
+    void release_window();
+    // SDL3 event given to ImGui. Returns true if the layout takes it: key or text while the engine has the keyboard
+    // (captures_keyboard), pointer over an ImGui window. False without a window of SDL3.
+    bool process(const SDL_Event& event);
+    // ImGui frame over the drawing of the host: the screen selected by show(), otherwise the first root of the
+    // layout, in the whole window, without background, at the display density, then the actions of its events (as
+    // frame()). Draws without clearing nor presenting. Diagnostics are written to the standard error, once each,
+    // like run(). Returns the number of actions called; 0, with an error in the diagnostics, without a window.
+    std::size_t render(const nlohmann::json& data = {});
 
     // True if a TextEdit has the focus, or a Combo list or an Overlay is open: the host does not interpret
     // its keyboard shortcuts (Escape…). With frame(), io.WantCaptureKeyboard of ImGui tells it too.

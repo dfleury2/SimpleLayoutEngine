@@ -146,7 +146,44 @@ class GlfwWindow final : public BackendWindow
     ImGuiOutputs outputs_;
 };
 
+// --------------------------------------------------------------------------
+// Window of the host, in its OpenGL context: only the ImGui backends belong to the engine. The callbacks installed
+// by ImGui call those of the host in turn.
+// --------------------------------------------------------------------------
+class GlfwHostWindow final : public HostWindow
+{
+  public:
+    explicit GlfwHostWindow(GLFWwindow& window) : window_(window), outputs_(window) {}
+
+    // ----------------------------------------------------------------------
+    float scale() const override
+    {
+        const float density = ImGui_ImplGlfw_GetContentScaleForWindow(&window_);
+        return density > 0 ? density : 1.0f;
+    }
+
+    // ----------------------------------------------------------------------
+    void new_frame() override
+    {
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+    }
+
+    // ----------------------------------------------------------------------
+    void render() override { ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData()); }
+
+  private:
+    GLFWwindow& window_;
+    ImGuiOutputs outputs_;
+};
+
 }   // namespace
+
+// --------------------------------------------------------------------------
+std::unique_ptr<HostWindow> attach_glfw(GLFWwindow& window)
+{
+    return std::make_unique<GlfwHostWindow>(window);
+}
 
 // --------------------------------------------------------------------------
 std::unique_ptr<BackendWindow> open_glfw(const WindowOptions& options)

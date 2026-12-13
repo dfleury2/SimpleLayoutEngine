@@ -2,22 +2,15 @@
 // game: a ball moved on a grid (host_loop_game.hpp). Arrow keys move the ball by one cell; a click on a cell puts it
 // there; each move scores one point. Same game with GLFW: sle-example-host-loop-glfw.
 //
-// SimpleLayout added with as few changes as possible (lines marked "SimpleLayout:"): a Dear ImGui context on the window
-// and the renderer of the game, the events given to ImGui, and one ImGui frame drawn after the game, where
-// Engine::frame() draws the layout. The logic stays in the game: the layout only shows its score, in a panel at the top
-// right of the window.
-//
-// ImGui backends: imgui_impl_sdl3 comes from the imgui package, imgui_impl_sdlrenderer3 is compiled in sle::sle
-// (with_sdl3); the host does not compile its own.
+// SimpleLayout added with as few changes as possible (lines marked "SimpleLayout:"): the window and the renderer of
+// the game given to the engine (Engine::set_window), the events given to the engine (Engine::process), the layout
+// drawn after the game (Engine::render), the window released before it is destroyed. The logic stays in the game: the
+// layout only shows its score, in a panel at the top right of the window.
 //
 // Layout: layouts/sle-example-host-loop.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <SDL3/SDL.h>
 
-// SimpleLayout: the engine, Dear ImGui and its backends for SDL3 and SDL_Renderer.
-#include <imgui.h>
-#include <imgui_impl_sdl3.h>
-#include <imgui_impl_sdlrenderer3.h>
-#include <sle/engine.hpp>
+#include <sle/engine.hpp>   // SimpleLayout
 
 #include "check.hpp"
 #include "embedded/sle-example-host-loop.layout.hpp"
@@ -161,18 +154,17 @@ int main(int argc, char** argv)
     }
     SDL_SetRenderVSync(renderer, 1);
 
-    // SimpleLayout: a Dear ImGui context on the window and the renderer of the game.
-    ImGui::CreateContext();
-    ImGui::GetIO().IniFilename = nullptr;
-    ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
-    ImGui_ImplSDLRenderer3_Init(renderer);
+    engine.set_window(*window, *renderer);   // SimpleLayout
 
     bool running = true;
     while (running) {
         // Events: arrow keys, clicks on the cells, closing of the window.
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
-            ImGui_ImplSDL3_ProcessEvent(&event);   // SimpleLayout: ImGui sees all the events
+            // SimpleLayout: the engine sees all the events and keeps those the layout takes.
+            if (engine.process(event)) {
+                continue;
+            }
             switch (event.type) {
                 case SDL_EVENT_QUIT:
                 case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
@@ -204,22 +196,13 @@ int main(int argc, char** argv)
         SDL_RenderClear(renderer);
         draw_board(*renderer, window_board(*window), game);
 
-        // SimpleLayout: one ImGui frame over the game, the layout drawn with the score of the game.
-        ImGui_ImplSDLRenderer3_NewFrame();
-        ImGui_ImplSDL3_NewFrame();
-        ImGui::NewFrame();
-        engine.frame({}, {{"score", game.score}});
-        ImGui::Render();
-        ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
+        engine.render({{"score", game.score}});   // SimpleLayout: the layout over the game
 
         SDL_RenderPresent(renderer);
     }
 
     // Shutdown in the reverse order.
-    ImGui_ImplSDLRenderer3_Shutdown();   // SimpleLayout
-    ImGui_ImplSDL3_Shutdown();           // SimpleLayout
-    ImGui::DestroyContext();             // SimpleLayout
-
+    engine.release_window();   // SimpleLayout
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();

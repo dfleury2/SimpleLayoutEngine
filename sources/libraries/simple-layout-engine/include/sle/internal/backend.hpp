@@ -7,6 +7,10 @@
 #include <span>
 
 struct ImGuiContext;
+struct SDL_Window;
+struct SDL_Renderer;
+union SDL_Event;
+struct GLFWwindow;
 
 namespace sle {
 
@@ -52,9 +56,38 @@ std::unique_ptr<BackendWindow> open_backend(Backend backend, const WindowOptions
 // --------------------------------------------------------------------------
 void poll_events(Backend backend, std::span<BackendWindow* const> windows);
 
+// --------------------------------------------------------------------------
+// Window of the host (Engine::set_window), not owned: its ImGui backends are opened on construction, in the current
+// ImGui context; closed on destruction, before that of the context, which must then be the current one.
+// --------------------------------------------------------------------------
+class HostWindow
+{
+  public:
+    HostWindow() = default;
+    virtual ~HostWindow() = default;
+    HostWindow(const HostWindow&) = delete;
+    HostWindow& operator=(const HostWindow&) = delete;
+
+    [[nodiscard]] virtual float scale() const = 0;   // density: DrawOptions::scale
+    virtual void new_frame() = 0;                    // before ImGui::NewFrame(), in its context
+    virtual void render() = 0;                       // after ImGui::Render(): draws, without clearing nor presenting
+    // SDL3 event given to ImGui, in its context; true if ImGui takes it (io.WantCaptureKeyboard or
+    // io.WantCaptureMouse, by the kind of event). False for the other backends.
+    virtual bool process(const SDL_Event& /*event*/) { return false; }
+};
+
+// --------------------------------------------------------------------------
+// Opens the ImGui backends on the window of the host; throws std::runtime_error if ImGui cannot be initialized on
+// it or if the backend is not compiled.
+// --------------------------------------------------------------------------
+std::unique_ptr<HostWindow> attach_window(SDL_Window& window, SDL_Renderer& renderer);
+std::unique_ptr<HostWindow> attach_window(GLFWwindow& window);
+
 std::unique_ptr<BackendWindow> open_sdl3(const WindowOptions& options);   // backend_sdl3.cpp
 void poll_sdl3(std::span<BackendWindow* const> windows);
+std::unique_ptr<HostWindow> attach_sdl3(SDL_Window& window, SDL_Renderer& renderer);
 std::unique_ptr<BackendWindow> open_glfw(const WindowOptions& options);   // backend_glfw.cpp
 void poll_glfw(std::span<BackendWindow* const> windows);
+std::unique_ptr<HostWindow> attach_glfw(GLFWwindow& window);
 
 }   // namespace sle
