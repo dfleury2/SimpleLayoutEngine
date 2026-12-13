@@ -5,13 +5,14 @@
 # (simple_layout_embed): kLayout of "embedded/<name>.layout.hpp".
 
 # simple_layout_embed(<target> <file> <symbol>): embeds the text file <file> (a .layout) in <target>, as the
-# std::string <symbol> of the generated header "embedded/<file name>.hpp" (generated/embedded/ of the build
-# folder), rewritten by simple-layout-embed.cmake when the file changes. The file is added to the sources of the
-# target, to be seen in the IDE.
+# std::string <symbol> of the generated header "embedded/<file name>.hpp" (generated/<target>/embedded/ of the build
+# folder: one header per target, a file embedded by several targets is generated for each one), rewritten by
+# simple-layout-embed.cmake when the file changes. The file is added to the sources of the target, to be seen in the
+# IDE.
 function(simple_layout_embed target file symbol)
     get_filename_component(input "${file}" ABSOLUTE)
     get_filename_component(name "${file}" NAME)
-    set(output "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded/${name}.hpp")
+    set(output "${CMAKE_CURRENT_BINARY_DIR}/generated/${target}/embedded/${name}.hpp")
     add_custom_command(OUTPUT "${output}"
                        COMMAND ${CMAKE_COMMAND} -DINPUT=${input} -DOUTPUT=${output} -DSYMBOL=${symbol}
                                -P ${CMAKE_CURRENT_SOURCE_DIR}/simple-layout-embed.cmake
@@ -19,7 +20,7 @@ function(simple_layout_embed target file symbol)
                        COMMENT "Embedding ${name}"
                        VERBATIM)
     target_sources(${target} PRIVATE "${output}" "${input}")
-    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated/${target}")
     # Literals in UTF-8 (non-ASCII characters in the layouts).
     target_compile_options(${target} PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 endfunction()
@@ -166,12 +167,27 @@ add_executable(sle-example-tabs sle-example-tabs.cpp)
 simple_layout_embed(sle-example-tabs layouts/sle-example-tabs.layout kLayout)
 target_link_libraries(sle-example-tabs PRIVATE sle::sle)
 
-# sle-example-host-loop: a host that has its own SDL3 window, renderer and event loop (a ball on a grid). For now
-# SDL3 only, without SimpleLayout: the application before the engine is added to it. SDL3 backend only.
+# sle-example-host-loop-*: a host that has its own window and event loop (a ball on a grid, game in
+# host_loop_game.hpp), with SimpleLayout added with as few changes as possible: Engine::frame() in an ImGui frame drawn
+# after the game, a panel that shows the score of the game. The host calls the ImGui backends itself; their headers
+# are in the res/bindings folder of the imgui package, their sources compiled in sle::sle (imgui_impl_sdl3 in
+# imgui::imgui).
+# sle-example-host-loop-sdl3: SDL3 window and SDL_Renderer.
 if (SIMPLE_LAYOUT_WITH_SDL3)
     find_package(SDL3 CONFIG REQUIRED)
-    add_executable(sle-example-host-loop sle-example-host-loop.cpp)
-    target_link_libraries(sle-example-host-loop PRIVATE SDL3::SDL3)
+    add_executable(sle-example-host-loop-sdl3 sle-example-host-loop-sdl3.cpp host_loop_game.hpp)
+    simple_layout_embed(sle-example-host-loop-sdl3 layouts/sle-example-host-loop.layout kLayout)
+    target_include_directories(sle-example-host-loop-sdl3 PRIVATE ${SIMPLE_LAYOUT_IMGUI_BINDINGS_DIR})
+    target_link_libraries(sle-example-host-loop-sdl3 PRIVATE sle::sle SDL3::SDL3)
+endif ()
+# sle-example-host-loop-glfw: GLFW window, GLFW callbacks and OpenGL drawing.
+if (SIMPLE_LAYOUT_WITH_GLFW)
+    find_package(glfw3 CONFIG REQUIRED)
+    find_package(opengl_system CONFIG REQUIRED)
+    add_executable(sle-example-host-loop-glfw sle-example-host-loop-glfw.cpp host_loop_game.hpp)
+    simple_layout_embed(sle-example-host-loop-glfw layouts/sle-example-host-loop.layout kLayout)
+    target_include_directories(sle-example-host-loop-glfw PRIVATE ${SIMPLE_LAYOUT_IMGUI_BINDINGS_DIR})
+    target_link_libraries(sle-example-host-loop-glfw PRIVATE sle::sle glfw opengl::opengl)
 endif ()
 
 # sle-example-tree: a Tree whose items are opened by the engine (selection kept by the host, a Toggle and a context

@@ -1,51 +1,18 @@
 // Layout of sle-example-host-loop.
 //
-// A panel on the left, the board on the right. The board (#board) has no background: the host draws the
-// grid and the ball there with SDL, before the layout, and finds its rectangle by its id.
+// Drawn over the game, in the whole window: the root has no background, only the panel of the score,
+// at the top right, is drawn. $score is a variable of the game, the layout only shows it.
 
-Row #game {
-    align: stretch;
+Column #hud {
+    align: end;
+    padding: 16px;
 
-    // Panel of the game: state from the host data, actions on the ball.
-    Column #panel {
-        width: 240px;
-        padding: 16px;
-        gap: 8px;
+    // Score of the player.
+    Column #score {
+        padding: 12px;
+        rounding: 6px;
         background: control;
-
-        Label { text: "Ball on a grid"; font-size: 18px; }
-        Label { text: "Player: {$name}"; }
-        Label { text: "Cell {$column}, {$row}"; color: muted; }
-        Label { text: "Moves: {$moves}"; color: muted; }
-
-        // Arrows of the layout: the same moves as the keys of the game.
-        Row {
-            gap: 4px;
-            Button { text: "Left"; grow: 1; on click: move(-1, 0); }
-            Button { text: "Right"; grow: 1; on click: move(1, 0); }
-        }
-        Row {
-            gap: 4px;
-            Button { text: "Up"; grow: 1; on click: move(0, -1); }
-            Button { text: "Down"; grow: 1; on click: move(0, 1); }
-        }
-        Button { text: "Reset"; on click: reset(); }
-
-        // While the name has the focus, the arrow keys belong to the TextEdit, not to the game.
-        Label { text: "Name"; color: muted; }
-        TextEdit {
-            value: $name;
-            on change: rename($value);
-        }
-
-        Label {
-            text: "Arrow keys: move the ball.\nClick on the board: put it there.";
-            color: muted;
-        }
-    }
-
-    // Board of the game, drawn by the host.
-    Column #board {
-        grow: 1;
+        Label { text: "Score"; color: muted; }
+        Label { text: "{$score}"; font-size: 24px; }
     }
 }
