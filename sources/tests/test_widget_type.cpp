@@ -163,7 +163,7 @@ Widget node(const std::string& type, const std::vector<std::pair<std::string, Va
 TEST_SUITE("widget_type")
 {
     // ----------------------------------------------------------------------
-    TEST_CASE("builtin_types: 23 types, each property once, the shorthands and the sides without a fallback of their own")
+    TEST_CASE("builtin_types: 25 types, each property once, the shorthands and the sides without a fallback of their own")
     {
         const std::set<std::string> shorthands = {Property::font, Property::flex, Property::grow};
         std::set<std::string> sides;
@@ -171,7 +171,7 @@ TEST_SUITE("widget_type")
             sides.insert(list->begin(), list->end());
         }
 
-        CHECK_EQ(builtin_types().size(), 23);
+        CHECK_EQ(builtin_types().size(), 25);
         for (const WidgetType& t : builtin_types()) {
             CAPTURE(t.name());
             std::set<std::string> seen;

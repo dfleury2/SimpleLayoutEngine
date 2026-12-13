@@ -43,6 +43,12 @@ bool apply_states(Widget& root, std::span<const std::string> hovered, const std:
 void choose_tabs(Widget& root, const std::unordered_map<std::string, std::size_t>& kept);
 
 // --------------------------------------------------------------------------
+// Marks `open` each TreeItem of a built and linked tree whose sub-items are shown (tree_item_open), and `checked` the
+// selected ones, before apply_states(): `kept`, the open state kept by the engine for the path of a TreeItem.
+// --------------------------------------------------------------------------
+void open_tree_items(Widget& root, const std::unordered_map<std::string, bool>& kept);
+
+// --------------------------------------------------------------------------
 // State of a node that has state blocks: :disabled if it is not enabled, otherwise :pressed, then :hover.
 // --------------------------------------------------------------------------
 ast::State node_state(bool enabled, bool pressed, bool hovered);

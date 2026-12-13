@@ -331,7 +331,7 @@ class DataChecker
     // ----------------------------------------------------------------------
     void check_component(const ast::Component& component, const Variables& properties)
     {
-        // Recursive instantiation: already reported.
+        // Recursive instance: its body is already being checked.
         if (std::ranges::find(instances_, component.name) != instances_.end()) {
             return;
         }

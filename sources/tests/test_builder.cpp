@@ -801,4 +801,35 @@ $e5 = ($count > 1 ? $w : $pad);
         CHECK_FALSE(tree.children.at(0).checked);
         CHECK(tree.children.at(1).checked);
     }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("open_tree_items: open from `open` or the kept state, checked when selected, :checked applied")
+    {
+        const auto host = make_host();
+        const auto loaded = load("Tree #m { TreeItem { selected: true; :checked { rounding: 2px; } TreeItem { } } "
+                                 "TreeItem { open: true; TreeItem { } } TreeItem { } }",
+                                 host);
+        REQUIRE_MESSAGE(loaded.ok, loaded.errors());
+        RuntimeLog log;
+        Widget tree = build_tree(loaded.program, loaded.program.nodes.at("m"), {}, log);
+        link_parents(tree);
+
+        // Closed at first, then the state kept by the engine; `open` written by the host.
+        open_tree_items(tree, {});
+        CHECK_FALSE(tree.children.at(0).open);
+        CHECK(tree.children.at(1).open);
+        open_tree_items(tree, {{"m/treeitem0", true}, {"m/treeitem1", false}});
+        CHECK(tree.children.at(0).open);
+        CHECK(tree.children.at(1).open);
+        CHECK_FALSE(tree.children.at(2).open);
+
+        // Selected: checked, its :checked block applied.
+        CHECK(tree.children.at(0).checked);
+        CHECK_FALSE(tree.children.at(1).checked);
+        apply_states(tree, std::vector<std::string>{}, "");
+        const Value* rounding = tree.children.at(0).props.find("rounding");
+        REQUIRE(rounding);
+        CHECK_EQ(rounding->to_text(), Value::Px(2).to_text());
+        CHECK(log.take().empty());
+    }
 }

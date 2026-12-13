@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 // Builtin types that measure and draw themselves, and react to the pointer: for each one, the struct of what it
@@ -422,6 +423,84 @@ class TabsType : public WidgetType
 
     [[nodiscard]] TabsLook look(const Widget& widget, const DrawContext& context) const;
     void draw(const Widget& widget, DrawContext& context) const override;
+};
+
+// --------------------------------------------------------------------------
+// Number of TreeItem nodes that contain `item`: 0 for an item of the Tree itself. The tree must be linked.
+// --------------------------------------------------------------------------
+[[nodiscard]] std::size_t tree_item_depth(const Widget& item);
+
+// --------------------------------------------------------------------------
+// True if `item` has a TreeItem child whose `visible` is true, open or not: it then has an arrow.
+// --------------------------------------------------------------------------
+[[nodiscard]] bool has_sub_items(const Widget& item);
+
+// --------------------------------------------------------------------------
+// Rows of `tree`, a Tree: its visible TreeItem nodes in reading order, the sub-items of an open item after it.
+// --------------------------------------------------------------------------
+[[nodiscard]] std::vector<Widget*> tree_rows(Widget& tree);
+
+// --------------------------------------------------------------------------
+// Open state of `item`: its `open` when it is not null, otherwise `kept`, the state kept by the engine for its path,
+// closed if it is not there.
+// --------------------------------------------------------------------------
+[[nodiscard]] bool tree_item_open(const Widget& item, const std::unordered_map<std::string, bool>& kept);
+
+// --------------------------------------------------------------------------
+// Row of a TreeItem, inside its padding, from the left: one step per level, the place of the arrow, then the icon
+// and the text, each after the gap; the children of the row that are not TreeItem nodes follow, after the gap.
+// --------------------------------------------------------------------------
+struct TreeItemRow
+{
+    std::size_t depth = 0;
+    float arrow = 0;   // side of the place of the arrow: the font size
+    float gap = 0;
+    float icon_size = 0;   // 0 without an icon
+    std::string icon;
+    std::string text;
+    bool has_arrow = false;   // it has sub-items
+
+    // Indentation of its level: one place of an arrow and a gap per level.
+    [[nodiscard]] float indent() const { return float(depth) * (arrow + gap); }
+
+    // Width of the indentation, the arrow, the icon and the text in `font`, with their gaps.
+    [[nodiscard]] float width(const Font& font, const FontMetrics& metrics) const;
+
+    // Place of the arrow in `content`, the content of the row: all its height.
+    [[nodiscard]] Rect arrow_rect(const Rect& content) const;
+};
+
+// --------------------------------------------------------------------------
+// TreeItem: its row, the background of the selection, the arrow, the icon and the text; its sub-items are placed by
+// the Tree, under it.
+// --------------------------------------------------------------------------
+struct TreeItemLook
+{
+    TreeItemRow row;
+    bool open = false;
+    Color color;   // inherited: text and icon
+    Color arrow;
+    bool highlighted = false;   // selected, without a :checked block that writes the background
+    Color highlight;
+};
+
+// --------------------------------------------------------------------------
+class TreeItemType : public WidgetType
+{
+  public:
+    static constexpr float kArrowScale = 0.5f;         // side of the triangle of the arrow, in its place
+    static constexpr float kSelectionOpacity = 0.3f;   // of the `primary` background of a selected item
+    static constexpr float kIconStroke = 2;            // stroke of the icon, in px
+
+    explicit TreeItemType(WidgetType description) : WidgetType(std::move(description)) {}
+
+    [[nodiscard]] TreeItemRow row(const Widget& widget) const;
+    [[nodiscard]] TreeItemLook look(const Widget& widget, const DrawContext& context) const;
+    [[nodiscard]] Vec2 measure(const Widget& widget, const MeasureContext& context) const override;
+    void draw(const Widget& widget, DrawContext& context) const override;
+    [[nodiscard]] bool takes_clicks() const override { return true; }
+    void press(const Widget& widget, PointerContext& context) const override;
+    void release(const Widget& widget, bool over, PointerContext& context) const override;
 };
 
 }   // namespace sle

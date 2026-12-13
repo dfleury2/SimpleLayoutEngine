@@ -145,9 +145,9 @@ std::string written_place(const Widget& dialog);
 bool is_pointer_target(const Widget& widget);
 
 // --------------------------------------------------------------------------
-// Adds to `chain` the nodes from `widget` to the one of this path; a Dialog or an Overlay starts a new chain, and a
-// Tab is left out when the node is in its page, which is not over it. False, with an unchanged chain, if it is not
-// there.
+// Adds to `chain` the nodes from `widget` to the one of this path; a Dialog or an Overlay starts a new chain, a Tab is
+// left out when the node is in its page, which is not over it, and a TreeItem when the node is in one of its
+// sub-items, which are under it. False, with an unchanged chain, if it is not there.
 // --------------------------------------------------------------------------
 bool chain_to(const Widget& widget, const std::string& path, std::vector<const Widget*>& chain);
 
@@ -355,6 +355,9 @@ class Interaction
     // Index of the tab chosen by a click in each Tabs without `value`, by its path (choose_tabs).
     [[nodiscard]] const std::unordered_map<std::string, std::size_t>& kept_tabs() const { return tabs_; }
 
+    // Open state of each TreeItem without `open` opened or closed by the user, by its path (open_tree_items).
+    [[nodiscard]] const std::unordered_map<std::string, bool>& kept_tree_items() const { return tree_items_; }
+
     // True if the thumb of this bar is dragged, or the bar is under the pointer.
     [[nodiscard]] bool bar_active(const std::string& path, Axis axis) const;
 
@@ -373,8 +376,8 @@ class Interaction
     // chosen sizes and the moves of the Dialog nodes. A button still held down does not count as a new press.
     void cancel();
 
-    // cancel(), and also forgets the scroll positions, the chosen sizes and tabs, the Dialog nodes and the buttons held
-    // down.
+    // cancel(), and also forgets the scroll positions, the chosen sizes and tabs, the open TreeItem nodes, the Dialog
+    // nodes and the buttons held down.
     void reset();
 
   private:
@@ -457,6 +460,7 @@ class Interaction
     };
     std::unordered_map<std::string, SplitSize> splits_;
     std::unordered_map<std::string, std::size_t> tabs_;   // chosen tab of a Tabs without `value`
+    std::unordered_map<std::string, bool> tree_items_;    // open state of a TreeItem without `open`
     std::optional<Axis> resize_axis_;
 
     // Move of a Dialog, in px, and place written in the file at that time.

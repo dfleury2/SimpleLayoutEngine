@@ -1,0 +1,101 @@
+// Layout of sle-example-tree.
+//
+// Left: a Tree of the session, its items opened by the engine, the track selected by the host, a mute Toggle and a
+// context menu in the row of each track, a disabled folder. Right: a Tree of the files of the host, of any depth,
+// drawn by a recursive component, its items opened by the host.
+
+style panel {
+    flex: 1 1 0;
+    padding: 12px;
+    gap: 10px;
+    background: #222222;
+    border: 1dpx border;
+    rounding: 6px;
+}
+
+style caption {
+    color: muted;
+}
+
+// Row of a track: its name, then its mute Toggle at the right edge; selected by a click, renamed or removed by its
+// context menu.
+component Track($track, $selected) {
+    TreeItem {
+        text: $track.name;
+        icon: "track";
+        tooltip: "{$track.name}: click to select, right click for its menu";
+        selected: $track.name == $selected;
+        on click: select($track.name);
+        on right-click: select($track.name);
+        Spacer { grow: 1; }
+        Toggle { text: "Mute"; value: $track.muted; on change: mute($track.name, $value); }
+        ContextMenu {
+            MenuItem { text: "Rename {$track.name}"; on click: log("rename {$track.name}"); }
+            MenuItem { text: "Remove {$track.name}"; on click: log("remove {$track.name}"); }
+        }
+    }
+}
+
+// A folder and, inside it, its own folders, as deep as the data goes: the component instantiates itself in its root.
+component Folder($folder) {
+    TreeItem {
+        text: $folder.name;
+        icon: $folder.icon;
+        open: $folder.open;
+        on change: set_open($folder.path, $value);
+        for $child in $folder.children {
+            Folder { folder: $child; }
+        }
+    }
+}
+
+Row #main {
+    padding: 16px;
+    gap: 16px;
+
+    // Open state kept by the engine, selection kept by the host.
+    Column {
+        use panel;
+        Label { use caption; text: "Opened by the engine: click an arrow, or double click a row"; }
+        Scroll {
+            grow: 1;
+            Tree {
+                TreeItem {
+                    text: "Session";
+                    icon: "folder";
+                    for $group in $groups {
+                        TreeItem {
+                            text: $group.name;
+                            icon: "folder";
+                            for $track in $group.tracks {
+                                Track { track: $track; selected: $selected; }
+                            }
+                        }
+                    }
+                    TreeItem {
+                        text: "Markers";
+                        icon: "folder";
+                        enabled: false;
+                        tooltip: "Disabled: neither opened nor selected";
+                        TreeItem { text: "Intro"; }
+                    }
+                }
+            }
+        }
+        Label { text: "Selected: {$selected}"; }
+    }
+
+    // Open state kept by the host, in its data.
+    Column {
+        use panel;
+        Label { use caption; text: "Opened by the host: `open` from the data, any depth"; }
+        Scroll {
+            grow: 1;
+            Tree {
+                for $folder in $files {
+                    Folder { folder: $folder; }
+                }
+            }
+        }
+    }
+}

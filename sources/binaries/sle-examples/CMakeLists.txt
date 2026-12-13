@@ -165,3 +165,10 @@ target_link_libraries(sle-example-context-menu PRIVATE sle::sle)
 add_executable(sle-example-tabs sle-example-tabs.cpp)
 simple_layout_embed(sle-example-tabs layouts/sle-example-tabs.layout kLayout)
 target_link_libraries(sle-example-tabs PRIVATE sle::sle)
+
+# sle-example-tree: a Tree whose items are opened by the engine (selection kept by the host, a Toggle and a context
+# menu in the rows, a disabled folder), and a Tree of the files of the host, of any depth, drawn by a recursive
+# component, its items opened by the host.
+add_executable(sle-example-tree sle-example-tree.cpp)
+simple_layout_embed(sle-example-tree layouts/sle-example-tree.layout kLayout)
+target_link_libraries(sle-example-tree PRIVATE sle::sle)

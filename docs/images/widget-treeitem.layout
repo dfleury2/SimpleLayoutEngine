@@ -1,0 +1,47 @@
+// 640x130: TreeItem
+import "shared/doc.layout";
+
+// Selection drawn by a :checked block instead of the default background.
+style chosen {
+    :checked { background: primary; color: $white; }
+}
+
+// A track: its name, then its mute Toggle at the right edge of the row.
+component Track($name, $selected, $muted, $look) {
+    TreeItem {
+        text: $name;
+        icon: "music";
+        selected: $selected;
+        use $look;
+        Spacer { grow: 1; }
+        Toggle { text: "Mute"; value: $muted; }
+    }
+}
+
+// A group with two tracks, the first one selected.
+component Group($look) {
+    Tree {
+        use frame;
+        TreeItem {
+            text: "Drums";
+            icon: "folder";
+            open: true;
+            Track { name: "Kick"; selected: true; muted: false; look: $look; }
+            Track { name: "Snare"; selected: false; muted: true; look: $look; }
+        }
+    }
+}
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "children of the row, default selection"; }
+        Group { }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: ":checked {{ background: primary; color: $white; }}"; }
+        Group { look: chosen; }
+    }
+}

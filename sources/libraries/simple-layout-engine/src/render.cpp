@@ -42,6 +42,14 @@ constexpr float kScrollThumbRounding = 4;
 constexpr float kTruncateTolerance = 0.01f;
 
 // --------------------------------------------------------------------------
+// Child laid out in the flow of its parent: visible, and not a sub-item of a TreeItem, which is a row of the Tree.
+// --------------------------------------------------------------------------
+bool in_flow(const Widget& child)
+{
+    return child.box.visible && child.type != "TreeItem";
+}
+
+// --------------------------------------------------------------------------
 // `value` kept between `low` and `high`; `low` wins if the bounds cross.
 // --------------------------------------------------------------------------
 float clamp_between(const float value, const float low, const float high)
@@ -605,6 +613,13 @@ void Renderer::resolve(Widget& widget, const Box& parent)
             child.box.visible = child.box.visible && &child == page;
         }
     }
+
+    // A closed TreeItem hides its sub-items.
+    if (widget.type == "TreeItem" && !widget.open) {
+        for (auto& child : widget.children) {
+            child.box.visible = child.box.visible && child.type != "TreeItem";
+        }
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -692,7 +707,7 @@ Vec2 Renderer::measure_flow(Widget& widget, const bool horizontal, const float i
     float cross = 0;
     int count = 0;
     for (auto& child : widget.children) {
-        if (!child.box.visible) {
+        if (!in_flow(child)) {
             continue;
         }
         measure(child, inner_width, inner_height);
@@ -775,6 +790,59 @@ Vec2 Renderer::measure_tabs(Widget& tabs, const float inner_width, const float i
 }
 
 // --------------------------------------------------------------------------
+Vec2 Renderer::measure_tree(Widget& tree, const float inner_width, const float inner_height)
+{
+    // Rows one under the other, separated by the gap, as wide as the widest one.
+    Vec2 content;
+    const std::vector<Widget*> rows = tree_rows(tree);
+    for (Widget* row : rows) {
+        measure(*row, inner_width, inner_height);
+        content.x = std::max(content.x, row->measured_w);
+        content.y += row->measured_h;
+    }
+    if (rows.size() > 1) {
+        content.y += tree.box.gap * float(rows.size() - 1);
+    }
+
+    return content;
+}
+
+// --------------------------------------------------------------------------
+Vec2 Renderer::measure_tree_row(Widget& item, const float inner_width, const float inner_height)
+{
+    // Own content: indentation, arrow, icon and text.
+    const Vec2 own = item.widget_type().measure(item, *this);
+
+    // Children of the row after it, in a row, separated by the gap.
+    const float before = own.x + item.box.gap;
+    const Vec2 children = measure_flow(item, true, std::max(0.0f, inner_width - before), inner_height);
+    if (children.x <= 0) {
+        return own;
+    }
+
+    return {
+        .x = before + children.x,
+        .y = std::max(own.y, children.y),
+    };
+}
+
+// --------------------------------------------------------------------------
+void Renderer::place_tree(Widget& tree, const Rect& inner)
+{
+    // Each row across the whole content, from the top, separated by the gap.
+    float top = inner.y;
+    for (Widget* row : tree_rows(tree)) {
+        place(*row, {
+                        .x = inner.x,
+                        .y = top,
+                        .w = inner.w,
+                        .h = row->measured_h,
+                    });
+        top += row->measured_h + tree.box.gap;
+    }
+}
+
+// --------------------------------------------------------------------------
 Renderer::GridCells Renderer::grid_cells(const Widget& grid, const float content_width) const
 {
     const int columns = std::max(1, int(number(grid, Property::columns, 1)));
@@ -841,6 +909,12 @@ void Renderer::measure(Widget& widget, const float available_width, const float 
     }
     else if (type == "Tabs") {
         content = measure_tabs(widget, inner_width, inner_height);
+    }
+    else if (type == "Tree") {
+        content = measure_tree(widget, inner_width, inner_height);
+    }
+    else if (type == "TreeItem") {
+        content = measure_tree_row(widget, inner_width, inner_height);
     }
 
     // Content of the type itself: text, icon, box of a Toggle, title of a Dialog...
@@ -949,6 +1023,9 @@ void Renderer::place_flow(Widget& widget, const Rect& inner, const bool horizont
     // Items of the visible children.
     std::vector<FlexItem> items;
     for (auto& child : widget.children) {
+        if (child.type == "TreeItem") {
+            continue;
+        }
         if (!child.box.visible) {
             child.rect = {};
             continue;
@@ -1172,6 +1249,20 @@ void Renderer::place(Widget& widget, const Rect& rect)
     }
     else if (type == "Tabs") {
         place_tabs(widget, inner);
+    }
+    else if (type == "Tree") {
+        place_tree(widget, inner);
+    }
+    else if (type == "TreeItem") {
+        // Children of the row after its own content, vertically centered; its sub-items are placed by the Tree.
+        const float own = widget.widget_type().measure(widget, *this).x + widget.box.gap;
+        const Rect after{
+            .x = inner.x + own,
+            .y = inner.y,
+            .w = std::max(0.0f, inner.w - own),
+            .h = inner.h,
+        };
+        place_flow(widget, after, true, Box::Align::Center, Box::Justify::Start);
     }
 }
 

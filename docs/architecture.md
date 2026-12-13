@@ -193,12 +193,12 @@ sequenceDiagram
     E->>B: Program, root node, data
     B-->>E: Widget (concrete tree of the frame)
     E->>E: link_parents(Widget)
-    E->>B: choose_tabs(Widget, tabs kept by the Interaction)
+    E->>B: choose_tabs, open_tree_items(Widget, kept by the Interaction)
     E->>B: apply_states(Widget, hovered and pressed nodes of the previous frame)
     E->>R: layout_tree(Widget, area, FrameContext)
     E->>I: update(Widget, input) : hover, press, drag
-    I-->>E: QueuedEvent[], hovered and pressed nodes, chosen tabs
-    E->>B: choose_tabs, apply_states(Widget, hovered, pressed), layout redone if a state changed
+    I-->>E: QueuedEvent[], hovered and pressed nodes, chosen tabs, open items
+    E->>B: choose_tabs, open_tree_items, apply_states, layout redone if a state changed
     E->>B: build_tooltip_style, if a tooltip is shown (type style Tooltip)
     E->>R: draw_tree(Widget, FrameContext + hovered, tooltip)
     R->>D: rect / text / path…
@@ -288,24 +288,31 @@ flowchart TB
   the `Renderer` to a type that measures its content (`WidgetType::measure`); `DrawContext`, the
   same with the painter and the colors, for a type that draws itself (`WidgetType::draw`);
   `PointerContext`, input, events, capture of the pointer and engine services (list of a `Combo`,
-  focus, size chosen by a `Splitter`, tab chosen in a `Tabs`) given by the `Interaction` to a type
+  focus, size chosen by a `Splitter`, tab chosen in a `Tabs`, `TreeItem` opened or closed) given by
+  the `Interaction` to a type
   that reacts to the pointer (`takes_clicks`, `press`, `drag`, `release`) (`widget_type.cpp`).
   `test_widget_type` checks that the table of the chapter Fallbacks of `language.md` and
   `langage.md` is the one of the code.
 - `internal/builtin_types.hpp`: builtin types that measure and draw themselves, and react to the
   pointer, each with the struct of what it needs to draw, filled by `get`: `Separator`, `Label`,
   `Icon`, `Splitter`, `Toggle`, `Slider`, `Combo` (with its open list), `TextEdit`, `Button`,
-  `Dialog`, `Tab`, `Tabs` (`types/*.cpp`); `output_px`, `centered_square`, `text_lines`,
-  `slider_fraction`, `splitter_dragged_size`, `line_selection`, `tab_index`, `shown_tab`,
-  `tab_page`. `Renderer::measure` measures the children of a container (flex, `Grid`, `Scroll`,
-  `Stack`, `Dialog`, `Tabs` with all its pages), takes at least the size given by
+  `Dialog`, `Tab`, `Tabs`, `TreeItem` with its `TreeItemRow` (`types/*.cpp`); `output_px`,
+  `centered_square`, `text_lines`, `slider_fraction`, `splitter_dragged_size`, `line_selection`,
+  `tab_index`, `shown_tab`, `tab_page`, `tree_item_depth`, `has_sub_items`, `tree_item_open`,
+  `tree_rows`. `Renderer::measure` measures the children of a container (flex, `Grid`, `Scroll`,
+  `Stack`, `Dialog`, `Tabs` with all its pages, `Tree` with its rows, the row of a `TreeItem`),
+  takes at least the size given by
   `WidgetType::measure`, then adds the padding and the border. The `Renderer` draws the background
   and the border of a node (from `get`, so with the fallbacks of its type), unless its type draws
   them (`draws_decor`, `Dialog`), then calls `WidgetType::draw`, then the children. The
   `Interaction` passes the left press to the type of the node that consumes it; `Toggle`, `Combo`,
-  `Slider`, `Splitter` and `Tab` capture the pointer until the release, `TextEdit` takes the focus.
-  A `Tab` is the place of its title in the bar: the `Renderer` hides the page of a `Tab` that is not
-  chosen (`Widget::checked`), and `chain_to` leaves a `Tab` out of the chain of a node of its page.
+  `Slider`, `Splitter` and `Tab` capture the pointer until the release, `TextEdit` takes the focus,
+  `TreeItem` captures it on its arrow. A `Tab` is the place of its title in the bar: the `Renderer`
+  hides the page of a `Tab` that is not chosen (`Widget::checked`), and `chain_to` leaves a `Tab`
+  out of the chain of a node of its page. A `TreeItem` is its row: the `Tree` places the rows of its
+  open items (`tree_rows`), the `Renderer` hides the sub-items of a closed one (`Widget::open`),
+  the flow of its row skips them, and `chain_to` leaves a `TreeItem` out of the chain of a node of
+  its sub-items.
   The text editing, the open list of a `Combo`, the `Dialog` title bar, the scroll bars and the
   tooltip (delays, shown node) stay in the `Interaction`; the `Renderer` draws the tooltip last, a
   node `Tooltip` with one `Label` per line, laid out alone.
@@ -320,7 +327,8 @@ flowchart TB
   values in the document), `either_shape` and `data_path_text`. The assets and the actions are
   members of `Engine::Impl`, passed to each stage as needed.
 - `internal/loader.hpp`: `Loader` (`resolve.cpp`). Its stages `collect`, `resolve_references` and
-  `check` are called in this order by `load_program`; `infer` gives the type of an expression known on loading
+  `check` are called in this order by `load_program` (`check` refuses a component that is its own
+  root, `roots_itself`); `infer` gives the type of an expression known on loading
   (`Loader::StaticType`, in `Loader::Scopes`); `merge_branches`, types left by the two branches of
   an `if`. `may_write`: a style that may write a property, directly or through the styles it uses.
 - `internal/runtime_log.hpp`: `RuntimeLog`, warnings of the building, the drawing and the calls of
@@ -334,8 +342,9 @@ flowchart TB
 - `internal/color_math.hpp`: computations behind `Color`: `srgb_to_linear`, `linear_to_srgb`,
   `Oklch`, `to_oklch`, `to_linear_rgb`, `is_displayable`, `oklch_to_color`, `move_lightness`,
   `rgb_arguments` (`color.cpp`).
-- `internal/builder.hpp`: `build_tree`, `choose_tabs`, `apply_states`, `Builder` (`build.cpp`):
-  `build_root`, and
+- `internal/builder.hpp`: `build_tree`, `choose_tabs`, `open_tree_items`, `apply_states`, `Builder`
+  (`build.cpp`): `build_root`, an instance of a component deeper than 100 nested ones skipped with
+  a warning (recursive component not stopped by the data), and
   `eval`, value of an expression in a `Builder::Scope`. A `Builder` is created by
   `std::make_shared`: the arguments computed when the event occurs keep it. `node_state`, state of a
   node with state blocks; `set_property` and `set_font`, a property written over the others, a
@@ -367,7 +376,8 @@ flowchart TB
   `written_place`, `is_pointer_target`, `chain_to`, `click_consumer`, `printable_text`),
   `Interaction` (press, node that captured the pointer with its state, open list of a Combo, open
   context menu (`OpenMenu`), focused TextEdit with its `TextEditor`, hover, tab chosen in a `Tabs`
-  without `value` (`kept_tabs()`), kept by node path; its
+  without `value` (`kept_tabs()`), open state of a `TreeItem` without `open` (`kept_tree_items()`),
+  kept by node path; its
   `Interaction::Pointer` is the `PointerContext` of a frame), `dispatch_events`
   (`interaction.cpp`). The drawing reads the `Interaction` through `FrameContext::interaction`.
 - `internal/scroll.hpp`: scrolling, without input or drawing: `scroll_layout` / `ScrollLayout`
@@ -397,8 +407,9 @@ flowchart TB
   scroll) (`context_menu.cpp`).
 - State blocks (L § 5.11): `build_tree` puts their properties in `Widget::states`, in writing order.
   `apply_states` writes those of the active states over `Widget::props`, and keeps the initial
-  properties (`Widget::base_props`); `:checked` first, for the `Tab` that `choose_tabs` marked
-  (`Widget::checked`). `Interaction` keeps the paths of the hovered nodes
+  properties (`Widget::base_props`); `:checked` first, for the `Tab` that `choose_tabs` marked and
+  the selected `TreeItem` that `open_tree_items` marked (`Widget::checked`). `Interaction` keeps
+  the paths of the hovered nodes
   (`hovered_chain()`), from the root of the surface to the topmost node of `is_target()`, and gives
   the clicks to the first one of `consumer()`.
 - `internal/text_edit.hpp`: editing of a `TextEdit`, without input or drawing: `clean_text`,

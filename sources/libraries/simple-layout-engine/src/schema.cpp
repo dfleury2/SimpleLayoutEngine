@@ -108,7 +108,7 @@ bool has_no_states(const std::string& type, const TypeRegistry& types)
 // --------------------------------------------------------------------------
 bool allows_state(const std::string& type, const ast::State state)
 {
-    return state != ast::State::Checked || type == "Tab";
+    return state != ast::State::Checked || type == "Tab" || type == "TreeItem";
 }
 
 // --------------------------------------------------------------------------

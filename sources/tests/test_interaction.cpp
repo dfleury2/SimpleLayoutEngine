@@ -2363,6 +2363,33 @@ Column #main {
     }
 
     // ----------------------------------------------------------------------
+    TEST_CASE("chain_to: a TreeItem is left out when the node is in one of its sub-items, not in its row")
+    {
+        Widget root = make_widget("Tree", "main", {0, 0, 100, 100});
+        Widget item = make_widget("TreeItem", "main/a", {0, 0, 100, 20});
+        item.children.push_back(make_widget("Toggle", "main/a/toggle0", {60, 0, 20, 20}));
+        Widget sub_item = make_widget("TreeItem", "main/a/a1", {0, 20, 100, 20});
+        sub_item.children.push_back(make_widget("Toggle", "main/a/a1/toggle0", {60, 20, 20, 20}));
+        item.children.push_back(std::move(sub_item));
+        root.children.push_back(std::move(item));
+        link_parents(root);
+
+        // In the row of the item: through it.
+        std::vector<const Widget*> row;
+        REQUIRE(chain_to(root, "main/a/toggle0", row));
+        REQUIRE_EQ(row.size(), 3);
+        CHECK_EQ(row[1]->path, "main/a");
+
+        // In a sub-item: the item is left out, the sub-item kept for the nodes of its row.
+        std::vector<const Widget*> sub;
+        REQUIRE(chain_to(root, "main/a/a1/toggle0", sub));
+        REQUIRE_EQ(sub.size(), 3);
+        CHECK_EQ(sub[0]->path, "main");
+        CHECK_EQ(sub[1]->path, "main/a/a1");
+        CHECK_EQ(sub[2]->path, "main/a/a1/toggle0");
+    }
+
+    // ----------------------------------------------------------------------
     TEST_CASE("chain_to and click_consumer: from the root to the node, deepest consumer")
     {
         Widget root = make_tree();

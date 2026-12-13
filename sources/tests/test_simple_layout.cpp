@@ -2497,3 +2497,176 @@ Column #main {
     CHECK(has_box("main/held/b/pb"));
     CHECK(f.errors().empty());
 }
+
+// --------------------------------------------------------------------------
+TEST_CASE("Tree: rows one under the other, sub-items indented under an open item, children of the row after the text")
+{
+    Fixture fixture;
+    const char* source = R"L(
+style row { padding: 0; }
+
+Column #main {
+    align: start;
+    Tree #tree {
+        TreeItem #a {
+            text: "A";
+            use row;
+            open: $open;
+            TreeItem #a1 { text: "A1"; use row; Spacer #spacer { width: 20px; height: 8px; } }
+        }
+        TreeItem #b { text: "B"; use row; }
+    }
+}
+)L";
+    REQUIRE_MESSAGE(fixture.engine.load_text(source, "tree.layout"), fixture.errors());
+    const auto has_box = [&](const std::string& path) {
+        return std::ranges::any_of(fixture.engine.boxes(), [&](const auto& box) { return box.path == path; });
+    };
+
+    // Closed: two rows of the font size, as wide as the Tree; no sub-item.
+    RecordingPainter closed;
+    fixture.engine.draw("main", {0, 0, 400, 300}, {{"open", false}}, closed);
+    CHECK_MESSAGE(fixture.errors().empty(), fixture.errors());
+    CHECK_EQ(closed.texts, (std::vector<std::string>{"A", "B"}));
+    const Rect tree = fixture.box("main/tree").rect;
+    CHECK_EQ(fixture.box("main/tree/a").rect.y, 0);
+    CHECK_EQ(fixture.box("main/tree/a").rect.h, 12);
+    CHECK_EQ(fixture.box("main/tree/a").rect.w, doctest::Approx(tree.w));
+    CHECK_EQ(fixture.box("main/tree/b").rect.y, 12);
+    CHECK_EQ(tree.h, 24);
+    CHECK_FALSE(has_box("main/tree/a/a1"));
+
+    // Open: the sub-item under its item, indented by an arrow and a gap; its spacer after its text, centered.
+    RecordingPainter open;
+    fixture.engine.draw("main", {0, 0, 400, 300}, {{"open", true}}, open);
+    CHECK_EQ(open.texts, (std::vector<std::string>{"A", "A1", "B"}));
+    const Rect sub_item = fixture.box("main/tree/a/a1").rect;
+    CHECK_EQ(sub_item.x, 0);
+    CHECK_EQ(sub_item.y, 12);
+    CHECK_EQ(fixture.box("main/tree/b").rect.y, 24);
+    const Rect spacer = fixture.box("main/tree/a/a1/spacer").rect;
+    CHECK_GT(spacer.x, 16 + 12 + 4 + 4);
+    CHECK_EQ(spacer.y, 14);
+    CHECK_EQ(fixture.box("main/tree").rect.w, doctest::Approx(spacer.right()));
+    CHECK(fixture.errors().empty());
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("Tree: the arrow opens and closes, kept by the engine without open, by the host with it; double click")
+{
+    Fixture fixture;
+    std::vector<std::string> calls;
+    fixture.engine.on("free", [&](bool open) { calls.push_back(open ? "free open" : "free closed"); });
+    fixture.engine.on("held", [&](bool open) { calls.push_back(open ? "held open" : "held closed"); });
+    fixture.engine.on("chosen", [&] { calls.push_back("chosen"); });
+    const char* source = R"L(
+style row { padding: 0; }
+
+Column #main {
+    align: start;
+    Tree #free {
+        TreeItem #a { text: "A"; use row; on change: free($value); on click: chosen(); TreeItem #a1 { text: "A1"; use row; } }
+    }
+    Tree #held {
+        TreeItem #a { text: "A"; use row; open: $open; on change: held($value); TreeItem #a1 { text: "A1"; use row; } }
+    }
+}
+)L";
+    REQUIRE_MESSAGE(fixture.engine.load_text(source, "tree.layout"), fixture.errors());
+    const auto has_box = [&](const std::string& path) {
+        return std::ranges::any_of(fixture.engine.boxes(), [&](const auto& box) { return box.path == path; });
+    };
+    nlohmann::json data = {{"open", false}};
+    ImGuiHeadless gui(200, 100);
+    const auto frame = [&](float x, float y, bool down) { gui.step(x, y, down, [&] { fixture.engine.frame("main", data); }); };
+    const auto click = [&](float x, float y) {
+        frame(x, y, false);
+        frame(x, y, true);
+        frame(x, y, false);
+    };
+    const auto wait = [&] {
+        for (int index = 0; index < 60; ++index) {
+            frame(199, 99, false);
+        }
+    };
+
+    // Without open: the arrow opens the item at once, `change` tells the host; the click goes to the item too.
+    click(6, 6);
+    CHECK_EQ(calls, (std::vector<std::string>{"free open", "chosen"}));
+    CHECK(has_box("main/free/a/a1"));
+    CHECK_EQ(fixture.box("main/held/a").rect.y, 24);
+
+    // The text: a click only; a double click closes it.
+    wait();
+    calls.clear();
+    click(20, 6);
+    CHECK_EQ(calls, std::vector<std::string>{"chosen"});
+    click(20, 6);
+    CHECK(std::ranges::find(calls, "free closed") != calls.end());
+    CHECK_FALSE(has_box("main/free/a/a1"));
+
+    // With open: `change` only, the sub-items follow the data.
+    wait();
+    calls.clear();
+    click(6, 18);
+    CHECK_EQ(calls, std::vector<std::string>{"held open"});
+    CHECK_FALSE(has_box("main/held/a/a1"));
+    data["open"] = true;
+    frame(199, 99, false);
+    CHECK(has_box("main/held/a/a1"));
+    CHECK(fixture.errors().empty());
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("Tree: recursive component stopped by the data, warning past the nesting limit")
+{
+    Fixture fixture;
+    const char* source = R"L(
+component Folder($folder) {
+    TreeItem {
+        text: $folder.name;
+        open: true;
+        for $child in $folder.children {
+            Folder { folder: $child; }
+        }
+    }
+}
+
+Column #main {
+    Tree #tree {
+        Folder { folder: $root; }
+    }
+}
+)L";
+    REQUIRE_MESSAGE(fixture.engine.load_text(source, "tree.layout"), fixture.errors());
+    const nlohmann::json data = {
+        {"root",
+         {
+             {"name", "root"},
+             {"children",
+              {
+                  {{"name", "a"}, {"children", {{{"name", "a1"}, {"children", nlohmann::json::array()}}}}},
+                  {{"name", "b"}, {"children", nlohmann::json::array()}},
+              }},
+         }},
+    };
+    RecordingPainter painter;
+    fixture.engine.draw("main", {0, 0, 400, 300}, data, painter);
+    CHECK_EQ(painter.texts, (std::vector<std::string>{"root", "a", "a1", "b"}));
+    CHECK_MESSAGE(fixture.errors().empty(), fixture.errors());
+
+    // Without data to stop it: the instances past the limit are not drawn, with a warning.
+    const char* endless = R"L(
+component Loop() {
+    TreeItem { Loop { } }
+}
+
+Column #main {
+    Tree { Loop { } }
+}
+)L";
+    REQUIRE_MESSAGE(fixture.engine.load_text(endless, "endless.layout"), fixture.errors());
+    RecordingPainter endless_painter;
+    fixture.engine.draw("main", {0, 0, 400, 300}, {}, endless_painter);
+    CHECK_NE(fixture.errors().find("component instances nested"), std::string::npos);
+}

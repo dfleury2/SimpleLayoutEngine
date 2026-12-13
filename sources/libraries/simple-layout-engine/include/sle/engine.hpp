@@ -161,9 +161,10 @@ class Engine
     // Interactive Dear ImGui frame, between ImGui::NewFrame() and ImGui::Render(): input read from ImGui
     // (mouse, editing keys, typed text), drawing of the node `id` (default root if empty), then calls to the
     // actions of the events of the frame, in the order they occurred: click, right-click,
-    // double-click, change of Toggle, Combo and Tabs, change and release of Slider, change and submit of
-    // TextEdit. The press, the drag of a Slider, the open list of a Combo, the text being edited in a TextEdit
-    // and the tab chosen in a Tabs without value are kept from frame to frame, found again by node path. An argument of the wrong type
+    // double-click, change of Toggle, Combo, Tabs and TreeItem, change and release of Slider, change and submit
+    // of TextEdit. The press, the drag of a Slider, the open list of a Combo, the text being edited in a
+    // TextEdit, the tab chosen in a Tabs without value and the open state of a TreeItem without open are kept
+    // from frame to frame, found again by node path. An argument of the wrong type
     // skips the call, with a warning added to the drawing diagnostics. An action may modify the data or reload the files, but not register
     // actions again. Returns the number of actions called. The loaded fonts are added to the atlas of the current ImGui context on the
     // first frame: an ImGui backend that handles textures is required (ImGuiBackendFlags_RendererHasTextures, ImGui >= 1.92); they are

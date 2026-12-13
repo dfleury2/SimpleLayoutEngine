@@ -150,12 +150,16 @@ struct Widget
     std::vector<WidgetHandler> handlers;
 
     // Properties of the state blocks, in writing order; state applied to `props`, and `props` without it.
-    // `checked`: the Tab is the chosen one of its Tabs (choose_tabs), applied with the state as `checked_applied`.
+    // `checked`: the Tab is the chosen one of its Tabs (choose_tabs), the TreeItem is selected (open_tree_items);
+    // applied with the state as `checked_applied`.
     std::vector<StateProp> states;
     ast::State state = ast::State::None;
     bool checked = false;
     bool checked_applied = false;
     std::optional<Properties> base_props;
+
+    // TreeItem: its sub-items are shown (open_tree_items).
+    bool open = false;
 
     // Layout
     Box box;

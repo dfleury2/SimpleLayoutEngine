@@ -413,6 +413,35 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     });
     tab = with(std::move(tab), Property::padding, Fallback::Own(Value::List({px(4), px(12)})));
 
+    // Tree: a container of TreeItem nodes, one row under the other, separated by the gap.
+    const Defs tree = join<PropertyDef>({
+        common(),
+        decor(),
+        {{Property::gap, PropKind::Length, {}, by_default}},
+    });
+
+    // TreeItem: its row, a text and an icon after its arrow, opened by the engine when `open` is null, selected by
+    // the host; text group inherited by its row and its sub-items.
+    Defs tree_item = join<PropertyDef>({
+        {
+            {Property::text, PropKind::Text, {}, by_default},
+            {Property::icon, PropKind::Icon, {}, by_default},
+            {Property::icon_size, PropKind::Length, {}, by_default},
+            {Property::gap, PropKind::Length, {}, Fallback::Own(px(4))},
+            {Property::open, PropKind::Bool, {}, by_default},
+            {Property::selected, PropKind::Bool, {}, by_default},
+        },
+        only(common(),
+             [](const std::string& name) {
+                 return is_font_property(name) || name == Property::color || name == Property::text_align || name == Property::visible ||
+                        name == Property::enabled || name == Property::tooltip || name == Property::height ||
+                        name == Property::min_height || name == Property::max_height;
+             }),
+        decor(),
+    });
+    tree_item = with(std::move(tree_item), Property::padding, Fallback::Own(Value::List({px(2), px(4)})));
+    tree_item = with(std::move(tree_item), Property::rounding, Fallback::Own(px(3)));
+
     // The types, in the order of the language.
     std::vector<std::unique_ptr<WidgetType>> types;
     types.push_back(make_type("Row", join<PropertyDef>({common(), decor(), box}), pointer));
@@ -432,6 +461,8 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     types.push_back(make_type<SplitterType>("Splitter", splitter, change));
     types.push_back(make_type<TabsType>("Tabs", tabs, change));
     types.push_back(make_type<TabType>("Tab", tab, pointer));
+    types.push_back(make_type("Tree", tree, pointer));
+    types.push_back(make_type<TreeItemType>("TreeItem", tree_item, change));
     types.push_back(make_type("Overlay", overlay, {"close"}, true));
     types.push_back(make_type<DialogType>("Dialog", dialog, {"close"}, true));
     types.push_back(make_type("ContextMenu", context_menu, {}, true));
@@ -796,10 +827,12 @@ const Widget& default_virtual_root()
         properties[Property::min_width] = zero;
         properties[Property::multiline] = Value::Bool(false);
         properties[Property::opacity] = Value::Number(1);
+        properties[Property::open] = Value::Null();
         properties[Property::orientation] = Value::Symbol(Keyword::horizontal);
         properties[Property::overflow] = Value::Symbol(Keyword::ellipsis);
         properties[Property::padding] = zero;
         properties[Property::rounding] = zero;
+        properties[Property::selected] = Value::Bool(false);
         properties[Property::shortcut] = Value::String("");
         properties[Property::size] = px(16);
         properties[Property::step] = Value::Number(1);

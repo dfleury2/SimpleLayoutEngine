@@ -147,6 +147,9 @@ class PointerContext
     // Chooses `tab`, a Tab: `change` of its Tabs if it is not the one shown, kept by the engine without `value`.
     virtual void choose_tab(const Widget& tab) = 0;
 
+    // Opens or closes `item`, a TreeItem: `change` with its new state, kept by the engine without `open`.
+    virtual void toggle_item(const Widget& item) = 0;
+
     // Size of `target` on `axis` chosen by the user, in output pixels, until its written size changes.
     virtual void resize(const Widget& target, Axis axis, float size) = 0;
 };
@@ -222,7 +225,7 @@ class WidgetType
 };
 
 // --------------------------------------------------------------------------
-// The 23 builtin types, in the order of the language (Tooltip: only as a type style): those of builtin_registry().
+// The 25 builtin types, in the order of the language (Tooltip: only as a type style): those of builtin_registry().
 // --------------------------------------------------------------------------
 const std::vector<std::reference_wrapper<const WidgetType>>& builtin_types();
 

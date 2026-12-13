@@ -119,7 +119,8 @@ void Loader::resolve_references()
 // --------------------------------------------------------------------------
 void Loader::check()
 {
-    // Components: one root node, its parameters of unknown types, no recursive instantiation.
+    // Components: one root node, its parameters of unknown types, not their own root. An instance in the content of
+    // the root may be recursive: the data stops it when drawing.
     for (const auto& [name, component] : program_.components) {
         const auto* root = component.body.size() == 1 ? component.body.front().get<ast::Node>() : nullptr;
         if (!root) {
@@ -131,8 +132,9 @@ void Loader::check()
             scopes.back().emplace(parameter, unknown_types());
         }
         check_node(*root, scopes, component);
-        if (component_depth(*root, {name}) < 0) {
-            error(component.pos, fmt::format("recursive instantiation of component {}", name));
+        if (roots_itself(name)) {
+            error(component.pos,
+                  fmt::format("component {} is its own root: a recursive instance is only allowed inside the root node", name));
         }
     }
 
@@ -153,6 +155,9 @@ void Loader::check()
         }
         if (!program_.referenced.contains(id) && instance_type(program_, node.type) == "Tab") {
             error(node.pos, fmt::format("#{} is a Tab, it cannot be a root: reference it in a Tabs", id));
+        }
+        if (!program_.referenced.contains(id) && instance_type(program_, node.type) == "TreeItem") {
+            error(node.pos, fmt::format("#{} is a TreeItem, it cannot be a root: reference it in a Tree", id));
         }
     }
 
@@ -270,45 +275,23 @@ void Loader::resolve(std::vector<ast::Member>& members, std::vector<std::string>
 }
 
 // --------------------------------------------------------------------------
-int Loader::component_depth(const ast::Node& node, std::vector<std::string> stack) const
+bool Loader::roots_itself(const std::string& name) const
 {
-    int depth = 0;
-
-    // False as soon as a component is instantiated in itself.
-    const auto visit = [&](const std::vector<ast::Member>& members, const auto& self) -> bool {
-        for (const auto& member : members) {
-            // Instance of a component: not one being instantiated, nor recursive.
-            const auto* child = member.get<ast::Node>();
-            const auto component = child ? program_.components.find(child->type) : program_.components.end();
-            if (component != program_.components.end()) {
-                if (contains(stack, child->type)) {
-                    return false;
-                }
-                auto next = stack;
-                next.push_back(child->type);
-                const auto& body = component->second.body;
-                const auto* root = body.empty() ? nullptr : body.front().get<ast::Node>();
-                if (root && component_depth(*root, next) < 0) {
-                    return false;
-                }
-                depth = std::max(depth, 1);
-            }
-
-            // Blocks of the member.
-            bool acyclic = true;
-            for_each_block(member, [&](const auto& block) { acyclic = acyclic && self(block, self); });
-            if (!acyclic) {
-                return false;
-            }
+    // Types of the roots, from component to component, until one that is not a component or one already seen.
+    std::vector<std::string> seen{name};
+    std::optional<std::string> type = component_root_type(program_.components.at(name));
+    while (type && program_.components.contains(*type)) {
+        if (*type == name) {
+            return true;
         }
-
-        return true;
-    };
-    if (!visit(node.body, visit)) {
-        return -1;
+        if (contains(seen, *type)) {
+            return false;
+        }
+        seen.push_back(*type);
+        type = component_root_type(program_.components.at(*type));
     }
 
-    return depth;
+    return false;
 }
 
 // --------------------------------------------------------------------------
@@ -717,7 +700,7 @@ void Loader::check_state_type(const ast::StateBlock& block, const std::string& t
         error(block.pos, fmt::format("state :pressed not allowed in {}: only :hover, while it is highlighted", type));
     }
     else if (!allows_state(type, block.state)) {
-        error(block.pos, fmt::format("state :checked not allowed in {}: only in a Tab", type));
+        error(block.pos, fmt::format("state :checked not allowed in {}: only in a Tab or a TreeItem", type));
     }
 }
 
@@ -776,6 +759,26 @@ void Loader::check_tab_child(const ast::Node& child, const std::string& parent)
     // A Tab only in a Tabs.
     if (type == "Tab") {
         error(child.pos, "a Tab is only written in a Tabs");
+    }
+}
+
+// --------------------------------------------------------------------------
+void Loader::check_tree_child(const ast::Node& child, const std::string& parent)
+{
+    OptComponent instance;
+    const std::string type = effective_type(child, instance);
+
+    // In a Tree: its items, and the floating nodes.
+    if (parent == "Tree") {
+        if (type != "TreeItem" && !is_floating(type, *program_.types)) {
+            error(child.pos, fmt::format("{} is not allowed in a Tree: only TreeItem, ContextMenu, Overlay and Dialog", type));
+        }
+        return;
+    }
+
+    // A TreeItem only in a Tree or another TreeItem.
+    if (type == "TreeItem" && parent != "TreeItem") {
+        error(child.pos, "a TreeItem is only written in a Tree or in another TreeItem");
     }
 }
 
@@ -876,6 +879,7 @@ void Loader::check_members(const std::vector<ast::Member>& members, const std::s
                            }
                            check_menu_child(node, type, context_menus);
                            check_tab_child(node, type);
+                           check_tree_child(node, type);
                            check_node(node, scopes, component);
                        },
 

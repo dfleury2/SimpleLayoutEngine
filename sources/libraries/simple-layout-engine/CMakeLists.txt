@@ -77,6 +77,7 @@ add_library(simple-layout-engine STATIC
         src/types/tab.cpp
         src/types/text_edit.cpp
         src/types/toggle.cpp
+        src/types/tree_item.cpp
 )
 add_library(sle::sle ALIAS simple-layout-engine)
 

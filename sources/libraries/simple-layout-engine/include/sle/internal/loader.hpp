@@ -122,9 +122,9 @@ class Loader
     void resolve(std::vector<ast::Member>& members, std::vector<std::string>& stack);
 
     // ----------------------------------------------------------------------
-    // Depth of component instantiation; -1 if recursive.
+    // True if the component `name` is the root of its own body, directly or through the roots of other components.
     // ----------------------------------------------------------------------
-    int component_depth(const ast::Node& node, std::vector<std::string> stack) const;
+    bool roots_itself(const std::string& name) const;
 
     // ----------------------------------------------------------------------
     // Circular dependencies between file-level variables; the name of a variable in its own value
@@ -225,6 +225,12 @@ class Loader
     // Tab is only in a Tabs.
     // ----------------------------------------------------------------------
     void check_tab_child(const ast::Node& child, const std::string& parent);
+
+    // ----------------------------------------------------------------------
+    // Place of `child` written in a node of type `parent`: a Tree only contains TreeItem nodes and floating nodes,
+    // and a TreeItem is only in a Tree or another TreeItem.
+    // ----------------------------------------------------------------------
+    void check_tree_child(const ast::Node& child, const std::string& parent);
 
     // ----------------------------------------------------------------------
     void check_once(const ast::Property& property, std::unordered_set<std::string>& names);

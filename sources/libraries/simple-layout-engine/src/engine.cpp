@@ -452,7 +452,9 @@ struct Engine::Impl
             .tooltip = &tooltip_style,
         };
         static const std::unordered_map<std::string, std::size_t> no_kept_tabs;
+        static const std::unordered_map<std::string, bool> no_kept_items;
         choose_tabs(tree, input ? interaction.kept_tabs() : no_kept_tabs);
+        open_tree_items(tree, input ? interaction.kept_tree_items() : no_kept_items);
         if (input) {
             apply_states(tree, interaction.hovered_chain(), interaction.pressed());
         }
@@ -465,6 +467,7 @@ struct Engine::Impl
         if (input) {
             interaction.update(tree, *input, FontMetrics{assets.fonts}, events);
             choose_tabs(tree, interaction.kept_tabs());
+            open_tree_items(tree, interaction.kept_tree_items());
             const bool states_changed = apply_states(tree, interaction.hovered_chain(), interaction.pressed());
             if (states_changed || interaction.layout_changed()) {
                 layout_tree(tree, area, frame);

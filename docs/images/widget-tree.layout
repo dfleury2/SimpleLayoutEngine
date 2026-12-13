@@ -1,0 +1,37 @@
+// 640x170: Tree
+import "shared/doc.layout";
+
+// Two groups of tracks and a track; the first group opened by `open`.
+component Session($open) {
+    Tree {
+        use frame;
+        TreeItem {
+            text: "Drums";
+            icon: "folder";
+            open: $open;
+            TreeItem { text: "Kick"; icon: "music"; }
+            TreeItem { text: "Snare"; icon: "music"; selected: true; }
+            TreeItem { text: "Hats"; icon: "music"; }
+        }
+        TreeItem {
+            text: "Keys";
+            icon: "folder";
+            TreeItem { text: "Piano"; icon: "music"; }
+        }
+        TreeItem { text: "Click"; icon: "music"; }
+    }
+}
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "closed at first"; }
+        Session { open: false; }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "open: true; on Drums, Snare selected"; }
+        Session { open: true; }
+    }
+}

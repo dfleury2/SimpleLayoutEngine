@@ -462,7 +462,12 @@ corps contient exactement un node racine.
   corps dans celui du composant (§ 5.10, règle 2) : ce n'est donc pas une recopie textuelle. Une
   implémentation peut instancier au chargement ou au dessin.
 
-Un composant peut en instancier d'autres ; une instanciation récursive est une erreur.
+Un composant peut en instancier d'autres, et lui-même dans le contenu de sa racine : un arbre des
+données, de profondeur quelconque, est dessiné par un composant qui s'instancie pour chaque enfant
+(§ 8.24). Les données arrêtent la récursion : un `for` sur un tableau vide, un `if`. Un composant
+qui est sa propre racine, directement ou par les racines d'autres composants, est une erreur au
+chargement. Au-delà de 100 instances imbriquées, une instance n'est pas dessinée, avec un
+avertissement.
 
 ### 5.5 Conditions
 
@@ -1166,8 +1171,10 @@ Le moteur doit fournir les types suivants ; l'hôte peut en enregistrer d'autres
 | `TextEdit` | [§ 8.21](#821-textedit) | saisie de texte | `change`, `submit` |
 | `Toggle` | [§ 8.22](#822-toggle) | case à cocher | `change` |
 | `Tooltip` | [§ 8.23](#823-tooltip) | apparence des infobulles, type style seulement | |
+| `Tree` | [§ 8.24](#824-tree) | arbre d'éléments | |
+| `TreeItem` | [§ 8.25](#825-treeitem) | élément d'un `Tree` : sa ligne, puis ses sous-éléments | `change` |
 
-D'autres types de base s'ajouteront si le langage fait ses preuves (arbre, tableau…).
+D'autres types de base s'ajouteront si le langage fait ses preuves (tableau…).
 
 Chaque section donne les propriétés du type, puis ses événements ; leurs fallbacks, les valeurs
 prises quand rien ne les écrit, sont au § 10. Beaucoup de propriétés sont communes : elles sont
@@ -1175,25 +1182,25 @@ réunies en trois **groupes**, qu'une section ne fait que nommer.
 
 | Groupe | Propriétés | § |
 |---|---|---|
-| mise en page | `width`, `height` | [§ 9.45](#945-width-height) |
+| mise en page | `width`, `height` | [§ 9.47](#947-width-height) |
 | | `min-*`, `max-*` | [§ 9.26](#926-min--max-) |
 | | `flex` | [§ 9.12](#912-flex) |
 | | `grow`, `flex-grow` | [§ 9.17](#917-grow-flex-grow) |
 | | `flex-shrink` | [§ 9.14](#914-flex-shrink) |
 | | `flex-basis` | [§ 9.13](#913-flex-basis) |
 | | `margin`, `margin-*` | [§ 9.24](#924-margin-margin-) |
-| | `visible` | [§ 9.44](#944-visible) |
+| | `visible` | [§ 9.46](#946-visible) |
 | | `enabled` | [§ 9.11](#911-enabled) |
-| | `zoom` | [§ 9.47](#947-zoom) |
+| | `zoom` | [§ 9.49](#949-zoom) |
 | | `anchor` | [§ 9.2](#92-anchor) |
-| | `x`, `y` | [§ 9.46](#946-x-y) |
+| | `x`, `y` | [§ 9.48](#948-x-y) |
 | texte | `font`, `font-name`, `font-size`, `font-style`, `font-weight` | [§ 9.15](#915-font-font-name-font-size-font-style-font-weight) |
 | | `color` | [§ 9.7](#97-color) |
-| | `text-align` | [§ 9.38](#938-text-align) |
-| décor | `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
+| | `text-align` | [§ 9.40](#940-text-align) |
+| décor | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 | | `background` | [§ 9.3](#93-background) |
 | | `border`, `border-*` | [§ 9.5](#95-border-border-) |
-| | `rounding` | [§ 9.32](#932-rounding) |
+| | `rounding` | [§ 9.33](#933-rounding) |
 
 `padding-*` désigne les quatre côtés (`padding-top`, `padding-right`, `padding-bottom`,
 `padding-left`), de même que `margin-*` et `border-*` ; `min-*` et `max-*` désignent `min-width`,
@@ -1204,7 +1211,7 @@ Tous les types, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem` et `
 les événements `click`, `right-click` et `double-click`, sans valeur (§ 12). La colonne « Paramètre
 C++ » donne le type du paramètre d'une action C++ qui reçoit `$value` (§ 12.2).
 
-Les mêmes types acceptent aussi `tooltip` (§ 9.42), un texte montré quand le pointeur reste
+Les mêmes types acceptent aussi `tooltip` (§ 9.44), un texte montré quand le pointeur reste
 sur le node (§ 8.23).
 
 Les **blocs d'état** (§ 5.11), ou pseudo-classes, changent les propriétés d'un node selon le
@@ -1214,6 +1221,7 @@ pointeur. Chaque section rappelle ceux que son type supporte :
 |---|---|---|---|---|
 | `Button`, `Toggle`, `Combo`, `Slider`, `TextEdit`, `Splitter` | oui | oui, toujours | oui | non |
 | `Tab` | oui, sur sa place dans la barre | oui, toujours | oui | oui, l'onglet choisi |
+| `TreeItem` | oui, sur sa ligne | oui, toujours | oui | oui, avec `selected` |
 | tous les autres, sauf ceux ci-dessous | oui | seulement avec un `on click` sur le node | oui | non |
 | `Menu`, `MenuItem` | oui, en surbrillance (§ 7.9) | non | oui | non |
 | `Overlay`, `Dialog`, `ContextMenu`, `Tooltip` | non | non | non | non |
@@ -1370,14 +1378,14 @@ Row #main {
 
 | Propriété | § |
 |---|---|
-| `text` | [§ 9.37](#937-text) |
+| `text` | [§ 9.39](#939-text) |
 | `icon` | [§ 9.18](#918-icon) |
 | `icon-size` | [§ 9.19](#919-icon-size) |
 | `gap` | [§ 9.16](#916-gap) |
 | `content-align` | [§ 9.9](#99-content-align) |
-| `height` | [§ 9.45](#945-width-height) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
-| `rounding` | [§ 9.32](#932-rounding) |
+| `height` | [§ 9.47](#947-width-height) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
+| `rounding` | [§ 9.33](#933-rounding) |
 | `background` | [§ 9.3](#93-background) |
 | `border`, `border-*` | [§ 9.5](#95-border-border-) |
 
@@ -1509,11 +1517,11 @@ Row #main {
 | Propriété | § |
 |---|---|
 | `items` | [§ 9.20](#920-items) |
-| `value` | [§ 9.43](#943-value) |
-| `height` | [§ 9.45](#945-width-height) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
+| `value` | [§ 9.45](#945-value) |
+| `height` | [§ 9.47](#947-width-height) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 | `border`, `border-*` | [§ 9.5](#95-border-border-) |
-| `rounding` | [§ 9.32](#932-rounding) |
+| `rounding` | [§ 9.33](#933-rounding) |
 
 **Groupes** : mise en page, texte.
 
@@ -1563,8 +1571,8 @@ Row {
 | `min-width`, `max-width` | [§ 9.26](#926-min--max-) |
 | `background` | [§ 9.3](#93-background) |
 | `border`, `border-*` | [§ 9.5](#95-border-border-) |
-| `rounding` | [§ 9.32](#932-rounding) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
+| `rounding` | [§ 9.33](#933-rounding) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 
 **Groupes** : texte (hérité par les éléments). Les autres propriétés du groupe mise en page sont des
 erreurs au chargement.
@@ -1622,19 +1630,19 @@ Column #main {
 
 | Propriété | § |
 |---|---|
-| `title` | [§ 9.40](#940-title) |
-| `title-background` | [§ 9.41](#941-title-background) |
+| `title` | [§ 9.42](#942-title) |
+| `title-background` | [§ 9.43](#943-title-background) |
 | `anchor` | [§ 9.2](#92-anchor) |
-| `x`, `y` | [§ 9.46](#946-x-y) |
-| `width`, `height` | [§ 9.45](#945-width-height) |
+| `x`, `y` | [§ 9.48](#948-x-y) |
+| `width`, `height` | [§ 9.47](#947-width-height) |
 | `min-*`, `max-*` | [§ 9.26](#926-min--max-) |
-| `visible` | [§ 9.44](#944-visible) |
+| `visible` | [§ 9.46](#946-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `zoom` | [§ 9.47](#947-zoom) |
+| `zoom` | [§ 9.49](#949-zoom) |
 | `background` | [§ 9.3](#93-background) |
 | `border`, `border-*` | [§ 9.5](#95-border-border-) |
-| `rounding` | [§ 9.32](#932-rounding) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
+| `rounding` | [§ 9.33](#933-rounding) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 
 **Groupes** : texte (hérité par l'enfant). `padding` est celui du contenu. `flex`, `grow`, `margin`
 et leurs variantes, qui seraient sans effet, sont des erreurs au chargement.
@@ -1746,8 +1754,8 @@ Row #main {
 | Propriété | § |
 |---|---|
 | `icon` | [§ 9.18](#918-icon) |
-| `size` | [§ 9.34](#934-size) |
-| `stroke` | [§ 9.36](#936-stroke) |
+| `size` | [§ 9.36](#936-size) |
+| `stroke` | [§ 9.38](#938-stroke) |
 | `opacity` | [§ 9.28](#928-opacity) |
 
 **Groupes** : mise en page ; du texte, seulement `color`.
@@ -1810,8 +1818,8 @@ Row #main {
 
 | Propriété | § |
 |---|---|
-| `text` | [§ 9.37](#937-text) |
-| `overflow` | [§ 9.30](#930-overflow) |
+| `text` | [§ 9.39](#939-text) |
+| `overflow` | [§ 9.31](#931-overflow) |
 | `letter-spacing` | [§ 9.23](#923-letter-spacing) |
 | `opacity` | [§ 9.28](#928-opacity) |
 
@@ -1839,13 +1847,13 @@ Menu {
 
 | Propriété | § |
 |---|---|
-| `text` | [§ 9.37](#937-text) |
+| `text` | [§ 9.39](#939-text) |
 | `icon` | [§ 9.18](#918-icon) |
-| `height` | [§ 9.45](#945-width-height) |
-| `visible` | [§ 9.44](#944-visible) |
+| `height` | [§ 9.47](#947-width-height) |
+| `visible` | [§ 9.46](#946-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
-| `rounding` | [§ 9.32](#932-rounding) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
+| `rounding` | [§ 9.33](#933-rounding) |
 | `background` | [§ 9.3](#93-background) |
 
 **Groupes** : texte (hérité par ses enfants).
@@ -1874,14 +1882,14 @@ MenuItem { text: "Save"; icon: save; shortcut: "Ctrl+S"; on click: save(); }
 
 | Propriété | § |
 |---|---|
-| `text` | [§ 9.37](#937-text) |
+| `text` | [§ 9.39](#939-text) |
 | `icon` | [§ 9.18](#918-icon) |
-| `shortcut` | [§ 9.33](#933-shortcut) |
-| `height` | [§ 9.45](#945-width-height) |
-| `visible` | [§ 9.44](#944-visible) |
+| `shortcut` | [§ 9.35](#935-shortcut) |
+| `height` | [§ 9.47](#947-width-height) |
+| `visible` | [§ 9.46](#946-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
-| `rounding` | [§ 9.32](#932-rounding) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
+| `rounding` | [§ 9.33](#933-rounding) |
 | `background` | [§ 9.3](#93-background) |
 
 **Groupes** : texte.
@@ -1950,11 +1958,11 @@ Column #main {
 
 | Propriété | § |
 |---|---|
-| `visible` | [§ 9.44](#944-visible) |
+| `visible` | [§ 9.46](#946-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `zoom` | [§ 9.47](#947-zoom) |
+| `zoom` | [§ 9.49](#949-zoom) |
 | `background` | [§ 9.3](#93-background) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 
 **Groupes** : texte (hérité par l'enfant). Les autres propriétés, qui seraient sans effet, sont des
 erreurs au chargement : elles s'écrivent sur l'enfant.
@@ -2131,8 +2139,8 @@ Row #main {
 
 | Propriété | § |
 |---|---|
-| `orientation` | [§ 9.29](#929-orientation) |
-| `thickness` | [§ 9.39](#939-thickness) |
+| `orientation` | [§ 9.30](#930-orientation) |
+| `thickness` | [§ 9.41](#941-thickness) |
 | `length` | [§ 9.22](#922-length) |
 | `color` | [§ 9.7](#97-color) |
 
@@ -2189,11 +2197,11 @@ Row #main {
 | Propriété | § |
 |---|---|
 | `min`, `max` | [§ 9.25](#925-min-max) |
-| `step` | [§ 9.35](#935-step) |
-| `value` | [§ 9.43](#943-value) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
+| `step` | [§ 9.37](#937-step) |
+| `value` | [§ 9.45](#945-value) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 | `border`, `border-*` | [§ 9.5](#95-border-border-) |
-| `rounding` | [§ 9.32](#932-rounding) |
+| `rounding` | [§ 9.33](#933-rounding) |
 
 **Groupes** : mise en page, texte.
 
@@ -2305,7 +2313,7 @@ Row #main {
 
 | Propriété | § |
 |---|---|
-| `thickness` | [§ 9.39](#939-thickness) |
+| `thickness` | [§ 9.41](#941-thickness) |
 | `color` | [§ 9.7](#97-color) |
 
 **Groupes** : mise en page. `color` est celle du trait : elle n'est pas héritée, et `muted` la
@@ -2422,14 +2430,14 @@ Row #main {
 
 | Propriété | § |
 |---|---|
-| `title` | [§ 9.40](#940-title) |
+| `title` | [§ 9.42](#942-title) |
 | `min-width`, `max-width` | [§ 9.26](#926-min--max-) |
-| `visible` | [§ 9.44](#944-visible) |
+| `visible` | [§ 9.46](#946-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 | `background` | [§ 9.3](#93-background) |
 | `border`, `border-*` | [§ 9.5](#95-border-border-) |
-| `rounding` | [§ 9.32](#932-rounding) |
+| `rounding` | [§ 9.33](#933-rounding) |
 
 **Groupes** : texte (hérité par la page).
 
@@ -2519,7 +2527,7 @@ Row #main {
 
 | Propriété | § |
 |---|---|
-| `value` | [§ 9.43](#943-value) |
+| `value` | [§ 9.45](#945-value) |
 | `gap` | [§ 9.16](#916-gap) |
 
 **Groupes** : mise en page, texte (hérité par les onglets), décor.
@@ -2541,7 +2549,7 @@ chargement, comme un `Tab` hors d'un `Tabs`. Un onglet est désigné par son ind
 
 **Onglet choisi.** Sans `value` (ou avec `null`), le moteur le garde : le premier onglet au départ,
 puis celui choisi par un clic, que `change` signale à l'hôte. Avec `value`, l'hôte le garde, comme
-pour un `Combo` (§ 9.43) : un clic émet seulement `change`, et la page change quand l'hôte a
+pour un `Combo` (§ 9.45) : un clic émet seulement `change`, et la page change quand l'hôte a
 modifié ses données. `value` est ramenée dans les bornes des onglets. Si l'onglet choisi n'est pas
 visible, le premier visible est montré. Une sortie statique montre l'onglet de `value`, sinon le
 premier.
@@ -2601,11 +2609,11 @@ Row #main {
 
 | Propriété | § |
 |---|---|
-| `value` | [§ 9.43](#943-value) |
+| `value` | [§ 9.45](#945-value) |
 | `multiline` | [§ 9.27](#927-multiline) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 | `border`, `border-*` | [§ 9.5](#95-border-border-) |
-| `rounding` | [§ 9.32](#932-rounding) |
+| `rounding` | [§ 9.33](#933-rounding) |
 
 **Groupes** : mise en page, texte.
 
@@ -2674,9 +2682,9 @@ Row #main {
 
 | Propriété | § |
 |---|---|
-| `text` | [§ 9.37](#937-text) |
-| `value` | [§ 9.43](#943-value) |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) |
+| `text` | [§ 9.39](#939-text) |
+| `value` | [§ 9.45](#945-value) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 
 **Groupes** : mise en page, texte.
 
@@ -2693,7 +2701,7 @@ En plus : `click`, `right-click`, `double-click`.
 ### 8.23 `Tooltip`
 
 Infobulle : boîte de texte montrée près du pointeur quand il reste sur un node qui a un `tooltip`
-(§ 9.42). `Tooltip` ne s'écrit que comme type style, qui donne l'apparence de toutes les
+(§ 9.44). `Tooltip` ne s'écrit que comme type style, qui donne l'apparence de toutes les
 infobulles ; écrit comme node, c'est une erreur au chargement.
 
 ```
@@ -2752,6 +2760,232 @@ Pas d'événement.
 
 **Couleurs** : fond `background`, bordure `border`, texte `color`.
 
+### 8.24 `Tree`
+
+Arbre : ses nodes `TreeItem`, une ligne sous l'autre, les sous-éléments d'un élément ouvert sous
+lui, décalés.
+
+![Tree](images/widget-tree.svg)
+
+<details>
+<summary><code>images/widget-tree.layout</code></summary>
+
+```
+// 640x170: Tree
+import "shared/doc.layout";
+
+// Two groups of tracks and a track; the first group opened by `open`.
+component Session($open) {
+    Tree {
+        use frame;
+        TreeItem {
+            text: "Drums";
+            icon: "folder";
+            open: $open;
+            TreeItem { text: "Kick"; icon: "music"; }
+            TreeItem { text: "Snare"; icon: "music"; selected: true; }
+            TreeItem { text: "Hats"; icon: "music"; }
+        }
+        TreeItem {
+            text: "Keys";
+            icon: "folder";
+            TreeItem { text: "Piano"; icon: "music"; }
+        }
+        TreeItem { text: "Click"; icon: "music"; }
+    }
+}
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "closed at first"; }
+        Session { open: false; }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "open: true; on Drums, Snare selected"; }
+        Session { open: true; }
+    }
+}
+```
+
+</details>
+
+| Propriété | § |
+|---|---|
+| `gap` | [§ 9.16](#916-gap) |
+
+**Groupes** : mise en page, texte (hérité par les éléments), décor.
+
+**Événements** : `click`, `right-click`, `double-click`.
+
+**Blocs d'état** : `:hover` ; `:pressed` avec un `on click`.
+
+**Couleurs** : aucune à lui, celles de ses éléments.
+
+Les enfants d'un `Tree` sont des nodes `TreeItem`, écrits ou générés par `for`, `if` et des
+composants, et éventuellement un `ContextMenu`, un `Overlay` ou un `Dialog`. Tout autre enfant est
+une erreur au chargement, comme un `TreeItem` hors d'un `Tree` ou d'un autre `TreeItem`.
+
+**Lignes.** Les éléments visibles se suivent depuis le haut dans l'ordre de lecture, chacun suivi de
+ses sous-éléments quand il est ouvert, séparés par `gap`. Chaque ligne prend toute la largeur du
+contenu du `Tree`, et sa hauteur mesurée. La taille `auto` du `Tree` est celle de ses lignes : la
+plus large, et la somme de leurs hauteurs ; elle change quand un élément est ouvert ou fermé. Un
+`Tree` ne défile pas : un long arbre se met dans un `Scroll` (§ 8.13).
+
+**Profondeur.** Un arbre des données, de profondeur quelconque, est dessiné par un composant qui
+s'instancie dans sa racine (§ 5.4) :
+
+```
+component Folder($folder) {
+    TreeItem {
+        text: $folder.name;
+        for $child in $folder.children {
+            Folder { folder: $child; }
+        }
+    }
+}
+
+Tree {
+    for $folder in $folders {
+        Folder { folder: $folder; }
+    }
+}
+```
+
+Tous les éléments sont construits à chaque frame, ouverts ou non : un très grand arbre coûte cher
+(§ 16).
+
+### 8.25 `TreeItem`
+
+Élément d'un `Tree` : sa ligne, avec une flèche, une icône et un texte, puis ses sous-éléments, les
+nodes `TreeItem` qu'il contient, montrés sous lui quand il est ouvert. Un `TreeItem` ne s'écrit que
+dans un `Tree` ou dans un autre `TreeItem`.
+
+![TreeItem](images/widget-treeitem.svg)
+
+<details>
+<summary><code>images/widget-treeitem.layout</code></summary>
+
+```
+// 640x130: TreeItem
+import "shared/doc.layout";
+
+// Selection drawn by a :checked block instead of the default background.
+style chosen {
+    :checked { background: primary; color: $white; }
+}
+
+// A track: its name, then its mute Toggle at the right edge of the row.
+component Track($name, $selected, $muted, $look) {
+    TreeItem {
+        text: $name;
+        icon: "music";
+        selected: $selected;
+        use $look;
+        Spacer { grow: 1; }
+        Toggle { text: "Mute"; value: $muted; }
+    }
+}
+
+// A group with two tracks, the first one selected.
+component Group($look) {
+    Tree {
+        use frame;
+        TreeItem {
+            text: "Drums";
+            icon: "folder";
+            open: true;
+            Track { name: "Kick"; selected: true; muted: false; look: $look; }
+            Track { name: "Snare"; selected: false; muted: true; look: $look; }
+        }
+    }
+}
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "children of the row, default selection"; }
+        Group { }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: ":checked {{ background: primary; color: $white; }}"; }
+        Group { look: chosen; }
+    }
+}
+```
+
+</details>
+
+| Propriété | § |
+|---|---|
+| `text` | [§ 9.39](#939-text) |
+| `icon` | [§ 9.18](#918-icon) |
+| `icon-size` | [§ 9.19](#919-icon-size) |
+| `gap` | [§ 9.16](#916-gap) |
+| `open` | [§ 9.29](#929-open) |
+| `selected` | [§ 9.34](#934-selected) |
+| `height` | [§ 9.47](#947-width-height) |
+| `min-height`, `max-height` | [§ 9.26](#926-min--max-) |
+| `visible` | [§ 9.46](#946-visible) |
+| `enabled` | [§ 9.11](#911-enabled) |
+| `tooltip` | [§ 9.44](#944-tooltip) |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
+| `background` | [§ 9.3](#93-background) |
+| `border`, `border-*` | [§ 9.5](#95-border-border-) |
+| `rounding` | [§ 9.33](#933-rounding) |
+
+**Groupes** : texte (hérité par sa ligne et ses sous-éléments).
+
+| Événement | Quand | `$value` | Paramètre C++ |
+|---|---|---|---|
+| `change` | clic sur sa flèche, double clic sur sa ligne | nouvel état ouvert, booléen | `bool` |
+
+En plus : `click`, `right-click`, `double-click`.
+
+**Blocs d'état** : `:hover`, `:pressed`, `:disabled`, `:checked`.
+
+**Couleurs** : texte et icône `color`, flèche `muted`, sélection `primary` à 30 % d'opacité.
+
+**Ligne.** Le rectangle d'un `TreeItem` est sa ligne, placée par le `Tree` : toute sa largeur, et la
+hauteur de son contenu dans son `padding`. Dans le contenu, depuis la gauche : un pas par niveau, la
+largeur de la flèche et `gap` (aucun pour un élément du `Tree` lui-même), la place de la flèche,
+large comme la taille de police, puis l'`icon` et le `text`, chacun après `gap`. Les enfants qui ne
+sont pas des nodes `TreeItem` suivent en ligne, après `gap`, centrés verticalement : un
+`Spacer { grow: 1; }` pousse les suivants contre le bord droit. Le texte est toujours après la
+flèche et l'icône, tronqué par « … » quand la ligne est trop étroite.
+
+Les sous-éléments sont des lignes du `Tree`, sous la ligne de leur élément, qui n'est pas sur eux :
+le survol d'un sous-élément ne remonte pas jusqu'à son `TreeItem`, et un clic dans un sous-élément
+remonte au `Tree` sans passer par lui (§ 12.3). Un `ContextMenu` écrit dans un `TreeItem` s'ouvre
+par un clic droit sur sa ligne.
+
+**Flèche.** Un élément qui a des sous-éléments visibles a une flèche, un triangle de la couleur
+`muted`, pointé vers la droite quand l'élément est fermé, vers le bas quand il est ouvert ; les
+autres éléments gardent sa place, vide, pour que les textes d'un niveau soient alignés. Un clic sur
+la flèche ouvre ou ferme l'élément, comme un double clic ailleurs sur sa ligne ; le `click` de la
+ligne est émis dans les deux cas.
+
+**État ouvert.** Sans `open` (ou avec `null`), le moteur le garde : fermé au départ, puis ouvert ou
+fermé par l'utilisateur, `change` le signalant à l'hôte. Avec `open`, l'hôte le garde, comme `value`
+pour un `Tabs` (§ 8.20) : un clic émet seulement `change`, et les sous-éléments sont montrés quand
+l'hôte a modifié ses données. L'état gardé par le moteur suit le chemin de l'élément, comme
+l'onglet d'un `Tabs` (§ 16, question ouverte 1) ; il est gardé quand le layout est rechargé, pas
+d'une exécution à l'autre. Une sortie statique montre les sous-éléments des éléments dont `open` est
+`true`.
+
+**Sélection.** Le moteur ne sélectionne rien : l'hôte écrit `selected` d'après ses données, et le
+change sur `click`, par exemple. Un élément sélectionné est dans l'état `:checked` ; sans bloc
+`:checked` qui écrit `background`, sa ligne a un fond de la couleur `primary` à 30 % d'opacité,
+avec son `rounding`.
+
+Un `TreeItem` désactivé (§ 9.11) n'est ni ouvert ni fermé par l'utilisateur ; ses sous-éléments,
+s'ils sont montrés, sont désactivés aussi. Un `TreeItem` qui n'est pas `visible` n'a pas de ligne,
+ni ses sous-éléments.
+
 ## 9. Propriétés
 
 Les propriétés et leurs sections sont dans l'ordre alphabétique. Une section qui en réunit plusieurs
@@ -2781,9 +3015,9 @@ est à la place de la première de son titre.
 | `font-weight` | [§ 9.15](#915-font-font-name-font-size-font-style-font-weight) | regular ou gras |
 | `gap` | [§ 9.16](#916-gap) | espace entre les enfants |
 | `grow` | [§ 9.17](#917-grow-flex-grow) | shorthand de `flex: N 0 auto;` |
-| `height` | [§ 9.45](#945-width-height) | hauteur du node |
+| `height` | [§ 9.47](#947-width-height) | hauteur du node |
 | `icon` | [§ 9.18](#918-icon) | icône affichée |
-| `icon-size` | [§ 9.19](#919-icon-size) | taille de l'icône d'un `Button` |
+| `icon-size` | [§ 9.19](#919-icon-size) | taille de l'icône d'un `Button` ou d'un `TreeItem` |
 | `items` | [§ 9.20](#920-items) | choix d'un `Combo` |
 | `justify` | [§ 9.21](#921-justify) | répartition des enfants sur l'axe principal |
 | `length` | [§ 9.22](#922-length) | longueur d'un `Separator` |
@@ -2797,26 +3031,28 @@ est à la place de la première de son titre.
 | `min-width` | [§ 9.26](#926-min--max-) | largeur minimale |
 | `multiline` | [§ 9.27](#927-multiline) | `TextEdit` sur plusieurs lignes |
 | `opacity` | [§ 9.28](#928-opacity) | opacité du texte ou de l'icône |
-| `orientation` | [§ 9.29](#929-orientation) | direction d'un `Separator` |
-| `overflow` | [§ 9.30](#930-overflow) | sort d'un texte trop large |
-| `padding`, `padding-*` | [§ 9.31](#931-padding-padding-) | espace entre le bord et le contenu |
-| `rounding` | [§ 9.32](#932-rounding) | rayon des coins |
-| `shortcut` | [§ 9.33](#933-shortcut) | touches montrées par un `MenuItem` |
-| `size` | [§ 9.34](#934-size) | taille d'une `Icon` |
-| `step` | [§ 9.35](#935-step) | écart entre deux valeurs d'un `Slider` |
-| `stroke` | [§ 9.36](#936-stroke) | épaisseur des traits d'une `Icon` |
-| `text` | [§ 9.37](#937-text) | texte affiché |
-| `text-align` | [§ 9.38](#938-text-align) | alignement du texte |
-| `thickness` | [§ 9.39](#939-thickness) | épaisseur d'un `Separator` ou d'un `Splitter` |
-| `title` | [§ 9.40](#940-title) | texte de la barre de titre d'un `Dialog` |
-| `title-background` | [§ 9.41](#941-title-background) | fond de la barre de titre d'un `Dialog` |
-| `tooltip` | [§ 9.42](#942-tooltip) | texte de l'infobulle du node |
-| `value` | [§ 9.43](#943-value) | valeur affichée par un contrôle |
-| `visible` | [§ 9.44](#944-visible) | node affiché ou non |
-| `width` | [§ 9.45](#945-width-height) | largeur du node |
-| `x` | [§ 9.46](#946-x-y) | décalage horizontal par rapport à `anchor` |
-| `y` | [§ 9.46](#946-x-y) | décalage vertical par rapport à `anchor` |
-| `zoom` | [§ 9.47](#947-zoom) | facteur sur les `px` et les polices |
+| `open` | [§ 9.29](#929-open) | sous-éléments d'un `TreeItem` montrés |
+| `orientation` | [§ 9.30](#930-orientation) | direction d'un `Separator` |
+| `overflow` | [§ 9.31](#931-overflow) | sort d'un texte trop large |
+| `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) | espace entre le bord et le contenu |
+| `rounding` | [§ 9.33](#933-rounding) | rayon des coins |
+| `selected` | [§ 9.34](#934-selected) | `TreeItem` sélectionné par l'hôte |
+| `shortcut` | [§ 9.35](#935-shortcut) | touches montrées par un `MenuItem` |
+| `size` | [§ 9.36](#936-size) | taille d'une `Icon` |
+| `step` | [§ 9.37](#937-step) | écart entre deux valeurs d'un `Slider` |
+| `stroke` | [§ 9.38](#938-stroke) | épaisseur des traits d'une `Icon` |
+| `text` | [§ 9.39](#939-text) | texte affiché |
+| `text-align` | [§ 9.40](#940-text-align) | alignement du texte |
+| `thickness` | [§ 9.41](#941-thickness) | épaisseur d'un `Separator` ou d'un `Splitter` |
+| `title` | [§ 9.42](#942-title) | texte de la barre de titre d'un `Dialog` |
+| `title-background` | [§ 9.43](#943-title-background) | fond de la barre de titre d'un `Dialog` |
+| `tooltip` | [§ 9.44](#944-tooltip) | texte de l'infobulle du node |
+| `value` | [§ 9.45](#945-value) | valeur affichée par un contrôle |
+| `visible` | [§ 9.46](#946-visible) | node affiché ou non |
+| `width` | [§ 9.47](#947-width-height) | largeur du node |
+| `x` | [§ 9.48](#948-x-y) | décalage horizontal par rapport à `anchor` |
+| `y` | [§ 9.48](#948-x-y) | décalage vertical par rapport à `anchor` |
+| `zoom` | [§ 9.49](#949-zoom) | facteur sur les `px` et les polices |
 
 Une propriété écrite sur un type qui ne l'accepte pas est une erreur au chargement. Une valeur de
 mauvais type ou de mauvaise unité aussi, ou un avertissement au dessin si elle n'y est connue
@@ -2944,7 +3180,7 @@ Row #main {
 
 - **Valeurs** : couleur (§ 11.1)
 - **Widgets** : `Row`, `Column`, `Stack`, `Grid`, `Scroll`, `Overlay`, `Dialog`, `Button`,
-  `Tabs`, `Tab`, `ContextMenu`, `Menu`, `MenuItem`
+  `Tabs`, `Tab`, `Tree`, `TreeItem`, `ContextMenu`, `Menu`, `MenuItem`
 
 Remplissage du rectangle du node, arrondi par `rounding`. Celui d'un `Overlay` couvre toute la
 racine.
@@ -3013,7 +3249,7 @@ Pas implémentée : une erreur au chargement. Utiliser `value` et `on change` (�
 - **Propriétés** : `border`, `border-top`, `border-right`, `border-bottom`, `border-left`
 - **Valeurs** : `thickness color`, ou `thickness` seule ; `0` : aucune
 - **Widgets** : `Row`, `Column`, `Stack`, `Grid`, `Scroll`, `Button`, `Dialog`, `Combo`, `Slider`,
-  `TextEdit`, `Tabs`, `Tab`, `ContextMenu`
+  `TextEdit`, `Tabs`, `Tab`, `Tree`, `TreeItem`, `ContextMenu`
 
 Trait dessiné à l'intérieur du node, le long de son bord, sans prendre de place (§ 7.2). Une bordure
 uniforme suit les coins arrondis ; une bordure par côté est un trait droit. `1px` grandit avec
@@ -3475,7 +3711,8 @@ Row #main {
 ### 9.12 `flex`
 
 - **Valeurs** : `grow shrink basis`, ou un nombre écrit seul, `N`
-- **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem` et `Tab`
+- **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem`, `Tab` et
+  `TreeItem`
 
 Shorthand de `flex-grow`, `flex-shrink` et `flex-basis` (§ 5.3), dans une `Row` ou une `Column`.
 `flex: N;` équivaut à `flex: N 0 auto;` : les nodes gardent la taille de leur contenu et se
@@ -3533,7 +3770,8 @@ Column #main {
 ### 9.13 `flex-basis`
 
 - **Valeurs** : longueur (`px`, `dpx`, `%`), `auto`
-- **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem` et `Tab`
+- **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem`, `Tab` et
+  `TreeItem`
 
 Taille sur l'axe principal avant le partage de l'espace libre ou la réduction. `auto` est celle de
 `width` ou `height`, sinon celle du contenu.
@@ -3579,7 +3817,8 @@ Column #main {
 ### 9.14 `flex-shrink`
 
 - **Valeurs** : nombre
-- **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem` et `Tab`
+- **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem`, `Tab` et
+  `TreeItem`
 
 Part de la réduction quand la place manque, pondérée par la taille de base. Contrairement à CSS, un
 node ne rétrécit pas par défaut : il déborde.
@@ -3756,7 +3995,7 @@ Column #main {
 ### 9.16 `gap`
 
 - **Valeurs** : longueur (`px`, `dpx`)
-- **Widgets** : `Row`, `Column`, `Grid`, `Button`, `Tabs`
+- **Widgets** : `Row`, `Column`, `Grid`, `Button`, `Tabs`, `Tree`, `TreeItem`
 
 Espace entre deux enfants visibles ; dans une `Grid`, entre les cellules des deux axes ; dans un
 `Button` sans enfants, entre l'icône et le texte ; dans un `Tabs`, entre les places des onglets
@@ -3817,7 +4056,8 @@ Row #main {
 ### 9.17 `grow`, `flex-grow`
 
 - **Valeurs** : nombre
-- **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem` et `Tab`
+- **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem`, `Tab` et
+  `TreeItem`
 
 Part de l'espace libre prise sur l'axe principal d'une `Row` ou d'une `Column`. `grow: N;` est un
 shorthand de `flex: N 0 auto;` : il remet aussi `flex-shrink` et `flex-basis`.
@@ -3865,7 +4105,7 @@ Column #main {
 ### 9.18 `icon`
 
 - **Valeurs** : nom d'une icône enregistrée par l'hôte
-- **Widgets** : `Icon`, `Button`, `MenuItem`, `Menu`
+- **Widgets** : `Icon`, `Button`, `MenuItem`, `Menu`, `TreeItem`
 
 Icône affichée, dessinée avec la couleur de texte. Un `Button` avec enfants n'affiche pas son
 `icon`.
@@ -3909,7 +4149,7 @@ Row #main {
 ### 9.19 `icon-size`
 
 - **Valeurs** : longueur (`px`, `dpx`)
-- **Widgets** : `Button`
+- **Widgets** : `Button`, `TreeItem`
 
 Taille de l'icône d'un `Button` sans enfants.
 
@@ -4138,7 +4378,8 @@ Espace ajouté entre deux lettres, en facteur de la taille de police : il compte
 - **Propriétés** : `margin`, `margin-top`, `margin-right`, `margin-bottom`, `margin-left`
 - **Valeurs** : `all`, `vertical horizontal` ou `top right bottom left`, longueurs (`px`, `dpx`) ;
   une longueur pour un côté
-- **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem` et `Tab`
+- **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem`, `Tab` et
+  `TreeItem`
 
 Espace autour du node, hors de son rectangle. Les marges s'ajoutent, entre elles et au `gap`.
 `margin` est un shorthand des quatre côtés (§ 5.3). Dans une `Grid`, l'enfant remplit sa cellule
@@ -4214,7 +4455,7 @@ Row #main {
 - **Valeurs** : nombre
 - **Widgets** : `Slider`
 
-Bornes de la valeur choisie à la souris. `max - min` doit être un multiple de `step` (§ 9.35) :
+Bornes de la valeur choisie à la souris. `max - min` doit être un multiple de `step` (§ 9.37) :
 avec le défaut `step: 1;`, `min: 0.5; max: 10.5;` est valide, `min: 0.5; max: 10;` ne l'est pas.
 Quand les trois valeurs sont écrites dans le node, ou sont des défauts que rien d'autre ne peut
 changer, un intervalle faux est une erreur au chargement ; sinon c'est un avertissement au dessin,
@@ -4265,7 +4506,7 @@ Row #main {
 - **Propriétés** : `min-width`, `max-width`, `min-height`, `max-height`
 - **Valeurs** : longueur (`px`, `dpx`, `%`)
 - **Widgets** : tous, sauf `Overlay`, `Menu` et `MenuItem` ; seulement `min-width` et `max-width`
-  pour un `ContextMenu` et un `Tab`
+  pour un `ContextMenu` et un `Tab`, seulement `min-height` et `max-height` pour un `TreeItem`
 
 Bornes de la taille, qu'elle soit écrite, calculée d'après le contenu ou changée par `flex`. Un
 `Splitter` les respecte aussi. Dans une `Grid`, elles sont sans effet.
@@ -4432,7 +4673,21 @@ Row #main {
 
 </details>
 
-### 9.29 `orientation`
+### 9.29 `open`
+
+- **Valeurs** : booléen, ou `null`
+- **Widgets** : `TreeItem`
+
+Sous-éléments de l'élément montrés (`true`) ou non. Sans `open`, ou avec `null`, le moteur garde
+l'état lui-même, fermé au départ (§ 8.25) ; avec, l'hôte le garde : un clic sur la flèche émet
+seulement `change` avec le nouvel état, et les sous-éléments suivent quand l'hôte a modifié ses
+données.
+
+```
+TreeItem { text: $folder.name; open: $folder.open; on change: folder_open($folder.id, $value); }
+```
+
+### 9.30 `orientation`
 
 - **Valeurs** : `horizontal`, `vertical`
 - **Widgets** : `Separator`
@@ -4471,7 +4726,7 @@ Row #main {
 
 </details>
 
-### 9.30 `overflow`
+### 9.31 `overflow`
 
 - **Valeurs** : `ellipsis`, `clip`
 - **Widgets** : `Label`
@@ -4511,12 +4766,13 @@ Row #main {
 
 </details>
 
-### 9.31 `padding`, `padding-*`
+### 9.32 `padding`, `padding-*`
 
 - **Propriétés** : `padding`, `padding-top`, `padding-right`, `padding-bottom`, `padding-left`
 - **Valeurs** : comme `margin`
 - **Widgets** : `Row`, `Column`, `Stack`, `Grid`, `Scroll`, `Overlay`, `Dialog`, `Button`, `Toggle`,
-  `Combo`, `Slider`, `TextEdit`, `Tabs`, `Tab`, `ContextMenu`, `Menu`, `MenuItem`
+  `Combo`, `Slider`, `TextEdit`, `Tabs`, `Tab`, `Tree`, `TreeItem`, `ContextMenu`, `Menu`,
+  `MenuItem`
 
 Espace entre le bord du node et son contenu, compris dans sa taille `auto`. Il se mesure depuis le
 bord extérieur : la bordure ne prend pas de place (§ 7.2). `padding` est un shorthand des quatre
@@ -4590,11 +4846,11 @@ Row #main {
 
 </details>
 
-### 9.32 `rounding`
+### 9.33 `rounding`
 
 - **Valeurs** : longueur (`px`, `dpx`)
 - **Widgets** : `Row`, `Column`, `Stack`, `Grid`, `Scroll`, `Button`, `Dialog`, `Combo`, `Slider`,
-  `TextEdit`, `Tabs`, `Tab`, `ContextMenu`, `Menu`, `MenuItem`
+  `TextEdit`, `Tabs`, `Tab`, `Tree`, `TreeItem`, `ContextMenu`, `Menu`, `MenuItem`
 
 Rayon des coins du fond et d'une bordure uniforme. Il ne découpe pas les enfants.
 
@@ -4653,7 +4909,19 @@ Row #main {
 
 </details>
 
-### 9.33 `shortcut`
+### 9.34 `selected`
+
+- **Valeurs** : booléen
+- **Widgets** : `TreeItem`
+
+Élément sélectionné par l'hôte : il est dans l'état `:checked`, sinon sa ligne a un fond de la
+couleur `primary` (§ 8.25). Le moteur ne le change jamais : l'hôte l'écrit d'après ses données.
+
+```
+TreeItem { text: $track.name; selected: $track.id == $selected; on click: select($track.id); }
+```
+
+### 9.35 `shortcut`
 
 - **Valeurs** : chaîne
 - **Widgets** : `MenuItem`
@@ -4665,7 +4933,7 @@ qu'afficher les touches : le moteur ne les interprète pas, l'hôte le fait.
 MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; on click: undo(); }
 ```
 
-### 9.34 `size`
+### 9.36 `size`
 
 - **Valeurs** : longueur (`px`, `dpx`)
 - **Widgets** : `Icon`
@@ -4713,7 +4981,7 @@ Row #main {
 
 </details>
 
-### 9.35 `step`
+### 9.37 `step`
 
 - **Valeurs** : nombre > 0, avec au plus 6 décimales
 - **Widgets** : `Slider`
@@ -4766,7 +5034,7 @@ Row #main {
 
 </details>
 
-### 9.36 `stroke`
+### 9.38 `stroke`
 
 - **Valeurs** : nombre, sur la grille 24 × 24 de l'icône
 - **Widgets** : `Icon`
@@ -4813,10 +5081,10 @@ Row #main {
 
 </details>
 
-### 9.37 `text`
+### 9.39 `text`
 
 - **Valeurs** : chaîne, ou toute valeur affichée en texte
-- **Widgets** : `Label`, `Button`, `Toggle`, `MenuItem`, `Menu`
+- **Widgets** : `Label`, `Button`, `Toggle`, `MenuItem`, `Menu`, `TreeItem`
 
 Texte affiché : une ligne par `\n` dans un `Label` (§ 8.8), une seule ligne dans un `Button`, un
 `Toggle`, un `MenuItem` et un `Menu`. L'interpolation le construit d'après les données :
@@ -4865,7 +5133,7 @@ Row #main {
 
 </details>
 
-### 9.38 `text-align`
+### 9.40 `text-align`
 
 - **Valeurs** : `left`, `center`, `right`
 - **Widgets** : tous
@@ -4931,7 +5199,7 @@ Row #main {
 
 </details>
 
-### 9.39 `thickness`
+### 9.41 `thickness`
 
 - **Valeurs** : longueur (`px`, `dpx`)
 - **Widgets** : `Separator`, `Splitter`
@@ -4981,7 +5249,7 @@ Row #main {
 
 </details>
 
-### 9.40 `title`
+### 9.42 `title`
 
 - **Valeurs** : chaîne
 - **Widgets** : `Dialog`, `Tab`
@@ -5020,7 +5288,7 @@ Row #main {
 
 </details>
 
-### 9.41 `title-background`
+### 9.43 `title-background`
 
 - **Valeurs** : couleur (§ 11.1)
 - **Widgets** : `Dialog`
@@ -5058,7 +5326,7 @@ Row #main {
 
 </details>
 
-### 9.42 `tooltip`
+### 9.44 `tooltip`
 
 - **Valeurs** : chaîne
 - **Widgets** : tous, sauf `Overlay`, `Dialog`, `ContextMenu`, `Menu` et `MenuItem`
@@ -5067,7 +5335,7 @@ Texte de l'infobulle du node, montrée quand le pointeur reste dessus (§ 8.23).
 montre aucune : `tooltip: $hint;` ou un `if` la rendent conditionnelle. Un `\n` commence une
 nouvelle ligne.
 
-### 9.43 `value`
+### 9.45 `value`
 
 - **Valeurs** : booléen (`Toggle`), index (`Combo`, `Tabs`), nombre (`Slider`), chaîne (`TextEdit`)
 - **Widgets** : `Toggle`, `Combo`, `Slider`, `TextEdit`, `Tabs`
@@ -5116,7 +5384,7 @@ Row #main {
 
 </details>
 
-### 9.44 `visible`
+### 9.46 `visible`
 
 - **Valeurs** : expression (§ 5.5)
 - **Widgets** : tous, sauf `ContextMenu`
@@ -5164,11 +5432,11 @@ Row #main {
 
 </details>
 
-### 9.45 `width`, `height`
+### 9.47 `width`, `height`
 
 - **Valeurs** : longueur (`px`, `dpx`, `%`), `auto`
-- **Widgets** : tous, sauf `Overlay`, `ContextMenu` et `Tab` ; seulement `height` pour un `Menu`
-  et un `MenuItem`
+- **Widgets** : tous, sauf `Overlay`, `ContextMenu` et `Tab` ; seulement `height` pour un `Menu`,
+  un `MenuItem` et un `TreeItem`
 
 Taille du node, `padding` compris et `margin` exclue. `auto` est la taille du contenu (§ 7.4). `%`
 se rapporte à la taille intérieure du parent sur le même axe ; dans un `Dialog` ou un `Overlay`,
@@ -5234,7 +5502,7 @@ Column #main {
 
 </details>
 
-### 9.46 `x`, `y`
+### 9.48 `x`, `y`
 
 - **Valeurs** : longueur (`px`, `dpx`)
 - **Widgets** : enfant d'un `Stack`, `Dialog`
@@ -5282,11 +5550,11 @@ Row #main {
 
 </details>
 
-### 9.47 `zoom`
+### 9.49 `zoom`
 
 - **Valeurs** : nombre
 - **Widgets** : tous, sauf `ContextMenu`, `Menu` et `MenuItem`, qui suivent celui du parent du menu,
-  et `Tab`, qui suit celui de son `Tabs`
+  `Tab`, qui suit celui de son `Tabs`, et `TreeItem`, qui suit celui de son `Tree`
 
 Facteur sur les `px` et les polices du node et de ses descendants. Les facteurs se multiplient d'un
 node à ses descendants. Les longueurs en `dpx` ne le suivent pas.
@@ -5376,63 +5644,65 @@ propriété que le type n'accepte pas (§ 9). Les propriétés sont celles que g
 shorthand n'a pas de fallback à lui (`font`, `flex`, `grow`), et un côté de `margin`, `padding` ou
 `border` sans valeur prend celle du shorthand.
 
-| Propriété | racine virtuelle | `Button` | `Column` | `Combo` | `ContextMenu` | `Dialog` | `Grid` | `Icon` | `Label` | `Menu` | `MenuItem` | `Overlay` | `Row` | `Scroll` | `Separator` | `Slider` | `Spacer` | `Splitter` | `Stack` | `Tab` | `Tabs` | `TextEdit` | `Toggle` | `Tooltip` |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `align` | `stretch` |  | `default` |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |
-| `anchor` | `top-left` | `default` | `default` | `default` |  | `center` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  |
-| `background` | `rgb(0, 0, 0, 0)` | `control` | `default` |  | `control` | `background` | `default` |  |  | `default` | `default` | `rgb(0, 0, 0, 0.5)` | `default` | `default` |  |  |  |  | `default` | `default` | `default` |  |  | `background` |
-| `bind` | `null` |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  | `default` | `default` |  |
-| `border` | `0` | `1dpx border` | `default` | `1dpx border` | `1dpx border` | `1dpx border` | `default` |  |  |  |  |  | `default` | `default` |  | `1dpx border` |  |  | `default` | `default` | `default` | `1dpx border` |  | `1dpx border` |
-| `cell-height` | `0` |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `color` | `foreground` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `border` | `default` | `inherited` | `border` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` |
-| `columns` | `1` |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `content-align` | `center` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `direction` | `vertical` |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |
-| `enabled` | `true` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |
-| `flex-basis` | `auto` | `default` | `default` | `default` |  |  | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  |
-| `flex-grow` | `0` | `default` | `default` | `default` |  |  | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  |
-| `flex-shrink` | `0` | `default` | `default` | `default` |  |  | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  |
-| `font-name` | `ui` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` |
-| `font-size` | `14px` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` |
-| `font-style` | `normal` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` |
-| `font-weight` | `regular` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` |
-| `gap` | `0` | `5px` | `default` |  |  |  | `default` |  |  |  |  |  | `default` |  |  |  |  |  |  |  | `default` |  |  |  |
-| `height` | `auto` | `28px` | `default` | `22px` |  | `default` | `default` | `default` | `default` | `24px` | `24px` |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  |
-| `icon` | `null` | `default` |  |  |  |  |  | `default` |  | `default` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `icon-size` | `13px` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `items` | `null` |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `justify` | `start` |  | `default` |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |
-| `length` | `0` |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |
-| `letter-spacing` | `0` |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |
-| `margin` | `0` | `default` | `default` | `default` |  |  | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  |
-| `max` | `100` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |
-| `max-height` | `null` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |
-| `max-width` | `null` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |
-| `min` | `0` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |
-| `min-height` | `0` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |
-| `min-width` | `0` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |
-| `multiline` | `false` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |
-| `opacity` | `1` |  |  |  |  |  |  | `default` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `orientation` | `horizontal` |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |
-| `overflow` | `ellipsis` |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `padding` | `0` | `0 8px` | `default` | `0 5px` | `4px` | `14px` | `default` |  |  | `0 8px` | `0 8px` | `default` | `default` | `default` |  | `0 5px` |  |  | `default` | `4px 12px` | `default` | `3px 5px` | `0 5px` | `4px 8px` |
-| `rounding` | `0` | `6px` | `default` | `6px` | `4px` | `8px` | `default` |  |  | `3px` | `3px` |  | `default` | `default` |  | `3px` |  |  | `default` | `default` | `default` | `3px` |  | `4px` |
-| `shortcut` | `""` |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `size` | `16px` |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `step` | `1` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |
-| `stroke` | `2` |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `text` | `""` | `default` |  |  |  |  |  |  | `default` | `default` | `default` |  |  |  |  |  |  |  |  |  |  |  | `default` |  |
-| `text-align` | `left` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` |
-| `thickness` | `1px` |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  | `8px` |  |  |  |  |  |  |
-| `title` | `""` |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |
-| `title-background` | `control` |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `tooltip` | `""` | `default` | `default` | `default` |  |  | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |
-| `value` | `null` |  |  | `0` |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  | `default` | `""` | `false` |  |
-| `visible` | `true` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |
-| `width` | `auto` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  |
-| `x` | `0` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  |
-| `y` | `0` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  |
-| `zoom` | `1` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  |
+| Propriété | racine virtuelle | `Button` | `Column` | `Combo` | `ContextMenu` | `Dialog` | `Grid` | `Icon` | `Label` | `Menu` | `MenuItem` | `Overlay` | `Row` | `Scroll` | `Separator` | `Slider` | `Spacer` | `Splitter` | `Stack` | `Tab` | `Tabs` | `TextEdit` | `Toggle` | `Tooltip` | `Tree` | `TreeItem` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `align` | `stretch` |  | `default` |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `anchor` | `top-left` | `default` | `default` | `default` |  | `center` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
+| `background` | `rgb(0, 0, 0, 0)` | `control` | `default` |  | `control` | `background` | `default` |  |  | `default` | `default` | `rgb(0, 0, 0, 0.5)` | `default` | `default` |  |  |  |  | `default` | `default` | `default` |  |  | `background` | `default` | `default` |
+| `bind` | `null` |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  | `default` | `default` |  |  |  |
+| `border` | `0` | `1dpx border` | `default` | `1dpx border` | `1dpx border` | `1dpx border` | `default` |  |  |  |  |  | `default` | `default` |  | `1dpx border` |  |  | `default` | `default` | `default` | `1dpx border` |  | `1dpx border` | `default` | `default` |
+| `cell-height` | `0` |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `color` | `foreground` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `border` | `default` | `inherited` | `border` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` | `inherited` | `inherited` |
+| `columns` | `1` |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `content-align` | `center` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `direction` | `vertical` |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |
+| `enabled` | `true` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` |
+| `flex-basis` | `auto` | `default` | `default` | `default` |  |  | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
+| `flex-grow` | `0` | `default` | `default` | `default` |  |  | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
+| `flex-shrink` | `0` | `default` | `default` | `default` |  |  | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
+| `font-name` | `ui` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` | `inherited` | `inherited` |
+| `font-size` | `14px` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` | `inherited` | `inherited` |
+| `font-style` | `normal` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` | `inherited` | `inherited` |
+| `font-weight` | `regular` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` | `inherited` | `inherited` |
+| `gap` | `0` | `5px` | `default` |  |  |  | `default` |  |  |  |  |  | `default` |  |  |  |  |  |  |  | `default` |  |  |  | `default` | `4px` |
+| `height` | `auto` | `28px` | `default` | `22px` |  | `default` | `default` | `default` | `default` | `24px` | `24px` |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` | `default` |
+| `icon` | `null` | `default` |  |  |  |  |  | `default` |  | `default` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |
+| `icon-size` | `13px` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |
+| `items` | `null` |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `justify` | `start` |  | `default` |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `length` | `0` |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |
+| `letter-spacing` | `0` |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |
+| `margin` | `0` | `default` | `default` | `default` |  |  | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
+| `max` | `100` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |
+| `max-height` | `null` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` | `default` | `default` |
+| `max-width` | `null` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |
+| `min` | `0` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |
+| `min-height` | `0` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` | `default` | `default` |
+| `min-width` | `0` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |
+| `multiline` | `false` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |
+| `opacity` | `1` |  |  |  |  |  |  | `default` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `open` | `null` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |
+| `orientation` | `horizontal` |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |
+| `overflow` | `ellipsis` |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `padding` | `0` | `0 8px` | `default` | `0 5px` | `4px` | `14px` | `default` |  |  | `0 8px` | `0 8px` | `default` | `default` | `default` |  | `0 5px` |  |  | `default` | `4px 12px` | `default` | `3px 5px` | `0 5px` | `4px 8px` | `default` | `2px 4px` |
+| `rounding` | `0` | `6px` | `default` | `6px` | `4px` | `8px` | `default` |  |  | `3px` | `3px` |  | `default` | `default` |  | `3px` |  |  | `default` | `default` | `default` | `3px` |  | `4px` | `default` | `3px` |
+| `selected` | `false` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |
+| `shortcut` | `""` |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `size` | `16px` |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `step` | `1` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |
+| `stroke` | `2` |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `text` | `""` | `default` |  |  |  |  |  |  | `default` | `default` | `default` |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  | `default` |
+| `text-align` | `left` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` |
+| `thickness` | `1px` |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  | `8px` |  |  |  |  |  |  |  |  |
+| `title` | `""` |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |
+| `title-background` | `control` |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `tooltip` | `""` | `default` | `default` | `default` |  |  | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` |
+| `value` | `null` |  |  | `0` |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  | `default` | `""` | `false` |  |  |  |
+| `visible` | `true` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` |
+| `width` | `auto` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
+| `x` | `0` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
+| `y` | `0` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
+| `zoom` | `1` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
 
 ## 11. Couleurs, polices et icônes
 
@@ -5812,6 +6082,7 @@ sle::Engine engine(sle::ThemeOptions::CreateTheme(colors, sle::ColorMode::Light)
 | `change` | `Tabs` | clic sur un autre onglet que celui choisi | index, entier |
 | `change` | `TextEdit` | chaque modification | chaîne |
 | `change` | `Toggle` | clic | booléen |
+| `change` | `TreeItem` | clic sur sa flèche, double clic sur sa ligne | nouvel état ouvert, booléen |
 | `click` | tous, sauf `Overlay`, `Dialog`, `ContextMenu` et `Menu` | bouton gauche relâché sur le node appuyé | |
 | `close` | `Dialog` | croix de la barre de titre (§ 7.8) | |
 | `close` | `Overlay` | Échap ou backdrop (§ 7.7) | |
@@ -5865,12 +6136,13 @@ de mauvais type à l'exécution n'est pas appelée, avec un avertissement.
 
 Un clic remonte du node sous le pointeur vers ceux qui le contiennent, et s'arrête au premier qui le
 **consomme** : un seul handler s'exécute au plus. Un node consomme un clic s'il a un handler pour
-lui ; clic gauche et double clic vont ensemble, le clic droit à part. Un `Button`, un `Tab` et un
-contrôle (`Toggle`, `Combo`, `Slider`, `TextEdit`, `Splitter`) consomment tous les clics, même sans
-handler. Un clic dans la page d'un `Tab` remonte à son `Tabs` sans passer par le `Tab` (§ 8.19).
-Un node qui a un `ContextMenu` consomme le clic droit, qui ouvre son menu (§ 7.9). Un bloc d'état
-ne consomme rien. Un node désactivé (§ 9.11) arrête le clic sans effet, sauf le clic gauche sur un
-`TextEdit`, qui lui donne seulement le focus pour la sélection.
+lui ; clic gauche et double clic vont ensemble, le clic droit à part. Un `Button`, un `Tab`, un
+`TreeItem` et un contrôle (`Toggle`, `Combo`, `Slider`, `TextEdit`, `Splitter`) consomment tous les
+clics, même sans handler. Un clic dans la page d'un `Tab` remonte à son `Tabs` sans passer par le
+`Tab` (§ 8.19), et un clic dans un sous-élément d'un `TreeItem` remonte au `Tree` sans passer par
+l'élément (§ 8.25). Un node qui a un `ContextMenu` consomme le clic droit, qui ouvre son menu (§
+7.9). Un bloc d'état ne consomme rien. Un node désactivé (§ 9.11) arrête le clic sans effet, sauf le
+clic gauche sur un `TextEdit`, qui lui donne seulement le focus pour la sélection.
 
 Un clic ne sort pas d'un `Dialog` ni d'un `Overlay` : il ne va ni à ce qui est dessous, ni au node
 où il est écrit.
@@ -6129,13 +6401,13 @@ Décidé :
 - `enabled` (§ 9.11) : hérité par le contenu ; état `:disabled`, sinon demi-opacité ; le clic ne
   va nulle part ; infobulle, défilement et sélection d'un `TextEdit` gardés.
 - `Slider` : bornes `0` et `100`, `step: 1;`, `max - min` multiple de `step` ; valeur
-  `min + k × step`, montrée avec les décimales de `step` ou de `min` (§ 9.25, § 9.35).
+  `min + k × step`, montrée avec les décimales de `step` ou de `min` (§ 9.25, § 9.37).
 - Cadre de `Combo`, `Slider` et `TextEdit` : leur `border` (`1dpx border`) et leur `rounding`,
   `primary` avec le focus pour un `TextEdit` ; celui d'un `Toggle` est de `1dpx` ; le trait sous la
   barre de titre d'un `Dialog` a l'épaisseur de son `border-top` (§ 8, § 9.5).
 - Infobulle : propriété `tooltip`, texte seul, sur tous les nodes sauf `Overlay` et `Dialog` ;
   apparence donnée par le type style `Tooltip` ; montrée après 500 ms sans bouger, fixe, devant
-  tout (§ 8.23, § 9.42). Un node `Tooltip { … }` au contenu riche pourra venir plus tard.
+  tout (§ 8.23, § 9.44). Un node `Tooltip { … }` au contenu riche pourra venir plus tard.
 - Pas de retour à la ligne automatique dans un `Label` ou un `TextEdit` : une ligne ne finit qu'à
   un `\n`.
 - `ContextMenu`, ouvert par le moteur par un clic droit sur son parent, après le `right-click` du
@@ -6144,6 +6416,12 @@ Décidé :
 - `Tabs` de nodes `Tab`, un titre et une page chacun ; onglet choisi gardé par le moteur sans
   `value`, par l'hôte avec, signalé par `change` ; taille `auto` de la plus grande page ; état
   `:checked` du `Tab` choisi, sinon une marque `primary` (§ 8.19, § 8.20).
+- `Tree` de nodes `TreeItem`, une ligne chacun (flèche, icône, texte, puis enfants de la ligne) et
+  ses sous-éléments sous lui ; état ouvert gardé par le moteur sans `open`, par l'hôte avec, signalé
+  par `change` ; sélection écrite par l'hôte avec `selected`, état `:checked`, sinon un fond
+  `primary` (§ 8.24, § 8.25).
+- Composant récursif : seulement dans le contenu de sa racine, arrêté par les données, au plus 100
+  instances imbriquées (§ 5.4).
 
 Ouvert, de la plus haute priorité à la plus basse :
 
@@ -6157,9 +6435,9 @@ Ouvert, de la plus haute priorité à la plus basse :
 5. Texte : annulation dans un `TextEdit`.
 6. Clavier : Tab d'un contrôle au suivant, contrôles autres que `TextEdit` utilisables au clavier ;
    flèches, Entrée, gauche et droite dans un menu contextuel (§ 7.9) ; flèches dans la barre d'un
-   `Tabs`.
+   `Tabs` et dans un `Tree`.
 7. Menu ouvert par un clic gauche (un bouton « ⋮ »), ou par l'hôte, plutôt que par un clic droit.
-8. Autres types builtin : arbre, tableau… (§ 8).
+8. Autres types builtin : tableau… (§ 8).
 9. Autres états : `:checked` d'un `Toggle` (seul un `Tab` l'a), `:focus` (avec une apparence pour
    `Toggle`, `TextEdit`…) ; coche d'un `MenuItem`.
 10. Rechargement à chaud (relire un fichier modifié en gardant l'arbre précédent en cas d'erreur).
@@ -6175,3 +6453,6 @@ Ouvert, de la plus haute priorité à la plus basse :
     italique synthétique pour une face absente.
 17. `Tabs` : barre plus étroite que ses onglets (défilement, menu des onglets cachés), barre sur un
     autre côté, onglets fermés ou déplacés par l'utilisateur.
+18. `Tree` : les sous-éléments d'un élément fermé sont construits à chaque frame (coût d'un très
+    grand arbre) ; éléments déplacés par l'utilisateur (glisser-déposer), renommés sur place ;
+    traits entre les niveaux.

@@ -79,6 +79,9 @@ std::optional<ParamType> event_value_type(const std::string& type, const std::st
     if (type == "Toggle" && event == "change") {
         return ParamType::Bool;
     }
+    if (type == "TreeItem" && event == "change") {
+        return ParamType::Bool;
+    }
     if ((type == "Combo" || type == "Tabs") && event == "change") {
         return ParamType::Integer;
     }

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="170" viewBox="0 0 640 170">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="widget-tree.layout:25:1">
+    <g data-path="main/column0" data-type="Column" data-source="widget-tree.layout:27:5">
+      <g data-path="main/column0/label0" data-type="Label" data-source="widget-tree.layout:29:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">closed at first</text>
+      </g>
+      <g data-path="main/column0/session0" data-type="Tree" data-source="widget-tree.layout:30:9">
+        <rect x="16" y="33" width="296" height="121" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="295" height="120" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column0/session0/treeitem0" data-type="TreeItem" data-source="widget-tree.layout:8:9">
+          <path d="M32.88 46.25 L37.75 49.5 L32.88 52.75 Z" fill="#9ba1ab"/>
+          <path d="M46.62 46.25 L49.88 46.25 L50.96 47.33 L56.38 47.33 L56.38 53.29 L46.62 53.29 Z" fill="none" stroke="#e8e9ec" stroke-width="1.08"/>
+          <text x="62" y="54" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Drums</text>
+        </g>
+        <g data-path="main/column0/session0/treeitem1" data-type="TreeItem" data-source="widget-tree.layout:16:9">
+          <path d="M32.88 63.25 L37.75 66.5 L32.88 69.75 Z" fill="#9ba1ab"/>
+          <path d="M46.62 63.25 L49.88 63.25 L50.96 64.33 L56.38 64.33 L56.38 70.29 L46.62 70.29 Z" fill="none" stroke="#e8e9ec" stroke-width="1.08"/>
+          <text x="62" y="71" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Keys</text>
+        </g>
+        <g data-path="main/column0/session0/treeitem2" data-type="TreeItem" data-source="widget-tree.layout:21:9">
+          <path d="M49.88 86.75 L49.88 79.71 L55.83 78.62 L55.83 85.67" fill="none" stroke="#e8e9ec" stroke-width="1.08"/>
+          <path d="M49.88 86.75 C49.88 87.5 49.27 88.1 48.52 88.1 C47.77 88.1 47.17 87.5 47.17 86.75 C47.17 86 47.77 85.4 48.52 85.4 C49.27 85.4 49.88 86 49.88 86.75 Z" fill="#e8e9ec"/>
+          <path d="M55.83 85.67 C55.83 86.41 55.23 87.02 54.48 87.02 C53.73 87.02 53.12 86.41 53.12 85.67 C53.12 84.92 53.73 84.31 54.48 84.31 C55.23 84.31 55.83 84.92 55.83 85.67 Z" fill="#e8e9ec"/>
+          <text x="62" y="88" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Click</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/column1" data-type="Column" data-source="widget-tree.layout:32:5">
+      <g data-path="main/column1/label0" data-type="Label" data-source="widget-tree.layout:34:9">
+        <text x="328" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">open: true; on Drums, Snare selected</text>
+      </g>
+      <g data-path="main/column1/session0" data-type="Tree" data-source="widget-tree.layout:35:9">
+        <rect x="328" y="33" width="296" height="121" rx="4" fill="#1b1e23"/>
+        <rect x="328.5" y="33.5" width="295" height="120" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/column1/session0/treeitem0" data-type="TreeItem" data-source="widget-tree.layout:8:9">
+          <path d="M343.25 47.88 L349.75 47.88 L346.5 52.75 Z" fill="#9ba1ab"/>
+          <path d="M358.62 46.25 L361.88 46.25 L362.96 47.33 L368.38 47.33 L368.38 53.29 L358.62 53.29 Z" fill="none" stroke="#e8e9ec" stroke-width="1.08"/>
+          <text x="374" y="54" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Drums</text>
+          <g data-path="main/column1/session0/treeitem0/treeitem0" data-type="TreeItem" data-source="widget-tree.layout:12:13">
+            <path d="M378.88 69.75 L378.88 62.71 L384.83 61.62 L384.83 68.67" fill="none" stroke="#e8e9ec" stroke-width="1.08"/>
+            <path d="M378.88 69.75 C378.88 70.5 378.27 71.1 377.52 71.1 C376.77 71.1 376.17 70.5 376.17 69.75 C376.17 69 376.77 68.4 377.52 68.4 C378.27 68.4 378.88 69 378.88 69.75 Z" fill="#e8e9ec"/>
+            <path d="M384.83 68.67 C384.83 69.41 384.23 70.02 383.48 70.02 C382.73 70.02 382.12 69.41 382.12 68.67 C382.12 67.92 382.73 67.31 383.48 67.31 C384.23 67.31 384.83 67.92 384.83 68.67 Z" fill="#e8e9ec"/>
+            <text x="391" y="71" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Kick</text>
+          </g>
+          <g data-path="main/column1/session0/treeitem0/treeitem1" data-type="TreeItem" data-source="widget-tree.layout:13:13">
+            <rect x="336" y="75" width="280" height="17" rx="3" fill="rgba(76,141,246,0.3)"/>
+            <path d="M378.88 86.75 L378.88 79.71 L384.83 78.62 L384.83 85.67" fill="none" stroke="#e8e9ec" stroke-width="1.08"/>
+            <path d="M378.88 86.75 C378.88 87.5 378.27 88.1 377.52 88.1 C376.77 88.1 376.17 87.5 376.17 86.75 C376.17 86 376.77 85.4 377.52 85.4 C378.27 85.4 378.88 86 378.88 86.75 Z" fill="#e8e9ec"/>
+            <path d="M384.83 85.67 C384.83 86.41 384.23 87.02 383.48 87.02 C382.73 87.02 382.12 86.41 382.12 85.67 C382.12 84.92 382.73 84.31 383.48 84.31 C384.23 84.31 384.83 84.92 384.83 85.67 Z" fill="#e8e9ec"/>
+            <text x="391" y="88" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Snare</text>
+          </g>
+          <g data-path="main/column1/session0/treeitem0/treeitem2" data-type="TreeItem" data-source="widget-tree.layout:14:13">
+            <path d="M378.88 103.75 L378.88 96.71 L384.83 95.62 L384.83 102.67" fill="none" stroke="#e8e9ec" stroke-width="1.08"/>
+            <path d="M378.88 103.75 C378.88 104.5 378.27 105.1 377.52 105.1 C376.77 105.1 376.17 104.5 376.17 103.75 C376.17 103 376.77 102.4 377.52 102.4 C378.27 102.4 378.88 103 378.88 103.75 Z" fill="#e8e9ec"/>
+            <path d="M384.83 102.67 C384.83 103.41 384.23 104.02 383.48 104.02 C382.73 104.02 382.12 103.41 382.12 102.67 C382.12 101.92 382.73 101.31 383.48 101.31 C384.23 101.31 384.83 101.92 384.83 102.67 Z" fill="#e8e9ec"/>
+            <text x="391" y="105" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Hats</text>
+          </g>
+        </g>
+        <g data-path="main/column1/session0/treeitem1" data-type="TreeItem" data-source="widget-tree.layout:16:9">
+          <path d="M344.88 114.25 L349.75 117.5 L344.88 120.75 Z" fill="#9ba1ab"/>
+          <path d="M358.62 114.25 L361.88 114.25 L362.96 115.33 L368.38 115.33 L368.38 121.29 L358.62 121.29 Z" fill="none" stroke="#e8e9ec" stroke-width="1.08"/>
+          <text x="374" y="122" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Keys</text>
+        </g>
+        <g data-path="main/column1/session0/treeitem2" data-type="TreeItem" data-source="widget-tree.layout:21:9">
+          <path d="M361.88 137.75 L361.88 130.71 L367.83 129.62 L367.83 136.67" fill="none" stroke="#e8e9ec" stroke-width="1.08"/>
+          <path d="M361.88 137.75 C361.88 138.5 361.27 139.1 360.52 139.1 C359.77 139.1 359.17 138.5 359.17 137.75 C359.17 137 359.77 136.4 360.52 136.4 C361.27 136.4 361.88 137 361.88 137.75 Z" fill="#e8e9ec"/>
+          <path d="M367.83 136.67 C367.83 137.41 367.23 138.02 366.48 138.02 C365.73 138.02 365.12 137.41 365.12 136.67 C365.12 135.92 365.73 135.31 366.48 135.31 C367.23 135.31 367.83 135.92 367.83 136.67 Z" fill="#e8e9ec"/>
+          <text x="374" y="139" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Click</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

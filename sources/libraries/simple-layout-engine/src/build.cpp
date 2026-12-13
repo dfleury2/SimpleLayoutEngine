@@ -24,6 +24,9 @@ constexpr double kMaxPercent = 100;
 // Number of values of `flex: grow shrink basis`.
 constexpr std::size_t kFlexCount = 3;
 
+// Component instances nested in one another, recursive ones included: deeper ones are ignored.
+constexpr std::size_t kMaxInstanceDepth = 100;
+
 // Arguments of `rgb(red, green, blue, opacity)`.
 enum RgbArgument { Red, Green, Blue, Opacity, RgbArgumentCount };
 
@@ -239,6 +242,24 @@ void choose_tabs(Widget& root, const std::unordered_map<std::string, std::size_t
     }
     for (auto& floating : root.floating) {
         choose_tabs(floating, kept);
+    }
+}
+
+// --------------------------------------------------------------------------
+void open_tree_items(Widget& root, const std::unordered_map<std::string, bool>& kept)
+{
+    // Open and selected state of an item, written by the host or kept by the engine.
+    if (root.type == "TreeItem") {
+        root.open = tree_item_open(root, kept);
+        root.checked = get(root, Property::selected).truthy();
+    }
+
+    // Children and floating nodes.
+    for (auto& child : root.children) {
+        open_tree_items(child, kept);
+    }
+    for (auto& floating : root.floating) {
+        open_tree_items(floating, kept);
     }
 }
 
@@ -827,6 +848,13 @@ void Builder::collect(const std::vector<ast::Member>& members, Scope& scope, Col
 
                 // Child: segment of its path from its id, otherwise its type and its rank among those of its type.
                 [&](const ast::Node& node) {
+                    // A recursive instance that the data does not stop.
+                    if (triggers_.size() >= kMaxInstanceDepth && program_.components.contains(node.type)) {
+                        log_.warn(node.pos,
+                                  fmt::format("{} not drawn: more than {} component instances nested", node.type, kMaxInstanceDepth));
+                        return;
+                    }
+
                     std::string segment = node.id;
                     if (segment.empty()) {
                         segment = fmt::format("{}{}", lowercase(node.type), collected.ranks[node.type]++);
@@ -1010,10 +1038,10 @@ void Builder::style_state_block(const ast::StateBlock& block, const std::string&
         return;
     }
 
-    // :checked only in a Tab.
+    // :checked only in a Tab or a TreeItem.
     if (!allows_state(type, block.state)) {
-        log_.warn(block.pos, fmt::format("state :checked of style '{}' not allowed in {}: only in a Tab ({})", fmt::join(using_, " -> "),
-                                         type, origin.pos.to_string()));
+        log_.warn(block.pos, fmt::format("state :checked of style '{}' not allowed in {}: only in a Tab or a TreeItem ({})",
+                                         fmt::join(using_, " -> "), type, origin.pos.to_string()));
         return;
     }
 

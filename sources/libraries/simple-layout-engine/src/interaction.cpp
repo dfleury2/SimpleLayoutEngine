@@ -178,6 +178,17 @@ class Interaction::Pointer final : public PointerContext
         emit(*tabs, "change", index);
     }
 
+    void toggle_item(const Widget& item) override
+    {
+        // Kept by the engine without `open`, then signaled to the host.
+        const bool open = !tree_item_open(item, interaction_.tree_items_);
+        if (get(item, Property::open).is_null()) {
+            interaction_.tree_items_[item.path] = open;
+            interaction_.layout_changed_ = true;
+        }
+        emit(item, "change", open);
+    }
+
     void resize(const Widget& target, const Axis axis, const float size) override
     {
         interaction_.splits_[target.path] = {
@@ -412,8 +423,8 @@ bool chain_to(const Widget& widget, const std::string& path, std::vector<const W
     // In a child, or in a floating node, which starts its own chain.
     for (const auto& child : widget.children) {
         if (chain_to(child, path, chain)) {
-            // The page of a Tab is not over it.
-            if (widget.type == "Tab") {
+            // The page of a Tab is not over it, nor a sub-item over its TreeItem.
+            if (widget.type == "Tab" || (widget.type == "TreeItem" && child.type == "TreeItem")) {
                 std::erase(chain, &widget);
             }
             return true;
@@ -612,6 +623,7 @@ void Interaction::reset()
     scrolls_.clear();
     splits_.clear();
     tabs_.clear();
+    tree_items_.clear();
     dialog_moves_.clear();
     dialog_order_.clear();
 }

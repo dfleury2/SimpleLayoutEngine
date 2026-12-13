@@ -50,6 +50,9 @@ one window each, in one loop. Used by host applications (Conan package, possibly
   `sle-example-tabs.cpp`: a `Tabs` whose tab is kept by the engine (disabled and hidden tabs,
   tooltip, context menu, nested `Tabs`), and a `Tabs` whose tab is kept by the host, its tabs drawn
   as pills by `:checked`.
+  `sle-example-tree.cpp`: a `Tree` whose items are opened by the engine (track selected by the
+  host, a `Toggle` and a context menu in the rows, a disabled folder), and a `Tree` of the files
+  of the host, of any depth, drawn by a recursive component, its items opened by the host.
   `sle-example-combo.cpp`: open lists of `Combo`, short and long, at the top, in the middle and at
   the bottom of the window; a list taller than the room scrolls.
   `sle-example-custom.cpp`: type of the host `Rating` (`Engine::add_type`), stars measured, drawn

@@ -85,10 +85,51 @@ TEST_SUITE("program")
         refused("Row #m { Tabs { Label { } } }", "Label is not allowed in a Tabs");
         refused("Row #m { Tabs { if $more { Row { } } } }", "Row is not allowed in a Tabs");
         refused("Tab #t { }", "#t is a Tab, it cannot be a root");
-        refused("Row #m { Button { :checked { color: #ffffff; } } }", "state :checked not allowed in Button: only in a Tab");
+        refused("Row #m { Button { :checked { color: #ffffff; } } }", "state :checked not allowed in Button: only in a Tab or a TreeItem");
         refused("style pill { :checked { color: #ffffff; } } Row #m { Button { use pill; } }",
                 "state :checked of style 'pill' not allowed in Button");
         refused("Row #m { Tabs { Tab { width: 10px; } } }", "unknown property for Tab: width");
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("load_program: Tree of TreeItem nodes, recursive component in its root")
+    {
+        const auto host = make_host();
+        const auto ok = [&](const std::string& source) {
+            const auto loaded = load(source, host);
+            INFO(source << "\n" << loaded.errors());
+            CHECK(loaded.ok);
+        };
+        const auto refused = [&](const std::string& source, const std::string& message) {
+            const auto loaded = load(source, host);
+            INFO(source << "\n" << loaded.errors());
+            CHECK_FALSE(loaded.ok);
+            REQUIRE_EQ(loaded.diagnostics.size(), 1);
+            CHECK_NE(loaded.diagnostics[0].message.find(message), std::string::npos);
+        };
+
+        // Items, sub-items, children of the row, floating nodes.
+        ok("Row #m { Tree { TreeItem { text: \"a\"; open: true; selected: false; on change: mute($value); "
+           "Toggle { } TreeItem { } ContextMenu { MenuItem { } } } Dialog { } } }");
+        ok("style chosen { :checked { background: primary; } } Row #m { Tree { TreeItem { use chosen; } } }");
+
+        // A recursive component, stopped by the data.
+        ok("component Folder($folder) { TreeItem { text: $folder.name; for $child in $folder.children { Folder { folder: $child; } } } } "
+           "Row #m { Tree { for $folder in $items { Folder { folder: $folder; } } } }");
+
+        // Places of Tree and TreeItem.
+        refused("Row #m { TreeItem { } }", "a TreeItem is only written in a Tree or in another TreeItem");
+        refused("Row #m { Tree { Label { } } }", "Label is not allowed in a Tree");
+        refused("TreeItem #t { }", "#t is a TreeItem, it cannot be a root");
+        refused("Row #m { Tree { TreeItem { width: 10px; } } }", "unknown property for TreeItem: width");
+        refused("Row #m { Tree { TreeItem { on change: select($value); } } }", "select");
+
+        // A component that is its own root, directly or through another one.
+        refused("component A() { A { } } Row #m { A { } }", "component A is its own root");
+        const auto loaded = load("component A() { B { } } component B() { A { } } Row #m { A { } }", host);
+        CHECK_FALSE(loaded.ok);
+        CHECK_NE(loaded.errors().find("component A is its own root"), std::string::npos);
+        CHECK_NE(loaded.errors().find("component B is its own root"), std::string::npos);
     }
 
     // ----------------------------------------------------------------------
@@ -462,8 +503,8 @@ Row #other { }
         CHECK(strict_errors("Row #m { for $x in $nothing { Label { text: $x.a; } } }", data).empty());
         CHECK(strict_errors("Row #m { for $x in $empty { Label { text: $x.a; } } }", data).empty());
 
-        // Recursive instantiation: one error, without a loop.
-        CHECK_EQ(strict_errors("component A($p) { Row { A { p: $p; } } } Row #m { A { p: $song; } }", data).size(), 1);
+        // Recursive instance in the root: checked once, without a loop.
+        CHECK(strict_errors("component A($p) { Row { A { p: $p; } } } Row #m { A { p: $song; } }", data).empty());
     }
 
     // ----------------------------------------------------------------------

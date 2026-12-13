@@ -61,6 +61,7 @@ struct Property
     static inline const std::string min_width = "min-width";
     static inline const std::string multiline = "multiline";
     static inline const std::string opacity = "opacity";
+    static inline const std::string open = "open";
     static inline const std::string orientation = "orientation";
     static inline const std::string overflow = "overflow";
     static inline const std::string padding = "padding";
@@ -69,6 +70,7 @@ struct Property
     static inline const std::string padding_right = "padding-right";
     static inline const std::string padding_top = "padding-top";
     static inline const std::string rounding = "rounding";
+    static inline const std::string selected = "selected";
     static inline const std::string shortcut = "shortcut";
     static inline const std::string size = "size";
     static inline const std::string step = "step";

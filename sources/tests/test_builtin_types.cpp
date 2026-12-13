@@ -129,11 +129,13 @@ class Pointer final : public PointerContext
     void open_list(const Widget& combo) override { opened = combo.path; }
     void focus(const Widget& edit) override { focused = edit.path; }
     void choose_tab(const Widget& tab) override { chosen = tab.path; }
+    void toggle_item(const Widget& item) override { toggled.push_back(item.path); }
     void resize(const Widget& w, Axis, const float size) override { resized.emplace_back(w.path, size); }
 
     Input in;
     std::vector<std::pair<std::string, nlohmann::json>> events;
     std::string captured, opened, focused, chosen;
+    std::vector<std::string> toggled;
     bool capture_hovered = false;
     nlohmann::json captured_state;
     std::string target_path;
@@ -844,5 +846,155 @@ TEST_SUITE("builtin_types")
         CHECK(pointer.chosen.empty());
         type.release(tab, true, pointer);
         CHECK_EQ(pointer.chosen, "t");
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("Tree: depth of an item, its sub-items, open from `open` or the kept state, rows in reading order")
+    {
+        const auto item = [](const std::string& path, std::vector<Widget> sub_items = {}) {
+            Widget tree_item = node("TreeItem", {}, std::move(sub_items));
+            tree_item.path = path;
+            return tree_item;
+        };
+        Widget hidden = item("hidden");
+        hidden.props[Property::visible] = Value::Bool(false);
+        Widget tree = node("Tree", {}, {item("a", {item("a1", {item("a11")}), node("Toggle")}), item("b", {hidden})});
+        link_parents(tree);
+        Widget& first = tree.children[0];
+        Widget& second = tree.children[1];
+
+        // Depth: TreeItem nodes around it.
+        CHECK_EQ(tree_item_depth(first), 0);
+        CHECK_EQ(tree_item_depth(first.children[0]), 1);
+        CHECK_EQ(tree_item_depth(first.children[0].children[0]), 2);
+
+        // Sub-items: visible TreeItem children only.
+        CHECK(has_sub_items(first));
+        CHECK_FALSE(has_sub_items(second));
+        CHECK_FALSE(has_sub_items(first.children[0].children[0]));
+
+        // Open: closed at first, then the kept state; `open` wins over it.
+        const std::unordered_map<std::string, bool> kept{{"a", true}};
+        CHECK(tree_item_open(first, kept));
+        CHECK_FALSE(tree_item_open(second, kept));
+        first.props[Property::open] = Value::Bool(false);
+        CHECK_FALSE(tree_item_open(first, kept));
+
+        // Rows: the sub-items of an open item after it, none of a closed one.
+        for (auto& child : tree.children) {
+            child.box.visible = true;
+        }
+        const auto paths = [&tree] {
+            std::vector<std::string> found;
+            for (const Widget* row : tree_rows(tree)) {
+                found.push_back(row->path);
+            }
+            return found;
+        };
+        CHECK_EQ(paths(), std::vector<std::string>{"a", "b"});
+
+        first.open = true;
+        first.children[0].open = true;
+        CHECK_EQ(paths(), std::vector<std::string>{"a", "a1", "a11", "b"});
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("TreeItem: indentation, arrow, icon and text; selection unless :checked writes the background")
+    {
+        Context context;
+        const Font font = ui_font(context);
+        const FontMetrics& metrics = context.font_metrics;
+        Widget tree = node("Tree", {}, {node("TreeItem", {{Property::text, Value::String("Drums")}}, {node("TreeItem")})});
+        link_parents(tree);
+        const auto& type = dynamic_cast<const TreeItemType&>(builtin_type("TreeItem"));
+        Widget& parent = tree.children[0];
+        Widget& child = parent.children[0];
+        for (Widget* item : {&parent, &child}) {
+            item->box.k = 1;
+            item->box.font = font;
+            item->box.gap = 4;
+        }
+
+        // Without indentation: the arrow, then the text after the gap.
+        const TreeItemRow parent_row = type.row(parent);
+        CHECK(parent_row.has_arrow);
+        CHECK_EQ(parent_row.indent(), 0);
+        CHECK_EQ(type.measure(parent, context).x, doctest::Approx(14 + 4 + metrics.width(font, "Drums")));
+        CHECK_EQ(type.measure(parent, context).y, 14);
+
+        // A sub-item: one step of an arrow and a gap, its icon after its arrow; no arrow without sub-items.
+        child.props[Property::icon] = Value::Symbol("folder");
+        const TreeItemRow child_row = type.row(child);
+        CHECK_FALSE(child_row.has_arrow);
+        CHECK_EQ(child_row.indent(), 18);
+        CHECK_EQ(type.measure(child, context).x, doctest::Approx(18 + 14 + 4 + 13));
+        const Rect content{
+            .x = 10,
+            .y = 5,
+            .w = 200,
+            .h = 20,
+        };
+        const Rect arrow = child_row.arrow_rect(content);
+        CHECK_EQ(arrow.x, 28);
+        CHECK_EQ(arrow.w, 14);
+        CHECK_EQ(arrow.h, 20);
+
+        // Selected: the background of the primary color, unless :checked writes the background.
+        parent.checked = true;
+        TreeItemLook look = type.look(parent, context);
+        CHECK(look.highlighted);
+        CHECK_EQ(look.highlight, ThemeOptions{}.get(EngineColor::Primary).with_opacity(TreeItemType::kSelectionOpacity));
+        parent.states.push_back({ast::State::Checked, Property::background, Value::Symbol("amber")});
+        CHECK_FALSE(type.look(parent, context).highlighted);
+
+        // Drawn: the arrow, the text.
+        parent.rect = {0, 0, 200, 20};
+        type.draw(parent, context);
+        REQUIRE_EQ(context.texts.size(), 1);
+        CHECK_EQ(context.texts[0].text, "Drums");
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("TreeItem: opened or closed by a release over its arrow, or a double click on its row")
+    {
+        Widget tree = node("Tree", {}, {node("TreeItem", {}, {node("TreeItem")})});
+        link_parents(tree);
+        const auto& type = builtin_type("TreeItem");
+        Widget& item = tree.children[0];
+        item.path = "item";
+        item.box.k = 1;
+        item.box.font.size = 14;
+        item.box.gap = 4;
+        item.rect = {0, 0, 200, 20};
+
+        // Press on the arrow: captured, toggled on a release over it only.
+        Pointer pointer;
+        pointer.in.pointer = {7, 10};
+        type.press(item, pointer);
+        CHECK_EQ(pointer.captured, "item");
+        type.release(item, false, pointer);
+        CHECK(pointer.toggled.empty());
+        type.release(item, true, pointer);
+        CHECK_EQ(pointer.toggled, std::vector<std::string>{"item"});
+
+        // Press on the text: nothing, a double click toggles at once.
+        Pointer row;
+        row.in.pointer = {100, 10};
+        type.press(item, row);
+        CHECK(row.captured.empty());
+        CHECK(row.toggled.empty());
+        row.in.double_click[Input::Left] = true;
+        type.press(item, row);
+        CHECK_EQ(row.toggled, std::vector<std::string>{"item"});
+
+        // Without sub-items: neither.
+        Widget& leaf = item.children[0];
+        leaf.rect = {0, 20, 200, 20};
+        Pointer leaf_pointer;
+        leaf_pointer.in.pointer = {25, 30};
+        leaf_pointer.in.double_click[Input::Left] = true;
+        type.press(leaf, leaf_pointer);
+        CHECK(leaf_pointer.captured.empty());
+        CHECK(leaf_pointer.toggled.empty());
     }
 }

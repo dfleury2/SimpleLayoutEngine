@@ -347,6 +347,17 @@ class Renderer : public DrawContext
     Vec2 measure_tabs(Widget& tabs, float inner_width, float inner_height);
 
     // ----------------------------------------------------------------------
+    // Content of a Tree: its rows (tree_rows) one under the other, separated by the gap; width of the widest one.
+    // ----------------------------------------------------------------------
+    Vec2 measure_tree(Widget& tree, float inner_width, float inner_height);
+
+    // ----------------------------------------------------------------------
+    // Content of a TreeItem: its own content (indentation, arrow, icon, text), then the children of its row, after
+    // the gap; not its sub-items, which are rows of the Tree.
+    // ----------------------------------------------------------------------
+    Vec2 measure_tree_row(Widget& item, float inner_width, float inner_height);
+
+    // ----------------------------------------------------------------------
     // Cells of a Grid in a content of width `content_width`: number of columns, size of a cell.
     // ----------------------------------------------------------------------
     struct GridCells
@@ -408,6 +419,11 @@ class Renderer : public DrawContext
     // one, then the page of the chosen tab in all the space under them.
     // ----------------------------------------------------------------------
     void place_tabs(Widget& tabs, const Rect& inner);
+
+    // ----------------------------------------------------------------------
+    // Content of a Tree: its rows from the top, across the whole width, at their measured height.
+    // ----------------------------------------------------------------------
+    void place_tree(Widget& tree, const Rect& inner);
 
     // ----------------------------------------------------------------------
     // Overlay: it fills the whole root, its child is centered in it at its measured size, at most that of the
