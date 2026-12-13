@@ -1,4 +1,4 @@
-// sle-example-pseudo-classes: `:hover` and `:pressed`, cases to be checked by hand. Each row gives the number of
+// sle-example-pseudo-classes: `:hover`, `:pressed`, `:checked` and `:focus`, cases to be checked by hand. Each row gives the number of
 // the case and what must happen. The last event is displayed at the top, and on the console.
 //
 //     sle-example-pseudo-classes [--sdl | --glfw]     (SDL3 by default)

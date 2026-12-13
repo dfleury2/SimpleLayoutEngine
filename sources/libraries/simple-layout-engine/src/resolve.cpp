@@ -173,16 +173,10 @@ void Loader::check()
     }
 
     // Named styles: used names, variables and computations once; their properties are checked on each node
-    // that uses them. `bind` here and not per node: the style may be named by a variable.
+    // that uses them.
     for (const auto& [name, style] : program_.styles.named()) {
         check_style_body(
-            style, [](const ast::Use&, bool) {},
-            [&](const ast::Property& property) {
-                check_values(property.values, Scopes{});
-                if (property.name == Property::bind) {
-                    error(property.pos, std::string(kBindMessage));
-                }
-            });
+            style, [](const ast::Use&, bool) {}, [&](const ast::Property& property) { check_values(property.values, Scopes{}); });
     }
 
     // Type styles: a known type that is not a component, their properties checked on that type.
@@ -602,14 +596,10 @@ void Loader::check_property(const ast::Property& property, const std::string& ty
         return;
     }
 
-    // Property of the type, `bind` specified but without effect: rejected rather than ignored.
+    // Property of the type.
     const auto spec = property_spec(type, property.name, *program_.types);
     if (!spec) {
         error(property.pos, fmt::format("unknown property for {}: {}", type, property.name));
-        return;
-    }
-    if (property.name == Property::bind) {
-        error(property.pos, std::string(kBindMessage));
         return;
     }
 
@@ -700,7 +690,7 @@ void Loader::check_state_type(const ast::StateBlock& block, const std::string& t
         error(block.pos, fmt::format("state :pressed not allowed in {}: only :hover, while it is highlighted", type));
     }
     else if (!allows_state(type, block.state)) {
-        error(block.pos, fmt::format("state :checked not allowed in {}: only in a Tab or a TreeItem", type));
+        error(block.pos, fmt::format("state :{} not allowed in {}: only in {}", state_name(block.state), type, state_types(block.state)));
     }
 }
 
@@ -793,11 +783,8 @@ void Loader::check_once(const ast::Property& property, std::unordered_set<std::s
 // --------------------------------------------------------------------------
 void Loader::check_used_styles(const ast::Use& use, const std::string& type, const bool in_state)
 {
-    // A property of a used style: its literal values and its units; `bind` already reported.
+    // A property of a used style: its literal values and its units.
     const auto check_value = [&](const ast::Property& property, const PropSpec& spec) {
-        if (property.name == Property::bind) {
-            return true;
-        }
         const bool literal_ok = check_literal(property, spec, assets_, diagnostics_);
         const auto first = diagnostics_.size();
         check_units(property, spec, Scopes{});

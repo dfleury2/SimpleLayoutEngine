@@ -56,6 +56,12 @@ std::vector<const Widget*> menu_rows(const Widget& container);
 std::string menu_text(const Widget& row, const std::string& property);
 
 // --------------------------------------------------------------------------
+// True if the row is a MenuItem that can have a check mark: its `checked` is not null. Its mark takes the column of
+// the icons.
+// --------------------------------------------------------------------------
+[[nodiscard]] bool menu_checkable(const Widget& row);
+
+// --------------------------------------------------------------------------
 // Row of an open menu: its node (MenuItem, Menu or Separator) and its rectangle, moved by the scroll of the menu.
 // --------------------------------------------------------------------------
 struct MenuRow

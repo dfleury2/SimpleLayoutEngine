@@ -336,4 +336,35 @@ Column #main {
         CHECK_EQ(width(0), doctest::Approx(200));
         CHECK_EQ(width(1), doctest::Approx(80));
     }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("menu_checkable, size_menu_panel: an item that writes `checked` keeps the column of the icons")
+    {
+        const Host host = make_host();
+        const FontMetrics metrics{host.assets.fonts};
+        const Rect area{0, 0, 400, 300};
+        const auto open = [&](const std::string& items) {
+            const Loaded loaded = load("Column #main { Label { text: \"t\"; ContextMenu { " + items + " } } }", host);
+            REQUIRE_MESSAGE(loaded.ok, loaded.errors());
+            RuntimeLog log;
+            return laid_out(loaded, host, "main", area, log);
+        };
+
+        // Without `checked`: no column.
+        const Widget plain = open("MenuItem { text: \"a\"; }");
+        const Widget* plain_menu = context_menu_of(plain.children.at(0));
+        REQUIRE(plain_menu);
+        CHECK_FALSE(menu_checkable(*menu_rows(*plain_menu).at(0)));
+        CHECK_EQ(size_menu_panel(*plain_menu, plain_menu->box, area, metrics).icon, 0);
+
+        // `checked` written, true or false: the column of the icons, for all the rows.
+        const Widget checkable = open("MenuItem { text: \"a\"; checked: false; } MenuItem { text: \"b\"; } Separator { }");
+        const Widget* checkable_menu = context_menu_of(checkable.children.at(0));
+        REQUIRE(checkable_menu);
+        const auto rows = menu_rows(*checkable_menu);
+        CHECK(menu_checkable(*rows.at(0)));
+        CHECK_FALSE(menu_checkable(*rows.at(1)));
+        CHECK_FALSE(menu_checkable(*rows.at(2)));
+        CHECK_GT(size_menu_panel(*checkable_menu, checkable_menu->box, area, metrics).icon, 0);
+    }
 }

@@ -36,8 +36,8 @@ one window each, in one loop. Used by host applications (Conan package, possibly
   "Hello World!" on the console on click. `sle-example-textedit.cpp`: multiline `TextEdit`, text kept in the host data,
   buttons to write it on the console and to clear it. `sle-example-state.cpp`: state in the host
   data, modified by the layout with three generic actions. `sle-example-multiple-screens.cpp`:
-  three screens in a layout, changed by `Engine::show()`. `sle-example-pseudo-classes.cpp`: `:hover`
-  and `:pressed`, cases to be checked by hand. `sle-example-disabled.cpp`: nodes disabled by
+  three screens in a layout, changed by `Engine::show()`. `sle-example-pseudo-classes.cpp`: `:hover`,
+  `:pressed`, `:checked` and `:focus`, cases to be checked by hand. `sle-example-disabled.cpp`: nodes disabled by
   `enabled` (half opacity, clicks without effect, tooltips kept, selectable text), a `Button` with
   its own `:disabled` block, a context menu with disabled items.
   `sle-example-stack.cpp`: uses of a `Stack` (badge,
@@ -60,11 +60,14 @@ one window each, in one loop. Used by host applications (Conan package, possibly
   `sle-example-tooltip.cpp`: tooltips of a toolbar, of labels, under a zoom, at the edges of the
   window, in a `Dialog` and in an `Overlay`, with the type style `Tooltip`.
   `sle-example-context-menu.cpp`: `ContextMenu` on rows of a list (selected by `on right-click`),
-  a `Button`, a `Toggle` whose menu follows the data, a `TextEdit`, a "⋮" button
+  a `Button` with a checked item, a `Toggle` whose menu follows the data, a `TextEdit`, a "⋮" button
   (`open-on: click`), a menu kept open by the host (`open`), a zoomed row, a canvas with submenus
   and a long menu that scrolls, a deeper node with its own menu, and a `Dialog`.
   `sle-example-multiple-windows.cpp`: two engines, two layouts, two windows in one loop
   (`sle::run`), shared data, each window closed alone, the display opened again by `reopen()`.
+  `sle-example-host-loop.cpp`: a host that has its own SDL3 window, renderer and event loop (a
+  ball on a grid, arrow keys and clicks); for now SDL3 only, without the engine: the application
+  before SimpleLayout is added to it (`--check` stops at once). SDL3 backend only.
   `sle-example-import.cpp`: imports from the memory tree, `layouts/shared/` embedded by
   `simple_layout_embed_tree` (`kSources`) and given to `Engine::add_source`.
   `sle-example-fonts.cpp`: a typed text in several font faces, size chosen by a slider; by default

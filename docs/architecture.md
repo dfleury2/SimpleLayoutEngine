@@ -452,11 +452,9 @@ without output, shared by the tests of the stages (`program`, `loader`, `builder
   builtin types. To do: automatic wrapping and undo of the `TextEdit`.
   `Engine::action(name, arity)` and `ParamType::Any` are removed (2026-11-29): every action is
   typed.
-- **`bind` (2026-11-30)**: specified (L § 13.4), not decided. The layout reads the data, only the
-  actions of the host modify it; `bind` would add a write by the engine. If it is done: `frame()`
-  and `run()` take a `nlohmann::json&` and the engine writes in it (no callback), a single form
-  `bind: $name;`, no chain reaction. A temporary document would then no longer be accepted. Until
-  then, `bind` is an error on loading.
+- **No `bind` (2026-12-13)**: the layout reads the data, only the actions of the host modify it,
+  with their side effects. The engine never writes in the data: `frame()` and `run()` take a
+  `const nlohmann::json&`, and a temporary document is accepted. `bind` is an unknown property.
 - **Action arguments in the JSON model**: evaluated when drawing (`EventHandler::args`), or when
   the event occurs if they compute with `$value` (`WidgetHandler::computed`, which keeps the
   `Builder` for the duration of the frame), then converted back to `Value` by `dispatch()`. A

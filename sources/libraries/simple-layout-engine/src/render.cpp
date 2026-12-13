@@ -34,6 +34,22 @@ constexpr float kMenuIconStroke = 2;
 constexpr float kMenuChevronStroke = 1.5f;
 constexpr float kMenuChevronMargin = 0.25f;
 
+// Check mark of a menu row, in its square of the font size: stroke in px, then its three points as fractions of the
+// square (start, bottom, end).
+constexpr float kMenuCheckStroke = 1.5f;
+constexpr Vec2 kMenuCheckStart{
+    .x = 0.2f,
+    .y = 0.52f,
+};
+constexpr Vec2 kMenuCheckBottom{
+    .x = 0.42f,
+    .y = 0.74f,
+};
+constexpr Vec2 kMenuCheckEnd{
+    .x = 0.82f,
+    .y = 0.28f,
+};
+
 // Thumb of a scroll bar: inset from the bar, rounding, in px.
 constexpr float kScrollThumbInset = 2;
 constexpr float kScrollThumbRounding = 4;
@@ -305,7 +321,7 @@ void Renderer::draw_menu_row(const Widget& row, const Rect& rect, const MenuPane
         painter_.rect(rect, {background}, {}, Corners::all(box.rounding));
     }
 
-    // Icon, in its column.
+    // Icon or check mark, in their column.
     const Rect content{
         .x = rect.x + box.padding[Box::Left],
         .y = rect.y,
@@ -315,16 +331,35 @@ void Renderer::draw_menu_row(const Widget& row, const Rect& rect, const MenuPane
     const float k = panel.container->box.k;
     float x = content.x;
     if (panel.icon > 0) {
-        if (const std::string icon = menu_text(row, Property::icon); !icon.empty()) {
-            const float size = box.font.size;
-            this->icon(icon,
-                       {
-                           .x = x,
-                           .y = content.y + (content.h - size) * kHalf,
-                           .w = size,
-                           .h = size,
-                       },
-                       box.color, kMenuIconStroke);
+        const float size = box.font.size;
+        const Rect square{
+            .x = x,
+            .y = content.y + (content.h - size) * kHalf,
+            .w = size,
+            .h = size,
+        };
+        if (menu_checkable(row) && sle::get(row, Property::checked).truthy()) {
+            // Checked: a check mark in place of the icon.
+            const auto point = [&](const Vec2 fraction) {
+                return Vec2{
+                    .x = square.x + square.w * fraction.x,
+                    .y = square.y + square.h * fraction.y,
+                };
+            };
+            const PathCmd check[] = {
+                {.kind = PathCmd::Kind::Move, .p = point(kMenuCheckStart)},
+                {.kind = PathCmd::Kind::Line, .p = point(kMenuCheckBottom)},
+                {.kind = PathCmd::Kind::Line, .p = point(kMenuCheckEnd)},
+            };
+            painter_.path(check, {},
+                          {
+                              .color = box.color,
+                              .width = kMenuCheckStroke * k,
+                              .round_caps = true,
+                          });
+        }
+        else if (const std::string icon = menu_text(row, Property::icon); !icon.empty()) {
+            this->icon(icon, square, box.color, kMenuIconStroke);
         }
         x += panel.icon;
     }

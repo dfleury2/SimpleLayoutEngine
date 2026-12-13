@@ -74,7 +74,6 @@ object SleSchema {
         "align" to "place of the children on the cross axis",
         "anchor" to "place in a Stack, or of a Dialog in the root",
         "background" to "background color",
-        "bind" to "binding to a variable, not implemented",
         "border" to "border of all the sides",
         "border-top" to "border of the top side",
         "border-right" to "border of the right side",
@@ -314,7 +313,6 @@ object SleSchema {
             common + controlPadding + listOf(
                 PropertyDef("text", PropertyKind.TEXT),
                 PropertyDef("value", PropertyKind.BOOL),
-                PropertyDef("bind", PropertyKind.ANY),
             ),
             change,
             StateSupport.ALL,
@@ -325,7 +323,6 @@ object SleSchema {
             common + controlPadding + controlFrame + listOf(
                 PropertyDef("items", PropertyKind.ANY),
                 PropertyDef("value", PropertyKind.NUMBER),
-                PropertyDef("bind", PropertyKind.ANY),
             ),
             change,
             StateSupport.ALL,
@@ -338,7 +335,6 @@ object SleSchema {
                 PropertyDef("max", PropertyKind.NUMBER),
                 PropertyDef("step", PropertyKind.NUMBER),
                 PropertyDef("value", PropertyKind.NUMBER),
-                PropertyDef("bind", PropertyKind.ANY),
             ),
             change + "release",
             StateSupport.ALL,
@@ -349,7 +345,6 @@ object SleSchema {
             common + controlPadding + controlFrame + listOf(
                 PropertyDef("multiline", PropertyKind.BOOL),
                 PropertyDef("value", PropertyKind.TEXT),
-                PropertyDef("bind", PropertyKind.ANY),
             ),
             change + "submit",
             StateSupport.ALL,

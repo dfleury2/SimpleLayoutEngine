@@ -141,8 +141,8 @@ bool StyleSheet::check_used(const ast::Use& use, const ast::Pos& origin, const s
             }
             if (!allows_state(type, block.state)) {
                 error(diagnostics, block.pos,
-                      fmt::format("state :checked of style '{}' not allowed in {}: only in a Tab or a TreeItem ({})", path, type,
-                                  origin.to_string()));
+                      fmt::format("state :{} of style '{}' not allowed in {}: only in {} ({})", state_name(block.state), path, type,
+                                  state_types(block.state), origin.to_string()));
                 ok = false;
                 return;
             }

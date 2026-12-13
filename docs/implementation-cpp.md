@@ -199,7 +199,7 @@ Files of the prototype (`src/`, private, except the public headers of `include/`
 | `color.hpp/.cpp` | `Color`: RGBA color |
 | `engine.hpp`, `painter.hpp`, `layout_box.hpp`, `geometry.hpp`, `color.hpp`, `font_metrics.hpp` | public headers |
 
-Still to be written: `input.hpp`, the event queue and `bind`, registered widgets.
+Still to be written: `input.hpp`, the event queue, registered widgets.
 
 ### 4.2 API
 

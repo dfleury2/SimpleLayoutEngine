@@ -832,4 +832,61 @@ $e5 = ($count > 1 ? $w : $pad);
         CHECK_EQ(rounding->to_text(), Value::Px(2).to_text());
         CHECK(log.take().empty());
     }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("apply_states: Toggle and MenuItem checked by their value, :focus after :checked and before :hover")
+    {
+        const auto host = make_host();
+        const auto loaded =
+            load("Column #m { "
+                 "Toggle { value: true; :checked { color: #ff0000; } } "
+                 "Toggle { value: false; :checked { color: #ff0000; } } "
+                 "TextEdit { rounding: 1px; :focus { rounding: 2px; padding: 2px; } :hover { rounding: 3px; } } "
+                 "TextEdit { enabled: false; rounding: 1px; :focus { rounding: 2px; } } "
+                 "ContextMenu { MenuItem { checked: true; :checked { rounding: 2px; } } MenuItem { :checked { rounding: 2px; } } } }",
+                 host);
+        REQUIRE_MESSAGE(loaded.ok, loaded.errors());
+        RuntimeLog log;
+        Widget tree = build_tree(loaded.program, loaded.program.nodes.at("m"), {}, log);
+        link_parents(tree);
+        const auto rounding = [&](const Widget& widget) {
+            const Value* value = widget.props.find("rounding");
+            return value ? value->to_text() : std::string("none");
+        };
+        const auto px = [](const int count) { return Value::Px(count).to_text(); };
+
+        // Toggle: checked while its value is true.
+        apply_states(tree, std::vector<std::string>{}, "");
+        CHECK(tree.children.at(0).checked);
+        CHECK(tree.children.at(0).props.find("color"));
+        CHECK_FALSE(tree.children.at(1).checked);
+        CHECK_FALSE(tree.children.at(1).props.find("color"));
+
+        // MenuItem: checked while its `checked` is true.
+        const Widget& menu = tree.floating.at(0);
+        CHECK(menu.children.at(0).checked);
+        CHECK_EQ(rounding(menu.children.at(0)), px(2));
+        CHECK_FALSE(menu.children.at(1).checked);
+        CHECK_EQ(rounding(menu.children.at(1)), "none");
+
+        // TextEdit: :focus with the focus, :hover over it, what :hover does not write kept from :focus.
+        const std::string edit = tree.children.at(2).path;
+        CHECK_EQ(rounding(tree.children.at(2)), px(1));
+        CHECK(apply_states(tree, std::vector<std::string>{}, "", edit));
+        CHECK(tree.children.at(2).focused);
+        CHECK_EQ(rounding(tree.children.at(2)), px(2));
+        apply_states(tree, std::vector{edit}, "", edit);
+        CHECK_EQ(rounding(tree.children.at(2)), px(3));
+        CHECK_EQ(tree.children.at(2).props.find("padding")->to_text(), px(2));
+        apply_states(tree, std::vector<std::string>{}, "");
+        CHECK_FALSE(tree.children.at(2).focused);
+        CHECK_EQ(rounding(tree.children.at(2)), px(1));
+
+        // A disabled TextEdit with the focus: no :focus.
+        const std::string disabled = tree.children.at(3).path;
+        apply_states(tree, std::vector<std::string>{}, "", disabled);
+        CHECK_FALSE(tree.children.at(3).focused);
+        CHECK_EQ(rounding(tree.children.at(3)), px(1));
+        CHECK(log.take().empty());
+    }
 }

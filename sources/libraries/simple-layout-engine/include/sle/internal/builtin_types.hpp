@@ -242,6 +242,7 @@ struct TextEditLook
 {
     std::string text;   // being edited when focused, otherwise the value
     bool focused = false;
+    bool accent_frame = false;   // focused, and its :focus block does not write the border
     bool multiline = false;
     Color color;    // inherited: text and caret
     Color accent;   // border with the focus, selection at 35%

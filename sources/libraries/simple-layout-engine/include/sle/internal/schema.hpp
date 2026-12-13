@@ -29,9 +29,21 @@ bool is_floating(const std::string& type, const TypeRegistry& types = builtin_re
 bool has_no_states(const std::string& type, const TypeRegistry& types = builtin_registry());
 
 // --------------------------------------------------------------------------
-// False if a state block `state` is not allowed in `type`, which may have states: :checked only in a Tab or a TreeItem.
+// False if a state block `state` is not allowed in `type`, which may have states: :checked only in a Tab, a TreeItem,
+// a Toggle or a MenuItem; :focus only in a TextEdit.
 // --------------------------------------------------------------------------
 bool allows_state(const std::string& type, ast::State state);
+
+// --------------------------------------------------------------------------
+// Name of a state, as written after the colon: "hover", "checked"…
+// --------------------------------------------------------------------------
+std::string state_name(ast::State state);
+
+// --------------------------------------------------------------------------
+// Types allowed for a state that not all of them have, for a diagnostic: "a Tab, a TreeItem, a Toggle or a MenuItem"
+// for :checked, "a TextEdit" for :focus; empty for the others.
+// --------------------------------------------------------------------------
+std::string state_types(ast::State state);
 
 // --------------------------------------------------------------------------
 // Description of a property accepted by a type.

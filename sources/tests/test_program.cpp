@@ -85,7 +85,11 @@ TEST_SUITE("program")
         refused("Row #m { Tabs { Label { } } }", "Label is not allowed in a Tabs");
         refused("Row #m { Tabs { if $more { Row { } } } }", "Row is not allowed in a Tabs");
         refused("Tab #t { }", "#t is a Tab, it cannot be a root");
-        refused("Row #m { Button { :checked { color: #ffffff; } } }", "state :checked not allowed in Button: only in a Tab or a TreeItem");
+        refused("Row #m { Button { :checked { color: #ffffff; } } }",
+                "state :checked not allowed in Button: only in a Tab, a TreeItem, a Toggle or a MenuItem");
+        ok("Row #m { Toggle { :checked { color: #ffffff; } } ContextMenu { MenuItem { checked: true; :checked { color: #ffffff; } } } }");
+        ok("Row #m { TextEdit { :focus { border: 2dpx primary; } } }");
+        refused("Row #m { Button { :focus { color: #ffffff; } } }", "state :focus not allowed in Button: only in a TextEdit");
         refused("style pill { :checked { color: #ffffff; } } Row #m { Button { use pill; } }",
                 "state :checked of style 'pill' not allowed in Button");
         refused("Row #m { Tabs { Tab { width: 10px; } } }", "unknown property for Tab: width");
@@ -173,19 +177,18 @@ Row #other { }
     }
 
     // ----------------------------------------------------------------------
-    TEST_CASE("load_program: bind refused, not silently ignored")
+    TEST_CASE("load_program: bind is an unknown property")
     {
         const auto host = make_host();
-        const std::string message = "bind: not supported yet, use value and on change";
-        for (const char* source :
-             {"Toggle #a { bind: $x; }", "style Slider { bind: 1; } Row #a { }", "style live { bind: 1; } TextEdit #a { use live; }"}) {
-            const auto l = load(source, host);
-            CHECK_FALSE(l.ok);
-            CHECK_MESSAGE(l.errors().find(message) != std::string::npos, l.errors());
-        }
+
+        // The layout never writes the data: no property for that.
+        const auto toggle = load("Toggle #a { bind: $x; }", host);
+        CHECK_FALSE(toggle.ok);
+        CHECK_MESSAGE(toggle.errors().find("unknown property for Toggle: bind") != std::string::npos, toggle.errors());
+
         // A component parameter can have this name.
-        const auto l = load("component Badge($bind) { Label { text: $bind; } } Badge #a { bind: \"x\"; }", host);
-        CHECK_MESSAGE(l.ok, l.errors());
+        const auto badge = load("component Badge($bind) { Label { text: $bind; } } Badge #a { bind: \"x\"; }", host);
+        CHECK_MESSAGE(badge.ok, badge.errors());
     }
 
     // ----------------------------------------------------------------------
@@ -261,7 +264,6 @@ Row #other { }
 
         refused("style s { gap: 1px; gap: 2px; } Row #m { }", "property gap written twice in the same block");
         refused("style s { gap: 1px; } Row #m { gap: 1px; use s; gap: 2px; }", "property gap written twice in the same block");
-        refused("style s { bind: 1; } Row #m { }", "bind: not supported yet");
 
         ok("Label #m { font-name: ui; font-size: 12px; }");
         refused("Label #m { font-name: nope; }", "font-name: invalid font family 'nope'");

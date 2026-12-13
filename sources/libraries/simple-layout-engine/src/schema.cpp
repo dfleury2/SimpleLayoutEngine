@@ -108,7 +108,46 @@ bool has_no_states(const std::string& type, const TypeRegistry& types)
 // --------------------------------------------------------------------------
 bool allows_state(const std::string& type, const ast::State state)
 {
-    return state != ast::State::Checked || type == "Tab" || type == "TreeItem";
+    switch (state) {
+        case ast::State::Checked:
+            return type == "Tab" || type == "TreeItem" || type == "Toggle" || type == "MenuItem";
+        case ast::State::Focus:
+            return type == "TextEdit";
+        default:
+            return true;
+    }
+}
+
+// --------------------------------------------------------------------------
+std::string state_name(const ast::State state)
+{
+    switch (state) {
+        case ast::State::Hover:
+            return "hover";
+        case ast::State::Pressed:
+            return "pressed";
+        case ast::State::Disabled:
+            return "disabled";
+        case ast::State::Checked:
+            return "checked";
+        case ast::State::Focus:
+            return "focus";
+        default:
+            return "";
+    }
+}
+
+// --------------------------------------------------------------------------
+std::string state_types(const ast::State state)
+{
+    switch (state) {
+        case ast::State::Checked:
+            return "a Tab, a TreeItem, a Toggle or a MenuItem";
+        case ast::State::Focus:
+            return "a TextEdit";
+        default:
+            return "";
+    }
 }
 
 // --------------------------------------------------------------------------

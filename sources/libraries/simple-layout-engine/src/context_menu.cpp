@@ -32,7 +32,8 @@ MenuPanel size_menu_panel(const Widget& container, const Box& frame, const Rect&
     const float k = frame.k;
     const float* padding = frame.padding;
 
-    // Widest text, shortcut, icon and horizontal padding of the items; a chevron if one of them is a Menu.
+    // Widest text, shortcut, icon or check mark and horizontal padding of the items; a chevron if one of them is a
+    // Menu.
     float text_width = 0;
     float shortcut_width = 0;
     float icon_width = 0;
@@ -50,7 +51,7 @@ MenuPanel size_menu_panel(const Widget& container, const Box& frame, const Rect&
         if (const std::string shortcut = menu_text(*row, Property::shortcut); !shortcut.empty()) {
             shortcut_width = std::max(shortcut_width, metrics.width(box.font, shortcut));
         }
-        if (!menu_text(*row, Property::icon).empty()) {
+        if (!menu_text(*row, Property::icon).empty() || menu_checkable(*row)) {
             icon_width = std::max(icon_width, box.font.size);
         }
         has_submenu = has_submenu || row->type == "Menu";
@@ -203,6 +204,12 @@ std::string menu_text(const Widget& row, const std::string& property)
     }
 
     return value.to_text();
+}
+
+// --------------------------------------------------------------------------
+bool menu_checkable(const Widget& row)
+{
+    return row.type == "MenuItem" && !get(row, Property::checked).is_null();
 }
 
 // --------------------------------------------------------------------------

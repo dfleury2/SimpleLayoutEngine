@@ -30,11 +30,12 @@ Widget build_tree(const Program& program, const ast::Node& root, const nlohmann:
 Widget build_tooltip_style(const Program& program, const nlohmann::json& data, RuntimeLog& log);
 
 // --------------------------------------------------------------------------
-// Applies the state blocks to the properties of a built tree: paths of the hovered nodes, and of the
-// pressed one, empty if none. A node that is not `enabled`, or in such a node, has the state :disabled alone. Returns true if the state of
-// a node that has state blocks changed: the layout must be redone.
+// Applies the state blocks to the properties of a built tree: paths of the hovered nodes, of the pressed one and of
+// the TextEdit that has the focus, empty if none. A node that is not `enabled`, or in such a node, has the state
+// :disabled alone, with :checked. A Toggle whose `value` is true and a MenuItem whose `checked` is true are checked.
+// Returns true if the state of a node that has state blocks changed: the layout must be redone.
 // --------------------------------------------------------------------------
-bool apply_states(Widget& root, std::span<const std::string> hovered, const std::string& pressed);
+bool apply_states(Widget& root, std::span<const std::string> hovered, const std::string& pressed, const std::string& focused = {});
 
 // --------------------------------------------------------------------------
 // Marks `checked` the Tab shown by each Tabs of a built and linked tree (shown_tab), before apply_states():

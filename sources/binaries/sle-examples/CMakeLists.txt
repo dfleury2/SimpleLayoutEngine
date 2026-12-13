@@ -166,6 +166,14 @@ add_executable(sle-example-tabs sle-example-tabs.cpp)
 simple_layout_embed(sle-example-tabs layouts/sle-example-tabs.layout kLayout)
 target_link_libraries(sle-example-tabs PRIVATE sle::sle)
 
+# sle-example-host-loop: a host that has its own SDL3 window, renderer and event loop (a ball on a grid). For now
+# SDL3 only, without SimpleLayout: the application before the engine is added to it. SDL3 backend only.
+if (SIMPLE_LAYOUT_WITH_SDL3)
+    find_package(SDL3 CONFIG REQUIRED)
+    add_executable(sle-example-host-loop sle-example-host-loop.cpp)
+    target_link_libraries(sle-example-host-loop PRIVATE SDL3::SDL3)
+endif ()
+
 # sle-example-tree: a Tree whose items are opened by the engine (selection kept by the host, a Toggle and a context
 # menu in the rows, a disabled folder), and a Tree of the files of the host, of any depth, drawn by a recursive
 # component, its items opened by the host.

@@ -100,8 +100,6 @@ class Loader
 
     using OptComponent = std::optional<std::reference_wrapper<const ast::Component>>;
 
-    static inline const std::string kBindMessage = "bind: not supported yet, use value and on change";
-
     // ----------------------------------------------------------------------
     void error(const ast::Pos& pos, std::string message);
 

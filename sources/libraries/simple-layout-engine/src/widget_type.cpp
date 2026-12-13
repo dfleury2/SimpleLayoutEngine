@@ -258,22 +258,20 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     const Defs toggle = {
         {Property::text, PropKind::Text, {}, by_default},
         {Property::value, PropKind::Bool, {}, Fallback::Own(Value::Bool(false))},
-        {Property::bind, PropKind::Any, {}, by_default},
     };
     const Defs combo = {
         {Property::items, PropKind::Any, {}, by_default},
         {Property::value, PropKind::Number, {}, Fallback::Own(Value::Number(0))},
-        {Property::bind, PropKind::Any, {}, by_default},
     };
     const Defs slider = {
-        {Property::min, PropKind::Number, {}, by_default},  {Property::max, PropKind::Number, {}, by_default},
-        {Property::step, PropKind::Number, {}, by_default}, {Property::value, PropKind::Number, {}, by_default},
-        {Property::bind, PropKind::Any, {}, by_default},
+        {Property::min, PropKind::Number, {}, by_default},
+        {Property::max, PropKind::Number, {}, by_default},
+        {Property::step, PropKind::Number, {}, by_default},
+        {Property::value, PropKind::Number, {}, by_default},
     };
     const Defs text_edit = {
         {Property::multiline, PropKind::Bool, {}, by_default},
         {Property::value, PropKind::Text, {}, Fallback::Own(Value::String(""))},
-        {Property::bind, PropKind::Any, {}, by_default},
     };
 
     // The line of Separator and Splitter has the border color.
@@ -379,10 +377,12 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
         {Property::text, PropKind::Text, {}, by_default},
         {Property::icon, PropKind::Icon, {}, by_default},
     });
+    // MenuItem: `checked` null for an item without a check mark, true or false for one that can have it.
     const Defs menu_item = menu_row({
         {Property::text, PropKind::Text, {}, by_default},
         {Property::icon, PropKind::Icon, {}, by_default},
         {Property::shortcut, PropKind::Text, {}, by_default},
+        {Property::checked, PropKind::Bool, {}, by_default},
     });
 
     // Controls with their frame (rounding given) and their height or padding.
@@ -801,9 +801,9 @@ const Widget& default_virtual_root()
         properties[Property::align] = Value::Symbol(Keyword::stretch);
         properties[Property::anchor] = Value::Symbol(Keyword::top_left);
         properties[Property::background] = Value::Color(Color::rgb(0, 0, 0, 0));
-        properties[Property::bind] = Value::Null();
         properties[Property::border] = zero;
         properties[Property::cell_height] = zero;
+        properties[Property::checked] = Value::Null();
         properties[Property::color] = Value::Symbol("foreground");
         properties[Property::columns] = Value::Number(1);
         properties[Property::content_align] = Value::Symbol(Keyword::center);

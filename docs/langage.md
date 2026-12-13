@@ -63,9 +63,8 @@ Les mots **doit**, **ne doit pas** et **peut** décrivent des exigences sur le m
 - **Les interactions repartent vers l'hôte.** Un clic, un changement de valeur appellent une
   *action* écrite comme un appel de fonction C (`chord_picker_open($i)`) ; l'hôte associe à
   chaque nom un traitement.
-- **Liaison directe pour l'état d'affichage.** Un widget de saisie peut écrire sa valeur dans le
-  scope global (`bind: $keyboard_open;`). C'est la seule écriture possible dans le scope
-  global ; le reste de la communication vers l'hôte passe par les actions.
+- **Le fichier n'écrit jamais les données.** Le scope global est seulement lu ; tout changement
+  passe par une action, et l'hôte l'applique avec ses effets de bord.
 - **Le comportement complexe reste dans l'hôte.** Un widget spécialisé est fourni par l'hôte et
   enregistré comme type ; le fichier ne fait que le placer et le styler.
 - **Vérification au chargement.** Types, propriétés, symboles, styles et actions inconnus sont
@@ -625,11 +624,9 @@ valeur. Si le nom n'est trouvé nulle part, c'est une erreur.
 - `$name = value;` crée la variable dans le scope courant (bloc ou layout), ou y remplace sa
   valeur, jamais dans un scope extérieur ni dans le scope global. Elle masque un même nom
   des scopes extérieurs, y compris du global.
-- `bind: $name;` écrit dans le **scope global** (§ 13.4). Le nom doit y désigner une valeur de
-  l'hôte : viser une variable déclarée dans le fichier, un paramètre ou une variable de boucle
-  est une erreur au chargement.
 
-Le reste de la communication vers l'hôte passe par les actions (`on click: …`).
+Le fichier n'écrit jamais le scope global : la communication vers l'hôte passe par les actions
+(`on click: …`, § 13.4).
 
 ```
 $x = 10;
@@ -705,8 +702,11 @@ mais ni paramètre de composant, ni handler, ni node, ni autre bloc d'état.
   garde les deux états jusqu'au relâchement.
 - **`:disabled`** : le node n'est pas `enabled`, ou est dans un tel node (§ 9.11). Il exclut les
   deux autres : un node désactivé n'est ni survolé ni appuyé pour ses blocs d'état.
-- **`:checked`** : le `Tab` est celui choisi de son `Tabs` (§ 8.20) ; seul un `Tab` a cet état. Il
-  va avec les trois autres.
+- **`:checked`** : le `Tab` est celui choisi de son `Tabs` (§ 8.20), le `TreeItem` est sélectionné
+  (§ 9.34), la `value` du `Toggle` est `true` (§ 8.22), le `checked` du `MenuItem` est `true`
+  (§ 9.6) ; seuls ces quatre types ont cet état. Il va avec les trois autres.
+- **`:focus`** : le `TextEdit` a le focus : il est en cours d'édition (§ 8.21) ; seul un `TextEdit`
+  a cet état. `:disabled` l'exclut.
 
 Tant que le bouton gauche est maintenu, seuls le node de l'appui, ceux qui le contiennent et ceux
 qu'il contient peuvent être survolés.
@@ -717,7 +717,7 @@ implique `:hover` : ce qu'il n'écrit pas garde la valeur de `:hover`. Dans un �
 celui de § 5.3 : type style, racine du composant, instance, chacun de haut en bas. Le `Button`
 ci-dessus est rouge, puis bleu clair avec un texte noir au survol, puis bleu marine avec un texte
 noir. Les propriétés de `:disabled` s'appliquent de la même façon, seules. Celles de `:checked`
-s'appliquent d'abord, puis celles des autres états par-dessus.
+s'appliquent d'abord, puis celles de `:focus`, puis celles des autres états par-dessus.
 
 Le moteur teste le pointeur sur ce qui est affiché : le layout avec les états de la frame
 précédente. Un état qui déplace ou cache son node sous le pointeur le fait donc clignoter ; c'est à
@@ -726,9 +726,10 @@ la charge de l'auteur.
 Un `Overlay` ou un `Dialog` n'a pas de bloc d'état. Un style qui en a un ne s'utilise pas dans un
 bloc d'état. Les deux sont des erreurs au chargement, ou un avertissement au dessin si le nom du
 style vient d'une variable : le bloc d'état est ignoré. Un état inconnu est une erreur de syntaxe.
-`:checked` dans un autre type que `Tab` est une erreur au chargement. Le survol par défaut d'un
-`Splitter` est remplacé par un `color` écrit dans un état. Une sortie statique n'a que les états
-`:disabled` et `:checked`.
+`:checked` dans un autre type que `Tab`, `TreeItem`, `Toggle` et `MenuItem`, `:focus` dans un autre
+type que `TextEdit`, sont des erreurs au chargement. Le survol par défaut d'un `Splitter` est
+remplacé par un `color` écrit dans un état. Une sortie statique n'a que les états `:disabled` et
+`:checked`.
 
 ## 6. Valeurs et expressions
 
@@ -1244,7 +1245,7 @@ réunies en trois **groupes**, qu'une section ne fait que nommer.
 | | `text-align` | [§ 9.40](#940-text-align) |
 | décor | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 | | `background` | [§ 9.3](#93-background) |
-| | `border`, `border-*` | [§ 9.5](#95-border-border-) |
+| | `border`, `border-*` | [§ 9.4](#94-border-border-) |
 | | `rounding` | [§ 9.33](#933-rounding) |
 
 `padding-*` désigne les quatre côtés (`padding-top`, `padding-right`, `padding-bottom`,
@@ -1432,7 +1433,7 @@ Row #main {
 | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 | `rounding` | [§ 9.33](#933-rounding) |
 | `background` | [§ 9.3](#93-background) |
-| `border`, `border-*` | [§ 9.5](#95-border-border-) |
+| `border`, `border-*` | [§ 9.4](#94-border-border-) |
 
 **Groupes** : mise en page, texte (hérité par les enfants), décor.
 
@@ -1565,7 +1566,7 @@ Row #main {
 | `value` | [§ 9.45](#945-value) |
 | `height` | [§ 9.47](#947-width-height) |
 | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
-| `border`, `border-*` | [§ 9.5](#95-border-border-) |
+| `border`, `border-*` | [§ 9.4](#94-border-border-) |
 | `rounding` | [§ 9.33](#933-rounding) |
 
 **Groupes** : mise en page, texte.
@@ -1618,7 +1619,7 @@ Row {
 | `open` | [§ 9.29](#929-open-open-on) |
 | `min-width`, `max-width` | [§ 9.26](#926-min--max-) |
 | `background` | [§ 9.3](#93-background) |
-| `border`, `border-*` | [§ 9.5](#95-border-border-) |
+| `border`, `border-*` | [§ 9.4](#94-border-border-) |
 | `rounding` | [§ 9.33](#933-rounding) |
 | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 
@@ -1693,7 +1694,7 @@ Column #main {
 | `enabled` | [§ 9.11](#911-enabled) |
 | `zoom` | [§ 9.49](#949-zoom) |
 | `background` | [§ 9.3](#93-background) |
-| `border`, `border-*` | [§ 9.5](#95-border-border-) |
+| `border`, `border-*` | [§ 9.4](#94-border-border-) |
 | `rounding` | [§ 9.33](#933-rounding) |
 | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 
@@ -1753,7 +1754,7 @@ Row #main {
 | Propriété | § |
 |---|---|
 | `columns` | [§ 9.8](#98-columns) |
-| `cell-height` | [§ 9.6](#96-cell-height) |
+| `cell-height` | [§ 9.5](#95-cell-height) |
 | `gap` | [§ 9.16](#916-gap) |
 
 **Groupes** : mise en page, texte (hérité par les enfants), décor.
@@ -1927,7 +1928,7 @@ est un carré de `font-size`, dessiné avec `color`.
 ### 8.10 `MenuItem`
 
 Choix d'un `ContextMenu` ou d'un `Menu` : un clic sur lui émet `click` et ferme les menus (§ 7.9).
-Sa ligne montre son `icon`, son `text` et son `shortcut`.
+Sa ligne montre son `icon` ou sa coche (`checked`), son `text` et son `shortcut`.
 
 ```
 MenuItem { text: "Save"; icon: save; shortcut: "Ctrl+S"; on click: save(); }
@@ -1938,6 +1939,7 @@ MenuItem { text: "Save"; icon: save; shortcut: "Ctrl+S"; on click: save(); }
 | `text` | [§ 9.39](#939-text) |
 | `icon` | [§ 9.18](#918-icon) |
 | `shortcut` | [§ 9.35](#935-shortcut) |
+| `checked` | [§ 9.6](#96-checked) |
 | `height` | [§ 9.47](#947-width-height) |
 | `visible` | [§ 9.46](#946-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
@@ -1954,12 +1956,14 @@ MenuItem { text: "Save"; icon: save; shortcut: "Ctrl+S"; on click: save(); }
 Pas de `right-click`, pas de `double-click`, pas de `tooltip`. Les arguments du handler sont ceux
 évalués à l'ouverture du menu (§ 7.9).
 
-**Blocs d'état** : `:hover`, tant qu'il est en surbrillance (§ 7.9) ; pas de `:pressed`.
+**Blocs d'état** : `:hover`, tant qu'il est en surbrillance (§ 7.9) ; `:checked`, tant que son
+`checked` est `true` ; pas de `:pressed`.
 
-**Couleurs** : fond en surbrillance `border`, raccourci `muted`, texte et icône `color`.
+**Couleurs** : fond en surbrillance `border`, raccourci `muted`, texte, icône et coche `color`.
 
-**Fallbacks** : `text` `""`, `icon` `null`, `shortcut` `""`, `height` `24px`, `visible` `true`,
-`padding` `0 8px`, `rounding` `3px`, `background` transparent ; le groupe texte est `inherited`.
+**Fallbacks** : `text` `""`, `icon` `null`, `shortcut` `""`, `checked` `null`, `height` `24px`,
+`visible` `true`, `padding` `0 8px`, `rounding` `3px`, `background` transparent ; le groupe texte
+est `inherited`.
 
 En surbrillance, il a le fond `border`, sauf si un bloc `:hover` écrit son `background`. L'icône
 est un carré de `font-size`, dessiné avec `color`.
@@ -2253,7 +2257,7 @@ Row #main {
 | `step` | [§ 9.37](#937-step) |
 | `value` | [§ 9.45](#945-value) |
 | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
-| `border`, `border-*` | [§ 9.5](#95-border-border-) |
+| `border`, `border-*` | [§ 9.4](#94-border-border-) |
 | `rounding` | [§ 9.33](#933-rounding) |
 
 **Groupes** : mise en page, texte.
@@ -2489,7 +2493,7 @@ Row #main {
 | `enabled` | [§ 9.11](#911-enabled) |
 | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 | `background` | [§ 9.3](#93-background) |
-| `border`, `border-*` | [§ 9.5](#95-border-border-) |
+| `border`, `border-*` | [§ 9.4](#94-border-border-) |
 | `rounding` | [§ 9.33](#933-rounding) |
 
 **Groupes** : texte (hérité par la page).
@@ -2665,7 +2669,7 @@ Row #main {
 | `value` | [§ 9.45](#945-value) |
 | `multiline` | [§ 9.27](#927-multiline) |
 | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
-| `border`, `border-*` | [§ 9.5](#95-border-border-) |
+| `border`, `border-*` | [§ 9.4](#94-border-border-) |
 | `rounding` | [§ 9.33](#933-rounding) |
 
 **Groupes** : mise en page, texte.
@@ -2677,10 +2681,11 @@ Row #main {
 
 En plus : `click`, `right-click`, `double-click`.
 
-**Blocs d'état** : `:hover`, `:pressed`.
+**Blocs d'état** : `:hover`, `:pressed`, `:focus` tant qu'il a le focus.
 
-**Couleurs** : bordure `border`, tous ses côtés `primary` avec le focus ; sélection `primary` à
-35 % ; texte et curseur `color` ; barres de défilement comme celles d'un `Scroll`.
+**Couleurs** : bordure `border`, tous ses côtés `primary` avec le focus, sauf si un bloc `:focus`
+écrit sa `border` ou une `border-*` ; sélection `primary` à 35 % ; texte et curseur `color` ;
+barres de défilement comme celles d'un `Scroll`.
 
 Sur une seule ligne, le texte est centré verticalement et un saut de ligne devient une espace. En
 `multiline`, il part du haut, sans retour à la ligne automatique ; des barres de défilement
@@ -2747,7 +2752,8 @@ Row #main {
 
 En plus : `click`, `right-click`, `double-click`.
 
-**Blocs d'état** : `:hover`, `:pressed`.
+**Blocs d'état** : `:hover`, `:pressed`, `:checked` tant que sa `value` est `true`. La case se
+dessine de la même façon dans tous les états.
 
 **Couleurs** : case `color` à 40 %, `primary` une fois cochée ; texte `color`.
 
@@ -2988,7 +2994,7 @@ Row #main {
 | `tooltip` | [§ 9.44](#944-tooltip) |
 | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) |
 | `background` | [§ 9.3](#93-background) |
-| `border`, `border-*` | [§ 9.5](#95-border-border-) |
+| `border`, `border-*` | [§ 9.4](#94-border-border-) |
 | `rounding` | [§ 9.33](#933-rounding) |
 
 **Groupes** : texte (hérité par sa ligne et ses sous-éléments).
@@ -3049,9 +3055,9 @@ est à la place de la première de son titre.
 | `align` | [§ 9.1](#91-align) | place des enfants sur l'axe secondaire |
 | `anchor` | [§ 9.2](#92-anchor) | place dans un `Stack`, ou d'un `Dialog` dans la racine |
 | `background` | [§ 9.3](#93-background) | couleur de fond |
-| `bind` | [§ 9.4](#94-bind) | liaison à une variable, pas implémentée |
-| `border`, `border-*` | [§ 9.5](#95-border-border-) | bordure, de tous les côtés ou d'un seul |
-| `cell-height` | [§ 9.6](#96-cell-height) | hauteur des lignes d'une `Grid` |
+| `border`, `border-*` | [§ 9.4](#94-border-border-) | bordure, de tous les côtés ou d'un seul |
+| `cell-height` | [§ 9.5](#95-cell-height) | hauteur des lignes d'une `Grid` |
+| `checked` | [§ 9.6](#96-checked) | coche d'un `MenuItem` |
 | `color` | [§ 9.7](#97-color) | couleur du texte, des icônes ou du trait |
 | `columns` | [§ 9.8](#98-columns) | nombre de colonnes d'une `Grid` |
 | `content-align` | [§ 9.9](#99-content-align) | place du contenu d'un `Button` |
@@ -3291,14 +3297,7 @@ Row #main {
 
 </details>
 
-### 9.4 `bind`
-
-- **Valeurs** : variable du scope global
-- **Widgets** : `Toggle`, `Combo`, `Slider`, `TextEdit`
-
-Pas implémentée : une erreur au chargement. Utiliser `value` et `on change` (§ 13.4).
-
-### 9.5 `border`, `border-*`
+### 9.4 `border`, `border-*`
 
 - **Propriétés** : `border`, `border-top`, `border-right`, `border-bottom`, `border-left`
 - **Valeurs** : `thickness color`, ou `thickness` seule ; `0` : aucune
@@ -3375,7 +3374,7 @@ Row #main {
 
 </details>
 
-### 9.6 `cell-height`
+### 9.5 `cell-height`
 
 - **Valeurs** : longueur (`px`, `dpx`)
 - **Widgets** : `Grid`
@@ -3425,6 +3424,22 @@ Row #main {
 ```
 
 </details>
+
+### 9.6 `checked`
+
+- **Valeurs** : booléen, ou `null`
+- **Widgets** : `MenuItem`
+
+Coche d'un `MenuItem`, écrite par l'hôte : `true` dessine une coche dans la colonne des icônes, à la
+place de l'icône, et met l'élément dans l'état `:checked` ; `false` n'y dessine rien. Avec `null`,
+le défaut, l'élément n'a pas de coche. Dès qu'un élément d'un menu écrit `true` ou `false`, le menu
+garde la colonne des icônes, pour que les textes restent alignés. Le clic émet `click` et ferme les
+menus comme pour tout élément : le moteur ne change jamais la valeur, l'hôte l'écrit d'après ses
+données. Un choix parmi plusieurs s'écrit de la même façon, `true` sur un seul élément.
+
+```
+MenuItem { text: "Snap to grid"; checked: $snap; on click: toggle_snap(); }
+```
 
 ### 9.7 `color`
 
@@ -5712,9 +5727,9 @@ shorthand n'a pas de fallback à lui (`font`, `flex`, `grow`), et un côté de `
 | `align` | `stretch` |  | `default` |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `anchor` | `top-left` | `default` | `default` | `default` |  | `center` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
 | `background` | `rgb(0, 0, 0, 0)` | `control` | `default` |  | `control` | `background` | `default` |  |  | `default` | `default` | `rgb(0, 0, 0, 0.5)` | `default` | `default` |  |  |  |  | `default` | `default` | `default` |  |  | `background` | `default` | `default` |
-| `bind` | `null` |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  | `default` | `default` |  |  |  |
 | `border` | `0` | `1dpx border` | `default` | `1dpx border` | `1dpx border` | `1dpx border` | `default` |  |  |  |  |  | `default` | `default` |  | `1dpx border` |  |  | `default` | `default` | `default` | `1dpx border` |  | `1dpx border` | `default` | `default` |
 | `cell-height` | `0` |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `checked` | `null` |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `color` | `foreground` | `default` | `inherited` | `default` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `border` | `default` | `inherited` | `border` | `inherited` | `inherited` | `inherited` | `default` | `default` | `default` | `inherited` | `inherited` |
 | `columns` | `1` |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `content-align` | `center` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -6295,21 +6310,14 @@ on change: mixer_volume($i, $value);
   frame, dans l'ordre où ils se sont produits. L'arbre et les données ne changent pas pendant le
   parcours.
 
-### 13.4 Scope global et `bind`
+### 13.4 Scope global
 
-`bind` n'est pas encore décidé ni implémenté : l'écrire est une erreur au chargement. Utiliser
-`value` et `on change`. Les règles qui suivent sont celles envisagées.
-
+- Le scope global est seulement lu : le fichier ne l'écrit jamais, le moteur non plus.
 - `value: $name;` affiche la valeur ; un changement passe par une action
-  (`on change: tempo_set($value);`).
-- `bind: $name;` affiche la valeur et **écrit** la nouvelle valeur dans le scope global au
-  moment de l'interaction. Un handler `on change` éventuel est exécuté en plus. `bind`
-  exclut `value` ; sa cible doit être une variable du scope global, pas une variable déclarée
-  dans le fichier, un paramètre ni une variable de boucle (erreur au chargement, § 5.10). Écrire
-  à un chemin absent produit un avertissement et ne crée rien. C'est la seule écriture possible
-  dans le scope global.
-- Usage conseillé : `bind` pour l'état propre à l'IHM, conservé par l'hôte dans le document d'une
-  frame à l'autre ; les actions pour ce qui touche le modèle de l'application.
+  (`on change: tempo_set($value);`). L'hôte modifie ses données et applique les effets de bord du
+  changement ; la nouvelle valeur est affichée à la frame suivante.
+- Un état dont seule l'interface a besoin est gardé par le moteur quand le type le prévoit (onglet
+  d'un `Tabs`, éléments ouverts d'un `Tree`, sans `value`), sinon par l'hôte.
 - Pendant une saisie ou un glissement, le moteur conserve l'état transitoire (texte en cours,
   curseur, position du curseur de défilement) associé au chemin du widget.
 
@@ -6395,8 +6403,8 @@ d'aspect est accepté pour ces seuls widgets.
 
 - **Vérification** : type, propriété, symbole, style, composant ou action inconnus ; variable ou
   champ absent des données en mode strict (§ 13.1) ; valeur du mauvais type ; nombre d'arguments
-  d'une action ; identifiants en double ; `NodeRef` incorrect ; `Tooltip` écrit comme node ; `bind`
-  sur une variable déclarée ; dépendance circulaire entre variables ou entre styles ; longueur sans
+  d'une action ; identifiants en double ; `NodeRef` incorrect ; `Tooltip` écrit comme node ;
+  dépendance circulaire entre variables ou entre styles ; longueur sans
   unité, unité refusée par la propriété, unités incompatibles dans un calcul, quand les unités sont
   connues au chargement (§ 7.1).
 - **Exécution** : variable introuvable, champ absent, argument du mauvais type, couleur
@@ -6422,8 +6430,10 @@ Décidé :
 - Ordre libre au niveau fichier ; node découpé par `NodeRef` (`Row #brand;`), type vérifié.
 - Styles nommés sans type ; `style Type { … }` pour le type style.
 - Une seule notation `$` ; scopes emboîtés (handler, bloc, composant, layout, global),
-  lecture du plus intérieur au global ; déclaration toujours locale ; écriture dans le global
-  par `bind` seulement.
+  lecture du plus intérieur au global ; déclaration toujours locale ; le scope global n'est
+  jamais écrit par le fichier.
+- Pas de `bind` : toute interaction passe par une action de l'hôte, qui applique ses effets de
+  bord.
 - Bloc lu de haut en bas, variable redéclarable ; un node et une itération ont un scope, un `if`
   n'en a pas. Pas de mot-clé pour écrire dans un scope extérieur.
 - Mode strict : données passées au chargement, plutôt qu'une liste de noms déclarés par l'hôte.
@@ -6471,7 +6481,7 @@ Décidé :
   `min + k × step`, montrée avec les décimales de `step` ou de `min` (§ 9.25, § 9.37).
 - Cadre de `Combo`, `Slider` et `TextEdit` : leur `border` (`1dpx border`) et leur `rounding`,
   `primary` avec le focus pour un `TextEdit` ; celui d'un `Toggle` est de `1dpx` ; le trait sous la
-  barre de titre d'un `Dialog` a l'épaisseur de son `border-top` (§ 8, § 9.5).
+  barre de titre d'un `Dialog` a l'épaisseur de son `border-top` (§ 8, § 9.4).
 - Infobulle : propriété `tooltip`, texte seul, sur tous les nodes sauf `Overlay` et `Dialog` ;
   apparence donnée par le type style `Tooltip` ; montrée après 500 ms sans bouger, fixe, devant
   tout (§ 8.23, § 9.44). Un node `Tooltip { … }` au contenu riche pourra venir plus tard.
@@ -6492,6 +6502,10 @@ Décidé :
 - Composant récursif : seulement dans le contenu de sa racine, arrêté par les données, au plus 100
   instances imbriquées (§ 5.4).
 - Pas de type tableau : un tableau s'écrit avec un `Grid` (§ 8.6).
+- `:checked` aussi pour un `Toggle` (sa `value`) et un `MenuItem` (son `checked`, qui dessine une
+  coche à la place de l'icône, § 9.6) ; `:focus` pour un `TextEdit` en cours d'édition, appliqué
+  après `:checked` et avant `:hover`, exclu par `:disabled` ; un bloc `:focus` qui écrit la bordure
+  remplace le cadre `primary` (§ 5.11). Les autres contrôles auront `:focus` avec le clavier.
 
 Ouvert, de la plus haute priorité à la plus basse :
 
@@ -6505,22 +6519,22 @@ Ouvert, de la plus haute priorité à la plus basse :
 5. Texte : annulation dans un `TextEdit`.
 6. Clavier : Tab d'un contrôle au suivant, contrôles autres que `TextEdit` utilisables au clavier ;
    flèches, Entrée, gauche et droite dans un menu contextuel (§ 7.9) ; flèches dans la barre d'un
-   `Tabs` et dans un `Tree`.
-7. Autres états : `:checked` d'un `Toggle` (seul un `Tab` l'a), `:focus` (avec une apparence pour
-   `Toggle`, `TextEdit`…) ; coche d'un `MenuItem`.
-8. Rechargement à chaud (relire un fichier modifié en gardant l'arbre précédent en cas d'erreur).
-9. `bind` (§ 13.4) : spécifié, pas décidé, une erreur au chargement.
-10. `Dialog` : taille changée par l'utilisateur, place gardée d'une exécution à l'autre.
-11. Plusieurs racines dans une frame avec une sortie interactive (§ 7.5) : l'état d'interaction est
+   `Tabs` et dans un `Tree` ; `:focus` de ces contrôles.
+7. Rechargement à chaud (relire un fichier modifié en gardant l'arbre précédent en cas d'erreur).
+8. `Dialog` : taille changée par l'utilisateur, place gardée d'une exécution à l'autre.
+9. Plusieurs racines dans une frame avec une sortie interactive (§ 7.5) : l'état d'interaction est
     partagé, et les appuis n'atteignent que la première racine dessinée.
-12. État forcé d'une sortie statique, comme le survol d'un chemin (§ 14.3) : spécifié, pas
+10. État forcé d'une sortie statique, comme le survol d'un chemin (§ 14.3) : spécifié, pas
     implémenté. Aussi un menu contextuel ouvert, pour illustrer les § 8.4, § 8.9 et § 8.10.
-13. Infobulle au contenu riche : un node `Tooltip { … }` écrit dans le node, ou un composant (icône,
+11. Infobulle au contenu riche : un node `Tooltip { … }` écrit dans le node, ou un composant (icône,
     raccourci, plusieurs styles), à la place du texte de `tooltip` (§ 8.23).
-14. Poids de police autres que `regular` et `bold` (`300`…`900`, comme en CSS), gras ou
+12. Poids de police autres que `regular` et `bold` (`300`…`900`, comme en CSS), gras ou
     italique synthétique pour une face absente.
-15. `Tabs` : barre plus étroite que ses onglets (défilement, menu des onglets cachés), barre sur un
+13. `Tabs` : barre plus étroite que ses onglets (défilement, menu des onglets cachés), barre sur un
     autre côté, onglets fermés ou déplacés par l'utilisateur.
-16. `Tree` : les sous-éléments d'un élément fermé sont construits à chaque frame (coût d'un très
+14. `Tree` : les sous-éléments d'un élément fermé sont construits à chaque frame (coût d'un très
     grand arbre) ; éléments déplacés par l'utilisateur (glisser-déposer), renommés sur place ;
     traits entre les niveaux.
+15. Hôte avec sa propre boucle (`Engine::frame()` sur tout l'affichage) : le moteur ne dit pas si
+    le pointeur est sur l'un de ses nodes, donc un clic sur un `Button` atteint aussi l'hôte ; et
+    le rectangle d'un node ne se trouve que par son chemin dans `Engine::boxes()`, pas par son id.

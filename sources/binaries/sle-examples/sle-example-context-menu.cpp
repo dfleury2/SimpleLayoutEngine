@@ -1,7 +1,7 @@
 // sle-example-context-menu: context menus on different nodes: rows of a list selected by their right click, a
-// Button, a Toggle whose menu follows the data, a TextEdit, a "⋮" button opened by the left click, a menu kept open
-// by the host, a zoomed row, a canvas with submenus and a long menu that scrolls, a deeper node with its own menu, and
-// a Dialog.
+// Button with a checked item, a Toggle whose menu follows the data, a TextEdit, a "⋮" button opened by the left
+// click, a menu kept open by the host, a zoomed row, a canvas with submenus, a choice among several grids and a long
+// menu that scrolls, a deeper node with its own menu, and a Dialog.
 //
 //     sle-example-context-menu [--sdl | --glfw]     (SDL3 by default)
 //
@@ -74,7 +74,8 @@ int main(int argc, char** argv)
         {"selected", 0},       {"loop", false},
         {"text", "Some text"}, {"dialog", false},
         {"menu", false},       {"instruments", {"Piano", "Bass", "Drums", "Guitar"}},
-        {"numbers", numbers},
+        {"numbers", numbers},  {"grids", {"1/4", "1/8", "1/16"}},
+        {"grid_size", "1/8"},
     };
 
     const auto log = [&](const std::string& text) {
@@ -89,6 +90,10 @@ int main(int argc, char** argv)
     });
     engine.on("set_text", [&](const std::string& value) { data["text"] = value; });
     engine.on("set_dialog", [&](const bool value) { data["dialog"] = value; });
+    engine.on("set_grid", [&](const std::string& value) {
+        data["grid_size"] = value;
+        log("grid " + value);
+    });
     engine.on("set_menu", [&](const bool value) {
         data["menu"] = value;
         log(value ? "host menu opened" : "host menu closed");

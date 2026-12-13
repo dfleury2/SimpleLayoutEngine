@@ -52,9 +52,15 @@ TextEditLook TextEditType::look(const Widget& widget, const DrawContext& context
     const bool focused = context.interactive() && widget.path == context.interaction().focused();
     const std::string text = focused ? context.interaction().editor().text() : edit_value(widget);
 
+    // Frame of the accent color with the focus, unless the :focus block applied writes the border.
+    const bool writes_border = widget.focused && std::ranges::any_of(widget.states, [](const StateProp& property) {
+                                   return property.state == ast::State::Focus && property.name.starts_with(Property::border);
+                               });
+
     return {
         .text = text,
         .focused = focused,
+        .accent_frame = focused && !writes_border,
         .multiline = get(widget, Property::multiline).truthy(),
         .color = widget.box.color,
         .accent = context.named(EngineColor::Primary),
@@ -70,7 +76,7 @@ void TextEditType::draw(const Widget& widget, DrawContext& context) const
     Painter& painter = context.painter();
 
     // Border, of the accent color with the focus.
-    if (appearance.focused) {
+    if (appearance.accent_frame) {
         context.border(widget, appearance.accent);
     }
     else {

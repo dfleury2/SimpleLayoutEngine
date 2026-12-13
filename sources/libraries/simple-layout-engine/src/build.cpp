@@ -82,7 +82,8 @@ double clamp_percent(const double percent)
 // --------------------------------------------------------------------------
 // apply_states() below a node that is enabled or not (`enabled`).
 // --------------------------------------------------------------------------
-bool apply_states_in(Widget& root, std::span<const std::string> hovered, const std::string& pressed, const bool parent_enabled)
+bool apply_states_in(Widget& root, std::span<const std::string> hovered, const std::string& pressed, const std::string& focused,
+                     const bool parent_enabled)
 {
     bool changed = false;
 
@@ -91,17 +92,26 @@ bool apply_states_in(Widget& root, std::span<const std::string> hovered, const s
     const Value* written = base.find(Property::enabled);
     const bool enabled = parent_enabled && (!written || written->truthy());
 
+    // Checked by its value: a Toggle by `value`, a MenuItem by `checked`.
+    if (root.type == "Toggle" || root.type == "MenuItem") {
+        const std::string& name = root.type == "Toggle" ? Property::value : Property::checked;
+        const Value* value = base.find(name);
+        root.checked = value && value->truthy();
+    }
+
     // New state: the properties without states, then those of the state.
     if (!root.states.empty()) {
         const bool under_pointer = std::ranges::find(hovered, root.path) != hovered.end();
         const ast::State state = node_state(enabled, root.path == pressed, under_pointer);
-        if (state != root.state || root.checked != root.checked_applied) {
+        root.focused = enabled && !focused.empty() && root.path == focused;
+        if (state != root.state || root.checked != root.checked_applied || root.focused != root.focused_applied) {
             if (!root.base_props) {
                 root.base_props = root.props;
             }
             root.props = *root.base_props;
 
-            // :checked first; then, disabled, its own properties only; otherwise those of :hover, then of :pressed.
+            // :checked first; then, disabled, its own properties only; otherwise those of :focus, of :hover, then of
+            // :pressed.
             std::vector<ast::State> applied;
             if (root.checked) {
                 applied.push_back(ast::State::Checked);
@@ -110,6 +120,9 @@ bool apply_states_in(Widget& root, std::span<const std::string> hovered, const s
                 applied.push_back(ast::State::Disabled);
             }
             else {
+                if (root.focused) {
+                    applied.push_back(ast::State::Focus);
+                }
                 for (const auto pointer_state : {ast::State::Hover, ast::State::Pressed}) {
                     if (pointer_state <= state) {
                         applied.push_back(pointer_state);
@@ -126,16 +139,17 @@ bool apply_states_in(Widget& root, std::span<const std::string> hovered, const s
 
             root.state = state;
             root.checked_applied = root.checked;
+            root.focused_applied = root.focused;
             changed = true;
         }
     }
 
     // Children and floating nodes.
     for (auto& child : root.children) {
-        changed |= apply_states_in(child, hovered, pressed, enabled);
+        changed |= apply_states_in(child, hovered, pressed, focused, enabled);
     }
     for (auto& floating : root.floating) {
-        changed |= apply_states_in(floating, hovered, pressed, enabled);
+        changed |= apply_states_in(floating, hovered, pressed, focused, enabled);
     }
 
     return changed;
@@ -1038,10 +1052,10 @@ void Builder::style_state_block(const ast::StateBlock& block, const std::string&
         return;
     }
 
-    // :checked only in a Tab or a TreeItem.
+    // :checked and :focus only in some types.
     if (!allows_state(type, block.state)) {
-        log_.warn(block.pos, fmt::format("state :checked of style '{}' not allowed in {}: only in a Tab or a TreeItem ({})",
-                                         fmt::join(using_, " -> "), type, origin.pos.to_string()));
+        log_.warn(block.pos, fmt::format("state :{} of style '{}' not allowed in {}: only in {} ({})", state_name(block.state),
+                                         fmt::join(using_, " -> "), type, state_types(block.state), origin.pos.to_string()));
         return;
     }
 
@@ -1236,9 +1250,9 @@ void relink_parents(Widget& root)
 }
 
 // --------------------------------------------------------------------------
-bool apply_states(Widget& root, std::span<const std::string> hovered, const std::string& pressed)
+bool apply_states(Widget& root, std::span<const std::string> hovered, const std::string& pressed, const std::string& focused)
 {
-    return apply_states_in(root, hovered, pressed, true);
+    return apply_states_in(root, hovered, pressed, focused, true);
 }
 
 }   // namespace sle

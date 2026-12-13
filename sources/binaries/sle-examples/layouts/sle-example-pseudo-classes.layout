@@ -214,6 +214,22 @@ Column #target {
         TextEdit { width: 110px; value: $text; on change: set_text("text", $value); :hover { color: #ffff00; } }
         Case { number: 12; text: "yellow on hover, Row lit but without event. Slider red until release. List open: no hover"; }
     }
+    Row {
+        use row;
+        Toggle {
+            text: "Checked";
+            value: $toggle;
+            on change: set_bool("toggle", $value);
+            :checked { color: #2ecc71; }
+        }
+        TextEdit {
+            width: 110px;
+            value: $text;
+            on change: set_text("text", $value);
+            :focus { border: 2dpx #2ecc71; color: #2ecc71; }
+        }
+        Case { number: 27; text: "Toggle green once checked; TextEdit with a green frame and text while edited, Escape removes them"; }
+    }
 }
 
 Column #nested {

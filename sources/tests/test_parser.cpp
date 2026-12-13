@@ -505,10 +505,10 @@ Column #a {
             CHECK_FALSE_MESSAGE(parse(std::string("style s { :hover { ") + member + " } }").ok, member);
         }
         CHECK_FALSE(parse("Row #m { :hover:pressed { gap: 1px; } }").ok);
-        const auto unknown = parse("Row #m { :focus { gap: 1px; } }");
+        const auto unknown = parse("Row #m { :focused { gap: 1px; } }");
         CHECK_FALSE(unknown.ok);
         REQUIRE_EQ(unknown.diagnostics.size(), 1);
-        CHECK_NE(unknown.diagnostics[0].message.find("unknown state ':focus'"), std::string::npos);
+        CHECK_NE(unknown.diagnostics[0].message.find("unknown state ':focused'"), std::string::npos);
     }
 
     // --------------------------------------------------------------------------
@@ -569,12 +569,13 @@ Column #a {
     }
 
     // --------------------------------------------------------------------------
-    TEST_CASE("state_of: the four states, nothing for another name")
+    TEST_CASE("state_of: the five states, nothing for another name")
     {
         CHECK_EQ(state_of("hover"), ast::State::Hover);
         CHECK_EQ(state_of("pressed"), ast::State::Pressed);
         CHECK_EQ(state_of("disabled"), ast::State::Disabled);
         CHECK_EQ(state_of("checked"), ast::State::Checked);
-        CHECK_FALSE(state_of("focus"));
+        CHECK_EQ(state_of("focus"), ast::State::Focus);
+        CHECK_FALSE(state_of("focused"));
     }
 }

@@ -18,7 +18,6 @@ struct Property
     static inline const std::string align = "align";
     static inline const std::string anchor = "anchor";
     static inline const std::string background = "background";
-    static inline const std::string bind = "bind";
     static inline const std::string border = "border";
     static inline const std::string border_bottom = "border-bottom";
     static inline const std::string border_left = "border-left";
@@ -26,6 +25,7 @@ struct Property
     static inline const std::string border_top = "border-top";
     static inline const std::string cell_height = "cell-height";
     static inline const std::string color = "color";
+    static inline const std::string checked = "checked";
     static inline const std::string columns = "columns";
     static inline const std::string content_align = "content-align";
     static inline const std::string direction = "direction";
