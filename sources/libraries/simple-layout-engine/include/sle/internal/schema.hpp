@@ -29,6 +29,11 @@ bool is_floating(const std::string& type, const TypeRegistry& types = builtin_re
 bool has_no_states(const std::string& type, const TypeRegistry& types = builtin_registry());
 
 // --------------------------------------------------------------------------
+// False if a state block `state` is not allowed in `type`, which may have states: :checked only in a Tab.
+// --------------------------------------------------------------------------
+bool allows_state(const std::string& type, ast::State state);
+
+// --------------------------------------------------------------------------
 // Description of a property accepted by a type.
 // --------------------------------------------------------------------------
 enum class PropKind {

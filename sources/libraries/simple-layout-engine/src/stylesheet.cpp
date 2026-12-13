@@ -139,6 +139,12 @@ bool StyleSheet::check_used(const ast::Use& use, const ast::Pos& origin, const s
                 ok = false;
                 return;
             }
+            if (!allows_state(type, block.state)) {
+                error(diagnostics, block.pos,
+                      fmt::format("state :checked of style '{}' not allowed in {}: only in a Tab ({})", path, type, origin.to_string()));
+                ok = false;
+                return;
+            }
 
             for (const auto& nested : block.items) {
                 if (const auto* prop = std::get_if<ast::Property>(&nested)) {

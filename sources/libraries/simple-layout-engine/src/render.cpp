@@ -597,6 +597,14 @@ void Renderer::resolve(Widget& widget, const Box& parent)
     for (auto& floating : widget.floating) {
         resolve(floating, box);
     }
+
+    // A Tab shows its page only when it is chosen, and no other child.
+    if (widget.type == "Tab") {
+        const Widget* page = widget.checked ? tab_page(widget) : nullptr;
+        for (auto& child : widget.children) {
+            child.box.visible = child.box.visible && &child == page;
+        }
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -730,6 +738,43 @@ Vec2 Renderer::measure_layers(Widget& widget, const float inner_width, const flo
 }
 
 // --------------------------------------------------------------------------
+Vec2 Renderer::measure_tabs(Widget& tabs, const float inner_width, const float inner_height)
+{
+    // Bar: the visible tabs side by side, separated by the gap, as tall as the tallest one.
+    Vec2 bar;
+    int count = 0;
+    for (auto& tab : tabs.children) {
+        if (tab.type != "Tab" || !tab.box.visible) {
+            continue;
+        }
+        measure(tab, inner_width, inner_height);
+        bar.x += tab.measured_w;
+        bar.y = std::max(bar.y, tab.measured_h);
+        ++count;
+    }
+    if (count > 1) {
+        bar.x += tabs.box.gap * float(count - 1);
+    }
+
+    // Largest page of the visible tabs, shown or not, in the space under the bar.
+    Vec2 page_size;
+    for (auto& tab : tabs.children) {
+        Widget* page = tab.type == "Tab" && tab.box.visible ? tab_page(tab) : nullptr;
+        if (!page) {
+            continue;
+        }
+        measure(*page, inner_width, inner_height - bar.y);
+        page_size.x = std::max(page_size.x, page->measured_w + horizontal_sum(page->box.margin));
+        page_size.y = std::max(page_size.y, page->measured_h + vertical_sum(page->box.margin));
+    }
+
+    return {
+        .x = std::max(bar.x, page_size.x),
+        .y = bar.y + page_size.y,
+    };
+}
+
+// --------------------------------------------------------------------------
 Renderer::GridCells Renderer::grid_cells(const Widget& grid, const float content_width) const
 {
     const int columns = std::max(1, int(number(grid, Property::columns, 1)));
@@ -793,6 +838,9 @@ void Renderer::measure(Widget& widget, const float available_width, const float 
     }
     else if (type == "Stack" || type == "Dialog") {
         content = measure_layers(widget, inner_width, inner_height);
+    }
+    else if (type == "Tabs") {
+        content = measure_tabs(widget, inner_width, inner_height);
     }
 
     // Content of the type itself: text, icon, box of a Toggle, title of a Dialog...
@@ -1122,6 +1170,9 @@ void Renderer::place(Widget& widget, const Rect& rect)
     else if (type == "Dialog") {
         place_dialog_content(widget, inner);
     }
+    else if (type == "Tabs") {
+        place_tabs(widget, inner);
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -1231,6 +1282,59 @@ void Renderer::place_dialog_content(Widget& dialog, const Rect& inner)
 
     if (count > 1) {
         log_.warn(dialog.pos, "Dialog: only one child expected");
+    }
+}
+
+// --------------------------------------------------------------------------
+void Renderer::place_tabs(Widget& tabs, const Rect& inner)
+{
+    // Height of the bar: that of the tallest visible tab.
+    float bar_height = 0;
+    for (const auto& tab : tabs.children) {
+        if (tab.type == "Tab" && tab.box.visible) {
+            bar_height = std::max(bar_height, tab.measured_h);
+        }
+    }
+
+    // Tabs from the left, separated by the gap; a hidden one has no place.
+    float left = inner.x;
+    for (auto& tab : tabs.children) {
+        if (tab.type != "Tab") {
+            continue;
+        }
+        if (!tab.box.visible) {
+            tab.rect = {};
+            continue;
+        }
+        place(tab, {
+                       .x = left,
+                       .y = inner.y,
+                       .w = tab.measured_w,
+                       .h = bar_height,
+                   });
+        left += tab.measured_w + tabs.box.gap;
+
+        // A single page: the other visible children are ignored.
+        const auto pages =
+            std::ranges::count_if(tab.children, [](const Widget& child) { return sle::get(child, Property::visible).truthy(); });
+        if (pages > 1) {
+            log_.warn(tab.pos, "Tab: only one child expected");
+        }
+    }
+
+    // Page of the chosen tab in all the space under the bar, its margin deducted.
+    for (auto& tab : tabs.children) {
+        Widget* page = tab.type == "Tab" && tab.checked ? tab_page(tab) : nullptr;
+        if (!page || !page->box.visible) {
+            continue;
+        }
+        const auto& margin = page->box.margin;
+        place(*page, {
+                         .x = inner.x + margin[Box::Left],
+                         .y = inner.y + bar_height + margin[Box::Top],
+                         .w = std::max(0.0f, inner.w - horizontal_sum(margin)),
+                         .h = std::max(0.0f, inner.h - bar_height - vertical_sum(margin)),
+                     });
     }
 }
 

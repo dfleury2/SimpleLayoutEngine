@@ -144,6 +144,9 @@ class PointerContext
     // Gives the keyboard focus to a TextEdit, the caret under the pointer.
     virtual void focus(const Widget& edit) = 0;
 
+    // Chooses `tab`, a Tab: `change` of its Tabs if it is not the one shown, kept by the engine without `value`.
+    virtual void choose_tab(const Widget& tab) = 0;
+
     // Size of `target` on `axis` chosen by the user, in output pixels, until its written size changes.
     virtual void resize(const Widget& target, Axis axis, float size) = 0;
 };
@@ -219,7 +222,7 @@ class WidgetType
 };
 
 // --------------------------------------------------------------------------
-// The 21 builtin types, in the order of the language (Tooltip: only as a type style): those of builtin_registry().
+// The 23 builtin types, in the order of the language (Tooltip: only as a type style): those of builtin_registry().
 // --------------------------------------------------------------------------
 const std::vector<std::reference_wrapper<const WidgetType>>& builtin_types();
 

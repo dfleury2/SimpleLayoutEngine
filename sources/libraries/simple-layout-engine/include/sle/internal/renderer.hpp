@@ -341,6 +341,12 @@ class Renderer : public DrawContext
     Vec2 measure_layers(Widget& widget, float inner_width, float inner_height);
 
     // ----------------------------------------------------------------------
+    // Content of a Tabs: its bar, the visible tabs side by side, over the largest page of these tabs, its margin
+    // included; every page is measured, shown or not.
+    // ----------------------------------------------------------------------
+    Vec2 measure_tabs(Widget& tabs, float inner_width, float inner_height);
+
+    // ----------------------------------------------------------------------
     // Cells of a Grid in a content of width `content_width`: number of columns, size of a cell.
     // ----------------------------------------------------------------------
     struct GridCells
@@ -396,6 +402,12 @@ class Renderer : public DrawContext
     // Content of a Dialog: its child takes all the space under the title bar, inside the padding.
     // ----------------------------------------------------------------------
     void place_dialog_content(Widget& dialog, const Rect& inner);
+
+    // ----------------------------------------------------------------------
+    // Content of a Tabs: the visible tabs from the left, at their measured width and the height of the tallest
+    // one, then the page of the chosen tab in all the space under them.
+    // ----------------------------------------------------------------------
+    void place_tabs(Widget& tabs, const Rect& inner);
 
     // ----------------------------------------------------------------------
     // Overlay: it fills the whole root, its child is centered in it at its measured size, at most that of the

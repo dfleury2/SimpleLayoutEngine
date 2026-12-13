@@ -150,8 +150,11 @@ struct Widget
     std::vector<WidgetHandler> handlers;
 
     // Properties of the state blocks, in writing order; state applied to `props`, and `props` without it.
+    // `checked`: the Tab is the chosen one of its Tabs (choose_tabs), applied with the state as `checked_applied`.
     std::vector<StateProp> states;
     ast::State state = ast::State::None;
+    bool checked = false;
+    bool checked_applied = false;
     std::optional<Properties> base_props;
 
     // Layout

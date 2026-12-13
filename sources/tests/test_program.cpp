@@ -61,6 +61,37 @@ TEST_SUITE("program")
     }
 
     // ----------------------------------------------------------------------
+    TEST_CASE("load_program: Tab only in a Tabs, which only contains Tab and floating nodes; :checked only in a Tab")
+    {
+        Host host = make_host();
+        const auto ok = [&](const std::string& source) {
+            const auto l = load(source, host);
+            CHECK_MESSAGE(l.ok, source << "\n" << l.errors());
+        };
+        const auto refused = [&](const std::string& source, const std::string& message) {
+            const auto l = load(source, host);
+            INFO(source << "\n" << l.errors());
+            CHECK_FALSE(l.ok);
+            REQUIRE_EQ(l.diagnostics.size(), 1);
+            CHECK_NE(l.diagnostics[0].message.find(message), std::string::npos);
+        };
+        ok("Row #m { Tabs { value: 1; on change: select($value); Tab { title: \"a\"; Label { } } Tab { } } }");
+        ok("Row #m { Tabs { Tab { ContextMenu { MenuItem { } } } ContextMenu { MenuItem { } } Dialog { } Overlay { } } }");
+        ok("component Page($title) { Tab { title: $title; Label { } } } "
+           "Row #m { Tabs { for $item in $items { Page { title: $item; } } if $more { Tab { } } } }");
+        ok("Row #m { Tabs { Tab #t; } } Tab #t { title: \"a\"; }");
+        ok("style pill { :checked { background: primary; } } Row #m { Tabs { Tab { use pill; :checked { color: #ffffff; } } } }");
+        refused("Row #m { Tab { } }", "a Tab is only written in a Tabs");
+        refused("Row #m { Tabs { Label { } } }", "Label is not allowed in a Tabs");
+        refused("Row #m { Tabs { if $more { Row { } } } }", "Row is not allowed in a Tabs");
+        refused("Tab #t { }", "#t is a Tab, it cannot be a root");
+        refused("Row #m { Button { :checked { color: #ffffff; } } }", "state :checked not allowed in Button: only in a Tab");
+        refused("style pill { :checked { color: #ffffff; } } Row #m { Button { use pill; } }",
+                "state :checked of style 'pill' not allowed in Button");
+        refused("Row #m { Tabs { Tab { width: 10px; } } }", "unknown property for Tab: width");
+    }
+
+    // ----------------------------------------------------------------------
     TEST_CASE("load_program: collects definitions and roots")
     {
         const auto host = make_host();

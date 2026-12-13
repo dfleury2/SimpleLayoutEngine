@@ -3,6 +3,7 @@
 #include <sle/internal/widget_type.hpp>
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -354,6 +355,73 @@ class DialogType : public WidgetType
     [[nodiscard]] Vec2 measure(const Widget& widget, const MeasureContext& context) const override;
     void draw(const Widget& widget, DrawContext& context) const override;
     [[nodiscard]] bool draws_decor() const override { return true; }
+};
+
+// --------------------------------------------------------------------------
+// Tab: its title in its place in the bar, then the mark of the chosen tab at its bottom.
+// --------------------------------------------------------------------------
+struct TabLook
+{
+    std::string title;
+    Color color;                                     // inherited: title
+    Box::TextAlign align = Box::TextAlign::Center;   // `text-align` written on the Tab, otherwise centered
+    bool marked = false;                             // chosen, without a :checked block that writes the border
+    Color mark;
+    float mark_height = 2;   // in output pixels
+};
+
+// --------------------------------------------------------------------------
+// Index of `tab` among the Tab children of its parent, in writing order; 0 without parent.
+// --------------------------------------------------------------------------
+[[nodiscard]] std::size_t tab_index(const Widget& tab);
+
+// --------------------------------------------------------------------------
+// Index of the tab shown by `tabs`, among its Tab children: its `value` when it is not null, otherwise `kept`, the
+// index kept by the engine; brought back within the bounds, then the first visible tab if that one is not visible.
+// Nothing without a visible tab. The tree must be linked (link_parents).
+// --------------------------------------------------------------------------
+[[nodiscard]] std::optional<std::size_t> shown_tab(const Widget& tabs, std::size_t kept);
+
+// --------------------------------------------------------------------------
+// Page of `tab`: its first child whose `visible` is true, written or not; null if none.
+// --------------------------------------------------------------------------
+[[nodiscard]] Widget* tab_page(Widget& tab);
+
+// --------------------------------------------------------------------------
+class TabType : public WidgetType
+{
+  public:
+    static constexpr float kMarkHeight = 2;   // of the mark of the chosen tab, in px
+
+    explicit TabType(WidgetType description) : WidgetType(std::move(description)) {}
+
+    [[nodiscard]] TabLook look(const Widget& widget, const DrawContext& context) const;
+    [[nodiscard]] Vec2 measure(const Widget& widget, const MeasureContext& context) const override;
+    void draw(const Widget& widget, DrawContext& context) const override;
+    [[nodiscard]] bool takes_clicks() const override { return true; }
+    void press(const Widget& widget, PointerContext& context) const override { context.capture(widget, false); }
+    void release(const Widget& widget, bool over, PointerContext& context) const override;
+};
+
+// --------------------------------------------------------------------------
+// Tabs: the line of the bar, across its bottom, under the tabs; the tabs and the page are its children.
+// --------------------------------------------------------------------------
+struct TabsLook
+{
+    Rect line;   // empty without a visible tab
+    Color color;
+};
+
+// --------------------------------------------------------------------------
+class TabsType : public WidgetType
+{
+  public:
+    static constexpr float kLineThickness = 1;   // of the line of the bar, in output pixels (1dpx)
+
+    explicit TabsType(WidgetType description) : WidgetType(std::move(description)) {}
+
+    [[nodiscard]] TabsLook look(const Widget& widget, const DrawContext& context) const;
+    void draw(const Widget& widget, DrawContext& context) const override;
 };
 
 }   // namespace sle

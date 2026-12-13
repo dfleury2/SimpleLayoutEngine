@@ -1,3 +1,4 @@
+#include <sle/internal/builtin_types.hpp>
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/schema.hpp>
 #include <sle/internal/widget_type.hpp>
@@ -153,6 +154,29 @@ class Interaction::Pointer final : public PointerContext
     }
 
     void focus(const Widget& edit) override { interaction_.press_edit(edit, input_, metrics_); }
+
+    void choose_tab(const Widget& tab) override
+    {
+        const Widget* tabs = tab.parent();
+        if (!tabs) {
+            return;
+        }
+
+        // Nothing for the tab already shown.
+        const auto found = interaction_.tabs_.find(tabs->path);
+        const std::size_t kept = found == interaction_.tabs_.end() ? 0 : found->second;
+        const std::size_t index = tab_index(tab);
+        if (shown_tab(*tabs, kept) == index) {
+            return;
+        }
+
+        // Kept by the engine without `value`, then signaled to the host.
+        if (get(*tabs, Property::value).is_null()) {
+            interaction_.tabs_[tabs->path] = index;
+            interaction_.layout_changed_ = true;
+        }
+        emit(*tabs, "change", index);
+    }
 
     void resize(const Widget& target, const Axis axis, const float size) override
     {
@@ -388,6 +412,10 @@ bool chain_to(const Widget& widget, const std::string& path, std::vector<const W
     // In a child, or in a floating node, which starts its own chain.
     for (const auto& child : widget.children) {
         if (chain_to(child, path, chain)) {
+            // The page of a Tab is not over it.
+            if (widget.type == "Tab") {
+                std::erase(chain, &widget);
+            }
             return true;
         }
     }
@@ -583,6 +611,7 @@ void Interaction::reset()
     std::fill(std::begin(down_), std::end(down_), false);
     scrolls_.clear();
     splits_.clear();
+    tabs_.clear();
     dialog_moves_.clear();
     dialog_order_.clear();
 }

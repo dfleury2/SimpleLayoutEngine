@@ -442,7 +442,7 @@ struct Engine::Impl
         link_parents(tree, *program.types);
 
         // Pointer tested on the layout with the states of the previous frame, the one on the screen. A static output
-        // only has the state :disabled.
+        // only has the states :disabled and :checked.
         Widget tooltip_style;   // built if a tooltip is shown
         const FrameContext frame{
             .assets = assets,
@@ -451,6 +451,8 @@ struct Engine::Impl
             .interaction = input ? &interaction : nullptr,
             .tooltip = &tooltip_style,
         };
+        static const std::unordered_map<std::string, std::size_t> no_kept_tabs;
+        choose_tabs(tree, input ? interaction.kept_tabs() : no_kept_tabs);
         if (input) {
             apply_states(tree, interaction.hovered_chain(), interaction.pressed());
         }
@@ -462,6 +464,7 @@ struct Engine::Impl
         // Interaction: events and new states, laid out again if they change it; style of a shown tooltip.
         if (input) {
             interaction.update(tree, *input, FontMetrics{assets.fonts}, events);
+            choose_tabs(tree, interaction.kept_tabs());
             const bool states_changed = apply_states(tree, interaction.hovered_chain(), interaction.pressed());
             if (states_changed || interaction.layout_changed()) {
                 layout_tree(tree, area, frame);

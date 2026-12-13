@@ -74,6 +74,7 @@ add_library(simple-layout-engine STATIC
         src/types/separator.cpp
         src/types/slider.cpp
         src/types/splitter.cpp
+        src/types/tab.cpp
         src/types/text_edit.cpp
         src/types/toggle.cpp
 )

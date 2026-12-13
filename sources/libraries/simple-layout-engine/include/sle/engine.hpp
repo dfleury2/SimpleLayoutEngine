@@ -161,16 +161,14 @@ class Engine
     // Interactive Dear ImGui frame, between ImGui::NewFrame() and ImGui::Render(): input read from ImGui
     // (mouse, editing keys, typed text), drawing of the node `id` (default root if empty), then calls to the
     // actions of the events of the frame, in the order they occurred: click, right-click,
-    // double-click, change of Toggle and Combo, change and release of Slider, change and submit of TextEdit.
-    // The press, the drag of a Slider, the open list of a Combo and the text being edited in a TextEdit are
-    // kept from frame to frame, found again by node path. An argument of the wrong type skips the call, with
-    // a warning added to the drawing diagnostics. An action may modify the data or reload the files, but not
-    // register actions again. Returns the number of actions called.
-    // The loaded fonts are added to the atlas of the current ImGui context on the first frame: an ImGui
-    // backend that handles textures is required (ImGuiBackendFlags_RendererHasTextures, ImGui >= 1.92); they
-    // are removed from it when the Engine is destroyed if that context is still the current one. When the
-    // engine takes the keyboard (captures_keyboard), it tells ImGui: io.WantCaptureKeyboard and platform text
-    // input (SDL3: SDL_StartTextInput) on the next frame.
+    // double-click, change of Toggle, Combo and Tabs, change and release of Slider, change and submit of
+    // TextEdit. The press, the drag of a Slider, the open list of a Combo, the text being edited in a TextEdit
+    // and the tab chosen in a Tabs without value are kept from frame to frame, found again by node path. An argument of the wrong type
+    // skips the call, with a warning added to the drawing diagnostics. An action may modify the data or reload the files, but not register
+    // actions again. Returns the number of actions called. The loaded fonts are added to the atlas of the current ImGui context on the
+    // first frame: an ImGui backend that handles textures is required (ImGuiBackendFlags_RendererHasTextures, ImGui >= 1.92); they are
+    // removed from it when the Engine is destroyed if that context is still the current one. When the engine takes the keyboard
+    // (captures_keyboard), it tells ImGui: io.WantCaptureKeyboard and platform text input (SDL3: SDL_StartTextInput) on the next frame.
     std::size_t frame(const std::string& id = {}, const nlohmann::json& data = {}, const FrameOptions& options = {});
 
     // Complete application, on top of frame(): window of the selected backend, Dear ImGui context, loop until

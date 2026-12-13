@@ -1,4 +1,5 @@
 #include <sle/internal/builder.hpp>
+#include <sle/internal/builtin_types.hpp>
 #include <sle/internal/call_action.hpp>
 #include <sle/internal/schema.hpp>
 #include <sle/internal/widget_type.hpp>
@@ -91,19 +92,28 @@ bool apply_states_in(Widget& root, std::span<const std::string> hovered, const s
     if (!root.states.empty()) {
         const bool under_pointer = std::ranges::find(hovered, root.path) != hovered.end();
         const ast::State state = node_state(enabled, root.path == pressed, under_pointer);
-        if (state != root.state) {
+        if (state != root.state || root.checked != root.checked_applied) {
             if (!root.base_props) {
                 root.base_props = root.props;
             }
             root.props = *root.base_props;
 
-            // Disabled: its own properties only; otherwise those of :hover, then those of :pressed.
-            const auto applied =
-                state == ast::State::Disabled ? std::vector{ast::State::Disabled} : std::vector{ast::State::Hover, ast::State::Pressed};
-            for (const auto applied_state : applied) {
-                if (applied_state > state) {
-                    break;
+            // :checked first; then, disabled, its own properties only; otherwise those of :hover, then of :pressed.
+            std::vector<ast::State> applied;
+            if (root.checked) {
+                applied.push_back(ast::State::Checked);
+            }
+            if (state == ast::State::Disabled) {
+                applied.push_back(ast::State::Disabled);
+            }
+            else {
+                for (const auto pointer_state : {ast::State::Hover, ast::State::Pressed}) {
+                    if (pointer_state <= state) {
+                        applied.push_back(pointer_state);
+                    }
                 }
+            }
+            for (const auto applied_state : applied) {
                 for (const auto& state_property : root.states) {
                     if (state_property.state == applied_state) {
                         set_property(root.props, state_property.name, state_property.value);
@@ -112,6 +122,7 @@ bool apply_states_in(Widget& root, std::span<const std::string> hovered, const s
             }
 
             root.state = state;
+            root.checked_applied = root.checked;
             changed = true;
         }
     }
@@ -204,6 +215,31 @@ void set_property(Properties& properties, const std::string& name, const Value& 
     }
 
     properties[name] = value;
+}
+
+// --------------------------------------------------------------------------
+void choose_tabs(Widget& root, const std::unordered_map<std::string, std::size_t>& kept)
+{
+    // Tab shown by a Tabs, the others not checked.
+    if (root.type == "Tabs") {
+        const auto found = kept.find(root.path);
+        const std::optional<std::size_t> shown = shown_tab(root, found == kept.end() ? 0 : found->second);
+        std::size_t index = 0;
+        for (auto& child : root.children) {
+            if (child.type == "Tab") {
+                child.checked = shown == index;
+                ++index;
+            }
+        }
+    }
+
+    // Children and floating nodes.
+    for (auto& child : root.children) {
+        choose_tabs(child, kept);
+    }
+    for (auto& floating : root.floating) {
+        choose_tabs(floating, kept);
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -971,6 +1007,13 @@ void Builder::style_state_block(const ast::StateBlock& block, const std::string&
         const std::string place = without_states ? type : "a state block";
         log_.warn(block.pos, fmt::format("state block of style '{}' not allowed in {} ({})", fmt::join(using_, " -> "), place,
                                          origin.pos.to_string()));
+        return;
+    }
+
+    // :checked only in a Tab.
+    if (!allows_state(type, block.state)) {
+        log_.warn(block.pos, fmt::format("state :checked of style '{}' not allowed in {}: only in a Tab ({})", fmt::join(using_, " -> "),
+                                         type, origin.pos.to_string()));
         return;
     }
 

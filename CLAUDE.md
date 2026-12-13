@@ -47,6 +47,9 @@ one window each, in one loop. Used by host applications (Conan package, possibly
   `sle-example-theme.cpp`: colors of the engine computed by `ThemeOptions::CreateTheme()`, one
   window dark, one light.
   `sle-example-slider.cpp`: `Slider` with and without `step`.
+  `sle-example-tabs.cpp`: a `Tabs` whose tab is kept by the engine (disabled and hidden tabs,
+  tooltip, context menu, nested `Tabs`), and a `Tabs` whose tab is kept by the host, its tabs drawn
+  as pills by `:checked`.
   `sle-example-combo.cpp`: open lists of `Combo`, short and long, at the top, in the middle and at
   the bottom of the window; a list taller than the room scrolls.
   `sle-example-custom.cpp`: type of the host `Rating` (`Engine::add_type`), stars measured, drawn

@@ -79,7 +79,7 @@ std::optional<ParamType> event_value_type(const std::string& type, const std::st
     if (type == "Toggle" && event == "change") {
         return ParamType::Bool;
     }
-    if (type == "Combo" && event == "change") {
+    if ((type == "Combo" || type == "Tabs") && event == "change") {
         return ParamType::Integer;
     }
     if (type == "Slider" && (event == "change" || event == "release")) {

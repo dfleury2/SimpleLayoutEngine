@@ -128,11 +128,12 @@ class Pointer final : public PointerContext
     [[nodiscard]] const Widget* find(const std::string& path) const override { return path == target_path ? target : nullptr; }
     void open_list(const Widget& combo) override { opened = combo.path; }
     void focus(const Widget& edit) override { focused = edit.path; }
+    void choose_tab(const Widget& tab) override { chosen = tab.path; }
     void resize(const Widget& w, Axis, const float size) override { resized.emplace_back(w.path, size); }
 
     Input in;
     std::vector<std::pair<std::string, nlohmann::json>> events;
-    std::string captured, opened, focused;
+    std::string captured, opened, focused, chosen;
     bool capture_hovered = false;
     nlohmann::json captured_state;
     std::string target_path;
@@ -761,5 +762,87 @@ TEST_SUITE("builtin_types")
         builtin_type("TextEdit").press(w, pointer);
         CHECK_EQ(pointer.focused, "e");
         CHECK(pointer.captured.empty());
+    }
+    // ----------------------------------------------------------------------
+    TEST_CASE("Tabs: tab_index, shown_tab from value or the kept index, within the bounds, a hidden tab skipped")
+    {
+        const auto tab = [](const bool visible) { return node("Tab", {{Property::visible, Value::Bool(visible)}}); };
+        Widget tabs = node("Tabs", {}, {tab(true), tab(false), tab(true)});
+        link_parents(tabs);
+        CHECK_EQ(tab_index(tabs.children[0]), 0);
+        CHECK_EQ(tab_index(tabs.children[2]), 2);
+        CHECK_EQ(tab_index(node("Tab")), 0);   // without parent
+
+        // Kept index, within the bounds; a hidden tab gives the first visible one.
+        CHECK(shown_tab(tabs, 0) == std::size_t{0});
+        CHECK(shown_tab(tabs, 2) == std::size_t{2});
+        CHECK(shown_tab(tabs, 9) == std::size_t{2});
+        CHECK(shown_tab(tabs, 1) == std::size_t{0});
+
+        // `value` wins over the kept index.
+        tabs.props[Property::value] = Value::Number(2);
+        CHECK(shown_tab(tabs, 0) == std::size_t{2});
+        tabs.props[Property::value] = Value::Number(-3);
+        CHECK(shown_tab(tabs, 2) == std::size_t{0});
+
+        // No visible tab: nothing.
+        Widget hidden = node("Tabs", {}, {tab(false)});
+        link_parents(hidden);
+        CHECK_FALSE(shown_tab(hidden, 0).has_value());
+        CHECK_FALSE(shown_tab(node("Tabs"), 0).has_value());
+
+        // Page: the first visible child.
+        Widget pages = node("Tab", {}, {node("Label", {{Property::visible, Value::Bool(false)}}), node("Label"), node("Label")});
+        link_parents(pages);
+        CHECK_EQ(tab_page(pages), &pages.children[1]);
+        Widget empty = node("Tab");
+        CHECK_EQ(tab_page(empty), nullptr);
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("Tab: title centered, mark of the chosen tab unless :checked writes the border, chosen on release")
+    {
+        Widget root = node("Tabs", {}, {node("Tab", {{Property::title, Value::String("Mixer")}}), node("Tab")});
+        link_parents(root);
+        const auto& type = dynamic_cast<const TabType&>(builtin_type("Tab"));
+        Context context;
+
+        // Not chosen: no mark.
+        Widget& tab = root.children[0];
+        TabLook look = type.look(tab, context);
+        CHECK_EQ(look.title, "Mixer");
+        CHECK_EQ(look.align, Box::TextAlign::Center);
+        CHECK_FALSE(look.marked);
+
+        // Chosen: the mark of the primary color at the bottom of its place.
+        tab.checked = true;
+        tab.box.k = 1;
+        tab.rect = {10, 0, 60, 24};
+        look = type.look(tab, context);
+        CHECK(look.marked);
+        CHECK_EQ(look.mark, ThemeOptions{}.get(EngineColor::Primary));
+        type.draw(tab, context);
+        REQUIRE_EQ(context.texts.size(), 1);
+        CHECK_EQ(context.texts[0].text, "Mixer");
+        REQUIRE_EQ(context.recorder.rects.size(), 1);
+        const Rect& mark = context.recorder.rects[0].first;
+        CHECK_EQ(mark.x, 10);
+        CHECK_EQ(mark.y, 22);
+        CHECK_EQ(mark.w, 60);
+        CHECK_EQ(mark.h, 2);
+
+        // A :checked block that writes the border replaces it.
+        tab.states.push_back({ast::State::Checked, Property::border_bottom, Value::Px(1)});
+        CHECK_FALSE(type.look(tab, context).marked);
+
+        // Chosen on a release over it only.
+        Pointer pointer;
+        tab.path = "t";
+        type.press(tab, pointer);
+        CHECK_EQ(pointer.captured, "t");
+        type.release(tab, false, pointer);
+        CHECK(pointer.chosen.empty());
+        type.release(tab, true, pointer);
+        CHECK_EQ(pointer.chosen, "t");
     }
 }

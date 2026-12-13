@@ -193,11 +193,12 @@ sequenceDiagram
     E->>B: Program, root node, data
     B-->>E: Widget (concrete tree of the frame)
     E->>E: link_parents(Widget)
+    E->>B: choose_tabs(Widget, tabs kept by the Interaction)
     E->>B: apply_states(Widget, hovered and pressed nodes of the previous frame)
     E->>R: layout_tree(Widget, area, FrameContext)
     E->>I: update(Widget, input) : hover, press, drag
-    I-->>E: QueuedEvent[], hovered and pressed nodes
-    E->>B: apply_states(Widget, hovered, pressed), layout redone if a state changed
+    I-->>E: QueuedEvent[], hovered and pressed nodes, chosen tabs
+    E->>B: choose_tabs, apply_states(Widget, hovered, pressed), layout redone if a state changed
     E->>B: build_tooltip_style, if a tooltip is shown (type style Tooltip)
     E->>R: draw_tree(Widget, FrameContext + hovered, tooltip)
     R->>D: rect / text / path…
@@ -278,35 +279,36 @@ flowchart TB
 - `internal/widget_type.hpp`: `Fallback` (own value, `inherited`, `default`, shorthand, side),
   `PropertyDef` (kind, keywords, fallback), `WidgetType` (name, properties, events, floating),
   `builtin_types`, `builtin_type`, `common_properties`; `TypeRegistry`, the types of an `Engine`
-  (builtin, then added by the host with `Engine::add_type`; both added by `add`, checked when
-  added, each registry with its own instances), passed to
-  `load_program` (kept by `Program::types`), to the checks of the styles and to `link_parents`;
-  `builtin_registry`, the builtin types only; `virtual_root`, a `Widget` with a value for each
-  property that a node keeps; `get`, value of a property on a linked node: written, otherwise the
-  fallback of its type, up to the parents for `inherited`, from `spacing_side` for a side; `MeasureContext`, font measures and
-  options given by the `Renderer` to a type that measures its content (`WidgetType::measure`);
-  `DrawContext`, the
+  (builtin, then added by the host with `Engine::add_type`; both added by `add`, checked when added,
+  each registry with its own instances), passed to `load_program` (kept by `Program::types`), to the
+  checks of the styles and to `link_parents`; `builtin_registry`, the builtin types only;
+  `virtual_root`, a `Widget` with a value for each property that a node keeps; `get`, value of a
+  property on a linked node: written, otherwise the fallback of its type, up to the parents for
+  `inherited`, from `spacing_side` for a side; `MeasureContext`, font measures and options given by
+  the `Renderer` to a type that measures its content (`WidgetType::measure`); `DrawContext`, the
   same with the painter and the colors, for a type that draws itself (`WidgetType::draw`);
   `PointerContext`, input, events, capture of the pointer and engine services (list of a `Combo`,
-  focus, size chosen by a `Splitter`) given by the `Interaction` to a type that reacts to the
-  pointer (`takes_clicks`, `press`, `drag`, `release`) (`widget_type.cpp`). `test_widget_type`
-  checks that the table of the chapter Fallbacks of `language.md` and `langage.md` is the one of
-  the code.
+  focus, size chosen by a `Splitter`, tab chosen in a `Tabs`) given by the `Interaction` to a type
+  that reacts to the pointer (`takes_clicks`, `press`, `drag`, `release`) (`widget_type.cpp`).
+  `test_widget_type` checks that the table of the chapter Fallbacks of `language.md` and
+  `langage.md` is the one of the code.
 - `internal/builtin_types.hpp`: builtin types that measure and draw themselves, and react to the
   pointer, each with the struct of what it needs to draw, filled by `get`: `Separator`, `Label`,
   `Icon`, `Splitter`, `Toggle`, `Slider`, `Combo` (with its open list), `TextEdit`, `Button`,
-  `Dialog` (`types/*.cpp`);
-  `output_px`, `centered_square`, `text_lines`, `slider_fraction`, `splitter_dragged_size`,
-  `line_selection`. `Renderer::measure` measures the children of a container (flex, `Grid`, `Scroll`,
-  `Stack`, `Dialog`), takes at least the size given by `WidgetType::measure`, then adds the
-  padding and the border. The `Renderer` draws the background and the border of a node (from
-  `get`, so with the fallbacks of its type), unless its type draws them (`draws_decor`, `Dialog`),
-  then calls `WidgetType::draw`, then the children. The `Interaction` passes the left press to the
-  type of the node that consumes it; `Toggle`, `Combo`, `Slider` and `Splitter` capture the pointer
-  until the release, `TextEdit` takes the focus. The text editing, the open list of a `Combo`, the
-  `Dialog` title bar, the scroll bars and the tooltip (delays, shown node) stay in the
-  `Interaction`; the `Renderer` draws the tooltip last, a node `Tooltip` with one `Label` per line,
-  laid out alone.
+  `Dialog`, `Tab`, `Tabs` (`types/*.cpp`); `output_px`, `centered_square`, `text_lines`,
+  `slider_fraction`, `splitter_dragged_size`, `line_selection`, `tab_index`, `shown_tab`,
+  `tab_page`. `Renderer::measure` measures the children of a container (flex, `Grid`, `Scroll`,
+  `Stack`, `Dialog`, `Tabs` with all its pages), takes at least the size given by
+  `WidgetType::measure`, then adds the padding and the border. The `Renderer` draws the background
+  and the border of a node (from `get`, so with the fallbacks of its type), unless its type draws
+  them (`draws_decor`, `Dialog`), then calls `WidgetType::draw`, then the children. The
+  `Interaction` passes the left press to the type of the node that consumes it; `Toggle`, `Combo`,
+  `Slider`, `Splitter` and `Tab` capture the pointer until the release, `TextEdit` takes the focus.
+  A `Tab` is the place of its title in the bar: the `Renderer` hides the page of a `Tab` that is not
+  chosen (`Widget::checked`), and `chain_to` leaves a `Tab` out of the chain of a node of its page.
+  The text editing, the open list of a `Combo`, the `Dialog` title bar, the scroll bars and the
+  tooltip (delays, shown node) stay in the `Interaction`; the `Renderer` draws the tooltip last, a
+  node `Tooltip` with one `Label` per line, laid out alone.
 - `internal/stylesheet.hpp`: `StyleSheet`, styles as they are written, named and of a type, without
   evaluation: `add` (duplicates), `find`, `find_type`, `for_each_use`, `for_each_style`,
   `check_cycles`, `check_used` (styles used by a type; the values are checked by a function given by
@@ -332,7 +334,8 @@ flowchart TB
 - `internal/color_math.hpp`: computations behind `Color`: `srgb_to_linear`, `linear_to_srgb`,
   `Oklch`, `to_oklch`, `to_linear_rgb`, `is_displayable`, `oklch_to_color`, `move_lightness`,
   `rgb_arguments` (`color.cpp`).
-- `internal/builder.hpp`: `build_tree`, `apply_states`, `Builder` (`build.cpp`): `build_root`, and
+- `internal/builder.hpp`: `build_tree`, `choose_tabs`, `apply_states`, `Builder` (`build.cpp`):
+  `build_root`, and
   `eval`, value of an expression in a `Builder::Scope`. A `Builder` is created by
   `std::make_shared`: the arguments computed when the event occurs keep it. `node_state`, state of a
   node with state blocks; `set_property` and `set_font`, a property written over the others, a
@@ -363,7 +366,8 @@ flowchart TB
   helpers of the hit tests and of the diagnostics (`parse_pos`, `is_inside`, `declared_size`,
   `written_place`, `is_pointer_target`, `chain_to`, `click_consumer`, `printable_text`),
   `Interaction` (press, node that captured the pointer with its state, open list of a Combo, open
-  context menu (`OpenMenu`), focused TextEdit with its `TextEditor`, hover, kept by node path; its
+  context menu (`OpenMenu`), focused TextEdit with its `TextEditor`, hover, tab chosen in a `Tabs`
+  without `value` (`kept_tabs()`), kept by node path; its
   `Interaction::Pointer` is the `PointerContext` of a frame), `dispatch_events`
   (`interaction.cpp`). The drawing reads the `Interaction` through `FrameContext::interaction`.
 - `internal/scroll.hpp`: scrolling, without input or drawing: `scroll_layout` / `ScrollLayout`
@@ -393,7 +397,8 @@ flowchart TB
   scroll) (`context_menu.cpp`).
 - State blocks (L § 5.11): `build_tree` puts their properties in `Widget::states`, in writing order.
   `apply_states` writes those of the active states over `Widget::props`, and keeps the initial
-  properties (`Widget::base_props`). `Interaction` keeps the paths of the hovered nodes
+  properties (`Widget::base_props`); `:checked` first, for the `Tab` that `choose_tabs` marked
+  (`Widget::checked`). `Interaction` keeps the paths of the hovered nodes
   (`hovered_chain()`), from the root of the surface to the topmost node of `is_target()`, and gives
   the clicks to the first one of `consumer()`.
 - `internal/text_edit.hpp`: editing of a `TextEdit`, without input or drawing: `clean_text`,

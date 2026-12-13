@@ -1,0 +1,109 @@
+// Layout of sle-example-tabs.
+//
+// Left: a Tabs without value, its tab kept by the engine, with a disabled tab, a hidden one, a tooltip, a context
+// menu and a nested Tabs. Right: a Tabs whose tab is kept in the host data, chosen by its bar or by the buttons
+// under it, with tabs drawn as pills by :checked.
+
+style panel {
+    flex: 1 1 0;
+    padding: 12px;
+    gap: 10px;
+    background: #222222;
+    border: 1dpx border;
+    rounding: 6px;
+}
+
+style caption {
+    color: muted;
+}
+
+// Page: a Column, its content from the top.
+style page {
+    padding: 12px 4px;
+}
+
+style pill {
+    rounding: 4px;
+    :hover { background: background; }
+    :checked { background: primary; color: #ffffff; border: 0; }
+}
+
+Row #main {
+    padding: 16px;
+    gap: 16px;
+
+    // Tab kept by the engine.
+    Column {
+        use panel;
+        Label { use caption; text: "Without value: the engine keeps the tab"; }
+        Tabs {
+            grow: 1;
+            on change: tab_changed("settings", $value);
+            Tab {
+                title: "General";
+                tooltip: "Settings of the session";
+                ContextMenu {
+                    MenuItem { text: "Reset the general settings"; on click: log("reset general"); }
+                }
+                Column {
+                    use page;
+                    gap: 8px;
+                    Toggle { text: "Show the MIDI tab"; value: $show_midi; on change: set_bool("show_midi", $value); }
+                    Toggle { text: "Metronome"; value: $metronome; on change: set_bool("metronome", $value); }
+                    Label { use caption; text: "Right click on the General tab: its context menu."; }
+                }
+            }
+            Tab {
+                title: "Audio";
+                Column {
+                    use page;
+                    gap: 8px;
+                    Label { text: "Volume"; }
+                    Slider { value: $volume; on change: set_number("volume", $value); }
+
+                    // Nested Tabs, its own tab kept too.
+                    Tabs {
+                        on change: tab_changed("audio", $value);
+                        Tab { title: "Input"; Column { use page; Label { text: "Input device: default"; } } }
+                        Tab { title: "Output"; Column { use page; Label { text: "Output device: speakers"; } } }
+                    }
+                }
+            }
+            Tab {
+                title: "MIDI";
+                visible: $show_midi;
+                Column { use page; Label { text: "No MIDI device"; } }
+            }
+            Tab {
+                title: "Plugins";
+                enabled: false;
+                tooltip: "Not available";
+                Column { use page; Label { text: "Never shown"; } }
+            }
+        }
+    }
+
+    // Tab kept by the host.
+    Column {
+        use panel;
+        Label { use caption; text: "value: $page; the host keeps the tab"; }
+        Tabs {
+            grow: 1;
+            gap: 4px;
+            value: $page;
+            on change: set_number("page", $value);
+            for $name in $pages {
+                Tab {
+                    title: $name;
+                    use pill;
+                    Column { use page; Label { text: "Page {$name}"; } }
+                }
+            }
+        }
+        Row {
+            gap: 8px;
+            Button { text: "First"; on click: set_number("page", 0); }
+            Button { text: "Last"; on click: set_number("page", ($count - 1)); }
+        }
+    }
+}

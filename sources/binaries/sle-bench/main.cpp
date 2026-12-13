@@ -216,6 +216,7 @@ bool measure_stages(const fs::path& path, const std::optional<nlohmann::json>& d
         const auto t0 = Clock::now();
         sle::Widget tree = sle::build_tree(program, root, data ? *data : empty, log);
         sle::link_parents(tree, *program.types);
+        sle::choose_tabs(tree, {});
         const auto t1 = Clock::now();
         sle::layout_tree(tree, {0, 0, opt.width, opt.height}, frame);
         const auto t2 = Clock::now();

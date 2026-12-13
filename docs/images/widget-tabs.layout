@@ -1,0 +1,49 @@
+// 640x170: Tabs
+import "shared/doc.layout";
+
+// Three tabs and their pages.
+component Settings($chosen) {
+    Tabs {
+        use frame;
+        value: $chosen;
+        Tab {
+            title: "General";
+            Column {
+                padding: 8px 0;
+                gap: 6px;
+                Toggle { text: "Loop"; value: true; }
+                Toggle { text: "Metronome"; value: false; }
+            }
+        }
+        Tab {
+            title: "Audio";
+            Column {
+                padding: 8px 0;
+                gap: 6px;
+                Label { text: "Volume"; }
+                Slider { value: 70; }
+            }
+        }
+        Tab {
+            title: "MIDI";
+            Column {
+                padding: 8px 0;
+                Label { text: "No device"; color: muted; }
+            }
+        }
+    }
+}
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "value: 0;"; }
+        Settings { chosen: 0; }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "value: 1;"; }
+        Settings { chosen: 1; }
+    }
+}

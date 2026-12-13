@@ -159,3 +159,9 @@ target_link_libraries(sle-example-fonts PRIVATE sle::sle)
 add_executable(sle-example-context-menu sle-example-context-menu.cpp)
 simple_layout_embed(sle-example-context-menu layouts/sle-example-context-menu.layout kLayout)
 target_link_libraries(sle-example-context-menu PRIVATE sle::sle)
+
+# sle-example-tabs: a Tabs whose tab is kept by the engine (disabled and hidden tabs, tooltip, context menu, nested
+# Tabs), and a Tabs whose tab is kept by the host, chosen by its bar or by buttons, its tabs drawn as pills.
+add_executable(sle-example-tabs sle-example-tabs.cpp)
+simple_layout_embed(sle-example-tabs layouts/sle-example-tabs.layout kLayout)
+target_link_libraries(sle-example-tabs PRIVATE sle::sle)

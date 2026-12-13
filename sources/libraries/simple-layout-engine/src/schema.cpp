@@ -106,6 +106,12 @@ bool has_no_states(const std::string& type, const TypeRegistry& types)
 }
 
 // --------------------------------------------------------------------------
+bool allows_state(const std::string& type, const ast::State state)
+{
+    return state != ast::State::Checked || type == "Tab";
+}
+
+// --------------------------------------------------------------------------
 std::optional<PropSpec> property_spec(const std::string& type, const std::string& property, const TypeRegistry& types)
 {
     const WidgetType& widget_type = type_or_spacer(type, types);

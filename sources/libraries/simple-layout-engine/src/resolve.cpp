@@ -151,6 +151,9 @@ void Loader::check()
         if (!program_.referenced.contains(id) && !floating.empty()) {
             error(node.pos, fmt::format("#{} is {}, it cannot be a root: reference it in a node", id, floating));
         }
+        if (!program_.referenced.contains(id) && instance_type(program_, node.type) == "Tab") {
+            error(node.pos, fmt::format("#{} is a Tab, it cannot be a root: reference it in a Tabs", id));
+        }
     }
 
     // File-level variables: their own name refers to the global scope.
@@ -713,6 +716,9 @@ void Loader::check_state_type(const ast::StateBlock& block, const std::string& t
     else if (block.state == ast::State::Pressed && (type == "Menu" || type == "MenuItem")) {
         error(block.pos, fmt::format("state :pressed not allowed in {}: only :hover, while it is highlighted", type));
     }
+    else if (!allows_state(type, block.state)) {
+        error(block.pos, fmt::format("state :checked not allowed in {}: only in a Tab", type));
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -750,6 +756,26 @@ void Loader::check_menu_child(const ast::Node& child, const std::string& parent,
     }
     else if (++context_menus == 2) {
         error(child.pos, "two ContextMenu in the same node");
+    }
+}
+
+// --------------------------------------------------------------------------
+void Loader::check_tab_child(const ast::Node& child, const std::string& parent)
+{
+    OptComponent instance;
+    const std::string type = effective_type(child, instance);
+
+    // In a Tabs: its tabs, and the floating nodes.
+    if (parent == "Tabs") {
+        if (type != "Tab" && !is_floating(type, *program_.types)) {
+            error(child.pos, fmt::format("{} is not allowed in a Tabs: only Tab, ContextMenu, Overlay and Dialog", type));
+        }
+        return;
+    }
+
+    // A Tab only in a Tabs.
+    if (type == "Tab") {
+        error(child.pos, "a Tab is only written in a Tabs");
     }
 }
 
@@ -849,6 +875,7 @@ void Loader::check_members(const std::vector<ast::Member>& members, const std::s
                                error(node.pos, fmt::format("{} is not allowed in a Button", floating));
                            }
                            check_menu_child(node, type, context_menus);
+                           check_tab_child(node, type);
                            check_node(node, scopes, component);
                        },
 

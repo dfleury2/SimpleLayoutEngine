@@ -2377,3 +2377,123 @@ Column #main {
     CHECK_FALSE(state);
     CHECK(f.errors().empty());
 }
+
+// --------------------------------------------------------------------------
+TEST_CASE("Tabs: bar of the visible tabs, page of the chosen one, size of the largest page")
+{
+    Fixture f;
+    const char* src = R"L(
+Column #main {
+    align: start;
+    Tabs #tabs {
+        value: $tab;
+        gap: 4px;
+        Tab #a { title: "A"; padding: 0 10px; min-width: 50px; Spacer #pa { width: 30px; height: 30px; } }
+        Tab #b { title: "B"; padding: 0 10px; min-width: 50px; Label #pb { text: "page b"; } }
+        Tab #c { title: "C"; visible: false; Spacer #pc { width: 500px; height: 500px; } }
+    }
+}
+)L";
+    REQUIRE_MESSAGE(f.engine.load_text(src, "tabs.layout"), f.errors());
+    const auto has_box = [&](const std::string& path) {
+        return std::any_of(f.engine.boxes().begin(), f.engine.boxes().end(), [&](const auto& b) { return b.path == path; });
+    };
+    const auto check = [&](const std::string& path, const Rect& r) {
+        CAPTURE(path);
+        const Rect& b = f.box(path).rect;
+        CHECK_EQ(b.x, doctest::Approx(r.x));
+        CHECK_EQ(b.y, doctest::Approx(r.y));
+        CHECK_EQ(b.w, doctest::Approx(r.w));
+        CHECK_EQ(b.h, doctest::Approx(r.h));
+    };
+
+    // Without value: the first tab; the bar 12px high, the hidden tab without place nor size.
+    RecordingPainter first;
+    f.engine.draw("main", {0, 0, 400, 300}, {{"tab", nullptr}}, first);
+    CHECK_MESSAGE(f.errors().empty(), f.errors());
+    CHECK_EQ(first.texts, (std::vector<std::string>{"A", "B"}));
+    check("main/tabs/a", {0, 0, 50, 12});
+    check("main/tabs/b", {54, 0, 50, 12});
+    check("main/tabs/a/pa", {0, 12, 104, 30});
+    CHECK_FALSE(has_box("main/tabs/b/pb"));
+    CHECK_FALSE(has_box("main/tabs/c"));
+    check("main/tabs", {0, 0, 104, 42});
+
+    // value: 1, the second page; the same size. Out of the bounds: the last tab, hidden, gives the first one.
+    RecordingPainter second;
+    f.engine.draw("main", {0, 0, 400, 300}, {{"tab", 1}}, second);
+    CHECK_EQ(second.texts, (std::vector<std::string>{"A", "B", "page b"}));
+    CHECK_FALSE(has_box("main/tabs/a/pa"));
+    check("main/tabs/b/pb", {0, 12, 104, 30});
+    check("main/tabs", {0, 0, 104, 42});
+
+    RecordingPainter out_of_bounds;
+    f.engine.draw("main", {0, 0, 400, 300}, {{"tab", 9}}, out_of_bounds);
+    CHECK(has_box("main/tabs/a/pa"));
+    CHECK(f.errors().empty());
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("Tabs: a click chooses a tab, kept by the engine without value, by the host with it")
+{
+    Fixture f;
+    std::vector<std::string> calls;
+    f.engine.on("free", [&](int i) { calls.push_back("free " + std::to_string(i)); });
+    f.engine.on("held", [&](int i) { calls.push_back("held " + std::to_string(i)); });
+    const char* src = R"L(
+style tab { padding: 0; min-width: 50px; }
+
+Column #main {
+    align: start;
+    Tabs #free {
+        height: 40px;
+        on change: free($value);
+        Tab #a { title: "A"; use tab; Label #pa { text: "a"; } }
+        Tab #b { title: "B"; use tab; Label #pb { text: "b"; } }
+        Tab #c { title: "C"; use tab; enabled: false; Label #pc { text: "c"; } }
+    }
+    Tabs #held {
+        height: 40px;
+        value: $tab;
+        on change: held($value);
+        Tab #a { title: "A"; use tab; Label #pa { text: "a"; } }
+        Tab #b { title: "B"; use tab; Label #pb { text: "b"; } }
+    }
+}
+)L";
+    REQUIRE_MESSAGE(f.engine.load_text(src, "tabs.layout"), f.errors());
+    const auto has_box = [&](const std::string& path) {
+        return std::any_of(f.engine.boxes().begin(), f.engine.boxes().end(), [&](const auto& b) { return b.path == path; });
+    };
+    nlohmann::json data = {{"tab", 0}};
+    ImGuiHeadless gui(200, 100);
+    const auto frame = [&](float x, float y, bool down) { gui.step(x, y, down, [&] { f.engine.frame("main", data); }); };
+    const auto click = [&](float x, float y) {
+        frame(x, y, false);
+        frame(x, y, true);
+        frame(x, y, false);
+    };
+
+    // Without value: the engine shows the tab at once, `change` tells the host.
+    click(75, 6);
+    CHECK_EQ(calls, std::vector<std::string>{"free 1"});
+    CHECK(has_box("main/free/b/pb"));
+    CHECK_FALSE(has_box("main/free/a/pa"));
+
+    // The tab shown, a disabled tab, or a click in the page: nothing.
+    calls.clear();
+    click(75, 6);
+    click(125, 6);
+    click(75, 25);
+    CHECK(calls.empty());
+    CHECK(has_box("main/free/b/pb"));
+
+    // With value: `change` only, the page follows the data.
+    click(75, 46);
+    CHECK_EQ(calls, std::vector<std::string>{"held 1"});
+    CHECK(has_box("main/held/a/pa"));
+    data["tab"] = 1;
+    frame(75, 46, false);
+    CHECK(has_box("main/held/b/pb"));
+    CHECK(f.errors().empty());
+}

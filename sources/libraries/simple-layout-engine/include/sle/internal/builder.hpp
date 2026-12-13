@@ -37,6 +37,12 @@ Widget build_tooltip_style(const Program& program, const nlohmann::json& data, R
 bool apply_states(Widget& root, std::span<const std::string> hovered, const std::string& pressed);
 
 // --------------------------------------------------------------------------
+// Marks `checked` the Tab shown by each Tabs of a built and linked tree (shown_tab), before apply_states():
+// `kept`, the index kept by the engine for the path of a Tabs, 0 if it is not there.
+// --------------------------------------------------------------------------
+void choose_tabs(Widget& root, const std::unordered_map<std::string, std::size_t>& kept);
+
+// --------------------------------------------------------------------------
 // State of a node that has state blocks: :disabled if it is not enabled, otherwise :pressed, then :hover.
 // --------------------------------------------------------------------------
 ast::State node_state(bool enabled, bool pressed, bool hovered);

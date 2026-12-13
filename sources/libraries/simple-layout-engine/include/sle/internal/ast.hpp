@@ -420,12 +420,13 @@ struct Use
 
 // --------------------------------------------------------------------------
 // State of a node, from the weakest to the strictest: the properties of :pressed win over those of :hover.
-// Disabled excludes the other two: only its own properties are applied.
+// Disabled excludes the other two: only its own properties are applied. Checked (the chosen Tab) goes with the
+// others, and is applied before them; a node is never in this state alone, it is a flag of the Widget.
 // --------------------------------------------------------------------------
-enum class State { None, Hover, Pressed, Disabled };
+enum class State { None, Hover, Pressed, Disabled, Checked };
 
 // --------------------------------------------------------------------------
-// :hover { … }, :pressed { … }, :disabled { … }
+// :hover { … }, :pressed { … }, :disabled { … }, :checked { … }
 // --------------------------------------------------------------------------
 struct StateBlock
 {

@@ -1,0 +1,33 @@
+// 640x150: Tab
+import "shared/doc.layout";
+
+// Tabs drawn as pills: the :checked block replaces the mark.
+style pill {
+    rounding: 4px;
+    :checked { background: primary; color: $white; border: 0; }
+}
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "default mark of the chosen tab"; }
+        Tabs {
+            use frame;
+            Tab { title: "Mixer"; Label { text: "Mixer page"; margin: 8px 0; } }
+            Tab { title: "Editor"; Label { text: "Editor page"; margin: 8px 0; } }
+            Tab { title: "Disabled"; enabled: false; Label { text: "Never chosen"; } }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: ":checked {{ background: primary; color: $white; border: 0; }}"; }
+        Tabs {
+            use frame;
+            gap: 4px;
+            Tab { title: "Mixer"; use pill; Label { text: "Mixer page"; margin: 8px 0; } }
+            Tab { title: "Editor"; use pill; Label { text: "Editor page"; margin: 8px 0; } }
+            Tab { title: "Disabled"; use pill; enabled: false; Label { text: "Never chosen"; } }
+        }
+    }
+}

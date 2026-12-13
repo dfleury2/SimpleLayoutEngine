@@ -755,4 +755,50 @@ $e5 = ($count > 1 ? $w : $pad);
         CHECK_FALSE(properties.contains(Property::padding_left));
         CHECK_EQ(properties[Property::padding], Value::Px(8));
     }
+    // ----------------------------------------------------------------------
+    TEST_CASE("choose_tabs and apply_states: the Tab shown is checked, :checked applied under the other states")
+    {
+        const auto host = make_host();
+        const std::string head = "style t { rounding: 1px; :checked { rounding: 2px; padding: 2px; } :hover { rounding: 3px; } }";
+        RuntimeLog log;
+        const auto prop = [&](const std::string& block, const std::size_t tab, const char* name, const std::string& hovered = "",
+                              const std::unordered_map<std::string, std::size_t>& kept = {}) {
+            const auto l = load(head + "Tabs #m { " + block + " Tab { use t; } Tab { use t; } Tab { use t; } }", host);
+            REQUIRE_MESSAGE(l.ok, l.errors());
+            const nlohmann::json data = {{"no", false}};
+            Widget tree = build_tree(l.program, l.program.nodes.at("m"), data, log);
+            link_parents(tree);
+            choose_tabs(tree, kept);
+            apply_states(tree, std::vector{hovered}, "");
+            const Value* v = tree.children.at(tab).props.find(name);
+            return v ? v->to_text() : std::string("none");
+        };
+        const auto px = [](int n) { return Value::Px(n).to_text(); };
+
+        // The first tab at first, then the one kept by the engine; `value` wins.
+        CHECK_EQ(prop("", 0, "rounding"), px(2));
+        CHECK_EQ(prop("", 1, "rounding"), px(1));
+        CHECK_EQ(prop("", 1, "rounding", "", {{"m", 1}}), px(2));
+        CHECK_EQ(prop("", 0, "rounding", "", {{"m", 1}}), px(1));
+        CHECK_EQ(prop("value: 2;", 2, "rounding", "", {{"m", 1}}), px(2));
+        CHECK_EQ(prop("value: 7;", 2, "rounding"), px(2));   // within the bounds
+        CHECK_EQ(prop("", 2, "rounding", "", {{"other", 2}}), px(1));
+
+        // :hover over :checked, what it does not write kept from :checked.
+        CHECK_EQ(prop("", 0, "rounding", "m/tab0"), px(3));
+        CHECK_EQ(prop("", 0, "padding", "m/tab0"), px(2));
+        CHECK_EQ(prop("", 1, "rounding", "m/tab1"), px(3));
+        CHECK_EQ(prop("", 1, "padding", "m/tab1"), "none");
+        CHECK(log.take().empty());
+
+        // A hidden tab is not shown: the first visible one.
+        const auto l = load("Tabs #m { value: 0; Tab { visible: $no; } Tab { } }", host);
+        REQUIRE_MESSAGE(l.ok, l.errors());
+        const nlohmann::json data = {{"no", false}};
+        Widget tree = build_tree(l.program, l.program.nodes.at("m"), data, log);
+        link_parents(tree);
+        choose_tabs(tree, {});
+        CHECK_FALSE(tree.children.at(0).checked);
+        CHECK(tree.children.at(1).checked);
+    }
 }

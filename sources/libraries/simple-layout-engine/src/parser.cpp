@@ -632,7 +632,7 @@ class Converter
         const std::string name = tree.nodes.front()->token_to_string();
         const auto state = state_of(name);
         if (!state) {
-            error(tree, fmt::format("unknown state ':{}' (expected: :hover, :pressed, :disabled)", name));
+            error(tree, fmt::format("unknown state ':{}' (expected: :hover, :pressed, :disabled, :checked)", name));
         }
         ast::StateBlock block{
             .pos = pos(tree),
@@ -957,6 +957,9 @@ std::optional<ast::State> state_of(const std::string& name)
     }
     if (name == "disabled") {
         return ast::State::Disabled;
+    }
+    if (name == "checked") {
+        return ast::State::Checked;
     }
 
     return std::nullopt;

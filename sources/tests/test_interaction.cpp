@@ -2342,6 +2342,27 @@ Column #main {
     }
 
     // ----------------------------------------------------------------------
+    TEST_CASE("chain_to: a Tab is left out when the node is in its page")
+    {
+        Widget root = make_widget("Tabs", "main", {0, 0, 100, 100});
+        Widget tab = make_widget("Tab", "main/tab0", {0, 0, 40, 20});
+        tab.children.push_back(make_widget("Label", "main/tab0/label0", {0, 20, 100, 80}));
+        root.children.push_back(std::move(tab));
+        link_parents(root);
+
+        std::vector<const Widget*> page;
+        REQUIRE(chain_to(root, "main/tab0/label0", page));
+        REQUIRE_EQ(page.size(), 2);
+        CHECK_EQ(page.front()->path, "main");
+        CHECK_EQ(page.back()->path, "main/tab0/label0");
+
+        std::vector<const Widget*> place;
+        REQUIRE(chain_to(root, "main/tab0", place));
+        REQUIRE_EQ(place.size(), 2);
+        CHECK_EQ(place.back()->path, "main/tab0");
+    }
+
+    // ----------------------------------------------------------------------
     TEST_CASE("chain_to and click_consumer: from the root to the node, deepest consumer")
     {
         Widget root = make_tree();

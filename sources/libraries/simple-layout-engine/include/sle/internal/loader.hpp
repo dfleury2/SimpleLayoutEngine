@@ -221,6 +221,12 @@ class Loader
     void check_menu_child(const ast::Node& child, const std::string& parent, int& context_menus);
 
     // ----------------------------------------------------------------------
+    // Place of `child` written in a node of type `parent`: a Tabs only contains Tab nodes and floating nodes, and a
+    // Tab is only in a Tabs.
+    // ----------------------------------------------------------------------
+    void check_tab_child(const ast::Node& child, const std::string& parent);
+
+    // ----------------------------------------------------------------------
     void check_once(const ast::Property& property, std::unordered_set<std::string>& names);
 
     // ----------------------------------------------------------------------

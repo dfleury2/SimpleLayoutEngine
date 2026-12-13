@@ -390,6 +390,29 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
                                     Property::padding, Fallback::Own(Value::List({px(3), px(5)})));
     const Defs splitter = join<PropertyDef>({line, {{Property::thickness, PropKind::Length, {}, Fallback::Own(px(8))}}});
 
+    // Tabs: a container with the index of the chosen tab, null when the engine keeps it, and the gap of the bar.
+    const Defs tabs = join<PropertyDef>({
+        common(),
+        decor(),
+        {
+            {Property::gap, PropKind::Length, {}, by_default},
+            {Property::value, PropKind::Number, {}, by_default},
+        },
+    });
+
+    // Tab: its place in the bar, a title in its decoration; text group inherited by its page.
+    Defs tab = join<PropertyDef>({
+        {{Property::title, PropKind::Text, {}, by_default}},
+        only(common(),
+             [](const std::string& name) {
+                 return is_font_property(name) || name == Property::color || name == Property::text_align || name == Property::visible ||
+                        name == Property::enabled || name == Property::tooltip || name == Property::min_width ||
+                        name == Property::max_width;
+             }),
+        decor(),
+    });
+    tab = with(std::move(tab), Property::padding, Fallback::Own(Value::List({px(4), px(12)})));
+
     // The types, in the order of the language.
     std::vector<std::unique_ptr<WidgetType>> types;
     types.push_back(make_type("Row", join<PropertyDef>({common(), decor(), box}), pointer));
@@ -407,6 +430,8 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     types.push_back(make_type<SliderType>("Slider", slider_all, join<std::string>({change, {"release"}})));
     types.push_back(make_type<TextEditType>("TextEdit", text_edit_all, join<std::string>({change, {"submit"}})));
     types.push_back(make_type<SplitterType>("Splitter", splitter, change));
+    types.push_back(make_type<TabsType>("Tabs", tabs, change));
+    types.push_back(make_type<TabType>("Tab", tab, pointer));
     types.push_back(make_type("Overlay", overlay, {"close"}, true));
     types.push_back(make_type<DialogType>("Dialog", dialog, {"close"}, true));
     types.push_back(make_type("ContextMenu", context_menu, {}, true));
