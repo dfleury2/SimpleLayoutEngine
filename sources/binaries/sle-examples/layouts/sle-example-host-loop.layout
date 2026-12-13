@@ -1,18 +1,22 @@
 // Layout of sle-example-host-loop.
 //
 // Drawn over the game, in the whole window: the root has no background, only the panel of the score,
-// at the top right, is drawn. $score is a variable of the game, the layout only shows it.
+// at the top right, is drawn. $score is a variable of the game, the layout only shows it; reset()
+// is an action of the game.
 
 Column #hud {
     align: end;
     padding: 16px;
 
-    // Score of the player.
+    // Score of the player, and the button that starts the game again.
     Column #score {
         padding: 12px;
+        gap: 8px;
         rounding: 6px;
-        background: control;
+        background: background;   // the Button keeps the color control, and its :hover and :pressed
+        border: 1px border;
         Label { text: "Score"; color: muted; }
-        Label { text: "{$score}"; font-size: 24px; }
+        Label { text: "{$score}"; font-size: 24px; text-align: right; }
+        Button { text: "Reset"; on click: reset(); }
     }
 }

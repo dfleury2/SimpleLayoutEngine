@@ -128,8 +128,9 @@ int main(int argc, char** argv)
 
     Game game;
 
-    // SimpleLayout: the engine and its layout, which reads the score of the game.
+    // SimpleLayout: the engine and its layout, which reads the score of the game and calls its reset.
     sle::Engine engine;
+    engine.on("reset", [&game] { game.reset(); });
     if (!engine.load_text(kLayout, {{"score", game.score}}, "sle-example-host-loop.layout")) {
         for (const auto& diagnostic : engine.diagnostics()) {
             std::cerr << diagnostic.to_string() << std::endl;
