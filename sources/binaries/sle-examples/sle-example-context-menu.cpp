@@ -1,6 +1,7 @@
 // sle-example-context-menu: context menus on different nodes: rows of a list selected by their right click, a
-// Button, a Toggle whose menu follows the data, a TextEdit, a zoomed row, a canvas with submenus and a long menu that
-// scrolls, a deeper node with its own menu, and a Dialog.
+// Button, a Toggle whose menu follows the data, a TextEdit, a "⋮" button opened by the left click, a menu kept open
+// by the host, a zoomed row, a canvas with submenus and a long menu that scrolls, a deeper node with its own menu, and
+// a Dialog.
 //
 //     sle-example-context-menu [--sdl | --glfw]     (SDL3 by default)
 //
@@ -42,6 +43,10 @@ void add_icons(sle::Engine& engine)
     engine.icon("trash", {poly({{4, 6}, {20, 6}}, false), poly({{9, 6}, {9, 3}, {15, 3}, {15, 6}}, false),
                           poly({{6, 6}, {7, 21}, {17, 21}, {18, 6}}, false)});
     engine.icon("plus", {poly({{12, 4}, {12, 20}}, false), poly({{4, 12}, {20, 12}}, false)});
+
+    // Three dots, one above the other.
+    engine.icon("more", {poly({{11, 4}, {13, 4}, {13, 6}, {11, 6}}, true), poly({{11, 11}, {13, 11}, {13, 13}, {11, 13}}, true),
+                         poly({{11, 18}, {13, 18}, {13, 20}, {11, 20}}, true)});
 }
 
 }   // namespace
@@ -65,13 +70,10 @@ int main(int argc, char** argv)
         numbers.push_back(i);
     }
     nlohmann::json data = {
-        {"last", "none"},
-        {"files", {"blue-bossa.mid", "autumn-leaves.mid", "so-what.mid", "take-five.mid"}},
-        {"selected", 0},
-        {"loop", false},
-        {"text", "Some text"},
-        {"dialog", false},
-        {"instruments", {"Piano", "Bass", "Drums", "Guitar"}},
+        {"last", "none"},      {"files", {"blue-bossa.mid", "autumn-leaves.mid", "so-what.mid", "take-five.mid"}},
+        {"selected", 0},       {"loop", false},
+        {"text", "Some text"}, {"dialog", false},
+        {"menu", false},       {"instruments", {"Piano", "Bass", "Drums", "Guitar"}},
         {"numbers", numbers},
     };
 
@@ -87,6 +89,10 @@ int main(int argc, char** argv)
     });
     engine.on("set_text", [&](const std::string& value) { data["text"] = value; });
     engine.on("set_dialog", [&](const bool value) { data["dialog"] = value; });
+    engine.on("set_menu", [&](const bool value) {
+        data["menu"] = value;
+        log(value ? "host menu opened" : "host menu closed");
+    });
 
     if (!engine.load_text(kLayout, data, "sle-example-context-menu.layout")) {
         for (const auto& d : engine.diagnostics()) {

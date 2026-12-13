@@ -394,17 +394,22 @@ flowchart TB
   by path, and the surface under the pointer (that root or a `Dialog`) to find one by position. The
   layout gives the title bar, the cross and the bounds (`Widget::dialog`), and reads the move.
 - `ContextMenu` (L § 7.9): also in `Widget::floating`, resolved with the tree but never placed
-  (`place_floating` skips it). `consumer()` gives the right click to a node that has one
-  (`context_menu_of`); after its `right-click`, `Interaction::update` opens the menu at the next
-  frame: `OpenMenu` keeps a copy of the `ContextMenu` (`relink_parents`, arguments of its handlers
-  evaluated), the open `Menu` nodes, the highlighted row, the scroll of each menu and the
-  `MenuLayout`, until the closing. While it is open, `update_menu` takes the pointer, the wheel and
+  (`place_floating` skips it). `consumer()` gives the click that opens it (right, or left with
+  `open-on: click`: `opens_on_click`) to a node that has one (`context_menu_of`); after its
+  `click` or `right-click`, `request_menu` asks for the menu: without `open`, it opens at the next
+  frame (`menu_pending_`, `open_pending_menu`); with `open` (`host_keeps_open`), it only emits
+  `change`, and `follow_host_menu` opens or closes it at each frame from `open`
+  (`host_open_menu`). `OpenMenu` keeps a copy of the `ContextMenu` (`relink_parents`, arguments of
+  its handlers evaluated), its parent, who keeps it open, its anchor (the pointer or the parent),
+  the open `Menu` nodes, the highlighted row, the scroll of each menu and the `MenuLayout`, until
+  the closing; `close_menu` emits `change` (false) and closes only a menu kept by the engine. While it is open, `update_menu` takes the pointer, the wheel and
   the keyboard. `Renderer::draw_menu` resolves the copy again with `:hover` on the highlighted rows,
   then draws each menu with the frame of the `ContextMenu`, after the list of a `Combo`.
 - `internal/context_menu.hpp`: context menu without input or drawing: `context_menu_of`,
   `menu_rows`, `menu_text`, `menu_row_height`, `size_menu_panel`, `place_menu_panel`,
-  `menu_layout` / `MenuLayout` (`MenuPanel`, `MenuRow`: place at the pointer, submenus, columns,
-  scroll) (`context_menu.cpp`).
+  `opens_on_click`, `host_keeps_open`, `host_open_menu`, `menu_layout` / `MenuLayout` (`MenuPanel`,
+  `MenuRow`: place against an anchor, the pointer or the parent, submenus, columns, scroll)
+  (`context_menu.cpp`).
 - State blocks (L § 5.11): `build_tree` puts their properties in `Widget::states`, in writing order.
   `apply_states` writes those of the active states over `Widget::props`, and keeps the initial
   properties (`Widget::base_props`); `:checked` first, for the `Tab` that `choose_tabs` marked and

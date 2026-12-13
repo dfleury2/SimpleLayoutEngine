@@ -1026,9 +1026,10 @@ A static output draws the open `Dialog` nodes at their written place, in the rea
 
 ### 7.9 Context menu
 
-A `ContextMenu` is a list of choices that the engine opens with a right click on the node in which
-it is written, its **parent**. It contains `MenuItem` nodes, which emit `click`, `Separator` nodes,
-and `Menu` nodes, which open a submenu.
+A `ContextMenu` is a list of choices that opens with a click on the node in which it is written, its
+**parent**: the right click by default, the left click with `open-on: click`, for a "⋮" button.
+The engine keeps it open, or the host with `open`. It contains `MenuItem` nodes, which emit `click`,
+`Separator` nodes, and `Menu` nodes, which open a submenu.
 
 ```
 for $track, $i in $tracks {
@@ -1057,7 +1058,8 @@ for $track, $i in $tracks {
 node (§ 5.8), like an `Overlay`. It does not count in its parent: neither size, nor `gap`, nor cell,
 nor single child of a `Scroll`. Two `ContextMenu` in the same node are an error on loading; with
 `if`, two at once are a warning when drawing, and the first one is used. A node may have both a
-`ContextMenu` and an `on right-click`: the right click emits `right-click`, then opens the menu.
+`ContextMenu` and a handler of the click that opens it: the click emits `click` or `right-click`,
+then opens the menu.
 
 **Content.** A `ContextMenu` and a `Menu` only contain `MenuItem`, `Menu` and `Separator` nodes,
 directly, through `if` and `for`, or as the root of a component; any other node is an error on
@@ -1066,21 +1068,60 @@ take no space. A `Menu` with no visible child opens nothing. A `MenuItem` or a `
 written in a `ContextMenu` or a `Menu`, and a `MenuItem` has no children: an error on loading
 otherwise.
 
-**Opening.** The right click goes up from the node under the pointer to the first one that consumes
-it (§ 12.3): a node with a `ContextMenu` consumes it, and its menu opens on the release of the
-right button. A `Button` or a control consumes all the clicks: the menu of a node that contains it
-does not open over it, it is written in the `Button` itself.
+**Opening.** The click goes up from the node under the pointer to the first one that consumes it
+(§ 12.3): a node with a `ContextMenu` consumes the click that opens it, the right one by default, the
+left one with `open-on: click` (§ 9.29), and its menu opens on the release of the button. A `Button`
+or a control consumes all the clicks: the menu of a node that contains it does not open over it, it
+is written in the `Button` itself. A `Button` whose `ContextMenu` has `open-on: click` is a "⋮"
+button: its `click`, then its menu.
 
-**Content evaluated on opening.** The menu opens on the frame that follows the right click, after
-the actions of the events of that frame (§ 12.4): it thus sees the data changed by the
-`on right-click` of its parent. The engine then evaluates its content: `if`, `for`, `visible`,
+```
+Button {
+    icon: more;
+    ContextMenu {
+        open-on: click;
+        MenuItem { text: "Rename"; on click: rename_track($i); }
+        MenuItem { text: "Remove"; on click: remove_track($i); }
+    }
+}
+```
+
+**Open state.** Without `open`, or with `null`, the engine keeps the open state: it opens the menu
+after the click, closes it, and signals each change with `change`, `$value` `true` at the opening
+and `false` at the closing. With `open` (§ 9.29), the host keeps it, as for a `TreeItem`: the click
+only emits `change` (`true`), a choice, Escape or a press outside only emit `change` (`false`), and
+the menu opens when `open` becomes `true`, closes when it becomes `false`. The host can thus open it
+from anything: a shortcut, another button, an action.
+
+```
+Button {
+    text: "Actions";
+    ContextMenu {
+        open-on: click;
+        open: $actions_open;
+        on change: set_actions_open($value);
+        MenuItem { text: "Export"; on click: export(); }
+    }
+}
+```
+
+A single menu is open at a time: one that the host opens takes the place of one opened by the
+engine, which closes; if several `open` are `true`, the first one in the order of the tree is
+opened. A disabled parent opens no menu, even with `open`.
+
+**Content evaluated on opening.** The menu opens on the frame that follows the click, after the
+actions of the events of that frame (§ 12.4): it thus sees the data changed by the `click` or the
+`right-click` of its parent, or by the action that writes `open`. The engine then evaluates its content: `if`, `for`, `visible`,
 texts, styles and the arguments of the handlers. This content does not change until the menu
 closes, even if the data change: an action receives the values of the moment of the opening, those
 of the item on which the user clicked.
 
-**Place.** The top left corner of the menu is at the pointer. It moves to the left of the pointer
-if it goes beyond the root on the right, and above it if it does not fit under it and there is more
-room above. It always stays entirely in the root. A submenu opens to the right of the row of its
+**Place.** A menu opened by a right click has its top left corner at the pointer, as does one that
+the host opens on the frame that follows the right click that asked for it. Another one, opened by a
+left click or by the host, has it at the bottom left corner of its parent. It moves to the left, its
+right edge on that of the parent or on the pointer, if it goes beyond the root on the right, and
+above the parent or the pointer if it does not fit under it and there is more room above. It always
+stays entirely in the root. A submenu opens to the right of the row of its
 `Menu`, its first item at the height of that row, or to the left if it goes beyond the root; it is
 moved vertically to stay in the root. A menu taller than the root keeps as many whole rows as fit
 and scrolls: wheel over the menu, vertical bar.
@@ -1099,14 +1140,18 @@ not interpret its keyboard shortcuts.
   submenus of the other items of the same menu close. A pointer that leaves the menus changes
   nothing.
 - A click (left button released on the item that received the press) on a `MenuItem` emits its
-  `click`, and closes all the menus. A click on a `Menu` opens its submenu; on a `Separator` or in
+  `click`, then closes all the menus. A click on a `Menu` opens its submenu; on a `Separator` or in
   the `padding`, nothing happens.
 - A press of any button outside the menus closes them all, and goes no further: it is neither a
-  click nor a press for the node under the pointer, and a right click does not open another menu.
+  click nor a press for the node under the pointer, and a click does not open another menu.
 - Escape closes the deepest menu; its repeat is ignored.
 - A disabled `MenuItem` or `Menu` (§ 9.11) is neither highlighted nor chosen, and opens no submenu;
   over it, the submenus of the other items of the same menu close. A disabled parent opens no menu.
-- The menus close when the root changes size or when the screen changes.
+- The menus close when the root changes size or when the screen changes. One kept by the host opens
+  again on the next frame, against the new place of its parent, as long as its `open` is `true`.
+
+Here, closing the menu is closing it with `change` (`false`) without `open`, and only emitting
+`change` (`false`) with it; a change of screen emits nothing.
 
 A static output draws no context menu (§ 14.3).
 
@@ -1119,7 +1164,7 @@ The engine must provide the following types; the host may register others (§ 13
 | `Button` | [§ 8.1](#81-button) | button, with text, icon or children | |
 | `Column` | [§ 8.2](#82-column) | children from top to bottom | |
 | `Combo` | [§ 8.3](#83-combo) | drop-down list | `change` |
-| `ContextMenu` | [§ 8.4](#84-contextmenu) | menu opened by a right click | |
+| `ContextMenu` | [§ 8.4](#84-contextmenu) | menu opened by a click on its parent | `change` |
 | `Dialog` | [§ 8.5](#85-dialog) | movable dialog box | `close` |
 | `Grid` | [§ 8.6](#86-grid) | cells of the same size | |
 | `Icon` | [§ 8.7](#87-icon) | registered vector icon | |
@@ -1142,7 +1187,7 @@ The engine must provide the following types; the host may register others (§ 13
 | `Tree` | [§ 8.24](#824-tree) | tree of items | |
 | `TreeItem` | [§ 8.25](#825-treeitem) | item of a `Tree`: its row, then its sub-items | `change` |
 
-Other basic types will be added if the language proves itself (table…).
+Other basic types will be added if the language proves itself.
 
 Each section gives the properties of the type, then its events; their fallbacks, the values taken
 when nothing writes them, are in § 10. Many properties are common: they are gathered in three
@@ -1514,8 +1559,9 @@ visible rows.
 
 ### 8.4 `ContextMenu`
 
-Menu opened by the engine with a right click on its parent, with `MenuItem`, `Menu` and `Separator`
-nodes: see § 7.9. A static output does not draw it: this section has no illustration.
+Menu opened with a click on its parent, right by default, left with `open-on: click`, kept open by
+the engine, or by the host with `open`; with `MenuItem`, `Menu` and `Separator` nodes: see § 7.9. A
+static output does not draw it: this section has no illustration.
 
 ```
 style ContextMenu {
@@ -1534,6 +1580,8 @@ Row {
 
 | Property | § |
 |---|---|
+| `open-on` | [§ 9.29](#929-open-open-on) |
+| `open` | [§ 9.29](#929-open-open-on) |
 | `min-width`, `max-width` | [§ 9.26](#926-min--max-) |
 | `background` | [§ 9.3](#93-background) |
 | `border`, `border-*` | [§ 9.5](#95-border-border-) |
@@ -1543,14 +1591,18 @@ Row {
 **Groups**: text (inherited by the items). The other properties of the layout group are errors on
 loading.
 
-No event, no `tooltip`.
+| Event | When | `$value` | C++ parameter |
+|---|---|---|---|
+| `change` | menu opened or closed by the engine, asked for or closing asked for with `open` | new open state, boolean | `bool` |
+
+No click, no `tooltip`.
 
 **State blocks**: none (error on loading).
 
 **Colors**: background `control`, border `border`.
 
-**Fallbacks**: `background` `control`, `border` `1dpx border`, `rounding` `4px`, `padding` `4px`,
-`min-width` `0`, `max-width` `null`; the text group is `default`, that of the virtual root, as for
+**Fallbacks**: `open-on` `right-click`, `open` `null`, `background` `control`, `border`
+`1dpx border`, `rounding` `4px`, `padding` `4px`, `min-width` `0`, `max-width` `null`; the text group is `default`, that of the virtual root, as for
 a control: a menu does not take the font of the node in which it is written.
 
 The submenus of its `Menu` nodes have its `background`, `border`, `rounding`, `padding`,
@@ -2416,7 +2468,7 @@ The rectangle of a `Tab` is its place in the bar: its title in its `padding`, ce
 `Tab` writes `text-align`, truncated if the place is narrower than the title (`max-width`). The
 page is placed by the `Tabs`, under the bar: it is not over its `Tab`, which is hovered only when
 the pointer is over its place, and a click in the page does not go up to it (§ 12.3). A
-`ContextMenu` written in a `Tab` opens with a right click on its place.
+`ContextMenu` written in a `Tab` opens with a click on its place.
 
 The chosen tab has a mark: a line of the color `primary`, 2 px thick, at the bottom of its place,
 over the line of the bar. A `:checked` block that writes `border` or one of its sides replaces it.
@@ -2888,7 +2940,7 @@ Row #main {
 | `icon` | [§ 9.18](#918-icon) |
 | `icon-size` | [§ 9.19](#919-icon-size) |
 | `gap` | [§ 9.16](#916-gap) |
-| `open` | [§ 9.29](#929-open) |
+| `open` | [§ 9.29](#929-open-open-on) |
 | `selected` | [§ 9.34](#934-selected) |
 | `height` | [§ 9.47](#947-width-height) |
 | `min-height`, `max-height` | [§ 9.26](#926-min--max-) |
@@ -2922,8 +2974,8 @@ with "…" when the row is too narrow.
 
 The sub-items are rows of the `Tree`, under the row of their item, which is not over them: the hover
 of a sub-item does not go up to its `TreeItem`, and a click in a sub-item goes up to the `Tree`
-without going through it (§ 12.3). A `ContextMenu` written in a `TreeItem` opens with a right click
-on its row.
+without going through it (§ 12.3). A `ContextMenu` written in a `TreeItem` opens with a click on its
+row.
 
 **Arrow.** An item that has visible sub-items has an arrow, a triangle of the color `muted`,
 pointing to the right when the item is closed, down when it is open; the other items keep its place,
@@ -2991,7 +3043,8 @@ is at the place of the first one of its title.
 | `min-width` | [§ 9.26](#926-min--max-) | minimum width |
 | `multiline` | [§ 9.27](#927-multiline) | `TextEdit` on several lines |
 | `opacity` | [§ 9.28](#928-opacity) | opacity of the text or of the icon |
-| `open` | [§ 9.29](#929-open) | sub-items of a `TreeItem` shown |
+| `open` | [§ 9.29](#929-open-open-on) | sub-items of a `TreeItem` shown, `ContextMenu` open |
+| `open-on` | [§ 9.29](#929-open-open-on) | click that opens a `ContextMenu` |
 | `orientation` | [§ 9.30](#930-orientation) | direction of a `Separator` |
 | `overflow` | [§ 9.31](#931-overflow) | what becomes of a text that is too wide |
 | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) | space between the edge and the content |
@@ -4628,17 +4681,26 @@ Row #main {
 
 </details>
 
-### 9.29 `open`
+### 9.29 `open`, `open-on`
 
-- **Values**: boolean, or `null`
-- **Widgets**: `TreeItem`
+- **Values**: `open` boolean, or `null`; `open-on` `right-click`, `click`
+- **Widgets**: `open` for `TreeItem` and `ContextMenu`; `open-on` for `ContextMenu`
 
-Sub-items of the item shown (`true`) or not. Without `open`, or with `null`, the engine keeps the
-state itself, closed at first (§ 8.25); with it, the host keeps it: a click on the arrow only emits
-`change` with the new state, and the sub-items follow when the host has modified its data.
+`open`: open state, kept by the host. Without `open`, or with `null`, the engine keeps the state
+itself, closed at first; with it, the host keeps it: the user only emits `change` with the new
+state, and the node follows when the host has modified its data. For a `TreeItem`, its sub-items
+shown (`true`) or not, changed by a click on its arrow (§ 8.25); for a `ContextMenu`, its menu open
+or not, asked for by the click on its parent, closed by a choice, Escape or a press outside (§ 7.9).
 
 ```
 TreeItem { text: $folder.name; open: $folder.open; on change: folder_open($folder.id, $value); }
+```
+
+`open-on`: click on its parent that opens a `ContextMenu`, the right one (`right-click`) or the left
+one (`click`), for a "⋮" button (§ 7.9).
+
+```
+Button { icon: more; ContextMenu { open-on: click; MenuItem { text: "Delete"; on click: remove(); } } }
 ```
 
 ### 9.30 `orientation`
@@ -5632,7 +5694,8 @@ a value takes that of the shorthand.
 | `min-width` | `0` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |
 | `multiline` | `false` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |
 | `opacity` | `1` |  |  |  |  |  |  | `default` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `open` | `null` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |
+| `open` | `null` |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |
+| `open-on` | `right-click` |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `orientation` | `horizontal` |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |
 | `overflow` | `ellipsis` |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `padding` | `0` | `0 8px` | `default` | `0 5px` | `4px` | `14px` | `default` |  |  | `0 8px` | `0 8px` | `default` | `default` | `default` |  | `0 5px` |  |  | `default` | `4px 12px` | `default` | `3px 5px` | `0 5px` | `4px 8px` | `default` | `2px 4px` |
@@ -6026,6 +6089,7 @@ sle::Engine engine(sle::ThemeOptions::CreateTheme(colors, sle::ColorMode::Light)
 | Event | Widgets | When | `$value` |
 |---|---|---|---|
 | `change` | `Combo` | choice in the list | index, integer |
+| `change` | `ContextMenu` | menu opened or closed, asked for with `open` (§ 7.9) | open state, boolean |
 | `change` | `Slider` | press, each move | number |
 | `change` | `Splitter` | each move | size in px, number |
 | `change` | `Tabs` | click on a tab other than the chosen one | index, integer |
@@ -6089,8 +6153,8 @@ it; left click and double click go together, the right click apart. A `Button`, 
 `TreeItem` and a control (`Toggle`, `Combo`, `Slider`, `TextEdit`, `Splitter`) consume all the
 clicks, even without a handler. A click in the page of a `Tab` goes up to its `Tabs` without going
 through the `Tab` (§ 8.19), and a click in a sub-item of a `TreeItem` goes up to the `Tree` without
-going through the item (§ 8.25). A node that has a `ContextMenu` consumes the right click, which
-opens its menu (§ 7.9). A state block consumes nothing. A disabled node (§ 9.11) stops the click
+going through the item (§ 8.25). A node that has a `ContextMenu` consumes the click that opens its
+menu, the right one, or the left one with `open-on: click` (§ 7.9). A state block consumes nothing. A disabled node (§ 9.11) stops the click
 without effect, except the left click on a `TextEdit`, which only gives it the focus for the
 selection.
 
@@ -6111,7 +6175,9 @@ On a same node:
 - `Toggle`: `change`, then `click`;
 - `Tab`: `change` of its `Tabs`, then `click` of the `Tab`;
 - double click: `click`, `double-click` on the second press, then `click` on its release;
-- node that has a `ContextMenu`: `right-click`, then its menu opens on the next frame (§ 7.9).
+- node that has a `ContextMenu`: `click` or `right-click`, then its menu opens on the next frame,
+  with `change` of the `ContextMenu` (§ 7.9);
+- `MenuItem` chosen: its `click`, then `change` of its `ContextMenu`.
 
 ## 13. Interface with the host
 
@@ -6353,9 +6419,11 @@ Decided:
   appearance given by the type style `Tooltip`; shown after 500 ms without moving, fixed, in front
   of everything (§ 8.23, § 9.44). A node `Tooltip { … }` with a rich content may come later.
 - No automatic wrapping in a `Label` or a `TextEdit`: a line ends only at a `\n`.
-- `ContextMenu`, opened by the engine with a right click on its parent, after the `right-click` of
-  the parent if it has one; items `MenuItem`, submenus `Menu`, `Separator`; content evaluated on
-  opening, fixed until the closing; in front of everything (§ 7.9).
+- `ContextMenu`, opened by a click on its parent, right by default, left with `open-on: click` (a
+  "⋮" button), after the `click` or the `right-click` of the parent if it has one; at the pointer
+  after a right click, under the parent otherwise; open state kept by the engine without `open`, by
+  the host with it, signaled by `change`; items `MenuItem`, submenus `Menu`, `Separator`; content
+  evaluated on opening, fixed until the closing; in front of everything (§ 7.9).
 - `Tabs` of `Tab` nodes, a title and a page each; chosen tab kept by the engine without `value`, by
   the host with it, signaled by `change`; `auto` size of the largest page; state `:checked` of the
   chosen `Tab`, otherwise a mark `primary` (§ 8.19, § 8.20).
@@ -6365,6 +6433,7 @@ Decided:
   background `primary` (§ 8.24, § 8.25).
 - Recursive component: only in the content of its root, stopped by the data, at most 100 nested
   instances (§ 5.4).
+- No table type: a table is written with a `Grid` (§ 8.6).
 
 Open, from the highest priority to the lowest:
 
@@ -6379,22 +6448,20 @@ Open, from the highest priority to the lowest:
 6. Keyboard: Tab from one control to the next, controls other than `TextEdit` usable with it;
    arrows, Enter, left and right in a context menu (§ 7.9); arrows in the bar of a `Tabs` and in a
    `Tree`.
-7. Menu opened by a left click (a "⋮" button), or by the host, rather than by a right click.
-8. Other builtin types: table… (§ 8).
-9. Other states: `:checked` of a `Toggle` (only a `Tab` has it), `:focus` (with an appearance for
+7. Other states: `:checked` of a `Toggle` (only a `Tab` has it), `:focus` (with an appearance for
    `Toggle`, `TextEdit`…); check mark of a `MenuItem`.
-10. Hot reload (reading a modified file again while keeping the previous tree on error).
-11. `bind` (§ 13.4): specified, not decided, an error on loading.
-12. `Dialog`: size changed by the user, place saved from one run to the next.
-13. Several roots in a frame with an interactive output (§ 7.5): the interaction state is shared,
+8. Hot reload (reading a modified file again while keeping the previous tree on error).
+9. `bind` (§ 13.4): specified, not decided, an error on loading.
+10. `Dialog`: size changed by the user, place saved from one run to the next.
+11. Several roots in a frame with an interactive output (§ 7.5): the interaction state is shared,
     and the presses only reach the first root drawn.
-14. Forced state of a static output, like the hover of a path (§ 14.3): specified, not implemented.
+12. Forced state of a static output, like the hover of a path (§ 14.3): specified, not implemented.
     Also an open context menu, to illustrate § 8.4, § 8.9 and § 8.10.
-15. Tooltip with a rich content: a node `Tooltip { … }` written in the node, or a component (icon,
+13. Tooltip with a rich content: a node `Tooltip { … }` written in the node, or a component (icon,
     shortcut, several styles), instead of the text of `tooltip` (§ 8.23).
-16. Font weights other than `regular` and `bold` (`300`…`900`, as in CSS), synthetic bold or
+14. Font weights other than `regular` and `bold` (`300`…`900`, as in CSS), synthetic bold or
     italic for a missing face.
-17. `Tabs`: bar narrower than its tabs (scrolling, menu of the hidden tabs), bar on another side,
+15. `Tabs`: bar narrower than its tabs (scrolling, menu of the hidden tabs), bar on another side,
     tabs closed or moved by the user.
-18. `Tree`: the sub-items of a closed item are built at each frame (cost of a very large tree);
+16. `Tree`: the sub-items of a closed item are built at each frame (cost of a very large tree);
     items moved by the user (drag and drop), renamed in place; lines between the levels.

@@ -97,6 +97,36 @@ Column #main {
                     MenuItem { text: "Upper case"; on click: act("upper", $text); }
                 }
             }
+            // A "⋮" button: its menu opens with the left click, under it.
+            Row {
+                gap: 4px;
+                Label { text: "Track 1"; grow: 1; }
+                Button {
+                    icon: more;
+                    on click: act("more", "clicked");
+                    ContextMenu {
+                        open-on: click;
+                        MenuItem { text: "Rename…"; on click: act("rename", "track 1"); }
+                        MenuItem { text: "Delete"; icon: trash; color: $danger; on click: act("delete", "track 1"); }
+                    }
+                }
+            }
+            // A menu kept open by the host: its Button asks for it, another Button opens it, `change` follows.
+            Row {
+                gap: 4px;
+                Button {
+                    text: "Host menu";
+                    ContextMenu {
+                        open-on: click;
+                        open: $menu;
+                        on change: set_menu($value);
+                        MenuItem { text: "Export"; on click: act("export", ""); }
+                        MenuItem { text: "Keep open"; on click: act("keep open", ""); }
+                    }
+                }
+                Button { text: "Open it"; on click: set_menu(true); }
+            }
+            Label { text: "Host menu open: {$menu}"; color: muted; }
             // A menu written in a zoomed row: its px and its font follow the zoom.
             Row {
                 zoom: 1.5;

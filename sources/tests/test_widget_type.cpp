@@ -206,7 +206,9 @@ TEST_SUITE("widget_type")
             CHECK_FALSE(builtin_type(type).accepts(Property::margin));
             CHECK_FALSE(builtin_type(type).accepts(Property::zoom));
         }
-        CHECK(builtin_type("ContextMenu").events().empty());
+        CHECK_EQ(builtin_type("ContextMenu").events(), std::vector<std::string>{"change"});
+        CHECK(builtin_type("ContextMenu").accepts(Property::open_on));
+        CHECK(builtin_type("ContextMenu").accepts(Property::open));
         CHECK(builtin_type("Menu").events().empty());
         CHECK_EQ(builtin_type("MenuItem").events(), std::vector<std::string>{"click"});
         CHECK(builtin_type("MenuItem").accepts(Property::shortcut));

@@ -1056,9 +1056,10 @@ Une sortie statique dessine les nodes `Dialog` ouverts à leur place écrite, da
 
 ### 7.9 Menu contextuel
 
-Un `ContextMenu` est une liste de choix que le moteur ouvre par un clic droit sur le node dans
-lequel il est écrit, son **parent**. Il contient des nodes `MenuItem`, qui émettent `click`, des
-nodes `Separator`, et des nodes `Menu`, qui ouvrent un sous-menu.
+Un `ContextMenu` est une liste de choix qui s'ouvre par un clic sur le node dans lequel il est
+écrit, son **parent** : le clic droit par défaut, le clic gauche avec `open-on: click`, pour un
+bouton « ⋮ ». Le moteur le garde ouvert, ou l'hôte avec `open`. Il contient des nodes `MenuItem`,
+qui émettent `click`, des nodes `Separator`, et des nodes `Menu`, qui ouvrent un sous-menu.
 
 ```
 for $track, $i in $tracks {
@@ -1087,8 +1088,8 @@ un `MenuItem` ou un `Menu` ; pas comme racine ni comme écran. Il peut être la 
 ou un node découpé (§ 5.8), comme un `Overlay`. Il ne compte pas dans son parent : ni taille, ni
 `gap`, ni cellule, ni enfant unique d'un `Scroll`. Deux `ContextMenu` dans le même node sont une
 erreur au chargement ; avec des `if`, deux à la fois sont un avertissement au dessin, et le premier
-est utilisé. Un node peut avoir à la fois un `ContextMenu` et un `on right-click` : le clic droit
-émet `right-click`, puis ouvre le menu.
+est utilisé. Un node peut avoir à la fois un `ContextMenu` et un handler du clic qui l'ouvre : le
+clic émet `click` ou `right-click`, puis ouvre le menu.
 
 **Contenu.** Un `ContextMenu` et un `Menu` ne contiennent que des nodes `MenuItem`, `Menu` et
 `Separator`, directement, par des `if` et des `for`, ou comme racine d'un composant ; tout autre
@@ -1097,21 +1098,60 @@ node est une erreur au chargement. Un `Separator` y est horizontal, en travers d
 rien. Un `MenuItem` ou un `Menu` ne s'écrit que dans un `ContextMenu` ou un `Menu`, et un `MenuItem`
 n'a pas d'enfant : sinon, c'est une erreur au chargement.
 
-**Ouverture.** Le clic droit remonte du node sous le pointeur jusqu'au premier qui le consomme
-(§ 12.3) : un node qui a un `ContextMenu` le consomme, et son menu s'ouvre au relâchement du bouton
-droit. Un `Button` ou un contrôle consomme tous les clics : le menu d'un node qui le contient ne
-s'ouvre pas sur lui, il s'écrit dans le `Button` lui-même.
+**Ouverture.** Le clic remonte du node sous le pointeur jusqu'au premier qui le consomme (§ 12.3) :
+un node qui a un `ContextMenu` consomme le clic qui l'ouvre, le droit par défaut, le gauche avec
+`open-on: click` (§ 9.29), et son menu s'ouvre au relâchement du bouton. Un `Button` ou un contrôle
+consomme tous les clics : le menu d'un node qui le contient ne s'ouvre pas sur lui, il s'écrit dans
+le `Button` lui-même. Un `Button` dont le `ContextMenu` a `open-on: click` est un bouton « ⋮ » :
+son `click`, puis son menu.
 
-**Contenu évalué à l'ouverture.** Le menu s'ouvre à la frame qui suit le clic droit, après les
-actions des événements de cette frame (§ 12.4) : il voit donc les données changées par le
-`on right-click` de son parent. Le moteur évalue alors son contenu : `if`, `for`, `visible`,
+```
+Button {
+    icon: more;
+    ContextMenu {
+        open-on: click;
+        MenuItem { text: "Rename"; on click: rename_track($i); }
+        MenuItem { text: "Remove"; on click: remove_track($i); }
+    }
+}
+```
+
+**État ouvert.** Sans `open`, ou avec `null`, le moteur garde l'état ouvert : il ouvre le menu après
+le clic, le ferme, et signale chaque changement par `change`, `$value` `true` à l'ouverture et
+`false` à la fermeture. Avec `open` (§ 9.29), l'hôte le garde, comme pour un `TreeItem` : le clic
+émet seulement `change` (`true`), un choix, Échap ou un appui dehors émettent seulement `change`
+(`false`), et le menu s'ouvre quand `open` devient `true`, se ferme quand il devient `false`. L'hôte
+peut ainsi l'ouvrir depuis n'importe quoi : un raccourci, un autre bouton, une action.
+
+```
+Button {
+    text: "Actions";
+    ContextMenu {
+        open-on: click;
+        open: $actions_open;
+        on change: set_actions_open($value);
+        MenuItem { text: "Export"; on click: export(); }
+    }
+}
+```
+
+Un seul menu est ouvert à la fois : celui que l'hôte ouvre prend la place de celui ouvert par le
+moteur, qui se ferme ; si plusieurs `open` sont `true`, le premier dans l'ordre de l'arbre est
+ouvert. Un parent désactivé n'ouvre pas de menu, même avec `open`.
+
+**Contenu évalué à l'ouverture.** Le menu s'ouvre à la frame qui suit le clic, après les actions des
+événements de cette frame (§ 12.4) : il voit donc les données changées par le `click` ou le
+`right-click` de son parent, ou par l'action qui écrit `open`. Le moteur évalue alors son contenu : `if`, `for`, `visible`,
 textes, styles et arguments des handlers. Ce contenu ne change plus jusqu'à la fermeture du menu,
 même si les données changent : une action reçoit les valeurs du moment de l'ouverture, celles de
 l'élément sur lequel l'utilisateur a cliqué.
 
-**Place.** Le coin haut gauche du menu est au pointeur. Il passe à gauche du pointeur s'il dépasse
-la racine à droite, et au-dessus s'il ne tient pas en dessous et qu'il y a plus de place au-dessus.
-Il reste toujours entièrement dans la racine. Un sous-menu s'ouvre à droite de la ligne de son
+**Place.** Un menu ouvert par un clic droit a son coin haut gauche au pointeur, comme celui que
+l'hôte ouvre à la frame qui suit le clic droit qui l'a demandé. Un autre, ouvert par un clic gauche
+ou par l'hôte, l'a au coin bas gauche de son parent. Il passe à gauche, son bord droit sur celui du
+parent ou sur le pointeur, s'il dépasse la racine à droite, et au-dessus du parent ou du pointeur
+s'il ne tient pas en dessous et qu'il y a plus de place au-dessus. Il reste toujours entièrement
+dans la racine. Un sous-menu s'ouvre à droite de la ligne de son
 `Menu`, son premier élément à la hauteur de cette ligne, ou à gauche s'il dépasse la racine ; il est
 décalé verticalement pour rester dans la racine. Un menu plus haut que la racine garde autant de
 lignes entières qu'il en tient et défile : molette sur le menu, barre verticale.
@@ -1130,15 +1170,20 @@ n'interprète pas ses raccourcis clavier.
   sous-menus des autres éléments du même menu se ferment. Un pointeur qui quitte les menus ne change
   rien.
 - Un clic (bouton gauche relâché sur l'élément qui a reçu l'appui) sur un `MenuItem` émet son
-  `click`, et ferme tous les menus. Un clic sur un `Menu` ouvre son sous-menu ; sur un `Separator`
+  `click`, puis ferme tous les menus. Un clic sur un `Menu` ouvre son sous-menu ; sur un `Separator`
   ou dans le `padding`, rien ne se passe.
 - Un appui de n'importe quel bouton hors des menus les ferme tous, et ne va pas plus loin : ce n'est
-  ni un clic ni un appui pour le node sous le pointeur, et un clic droit n'ouvre pas d'autre menu.
+  ni un clic ni un appui pour le node sous le pointeur, et un clic n'ouvre pas d'autre menu.
 - Échap ferme le menu le plus profond ; sa répétition est ignorée.
 - Un `MenuItem` ou un `Menu` désactivé (§ 9.11) n'est ni en surbrillance ni choisi, et n'ouvre pas
   de sous-menu ; sur lui, les sous-menus des autres éléments du même menu se ferment. Un parent
   désactivé n'ouvre pas de menu.
-- Les menus se ferment quand la racine change de taille ou quand l'écran change.
+- Les menus se ferment quand la racine change de taille ou quand l'écran change. Celui que garde
+  l'hôte se rouvre à la frame suivante, contre la nouvelle place de son parent, tant que son `open`
+  est `true`.
+
+Ici, fermer le menu, c'est le fermer avec `change` (`false`) sans `open`, et seulement émettre
+`change` (`false`) avec ; un changement d'écran n'émet rien.
 
 Une sortie statique ne dessine pas de menu contextuel (§ 14.3).
 
@@ -1151,7 +1196,7 @@ Le moteur doit fournir les types suivants ; l'hôte peut en enregistrer d'autres
 | `Button` | [§ 8.1](#81-button) | bouton, avec texte, icône ou enfants | |
 | `Column` | [§ 8.2](#82-column) | enfants de haut en bas | |
 | `Combo` | [§ 8.3](#83-combo) | liste déroulante | `change` |
-| `ContextMenu` | [§ 8.4](#84-contextmenu) | menu ouvert par un clic droit | |
+| `ContextMenu` | [§ 8.4](#84-contextmenu) | menu ouvert par un clic sur son parent | `change` |
 | `Dialog` | [§ 8.5](#85-dialog) | boîte de dialogue déplaçable | `close` |
 | `Grid` | [§ 8.6](#86-grid) | cellules de même taille | |
 | `Icon` | [§ 8.7](#87-icon) | icône vectorielle enregistrée | |
@@ -1174,7 +1219,7 @@ Le moteur doit fournir les types suivants ; l'hôte peut en enregistrer d'autres
 | `Tree` | [§ 8.24](#824-tree) | arbre d'éléments | |
 | `TreeItem` | [§ 8.25](#825-treeitem) | élément d'un `Tree` : sa ligne, puis ses sous-éléments | `change` |
 
-D'autres types de base s'ajouteront si le langage fait ses preuves (tableau…).
+D'autres types de base s'ajouteront si le langage fait ses preuves.
 
 Chaque section donne les propriétés du type, puis ses événements ; leurs fallbacks, les valeurs
 prises quand rien ne les écrit, sont au § 10. Beaucoup de propriétés sont communes : elles sont
@@ -1547,8 +1592,9 @@ Elle s'ouvre avec l'élément choisi au milieu des lignes visibles.
 
 ### 8.4 `ContextMenu`
 
-Menu ouvert par le moteur par un clic droit sur son parent, avec des nodes `MenuItem`, `Menu` et
-`Separator` : voir § 7.9. Une sortie statique ne le dessine pas : cette section n'a pas
+Menu ouvert par un clic sur son parent, droit par défaut, gauche avec `open-on: click`, gardé ouvert
+par le moteur, ou par l'hôte avec `open` ; avec des nodes `MenuItem`, `Menu` et `Separator` : voir
+§ 7.9. Une sortie statique ne le dessine pas : cette section n'a pas
 d'illustration.
 
 ```
@@ -1568,6 +1614,8 @@ Row {
 
 | Propriété | § |
 |---|---|
+| `open-on` | [§ 9.29](#929-open-open-on) |
+| `open` | [§ 9.29](#929-open-open-on) |
 | `min-width`, `max-width` | [§ 9.26](#926-min--max-) |
 | `background` | [§ 9.3](#93-background) |
 | `border`, `border-*` | [§ 9.5](#95-border-border-) |
@@ -1577,14 +1625,19 @@ Row {
 **Groupes** : texte (hérité par les éléments). Les autres propriétés du groupe mise en page sont des
 erreurs au chargement.
 
-Pas d'événement, pas de `tooltip`.
+| Événement | Quand | `$value` | Paramètre C++ |
+|---|---|---|---|
+| `change` | menu ouvert ou fermé par le moteur, demandé ou fermeture demandée avec `open` | nouvel état ouvert, booléen | `bool` |
+
+Pas de clic, pas de `tooltip`.
 
 **Blocs d'état** : aucun (erreur au chargement).
 
 **Couleurs** : fond `control`, bordure `border`.
 
-**Fallbacks** : `background` `control`, `border` `1dpx border`, `rounding` `4px`, `padding` `4px`,
-`min-width` `0`, `max-width` `null` ; le groupe texte est `default`, celui de la racine virtuelle,
+**Fallbacks** : `open-on` `right-click`, `open` `null`, `background` `control`, `border`
+`1dpx border`, `rounding` `4px`, `padding` `4px`, `min-width` `0`, `max-width` `null` ; le groupe
+texte est `default`, celui de la racine virtuelle,
 comme pour un contrôle : un menu ne prend pas la police du node dans lequel il est écrit.
 
 Les sous-menus de ses nodes `Menu` ont ses `background`, `border`, `rounding`, `padding`,
@@ -2451,7 +2504,7 @@ Le rectangle d'un `Tab` est sa place dans la barre : son titre dans son `padding
 `Tab` écrit `text-align`, tronqué si la place est plus étroite que le titre (`max-width`). La page
 est placée par le `Tabs`, sous la barre : elle n'est pas sur son `Tab`, qui n'est survolé que quand
 le pointeur est sur sa place, et un clic dans la page ne remonte pas jusqu'à lui (§ 12.3). Un
-`ContextMenu` écrit dans un `Tab` s'ouvre par un clic droit sur sa place.
+`ContextMenu` écrit dans un `Tab` s'ouvre par un clic sur sa place.
 
 L'onglet choisi a une marque : un trait de la couleur `primary`, épais de 2 px, en bas de sa place,
 par-dessus le trait de la barre. Un bloc `:checked` qui écrit `border` ou l'un de ses côtés la
@@ -2926,7 +2979,7 @@ Row #main {
 | `icon` | [§ 9.18](#918-icon) |
 | `icon-size` | [§ 9.19](#919-icon-size) |
 | `gap` | [§ 9.16](#916-gap) |
-| `open` | [§ 9.29](#929-open) |
+| `open` | [§ 9.29](#929-open-open-on) |
 | `selected` | [§ 9.34](#934-selected) |
 | `height` | [§ 9.47](#947-width-height) |
 | `min-height`, `max-height` | [§ 9.26](#926-min--max-) |
@@ -2961,7 +3014,7 @@ flèche et l'icône, tronqué par « … » quand la ligne est trop étroite.
 Les sous-éléments sont des lignes du `Tree`, sous la ligne de leur élément, qui n'est pas sur eux :
 le survol d'un sous-élément ne remonte pas jusqu'à son `TreeItem`, et un clic dans un sous-élément
 remonte au `Tree` sans passer par lui (§ 12.3). Un `ContextMenu` écrit dans un `TreeItem` s'ouvre
-par un clic droit sur sa ligne.
+par un clic sur sa ligne.
 
 **Flèche.** Un élément qui a des sous-éléments visibles a une flèche, un triangle de la couleur
 `muted`, pointé vers la droite quand l'élément est fermé, vers le bas quand il est ouvert ; les
@@ -3031,7 +3084,8 @@ est à la place de la première de son titre.
 | `min-width` | [§ 9.26](#926-min--max-) | largeur minimale |
 | `multiline` | [§ 9.27](#927-multiline) | `TextEdit` sur plusieurs lignes |
 | `opacity` | [§ 9.28](#928-opacity) | opacité du texte ou de l'icône |
-| `open` | [§ 9.29](#929-open) | sous-éléments d'un `TreeItem` montrés |
+| `open` | [§ 9.29](#929-open-open-on) | sous-éléments d'un `TreeItem` montrés, `ContextMenu` ouvert |
+| `open-on` | [§ 9.29](#929-open-open-on) | clic qui ouvre un `ContextMenu` |
 | `orientation` | [§ 9.30](#930-orientation) | direction d'un `Separator` |
 | `overflow` | [§ 9.31](#931-overflow) | sort d'un texte trop large |
 | `padding`, `padding-*` | [§ 9.32](#932-padding-padding-) | espace entre le bord et le contenu |
@@ -4673,18 +4727,27 @@ Row #main {
 
 </details>
 
-### 9.29 `open`
+### 9.29 `open`, `open-on`
 
-- **Valeurs** : booléen, ou `null`
-- **Widgets** : `TreeItem`
+- **Valeurs** : `open` booléen, ou `null` ; `open-on` `right-click`, `click`
+- **Widgets** : `open` pour `TreeItem` et `ContextMenu` ; `open-on` pour `ContextMenu`
 
-Sous-éléments de l'élément montrés (`true`) ou non. Sans `open`, ou avec `null`, le moteur garde
-l'état lui-même, fermé au départ (§ 8.25) ; avec, l'hôte le garde : un clic sur la flèche émet
-seulement `change` avec le nouvel état, et les sous-éléments suivent quand l'hôte a modifié ses
-données.
+`open` : état ouvert, gardé par l'hôte. Sans `open`, ou avec `null`, le moteur garde l'état
+lui-même, fermé au départ ; avec, l'hôte le garde : l'utilisateur émet seulement `change` avec le
+nouvel état, et le node suit quand l'hôte a modifié ses données. Pour un `TreeItem`, ses
+sous-éléments montrés (`true`) ou non, changé par un clic sur sa flèche (§ 8.25) ; pour un
+`ContextMenu`, son menu ouvert ou non, demandé par le clic sur son parent, fermé par un choix, Échap
+ou un appui dehors (§ 7.9).
 
 ```
 TreeItem { text: $folder.name; open: $folder.open; on change: folder_open($folder.id, $value); }
+```
+
+`open-on` : clic sur son parent qui ouvre un `ContextMenu`, le droit (`right-click`) ou le gauche
+(`click`), pour un bouton « ⋮ » (§ 7.9).
+
+```
+Button { icon: more; ContextMenu { open-on: click; MenuItem { text: "Delete"; on click: remove(); } } }
 ```
 
 ### 9.30 `orientation`
@@ -5681,7 +5744,8 @@ shorthand n'a pas de fallback à lui (`font`, `flex`, `grow`), et un côté de `
 | `min-width` | `0` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |
 | `multiline` | `false` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |
 | `opacity` | `1` |  |  |  |  |  |  | `default` | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `open` | `null` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |
+| `open` | `null` |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |
+| `open-on` | `right-click` |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `orientation` | `horizontal` |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |
 | `overflow` | `ellipsis` |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `padding` | `0` | `0 8px` | `default` | `0 5px` | `4px` | `14px` | `default` |  |  | `0 8px` | `0 8px` | `default` | `default` | `default` |  | `0 5px` |  |  | `default` | `4px 12px` | `default` | `3px 5px` | `0 5px` | `4px 8px` | `default` | `2px 4px` |
@@ -6077,6 +6141,7 @@ sle::Engine engine(sle::ThemeOptions::CreateTheme(colors, sle::ColorMode::Light)
 | Événement | Widgets | Quand | `$value` |
 |---|---|---|---|
 | `change` | `Combo` | choix dans la liste | index, entier |
+| `change` | `ContextMenu` | menu ouvert ou fermé, demandé avec `open` (§ 7.9) | état ouvert, booléen |
 | `change` | `Slider` | appui, chaque mouvement | nombre |
 | `change` | `Splitter` | chaque mouvement | taille en px, nombre |
 | `change` | `Tabs` | clic sur un autre onglet que celui choisi | index, entier |
@@ -6140,8 +6205,8 @@ lui ; clic gauche et double clic vont ensemble, le clic droit à part. Un `Butto
 `TreeItem` et un contrôle (`Toggle`, `Combo`, `Slider`, `TextEdit`, `Splitter`) consomment tous les
 clics, même sans handler. Un clic dans la page d'un `Tab` remonte à son `Tabs` sans passer par le
 `Tab` (§ 8.19), et un clic dans un sous-élément d'un `TreeItem` remonte au `Tree` sans passer par
-l'élément (§ 8.25). Un node qui a un `ContextMenu` consomme le clic droit, qui ouvre son menu (§
-7.9). Un bloc d'état ne consomme rien. Un node désactivé (§ 9.11) arrête le clic sans effet, sauf le
+l'élément (§ 8.25). Un node qui a un `ContextMenu` consomme le clic qui ouvre son menu, le droit,
+ou le gauche avec `open-on: click` (§ 7.9). Un bloc d'état ne consomme rien. Un node désactivé (§ 9.11) arrête le clic sans effet, sauf le
 clic gauche sur un `TextEdit`, qui lui donne seulement le focus pour la sélection.
 
 Un clic ne sort pas d'un `Dialog` ni d'un `Overlay` : il ne va ni à ce qui est dessous, ni au node
@@ -6161,7 +6226,9 @@ produits (§ 13.3). Sur un même node :
 - `Toggle` : `change`, puis `click` ;
 - `Tab` : `change` de son `Tabs`, puis `click` du `Tab` ;
 - double clic : `click`, `double-click` au second appui, puis `click` à son relâchement ;
-- node qui a un `ContextMenu` : `right-click`, puis son menu s'ouvre à la frame suivante (§ 7.9).
+- node qui a un `ContextMenu` : `click` ou `right-click`, puis son menu s'ouvre à la frame
+  suivante, avec `change` du `ContextMenu` (§ 7.9) ;
+- `MenuItem` choisi : son `click`, puis `change` de son `ContextMenu`.
 
 ## 13. Interface avec l'hôte
 
@@ -6410,9 +6477,11 @@ Décidé :
   tout (§ 8.23, § 9.44). Un node `Tooltip { … }` au contenu riche pourra venir plus tard.
 - Pas de retour à la ligne automatique dans un `Label` ou un `TextEdit` : une ligne ne finit qu'à
   un `\n`.
-- `ContextMenu`, ouvert par le moteur par un clic droit sur son parent, après le `right-click` du
-  parent s'il en a un ; éléments `MenuItem`, sous-menus `Menu`, `Separator` ; contenu évalué à
-  l'ouverture, figé jusqu'à la fermeture ; devant tout (§ 7.9).
+- `ContextMenu`, ouvert par un clic sur son parent, droit par défaut, gauche avec `open-on: click`
+  (un bouton « ⋮ »), après le `click` ou le `right-click` du parent s'il en a un ; au pointeur après
+  un clic droit, sous le parent sinon ; état ouvert gardé par le moteur sans `open`, par l'hôte
+  avec, signalé par `change` ; éléments `MenuItem`, sous-menus `Menu`, `Separator` ; contenu évalué
+  à l'ouverture, figé jusqu'à la fermeture ; devant tout (§ 7.9).
 - `Tabs` de nodes `Tab`, un titre et une page chacun ; onglet choisi gardé par le moteur sans
   `value`, par l'hôte avec, signalé par `change` ; taille `auto` de la plus grande page ; état
   `:checked` du `Tab` choisi, sinon une marque `primary` (§ 8.19, § 8.20).
@@ -6422,6 +6491,7 @@ Décidé :
   `primary` (§ 8.24, § 8.25).
 - Composant récursif : seulement dans le contenu de sa racine, arrêté par les données, au plus 100
   instances imbriquées (§ 5.4).
+- Pas de type tableau : un tableau s'écrit avec un `Grid` (§ 8.6).
 
 Ouvert, de la plus haute priorité à la plus basse :
 
@@ -6436,23 +6506,21 @@ Ouvert, de la plus haute priorité à la plus basse :
 6. Clavier : Tab d'un contrôle au suivant, contrôles autres que `TextEdit` utilisables au clavier ;
    flèches, Entrée, gauche et droite dans un menu contextuel (§ 7.9) ; flèches dans la barre d'un
    `Tabs` et dans un `Tree`.
-7. Menu ouvert par un clic gauche (un bouton « ⋮ »), ou par l'hôte, plutôt que par un clic droit.
-8. Autres types builtin : tableau… (§ 8).
-9. Autres états : `:checked` d'un `Toggle` (seul un `Tab` l'a), `:focus` (avec une apparence pour
+7. Autres états : `:checked` d'un `Toggle` (seul un `Tab` l'a), `:focus` (avec une apparence pour
    `Toggle`, `TextEdit`…) ; coche d'un `MenuItem`.
-10. Rechargement à chaud (relire un fichier modifié en gardant l'arbre précédent en cas d'erreur).
-11. `bind` (§ 13.4) : spécifié, pas décidé, une erreur au chargement.
-12. `Dialog` : taille changée par l'utilisateur, place gardée d'une exécution à l'autre.
-13. Plusieurs racines dans une frame avec une sortie interactive (§ 7.5) : l'état d'interaction est
+8. Rechargement à chaud (relire un fichier modifié en gardant l'arbre précédent en cas d'erreur).
+9. `bind` (§ 13.4) : spécifié, pas décidé, une erreur au chargement.
+10. `Dialog` : taille changée par l'utilisateur, place gardée d'une exécution à l'autre.
+11. Plusieurs racines dans une frame avec une sortie interactive (§ 7.5) : l'état d'interaction est
     partagé, et les appuis n'atteignent que la première racine dessinée.
-14. État forcé d'une sortie statique, comme le survol d'un chemin (§ 14.3) : spécifié, pas
+12. État forcé d'une sortie statique, comme le survol d'un chemin (§ 14.3) : spécifié, pas
     implémenté. Aussi un menu contextuel ouvert, pour illustrer les § 8.4, § 8.9 et § 8.10.
-15. Infobulle au contenu riche : un node `Tooltip { … }` écrit dans le node, ou un composant (icône,
+13. Infobulle au contenu riche : un node `Tooltip { … }` écrit dans le node, ou un composant (icône,
     raccourci, plusieurs styles), à la place du texte de `tooltip` (§ 8.23).
-16. Poids de police autres que `regular` et `bold` (`300`…`900`, comme en CSS), gras ou
+14. Poids de police autres que `regular` et `bold` (`300`…`900`, comme en CSS), gras ou
     italique synthétique pour une face absente.
-17. `Tabs` : barre plus étroite que ses onglets (défilement, menu des onglets cachés), barre sur un
+15. `Tabs` : barre plus étroite que ses onglets (défilement, menu des onglets cachés), barre sur un
     autre côté, onglets fermés ou déplacés par l'utilisateur.
-18. `Tree` : les sous-éléments d'un élément fermé sont construits à chaque frame (coût d'un très
+16. `Tree` : les sous-éléments d'un élément fermé sont construits à chaque frame (coût d'un très
     grand arbre) ; éléments déplacés par l'utilisateur (glisser-déposer), renommés sur place ;
     traits entre les niveaux.

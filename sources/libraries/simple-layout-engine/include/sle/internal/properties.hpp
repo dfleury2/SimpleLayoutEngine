@@ -62,6 +62,7 @@ struct Property
     static inline const std::string multiline = "multiline";
     static inline const std::string opacity = "opacity";
     static inline const std::string open = "open";
+    static inline const std::string open_on = "open-on";
     static inline const std::string orientation = "orientation";
     static inline const std::string overflow = "overflow";
     static inline const std::string padding = "padding";
@@ -108,6 +109,7 @@ struct Keyword
     static inline const std::string bottom_left = "bottom-left";
     static inline const std::string bottom_right = "bottom-right";
     static inline const std::string center = "center";
+    static inline const std::string click = "click";
     static inline const std::string clip = "clip";
     static inline const std::string ellipsis = "ellipsis";
     static inline const std::string end = "end";
@@ -117,6 +119,7 @@ struct Keyword
     static inline const std::string normal = "normal";
     static inline const std::string regular = "regular";
     static inline const std::string right = "right";
+    static inline const std::string right_click = "right-click";
     static inline const std::string space_between = "space-between";
     static inline const std::string start = "start";
     static inline const std::string stretch = "stretch";

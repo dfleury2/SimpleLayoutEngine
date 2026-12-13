@@ -63,9 +63,16 @@ struct Fixture
 
     [[nodiscard]] const Widget& row(std::size_t i) const { return *menu_rows(menu()).at(i); }
 
+    // Layout at the pointer `pointer`.
     [[nodiscard]] MenuLayout layout(Vec2 pointer, std::vector<std::string> open = {}, std::vector<float> scrolls = {}) const
     {
-        return menu_layout(menu(), open, pointer, root.rect, metrics, scrolls);
+        const Rect anchor{
+            .x = pointer.x,
+            .y = pointer.y,
+            .w = 0,
+            .h = 0,
+        };
+        return menu_layout(menu(), open, anchor, root.rect, metrics, scrolls);
     }
 };
 
@@ -211,6 +218,58 @@ TEST_SUITE("context_menu")
     }
 
     // ----------------------------------------------------------------------
+    TEST_CASE("menu_layout: under its parent from its left edge, against its right edge, above it at the bottom")
+    {
+        const Fixture f;
+        const Widget& menu = f.menu();
+
+        // Under the parent, from its left edge.
+        const Rect parent{100, 40, 80, 20};
+        const MenuPanel under = menu_layout(menu, {}, parent, f.root.rect, f.metrics, {}).panels.at(0);
+        CHECK_EQ(under.rect.x, doctest::Approx(100));
+        CHECK_EQ(under.rect.y, doctest::Approx(60));
+
+        // Beyond the root on the right: its right edge on that of the parent.
+        const Rect right{360, 40, 30, 20};
+        const MenuPanel left = menu_layout(menu, {}, right, f.root.rect, f.metrics, {}).panels.at(0);
+        CHECK_EQ(left.rect.right(), doctest::Approx(390));
+
+        // Not enough room under it, more above: its bottom on the top of the parent.
+        const Rect bottom{100, 270, 80, 20};
+        const MenuPanel above = menu_layout(menu, {}, bottom, f.root.rect, f.metrics, {}).panels.at(0);
+        CHECK_EQ(above.rect.bottom(), doctest::Approx(270));
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("opens_on_click, host_keeps_open, host_open_menu: open-on and open of the ContextMenu")
+    {
+        test::Host host = make_host();
+        const Loaded loaded = load(R"(
+Column #main {
+    Label #right { text: "right"; ContextMenu { MenuItem { text: "A"; } } }
+    Label #left { text: "left"; ContextMenu { open-on: click; open: false; MenuItem { text: "B"; } } }
+    Label #off { text: "off"; enabled: false; ContextMenu { open: true; MenuItem { text: "C"; } } }
+    Row {
+        Label #held { text: "held"; ContextMenu { open: true; MenuItem { text: "D"; } } }
+    }
+}
+)",
+                                   host);
+        REQUIRE_MESSAGE(loaded.ok, loaded.errors());
+        RuntimeLog log;
+        const Widget root = laid_out(loaded, host, "main", {0, 0, 400, 300}, log);
+        const Widget& right = *context_menu_of(root.children.at(0));
+        const Widget& left = *context_menu_of(root.children.at(1));
+        CHECK_FALSE(opens_on_click(right));
+        CHECK(opens_on_click(left));
+        CHECK_FALSE(host_keeps_open(right));
+        CHECK(host_keeps_open(left));
+
+        // The first enabled node whose menu is open, at any depth; a disabled one is skipped.
+        CHECK_EQ(host_open_menu(root), &root.children.at(3).children.at(0));
+    }
+
+    // ----------------------------------------------------------------------
     TEST_CASE("menu_layout: submenu to the right of its row, or to the left; a Menu without rows opens nothing")
     {
         const Fixture f;
@@ -272,7 +331,7 @@ Column #main {
         const Widget root = laid_out(l, host, "main", {0, 0, 400, 300}, log);
         const FontMetrics metrics{host.assets.fonts};
         const auto width = [&](std::size_t i) {
-            return menu_layout(*context_menu_of(root.children.at(i)), {}, {0, 0}, root.rect, metrics, {}).panels.at(0).rect.w;
+            return menu_layout(*context_menu_of(root.children.at(i)), {}, Rect{}, root.rect, metrics, {}).panels.at(0).rect.w;
         };
         CHECK_EQ(width(0), doctest::Approx(200));
         CHECK_EQ(width(1), doctest::Approx(80));

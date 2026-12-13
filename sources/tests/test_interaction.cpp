@@ -2077,8 +2077,9 @@ Column #main {
         f.out.clear();
         f.frame(at(10, 10));
         REQUIRE(f.ia.menu());
-        CHECK_EQ(f.ia.menu()->pointer.x, doctest::Approx(10));
-        CHECK_EQ(f.ia.menu()->pointer.y, doctest::Approx(10));
+        CHECK_EQ(f.ia.menu()->anchor.x, doctest::Approx(10));
+        CHECK_EQ(f.ia.menu()->anchor.y, doctest::Approx(10));
+        CHECK_EQ(f.ia.menu()->anchor.w, 0);
         CHECK(f.ia.captures_keyboard());
 
         // Row under the pointer highlighted; no hovered node, no state.
@@ -2255,6 +2256,172 @@ Column #main {
         f.frame(at(10, 10));
         CHECK_FALSE(f.ia.menu());
         CHECK(f.out.empty());
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("ContextMenu open-on click: the click of its parent, then the menu under it; change at each step")
+    {
+        test::Host host = test::make_host();
+        const test::Loaded loaded = test::load(R"(
+Column #main {
+    Button {
+        text: "more";
+        width: 60px;
+        height: 20px;
+        on click: select(1);
+        ContextMenu {
+            open-on: click;
+            on change: mute($value);
+            MenuItem { text: "Open"; on click: play(); }
+        }
+    }
+    Label {
+        text: "row";
+        height: 20px;
+        on click: select(2);
+        ContextMenu { MenuItem { text: "Row"; on click: pick("row"); } }
+    }
+}
+)",
+                                               host);
+        REQUIRE_MESSAGE(loaded.ok, loaded.errors());
+        RuntimeLog log;
+        const Widget root = test::laid_out(loaded, host, "main", {0, 0, 400, 300}, log);
+        const FontMetrics metrics{host.assets.fonts};
+        Interaction ia;
+        std::vector<QueuedEvent> out;
+        const auto frame = [&](const Input& input) { ia.update(root, input, metrics, out); };
+        const auto click = [&](Vec2 p) {
+            frame(at(p.x, p.y));
+            frame(at(p.x, p.y, true));
+            frame(at(p.x, p.y));
+        };
+
+        // The right click on the Button opens nothing.
+        frame(at(10, 10, false, true));
+        frame(at(10, 10));
+        frame(at(10, 10));
+        CHECK_FALSE(ia.menu());
+
+        // The left click: its `click`, then the menu at the next frame, under the Button, and `change` (true).
+        click({10, 10});
+        CHECK_EQ(calls(out), std::vector<std::string>{"click select[1.0]"});
+        CHECK_FALSE(ia.menu());
+        out.clear();
+        frame(at(10, 10));
+        REQUIRE(ia.menu());
+        CHECK_EQ(calls(out), std::vector<std::string>{"change mute[true]"});
+        const Rect& button = root.children.at(0).rect;
+        CHECK_EQ(ia.menu()->anchor.w, doctest::Approx(button.w));
+        const MenuPanel& panel = ia.menu()->layout.panels.at(0);
+        CHECK_EQ(panel.rect.x, doctest::Approx(button.x));
+        CHECK_EQ(panel.rect.y, doctest::Approx(button.bottom()));
+
+        // An item chosen: its `click`, then `change` (false), and the menu closes.
+        out.clear();
+        const Rect& row = panel.rows.at(0).rect;
+        click({row.x + row.w / 2, row.y + row.h / 2});
+        CHECK_EQ(calls(out), (std::vector<std::string>{"click play[]", "change mute[false]"}));
+        CHECK_FALSE(ia.menu());
+
+        // Escape and a press outside: `change` (false) too.
+        out.clear();
+        click({10, 10});
+        frame(at(10, 10));
+        REQUIRE(ia.menu());
+        out.clear();
+        Input escape = at(390, 290);
+        escape.escape = true;
+        escape.pressed[Input::KeyEscape] = true;
+        frame(escape);
+        CHECK_FALSE(ia.menu());
+        CHECK_EQ(calls(out), std::vector<std::string>{"change mute[false]"});
+
+        // A right-click menu does not take the left click: the Label keeps it.
+        out.clear();
+        click({10, 30});
+        frame(at(10, 30));
+        CHECK_FALSE(ia.menu());
+        CHECK_EQ(calls(out), std::vector<std::string>{"click select[2.0]"});
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("ContextMenu with open: the clicks ask with change, the host opens and closes it")
+    {
+        // Same tree, `open` false or true: the ContextMenu of the Button opens on the left click, that of the Label on
+        // the right click.
+        test::Host host = test::make_host();
+        const auto tree = [&](const std::string& open) {
+            const std::string source = R"(
+Column #main {
+    Button {
+        text: "more";
+        width: 60px;
+        height: 20px;
+        ContextMenu {
+            open-on: click;
+            open: )" + open + R"(;
+            on change: mute($value);
+            MenuItem { text: "Open"; on click: play(); }
+        }
+    }
+    Label {
+        text: "row";
+        height: 20px;
+        ContextMenu {
+            open: false;
+            on change: mute($value);
+            MenuItem { text: "Row"; on click: pick("row"); }
+        }
+    }
+}
+)";
+            const test::Loaded loaded = test::load(source, host);
+            REQUIRE_MESSAGE(loaded.ok, loaded.errors());
+            RuntimeLog log;
+            return test::laid_out(loaded, host, "main", {0, 0, 400, 300}, log);
+        };
+        const Widget closed = tree("false");
+        const Widget opened = tree("true");
+        const FontMetrics metrics{host.assets.fonts};
+        Interaction ia;
+        std::vector<QueuedEvent> out;
+        const auto frame = [&](const Widget& root, const Input& input) { ia.update(root, input, metrics, out); };
+        const auto click = [&](const Widget& root, Vec2 p) {
+            frame(root, at(p.x, p.y));
+            frame(root, at(p.x, p.y, true));
+            frame(root, at(p.x, p.y));
+        };
+
+        // The click asks with `change` (true), and opens nothing while `open` is false.
+        click(closed, {10, 10});
+        CHECK_EQ(calls(out), std::vector<std::string>{"change mute[true]"});
+        frame(closed, at(10, 10));
+        CHECK_FALSE(ia.menu());
+
+        // `open` true: opened under the Button.
+        out.clear();
+        frame(opened, at(10, 10));
+        REQUIRE(ia.menu());
+        CHECK(ia.menu()->host);
+        CHECK_EQ(ia.menu()->layout.panels.at(0).rect.y, doctest::Approx(opened.children.at(0).rect.bottom()));
+        CHECK(out.empty());
+
+        // An item chosen: `click`, `change` (false), but the menu stays until `open` changes.
+        const Rect row = ia.menu()->layout.panels.at(0).rows.at(0).rect;
+        click(opened, {row.x + row.w / 2, row.y + row.h / 2});
+        CHECK_EQ(calls(out), (std::vector<std::string>{"click play[]", "change mute[false]"}));
+        CHECK(ia.menu());
+        out.clear();
+        frame(closed, at(10, 10));
+        CHECK_FALSE(ia.menu());
+        CHECK(out.empty());
+
+        // The right click on the Label asks for its menu the same way.
+        frame(closed, at(30, 30, false, true));
+        frame(closed, at(30, 30));
+        CHECK_EQ(calls(out), std::vector<std::string>{"change mute[true]"});
+        CHECK_FALSE(ia.menu());
     }
 
     // ----------------------------------------------------------------------

@@ -226,12 +226,24 @@ struct ComboList
 ComboList combo_list(const Widget& combo, const Rect& area, float scroll = 0);
 
 // --------------------------------------------------------------------------
+// Click that asks for a context menu: the node in which it is written, and the pointer of a right click (nothing for
+// a left click: the menu opens under the node).
+// --------------------------------------------------------------------------
+struct MenuRequest
+{
+    std::string node;
+    std::optional<Vec2> pointer;
+};
+
+// --------------------------------------------------------------------------
 // Open context menu: its ContextMenu evaluated at the opening, kept until the closing, and its state.
 // --------------------------------------------------------------------------
 struct OpenMenu
 {
     Widget tree;                          // ContextMenu, with the arguments of its handlers evaluated, `$value` null
-    Vec2 pointer;                         // where it opened
+    std::string parent;                   // node in which it is written
+    bool host = false;                    // open state kept by the host (`open` written)
+    Rect anchor;                          // against which it opened: the pointer (empty) or its parent
     Rect area;                            // root at the opening: the menus close when its size changes
     std::vector<std::string> open;        // Menu nodes whose submenu is open, from the first level
     std::string highlighted;              // row under the pointer, empty if none
@@ -268,12 +280,15 @@ struct OpenMenu
 // - open Dialog: the press brings it to the front, its title bar moves it, its cross emits `close` on release.
 //   The front-most one under the pointer takes the pointer and the wheel. A Dialog that opens comes to the
 //   front. Its move is kept by path, until its written place (`anchor`, `x`, `y`) changes;
-// - context menu: the right click on a node that has a ContextMenu (context_menu_of) emits its `right-click`, then
-//   opens the menu at the next frame, after the actions of the events: the ContextMenu is copied with the arguments
-//   of its handlers, and does not change until the closing. Above everything, the menus take the pointer, the wheel
-//   and the keyboard. The row under the pointer is highlighted and opens the submenu of a Menu; a left click on a
-//   MenuItem emits its `click` and closes the menus; a press outside them, Escape (the deepest one), a new size of
-//   the root or cancel() close them, with no other effect;
+// - context menu: the click (right, or left with `open-on: click`) on a node that has a ContextMenu (context_menu_of)
+//   emits its `click` or `right-click`, then asks for the menu. Without `open`, the engine opens it at the next
+//   frame, after the actions of the events, and emits `change` (true); with `open`, it only emits `change` (true),
+//   and follows `open` at each frame. The ContextMenu is copied with the arguments of its handlers, and does not
+//   change until the closing; it opens at the pointer for a right click, under its parent otherwise. Above
+//   everything, the menus take the pointer, the wheel and the keyboard. The row under the pointer is highlighted and
+//   opens the submenu of a Menu; a left click on a MenuItem emits its `click`, then the closing; a press outside
+//   them, Escape (the deepest one) or a new size of the root ask for the closing, with no other effect: `change`
+//   (false), and the engine closes them without `open`. cancel() closes them without event;
 // - open Overlay: only the topmost one reacts, it replaces the root for everything before and after in this
 //   list. Escape (without an open list or focus), or a click started and ended on its backdrop, emits
 //   `close`. When the topmost one changes, cancel();
@@ -403,7 +418,11 @@ class Interaction
     void drag_selection(const Widget& edit, const Input& input, const FontMetrics& metrics);
     void edit(const Widget& root, const Input& input, const FontMetrics& metrics, std::vector<QueuedEvent>& out);
     void close_combo();
-    void open_menu(const Widget& root, const Widget& tree, const FontMetrics& metrics);
+    void request_menu(const Widget& node, Input::Button button, Vec2 point, std::vector<QueuedEvent>& out);
+    void open_pending_menu(const Widget& root, const Widget& tree, const FontMetrics& metrics, std::vector<QueuedEvent>& out);
+    void follow_host_menu(const Widget& root, const Widget& tree, const FontMetrics& metrics, std::vector<QueuedEvent>& out);
+    void open_menu(const Widget& node, const Widget& menu, const Rect& anchor, bool host, const Widget& tree, const FontMetrics& metrics);
+    void close_menu(const Widget& tree, std::vector<QueuedEvent>& out);
     void layout_menu(const FontMetrics& metrics);
     bool update_menu(const Widget& tree, const Input& input, const FontMetrics& metrics, std::vector<QueuedEvent>& out);
     void highlight_menu_row(const MenuLayout::Hit& hit);
@@ -433,8 +452,9 @@ class Interaction
     std::optional<std::size_t> combo_pressed_;   // item of the left press
     ScrollState combo_scroll_;                   // scroll of its list and dragged bar
     std::optional<OpenMenu> menu_;
-    std::optional<std::pair<std::string, Vec2>> menu_pending_;   // node right clicked, and pointer: opens at the next frame
-    std::string edit_;                                           // TextEdit that has the focus
+    std::optional<MenuRequest> menu_pending_;   // menu kept by the engine, opens at the next frame
+    std::optional<MenuRequest> menu_request_;   // menu kept by the host, asked for at the last frame
+    std::string edit_;                          // TextEdit that has the focus
     TextEditor editor_;
     bool selecting_ = false;   // selection dragged with the mouse
     Vec2 drag_pointer_;        // last pointer and last time taken into account

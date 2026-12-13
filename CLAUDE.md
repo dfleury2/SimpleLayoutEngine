@@ -60,8 +60,9 @@ one window each, in one loop. Used by host applications (Conan package, possibly
   `sle-example-tooltip.cpp`: tooltips of a toolbar, of labels, under a zoom, at the edges of the
   window, in a `Dialog` and in an `Overlay`, with the type style `Tooltip`.
   `sle-example-context-menu.cpp`: `ContextMenu` on rows of a list (selected by `on right-click`),
-  a `Button`, a `Toggle` whose menu follows the data, a `TextEdit`, a zoomed row, a canvas with
-  submenus and a long menu that scrolls, a deeper node with its own menu, and a `Dialog`.
+  a `Button`, a `Toggle` whose menu follows the data, a `TextEdit`, a "⋮" button
+  (`open-on: click`), a menu kept open by the host (`open`), a zoomed row, a canvas with submenus
+  and a long menu that scrolls, a deeper node with its own menu, and a `Dialog`.
   `sle-example-multiple-windows.cpp`: two engines, two layouts, two windows in one loop
   (`sle::run`), shared data, each window closed alone, the display opened again by `reopen()`.
   `sle-example-import.cpp`: imports from the memory tree, `layouts/shared/` embedded by

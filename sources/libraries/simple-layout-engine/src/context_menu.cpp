@@ -138,6 +138,46 @@ const Widget* context_menu_of(const Widget& widget)
 }
 
 // --------------------------------------------------------------------------
+bool opens_on_click(const Widget& menu)
+{
+    return get(menu, Property::open_on).text() == Keyword::click;
+}
+
+// --------------------------------------------------------------------------
+bool host_keeps_open(const Widget& menu)
+{
+    return !get(menu, Property::open).is_null();
+}
+
+// --------------------------------------------------------------------------
+const Widget* host_open_menu(const Widget& root)
+{
+    if (!root.box.visible) {
+        return nullptr;
+    }
+
+    // This node, if its ContextMenu is opened by the host; a disabled one opens no menu.
+    const Widget* menu = context_menu_of(root);
+    if (menu && root.box.enabled && get(*menu, Property::open).truthy()) {
+        return &root;
+    }
+
+    // Children, then floating nodes.
+    for (const Widget& child : root.children) {
+        if (const Widget* found = host_open_menu(child)) {
+            return found;
+        }
+    }
+    for (const Widget& floating : root.floating) {
+        if (const Widget* found = host_open_menu(floating)) {
+            return found;
+        }
+    }
+
+    return nullptr;
+}
+
+// --------------------------------------------------------------------------
 std::vector<const Widget*> menu_rows(const Widget& container)
 {
     std::vector<const Widget*> rows;
@@ -195,24 +235,27 @@ std::optional<MenuLayout::Hit> MenuLayout::at(const Vec2 point) const
 }
 
 // --------------------------------------------------------------------------
-MenuLayout menu_layout(const Widget& menu, std::span<const std::string> open, const Vec2 pointer, const Rect& area,
+MenuLayout menu_layout(const Widget& menu, std::span<const std::string> open, const Rect& anchor, const Rect& area,
                        const FontMetrics& metrics, std::span<const float> scrolls)
 {
     const Box& frame = menu.box;
     const auto scroll = [&](const std::size_t index) { return index < scrolls.size() ? scrolls[index] : 0.0f; };
     MenuLayout layout;
 
-    // ContextMenu at the pointer: to the left of it when it goes beyond the area on the right, above it when it
-    // does not fit under it and there is more room above.
+    // ContextMenu under the anchor, from its left edge: against its right edge when it goes beyond the area on the
+    // right, above it when it does not fit under it and there is more room above.
     MenuPanel first = size_menu_panel(menu, frame, area, metrics);
-    Vec2 place = pointer;
-    if (pointer.x + first.rect.w > area.right()) {
-        place.x = pointer.x - first.rect.w;
+    Vec2 place{
+        .x = anchor.x,
+        .y = anchor.bottom(),
+    };
+    if (anchor.x + first.rect.w > area.right()) {
+        place.x = anchor.right() - first.rect.w;
     }
-    const bool fits_below = pointer.y + first.rect.h <= area.bottom();
-    const bool more_room_above = pointer.y - area.y > area.bottom() - pointer.y;
+    const bool fits_below = anchor.bottom() + first.rect.h <= area.bottom();
+    const bool more_room_above = anchor.y - area.y > area.bottom() - anchor.bottom();
     if (!fits_below && more_room_above) {
-        place.y = pointer.y - first.rect.h;
+        place.y = anchor.y - first.rect.h;
     }
     place_menu_panel(first, frame, place, area, scroll(0));
     layout.panels.push_back(std::move(first));

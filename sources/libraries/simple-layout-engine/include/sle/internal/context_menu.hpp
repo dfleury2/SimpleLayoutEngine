@@ -25,9 +25,25 @@ inline constexpr float kMenuChevron = 8;
 inline constexpr float kMenuSeparatorSpace = 8;
 
 // --------------------------------------------------------------------------
-// ContextMenu written in `w` that its right click opens: the first visible one of its floating nodes; null if none.
+// ContextMenu written in `w` that a click opens: the first visible one of its floating nodes; null if none.
 // --------------------------------------------------------------------------
 const Widget* context_menu_of(const Widget& w);
+
+// --------------------------------------------------------------------------
+// True if the left click on its parent opens `menu` (`open-on: click`), false for the right click.
+// --------------------------------------------------------------------------
+[[nodiscard]] bool opens_on_click(const Widget& menu);
+
+// --------------------------------------------------------------------------
+// True if the host keeps the open state of `menu`: its `open` is written.
+// --------------------------------------------------------------------------
+[[nodiscard]] bool host_keeps_open(const Widget& menu);
+
+// --------------------------------------------------------------------------
+// First enabled node of `root`, in the order of the tree (children, then floating nodes), whose ContextMenu the host
+// opens (`open: true`); null if none.
+// --------------------------------------------------------------------------
+const Widget* host_open_menu(const Widget& root);
 
 // --------------------------------------------------------------------------
 // Visible children of a ContextMenu or a Menu: the rows of its menu.
@@ -103,8 +119,9 @@ struct MenuLayout
 
 // --------------------------------------------------------------------------
 // Layout of the menus of `menu`, a resolved ContextMenu (Widget::box), in `area`, the rectangle of the root:
-// - the ContextMenu opens with its top-left corner at `pointer`, to the left of it if it goes beyond `area` on the
-//   right, above it if it does not fit under it and there is more room above;
+// - the ContextMenu opens against `anchor`, the pointer (empty rectangle) or its parent: its top-left corner at the
+//   bottom-left corner of `anchor`, its right edge on that of `anchor` if it goes beyond `area` on the right, its
+//   bottom edge on the top of `anchor` if it does not fit under it and there is more room above;
 // - `open`: paths of the Menu nodes whose submenu is open, each one a row of the previous menu; the submenu of a Menu
 //   opens to the right of its row, its first row at the height of that row, or to the left if it goes beyond `area`.
 //   The list stops at the first path that is not a Menu with visible rows of the previous menu;
@@ -112,7 +129,7 @@ struct MenuLayout
 //   stays in `area`; a menu taller than `area` keeps as many whole rows as fit, one at least, and scrolls:
 //   `scrolls`, vertical scroll of each menu, 0 for those beyond.
 // --------------------------------------------------------------------------
-MenuLayout menu_layout(const Widget& menu, std::span<const std::string> open, Vec2 pointer, const Rect& area, const FontMetrics& metrics,
-                       std::span<const float> scrolls);
+MenuLayout menu_layout(const Widget& menu, std::span<const std::string> open, const Rect& anchor, const Rect& area,
+                       const FontMetrics& metrics, std::span<const float> scrolls);
 
 }   // namespace sle

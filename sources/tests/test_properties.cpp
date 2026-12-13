@@ -65,6 +65,7 @@ TEST_SUITE("properties")
             std::cref(Property::multiline),
             std::cref(Property::opacity),
             std::cref(Property::open),
+            std::cref(Property::open_on),
             std::cref(Property::orientation),
             std::cref(Property::overflow),
             std::cref(Property::padding),
@@ -113,7 +114,8 @@ TEST_SUITE("properties")
             std::cref(Keyword::bold),        std::cref(Keyword::italic),        std::cref(Keyword::normal),
             std::cref(Keyword::regular),     std::cref(Keyword::space_between), std::cref(Keyword::start),
             std::cref(Keyword::stretch),     std::cref(Keyword::top),           std::cref(Keyword::top_left),
-            std::cref(Keyword::top_right),   std::cref(Keyword::vertical),
+            std::cref(Keyword::top_right),   std::cref(Keyword::vertical),      std::cref(Keyword::click),
+            std::cref(Keyword::right_click),
         };
         std::vector<std::string> atlas(names.begin(), names.end());
         std::ranges::sort(atlas);

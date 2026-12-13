@@ -335,9 +335,14 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     tooltip = with(std::move(tooltip), Property::padding, Fallback::Own(Value::List({px(4), px(8)})));
     tooltip = with(std::move(tooltip), Property::rounding, Fallback::Own(px(4)));
 
-    // Context menu: frame of its menus, minimum and maximum width; the color and the font of the virtual root, as a
-    // control. Out of the layout of its parent, like an Overlay.
+    // Context menu: click that opens it, open state written by the host, frame of its menus, minimum and maximum
+    // width; the color and the font of the virtual root, as a control. Out of the layout of its parent, like an
+    // Overlay.
     Defs context_menu = join<PropertyDef>({
+        {
+            {Property::open_on, PropKind::Enum, {Keyword::right_click, Keyword::click}, by_default},
+            {Property::open, PropKind::Bool, {}, by_default},
+        },
         only(control_common(),
              [](const std::string& name) {
                  return is_font_property(name) || name == Property::color || name == Property::text_align || name == Property::min_width ||
@@ -465,7 +470,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     types.push_back(make_type<TreeItemType>("TreeItem", tree_item, change));
     types.push_back(make_type("Overlay", overlay, {"close"}, true));
     types.push_back(make_type<DialogType>("Dialog", dialog, {"close"}, true));
-    types.push_back(make_type("ContextMenu", context_menu, {}, true));
+    types.push_back(make_type("ContextMenu", context_menu, {"change"}, true));
     types.push_back(make_type("Menu", menu, {}));
     types.push_back(make_type("MenuItem", menu_item, {"click"}));
     types.push_back(make_type("Tooltip", tooltip, {}));
@@ -828,6 +833,7 @@ const Widget& default_virtual_root()
         properties[Property::multiline] = Value::Bool(false);
         properties[Property::opacity] = Value::Number(1);
         properties[Property::open] = Value::Null();
+        properties[Property::open_on] = Value::Symbol(Keyword::right_click);
         properties[Property::orientation] = Value::Symbol(Keyword::horizontal);
         properties[Property::overflow] = Value::Symbol(Keyword::ellipsis);
         properties[Property::padding] = zero;

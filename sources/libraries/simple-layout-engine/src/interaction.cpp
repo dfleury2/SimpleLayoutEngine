@@ -108,6 +108,23 @@ void add_dialogs(const Widget& widget, std::span<const std::string> order, std::
     }
 }
 
+// --------------------------------------------------------------------------
+// Rectangle against which a context menu opens: the pointer, empty, or otherwise its parent `node`.
+// --------------------------------------------------------------------------
+Rect menu_anchor(const Widget& node, const std::optional<Vec2>& pointer)
+{
+    if (!pointer) {
+        return node.rect;
+    }
+
+    return {
+        .x = pointer->x,
+        .y = pointer->y,
+        .w = 0,
+        .h = 0,
+    };
+}
+
 }   // namespace
 
 // --------------------------------------------------------------------------
@@ -450,10 +467,11 @@ const Widget* click_consumer(const std::vector<const Widget*>& chain, const Inpu
         if (!widget->box.enabled || widget->widget_type().takes_clicks()) {
             return true;
         }
+        const Widget* menu = context_menu_of(*widget);
         if (button == Input::Left) {
-            return has_handler(*widget, "click") || has_handler(*widget, "double-click");
+            return has_handler(*widget, "click") || has_handler(*widget, "double-click") || (menu && opens_on_click(*menu));
         }
-        return has_handler(*widget, "right-click") || context_menu_of(*widget) != nullptr;
+        return has_handler(*widget, "right-click") || (menu && !opens_on_click(*menu));
     };
     const auto it = std::find_if(chain.rbegin(), chain.rend(), consumes);
     if (it == chain.rend()) {
@@ -587,6 +605,7 @@ void Interaction::cancel()
     overlay_.clear();
     menu_.reset();
     menu_pending_.reset();
+    menu_request_.reset();
     backdrop_ = false;
     for (auto& pressed : pressed_) {
         pressed.clear();
@@ -678,11 +697,12 @@ void Interaction::update(const Widget& tree, const Input& input, const FontMetri
     forget_splits(tree);
     update_dialogs(tree);
 
-    // Context menu: opened after the actions of the right click, then it takes the pointer, the wheel and the keyboard
-    // for the whole frame.
+    // Context menu: opened after the actions of the click that asked for it, or by the host, then it takes the
+    // pointer, the wheel and the keyboard for the whole frame.
     if (menu_pending_) {
-        open_menu(root, tree, metrics);
+        open_pending_menu(root, tree, metrics, out);
     }
+    follow_host_menu(root, tree, metrics, out);
     if (menu_ && update_menu(tree, input, metrics, out)) {
         update_tooltip(root, input);
         remember_buttons(input);
@@ -756,16 +776,20 @@ void Interaction::update(const Widget& tree, const Input& input, const FontMetri
     update_scroll(root, surface, input, metrics);
     edit(root, input, metrics, out);
 
-    // Releases: context menu opened at the next frame, clicks.
+    // Releases: clicks, then the context menu they ask for.
+    const bool left_click = button_released(input, Input::Left) && left && left->path == pressed_[Input::Left];
     const bool right_click = button_released(input, Input::Right) && right && right->path == pressed_[Input::Right];
-    if (right_click && context_menu_of(*right)) {
-        menu_pending_ = {right->path, point};
-    }
     if (button_released(input, Input::Left)) {
         release(left, Input::Left, out);
     }
     if (button_released(input, Input::Right)) {
         release(right, Input::Right, out);
+    }
+    if (left_click) {
+        request_menu(*left, Input::Left, point, out);
+    }
+    if (right_click) {
+        request_menu(*right, Input::Right, point, out);
     }
 
     // Cross of a Dialog released over it: `close`.
@@ -1209,7 +1233,8 @@ void Interaction::hover(const Widget& surface, const Widget* target, const bool 
 void Interaction::press(const Widget* consumer, Pointer& pointer)
 {
     pressed_[Input::Left] = consumer ? consumer->path : std::string();
-    pressable_ = consumer && (consumer->widget_type().takes_clicks() || has_handler(*consumer, "click"));
+    const Widget* menu = consumer ? context_menu_of(*consumer) : nullptr;
+    pressable_ = consumer && (consumer->widget_type().takes_clicks() || has_handler(*consumer, "click") || (menu && opens_on_click(*menu)));
     if (!edit_.empty() && (!consumer || consumer->path != edit_)) {
         blur();
     }
@@ -1424,17 +1449,88 @@ std::vector<std::string> OpenMenu::highlighted_rows() const
 }
 
 // --------------------------------------------------------------------------
-// Context menu of the node right clicked at the previous frame, if it is still there: copied and opened.
+// Click on `node` that asks for its ContextMenu, if this click opens it: at the next frame without `open`, by the host
+// with it; `change` (true) for the host.
 // --------------------------------------------------------------------------
-void Interaction::open_menu(const Widget& root, const Widget& tree, const FontMetrics& metrics)
+void Interaction::request_menu(const Widget& node, const Input::Button button, const Vec2 point, std::vector<QueuedEvent>& out)
 {
-    const auto [path, pointer] = *std::exchange(menu_pending_, std::nullopt);
-    const Widget* node = find_widget(root, path);
-    const Widget* menu = node ? context_menu_of(*node) : nullptr;
-    if (!menu) {
+    const Widget* menu = context_menu_of(node);
+    const bool left = button == Input::Left;
+    if (!menu || !node.box.enabled || opens_on_click(*menu) != left) {
         return;
     }
 
+    // At the pointer for a right click, under the node for a left one.
+    const std::optional<Vec2> pointer = left ? std::nullopt : std::optional<Vec2>(point);
+    const MenuRequest request{
+        .node = node.path,
+        .pointer = pointer,
+    };
+
+    // Kept by the host: asked for, opened when its `open` becomes true.
+    if (host_keeps_open(*menu)) {
+        menu_request_ = request;
+        queue_event(*menu, "change", true, out);
+        return;
+    }
+
+    menu_pending_ = request;
+}
+
+// --------------------------------------------------------------------------
+// Context menu of the node clicked at the previous frame, if it is still there and kept by the engine: opened, then
+// signaled to the host.
+// --------------------------------------------------------------------------
+void Interaction::open_pending_menu(const Widget& root, const Widget& tree, const FontMetrics& metrics, std::vector<QueuedEvent>& out)
+{
+    const MenuRequest request = *std::exchange(menu_pending_, std::nullopt);
+    const Widget* node = find_widget(root, request.node);
+    const Widget* menu = node ? context_menu_of(*node) : nullptr;
+    if (!menu || host_keeps_open(*menu)) {
+        return;
+    }
+
+    open_menu(*node, *menu, menu_anchor(*node, request.pointer), false, tree, metrics);
+    queue_event(*menu, "change", true, out);
+}
+
+// --------------------------------------------------------------------------
+// Context menu kept by the host: closed when its `open` is no longer true, opened when one becomes true.
+// --------------------------------------------------------------------------
+void Interaction::follow_host_menu(const Widget& root, const Widget& tree, const FontMetrics& metrics, std::vector<QueuedEvent>& out)
+{
+    const std::optional<MenuRequest> request = std::exchange(menu_request_, std::nullopt);
+
+    // The open one stays while its parent is there and enabled, and its `open` true.
+    if (menu_ && menu_->host) {
+        const Widget* node = find_widget(root, menu_->parent);
+        const Widget* menu = node ? context_menu_of(*node) : nullptr;
+        if (menu && node->box.enabled && menu->path == menu_->tree.path && get(*menu, Property::open).truthy()) {
+            return;
+        }
+        menu_.reset();
+    }
+
+    // A menu that the host opens, in front of that of the engine, which closes.
+    const Widget* node = host_open_menu(root);
+    if (!node) {
+        return;
+    }
+    if (menu_) {
+        close_menu(tree, out);
+    }
+
+    // At the pointer of the right click that asked for it at the last frame, otherwise under its parent.
+    const std::optional<Vec2> pointer = request && request->node == node->path ? request->pointer : std::nullopt;
+    open_menu(*node, *context_menu_of(*node), menu_anchor(*node, pointer), true, tree, metrics);
+}
+
+// --------------------------------------------------------------------------
+// ContextMenu `menu` of `node`, copied and opened against `anchor`.
+// --------------------------------------------------------------------------
+void Interaction::open_menu(const Widget& node, const Widget& menu, const Rect& anchor, const bool host, const Widget& tree,
+                            const FontMetrics& metrics)
+{
     // The rest of the interaction dropped.
     close_combo();
     blur();
@@ -1446,10 +1542,12 @@ void Interaction::open_menu(const Widget& root, const Widget& tree, const FontMe
 
     // The ContextMenu copied, its handlers evaluated once for all; one menu open, not scrolled.
     menu_.emplace();
-    menu_->tree = *menu;
+    menu_->tree = menu;
     relink_parents(menu_->tree);
     freeze_handlers(menu_->tree);
-    menu_->pointer = pointer;
+    menu_->parent = node.path;
+    menu_->host = host;
+    menu_->anchor = anchor;
     menu_->area = tree.rect;
     menu_->scrolls.resize(1);
     layout_menu(metrics);
@@ -1463,7 +1561,21 @@ void Interaction::layout_menu(const FontMetrics& metrics)
     for (const ScrollState& scroll : menu.scrolls) {
         scrolls.push_back(scroll.position().y);
     }
-    menu.layout = menu_layout(menu.tree, menu.open, menu.pointer, menu.area, metrics, scrolls);
+    menu.layout = menu_layout(menu.tree, menu.open, menu.anchor, menu.area, metrics, scrolls);
+}
+
+// --------------------------------------------------------------------------
+// Closing of the open menu: signaled by `change` (false); without `open`, the engine closes it, otherwise it stays
+// open until the host changes `open`.
+// --------------------------------------------------------------------------
+void Interaction::close_menu(const Widget& tree, std::vector<QueuedEvent>& out)
+{
+    if (const Widget* menu = find_widget(tree, menu_->tree.path)) {
+        queue_event(*menu, "change", false, out);
+    }
+    if (!menu_->host) {
+        menu_.reset();
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -1506,8 +1618,12 @@ void Interaction::highlight_menu_row(const MenuLayout::Hit& hit)
 // --------------------------------------------------------------------------
 bool Interaction::update_menu(const Widget& tree, const Input& input, const FontMetrics& metrics, std::vector<QueuedEvent>& out)
 {
+    // New size of the root: closed; that of the host opens again at the next frame, against its new place.
     OpenMenu& menu = *menu_;
     if (tree.rect.w != menu.area.w || tree.rect.h != menu.area.h) {
+        if (!menu.host) {
+            close_menu(tree, out);
+        }
         menu_.reset();
         return false;
     }
@@ -1520,7 +1636,7 @@ bool Interaction::update_menu(const Widget& tree, const Input& input, const Font
     // Escape: the deepest submenu closes, or the menu.
     if (input.escape) {
         if (menu.open.empty()) {
-            menu_.reset();
+            close_menu(tree, out);
             return true;
         }
         menu.open.pop_back();
@@ -1537,7 +1653,7 @@ bool Interaction::update_menu(const Widget& tree, const Input& input, const Font
         any_press = any_press || (input.hovered && button_pressed(input, button));
     }
     if (any_press && !menu.layout.at(point)) {
-        menu_.reset();
+        close_menu(tree, out);
         return true;
     }
 
@@ -1599,7 +1715,8 @@ bool Interaction::update_menu(const Widget& tree, const Input& input, const Font
             if (const Widget* item = find_widget(menu.tree, menu.pressed)) {
                 queue_event(*item, "click", nullptr, out);
             }
-            menu_.reset();
+            menu.pressed.clear();
+            close_menu(tree, out);
             return true;
         }
         menu.pressed.clear();
