@@ -4,8 +4,10 @@
 // Layout: layouts/sle-example-hello.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
+
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include "check.hpp"
@@ -24,12 +26,12 @@ int main(int argc, char** argv)
 
     engine.on("hello", [](const std::string& name) {
         // hello function from the layout
-        std::cout << "Hello " << name << std::endl;
+        fmt::println("Hello {}", name);
     });
 
     if (!engine.load_text(kLayout, "sle-example-hello.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

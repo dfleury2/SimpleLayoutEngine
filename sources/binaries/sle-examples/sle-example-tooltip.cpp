@@ -6,8 +6,10 @@
 // Layout: layouts/sle-example-tooltip.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
+
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include "check.hpp"
@@ -32,14 +34,14 @@ int main(int argc, char** argv)
         {"volume", 50},  {"open", {{"dialog", false}, {"overlay", false}}},
     };
 
-    engine.on("act", [](const std::string& name) { std::cout << name << std::endl; });
+    engine.on("act", [](const std::string& name) { fmt::println("{}", name); });
     engine.on("set_long", [&](const bool value) { data["long"] = value; });
     engine.on("set_volume", [&](const double value) { data["volume"] = value; });
     engine.on("set_open", [&](const std::string& name, const bool open) { data["open"][name] = open; });
 
     if (!engine.load_text(kLayout, data, "sle-example-tooltip.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

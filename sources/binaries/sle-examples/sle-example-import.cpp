@@ -6,8 +6,10 @@
 // Layout: layouts/sle-example-import.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
+
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include "check.hpp"
@@ -34,13 +36,13 @@ int main(int argc, char** argv)
 
     engine.on("list_sources", [] {
         for (const auto& [path, text] : kSources) {
-            std::cout << path << " (" << text.size() << " bytes)" << std::endl;
+            fmt::println("{} ({} bytes)", path, text.size());
         }
     });
 
     if (!engine.load_text(kLayout, "sle-example-import.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

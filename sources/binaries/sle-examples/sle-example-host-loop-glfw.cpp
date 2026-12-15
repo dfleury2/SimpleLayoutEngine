@@ -20,9 +20,11 @@
 #include "embedded/sle-example-host-loop.layout.hpp"
 #include "host_loop_game.hpp"
 
+#include <fmt/base.h>
+
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <numbers>
 
 namespace host_loop {
@@ -158,7 +160,7 @@ int main(int argc, char** argv)
     engine.on("reset", [&game] { game.reset(); });
     if (!engine.load_text(kLayout, {{"score", game.score}}, "sle-example-host-loop.layout")) {
         for (const auto& diagnostic : engine.diagnostics()) {
-            std::cerr << diagnostic.to_string() << std::endl;
+            fmt::println(stderr, "{}", diagnostic.to_string());
         }
         return EXIT_FAILURE;
     }
@@ -168,14 +170,14 @@ int main(int argc, char** argv)
 
     // Window and OpenGL context of the game.
     if (!glfwInit()) {
-        std::cerr << "glfwInit failed" << std::endl;
+        fmt::println(stderr, "glfwInit failed");
         return EXIT_FAILURE;
     }
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, kContextMajor);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, kContextMinor);
     GLFWwindow* window = glfwCreateWindow(kWindowWidth, kWindowHeight, "Ball on a grid (GLFW)", nullptr, nullptr);
     if (!window) {
-        std::cerr << "glfwCreateWindow failed" << std::endl;
+        fmt::println(stderr, "glfwCreateWindow failed");
         glfwTerminate();
         return EXIT_FAILURE;
     }

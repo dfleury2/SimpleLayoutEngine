@@ -22,7 +22,6 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
-#include <iostream>
 #include <optional>
 #include <set>
 #include <sstream>
@@ -149,7 +148,7 @@ bool measure_engine(const fs::path& path, const std::optional<nlohmann::json>& d
         const bool ok = data ? engine.load_file(path, *data) : engine.load_file(path);
         if (!ok) {
             for (const auto& d : engine.diagnostics()) {
-                std::cerr << d.to_string() << '\n';
+                fmt::println(stderr, "{}", d.to_string());
             }
             return false;
         }
@@ -199,7 +198,7 @@ bool measure_stages(const fs::path& path, const std::optional<nlohmann::json>& d
                            diagnostics) ||
         program.roots.empty()) {
         for (const auto& d : diagnostics) {
-            std::cerr << d.to_string() << '\n';
+            fmt::println(stderr, "{}", d.to_string());
         }
         return false;
     }
@@ -271,7 +270,7 @@ int main(int argc, char** argv)
     app.add_flag("--csv", opt.csv, "CSV output, without header line");
     CLI11_PARSE(app, argc, argv);
     if (std::sscanf(size.c_str(), "%fx%f", &opt.width, &opt.height) != 2) {
-        std::cerr << "invalid size: " << size << '\n';
+        fmt::println(stderr, "invalid size: {}", size);
         return 2;
     }
 
@@ -305,13 +304,13 @@ int main(int argc, char** argv)
             const auto data = load_data(path);
             if (!measure_engine(path, data, fonts, opt, r) || !measure_stages(path, data, fonts, opt, r)) {
                 ++failures;
-                std::cerr << r.file << ": not measured\n";
+                fmt::println(stderr, "{}: not measured", r.file);
                 continue;
             }
         }
         catch (const std::exception& e) {
             ++failures;
-            std::cerr << r.file << ": " << e.what() << '\n';
+            fmt::println(stderr, "{}: {}", r.file, e.what());
             continue;
         }
         print(r, opt.csv);

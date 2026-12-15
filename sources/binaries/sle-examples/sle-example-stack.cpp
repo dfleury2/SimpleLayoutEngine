@@ -6,9 +6,11 @@
 // Layout: layouts/sle-example-stack.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
+
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include "check.hpp"
@@ -48,7 +50,7 @@ int main(int argc, char** argv)
     };
 
     const auto report = [&](const std::string& text) {
-        std::cout << text << std::endl;
+        fmt::println("{}", text);
         data["event"] = text;
         data["count"] = data["count"].get<int>() + 1;
     };
@@ -72,7 +74,7 @@ int main(int argc, char** argv)
 
     if (!engine.load_text(kLayout, data, "sle-example-stack.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

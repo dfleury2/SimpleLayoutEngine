@@ -10,9 +10,9 @@
 #include <fmt/format.h>
 #include <imgui.h>
 
+#include <cstdio>
 #include <cstdlib>
 #include <exception>
-#include <iostream>
 #include <regex>
 #include <stdexcept>
 #include <string>
@@ -173,7 +173,7 @@ int main(int argc, char** argv)
         return Player(host, opt).run(parse_size(opt.size));
     }
     catch (const std::exception& e) {
-        std::cerr << "error: " << e.what() << std::endl;
+        fmt::println(stderr, "error: {}", e.what());
         return EXIT_FAILURE;
     }
 }

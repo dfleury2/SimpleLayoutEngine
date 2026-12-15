@@ -17,9 +17,9 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
-#include <iostream>
 #include <iterator>
 #include <map>
 #include <optional>
@@ -797,7 +797,7 @@ void report(const std::span<const Diagnostic> diagnostics, std::unordered_set<st
 {
     for (const auto& diagnostic : diagnostics) {
         if (const auto [text, added] = printed.insert(diagnostic.to_string()); added) {
-            std::cerr << *text << '\n';
+            fmt::println(stderr, "{}", *text);
         }
     }
 }

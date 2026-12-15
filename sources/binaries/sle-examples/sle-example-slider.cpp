@@ -6,10 +6,11 @@
 // Layout: layouts/sle-example-slider.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #ifdef _WIN32
@@ -47,13 +48,13 @@ int main(int argc, char** argv)
     };
 
     engine.on("set_number", [&data](const std::string& name, const double value) {
-        std::cout << name << " = " << value << std::endl;
+        fmt::println("{} = {}", name, value);
         data[name] = value;
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-slider.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

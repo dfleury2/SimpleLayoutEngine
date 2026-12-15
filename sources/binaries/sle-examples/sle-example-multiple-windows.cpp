@@ -8,10 +8,11 @@
 // layouts/sle-example-multiple-windows-display.layout, embedded at build time (simple_layout_embed).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #ifdef _WIN32
@@ -39,7 +40,7 @@ bool load(sle::Engine& engine, const std::string& layout, const nlohmann::json& 
         return true;
     }
     for (const auto& d : engine.diagnostics()) {
-        std::cerr << d.to_string() << std::endl;
+        fmt::println(stderr, "{}", d.to_string());
     }
     return false;
 }
@@ -72,7 +73,7 @@ int main(int argc, char** argv)
     // Actions: those of an engine can modify the data drawn by the other one, or close it.
     const auto add = [&data](const int n) {
         data["count"] = data["count"].get<int>() + n;
-        std::cout << "count = " << data["count"] << std::endl;
+        fmt::println("count = {}", data["count"].dump());
     };
     controls.on("add", add);
     controls.on("reset", [&data] { data["count"] = 0; });

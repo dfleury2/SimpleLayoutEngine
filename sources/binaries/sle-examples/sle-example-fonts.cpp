@@ -12,13 +12,14 @@
 // Layout: layouts/sle-example-fonts.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
-#include <iostream>
 #include <iterator>
 #include <stdexcept>
 #include <string>
@@ -168,7 +169,7 @@ int main(int argc, char** argv)
         }
     }
     catch (const std::exception& e) {
-        std::cerr << "error: " << e.what() << std::endl;
+        fmt::println(stderr, "error: {}", e.what());
         return EXIT_FAILURE;
     }
     if (faces.empty()) {
@@ -187,7 +188,7 @@ int main(int argc, char** argv)
     const fs::path inter = fs::path(SIMPLE_LAYOUT_EXAMPLE_FONT_DIR) / "Inter-Regular.ttf";
     if (!engine.load_font_file(inter, {.family = "ui"})) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }
@@ -203,7 +204,7 @@ int main(int argc, char** argv)
             // A face that cannot be loaded is left out of the list, with a warning; the diagnostics are cleared by
             // load_text.
             for (const auto& d : engine.diagnostics()) {
-                std::cerr << "warning: " << d.file << ": " << d.message << ", face skipped" << std::endl;
+                fmt::println(stderr, "warning: {}: {}, face skipped", d.file, d.message);
             }
             continue;
         }
@@ -223,7 +224,7 @@ int main(int argc, char** argv)
 
     if (!engine.load_text(kLayout, data, "sle-example-fonts.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

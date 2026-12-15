@@ -7,10 +7,11 @@
 // Layout: layouts/sle-example-disabled.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #ifdef _WIN32
@@ -54,20 +55,20 @@ int main(int argc, char** argv)
     };
 
     const auto set = [&data](const std::string& key, const nlohmann::json& value) {
-        std::cout << "set " << key << " = " << value.dump() << std::endl;
+        fmt::println("set {} = {}", key, value.dump());
         data[key] = value;
     };
     engine.on("set_bool", [set](const std::string& key, const bool value) { set(key, value); });
     engine.on("set_number", [set](const std::string& key, const double value) { set(key, value); });
     engine.on("set_text", [set](const std::string& key, const std::string& value) { set(key, value); });
     engine.on("say", [&data](const std::string& what) {
-        std::cout << what << std::endl;
+        fmt::println("{}", what);
         data["last"] = what;
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-disabled.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

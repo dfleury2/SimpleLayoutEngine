@@ -7,10 +7,11 @@
 // Layout: layouts/sle-example-tabs.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #ifdef _WIN32
@@ -50,29 +51,29 @@ int main(int argc, char** argv)
     // Tab chosen in a Tabs kept by the engine: written only.
     engine.on("tab_changed", [](const std::string& tabs, const int index) {
         // On tab_changed
-        std::cout << tabs << ": tab " << index << std::endl;
+        fmt::println("{}: tab {}", tabs, index);
     });
 
     // Data modified by the layout.
     engine.on("set_bool", [&data](const std::string& name, const bool value) {
         // set_bool
-        std::cout << name << " = " << std::boolalpha << value << std::endl;
+        fmt::println("{} = {}", name, value);
         data[name] = value;
     });
 
     engine.on("set_number", [&data](const std::string& name, const double value) {
         // set_number
-        std::cout << name << " = " << value << std::endl;
+        fmt::println("{} = {}", name, value);
         data[name] = value;
     });
     engine.on("log", [](const std::string& text) {
         // log
-        std::cout << text << std::endl;
+        fmt::println("{}", text);
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-tabs.layout")) {
         for (const auto& diagnostic : engine.diagnostics()) {
-            std::cerr << diagnostic.to_string() << std::endl;
+            fmt::println(stderr, "{}", diagnostic.to_string());
         }
         return EXIT_FAILURE;
     }

@@ -8,9 +8,11 @@
 // Layout: layouts/sle-example-context-menu.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
+
 #include <cctype>
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include "check.hpp"
@@ -80,7 +82,7 @@ int main(int argc, char** argv)
 
     const auto log = [&](const std::string& text) {
         data["last"] = text;
-        std::cout << text << std::endl;
+        fmt::println("{}", text);
     };
     engine.on("act", [&](const std::string& name, const std::string& arg) { log(arg.empty() ? name : name + " " + arg); });
     engine.on("select", [&](const int index) { data["selected"] = index; });
@@ -101,7 +103,7 @@ int main(int argc, char** argv)
 
     if (!engine.load_text(kLayout, data, "sle-example-context-menu.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

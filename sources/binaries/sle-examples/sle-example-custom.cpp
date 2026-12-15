@@ -10,13 +10,14 @@
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/widget_type.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <memory>
 #include <numbers>
 #include <string>
@@ -183,13 +184,13 @@ int main(int argc, char** argv)
     nlohmann::json data = {{"coffee", 4}, {"service", 2}, {"noise", 7}};
 
     engine.on("rate", [&data](const std::string& name, const int value) {
-        std::cout << name << " = " << value << std::endl;
+        fmt::println("{} = {}", name, value);
         data[name] = value;
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-custom.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

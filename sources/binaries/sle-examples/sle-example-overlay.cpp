@@ -6,10 +6,11 @@
 // Layout: layouts/sle-example-overlay.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include "check.hpp"
@@ -42,7 +43,7 @@ int main(int argc, char** argv)
     }
 
     const auto set = [&data](const std::string& name, const nlohmann::json& value) {
-        std::cout << name << " = " << value.dump() << std::endl;
+        fmt::println("{} = {}", name, value.dump());
         data[name] = value;
     };
     engine.on("open_about", [set] { set("about_open", true); });
@@ -52,7 +53,7 @@ int main(int argc, char** argv)
     engine.on("ask_reset", [set] { set("confirm_open", true); });
     engine.on("cancel_reset", [set] { set("confirm_open", false); });
     engine.on("reset", [&, set] {
-        std::cout << "reset" << std::endl;
+        fmt::println("reset");
         data.update(defaults);
         set("confirm_open", false);
     });
@@ -62,7 +63,7 @@ int main(int argc, char** argv)
 
     if (!engine.load_text(kLayout, data, "sle-example-overlay.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

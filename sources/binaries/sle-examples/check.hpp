@@ -7,9 +7,10 @@
 #include <sle/engine.hpp>
 #include <sle/painter_svg.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
-#include <iostream>
+#include <cstdio>
 #include <sstream>
 #include <string>
 
@@ -39,7 +40,7 @@ inline bool check(sle::Engine& engine, const nlohmann::json& data = nlohmann::js
     engine.draw("", {0, 0, 800, 600}, data, painter);
     painter.finish();
     for (const auto& d : engine.diagnostics()) {
-        std::cerr << d.to_string() << std::endl;
+        fmt::println(stderr, "{}", d.to_string());
     }
     return engine.diagnostics().empty();
 }

@@ -6,10 +6,11 @@
 // Layout: layouts/sle-example-state.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #ifdef _WIN32
@@ -35,7 +36,7 @@ void write(nlohmann::json& data, const std::string& path, const T& value)
 {
     const nlohmann::json::json_pointer pointer("/" + path);
     if (!data.contains(pointer)) {
-        std::cerr << "unknown data: " << path << std::endl;
+        fmt::println(stderr, "unknown data: {}", path);
         return;
     }
     data[pointer] = value;
@@ -81,7 +82,7 @@ int main(int argc, char** argv)
     update(data);
 
     const auto set = [&data](const std::string& path, const auto& value) {
-        std::cout << "set " << path << " = " << nlohmann::json(value).dump() << std::endl;
+        fmt::println("set {} = {}", path, nlohmann::json(value).dump());
         write(data, path, value);
         update(data);
     };
@@ -91,7 +92,7 @@ int main(int argc, char** argv)
 
     if (!engine.load_text(kLayout, data, "sle-example-state.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

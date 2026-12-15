@@ -6,10 +6,11 @@
 // Layout: layouts/sle-example-combo.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #ifdef _WIN32
@@ -62,13 +63,13 @@ int main(int argc, char** argv)
     };
 
     engine.on("choose", [&data](const std::string& name, const int index) {
-        std::cout << name << " = " << index << std::endl;
+        fmt::println("{} = {}", name, index);
         data[name] = index;
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-combo.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

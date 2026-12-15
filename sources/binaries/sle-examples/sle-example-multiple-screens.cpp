@@ -5,11 +5,12 @@
 // Layout: layouts/sle-example-multiple-screens.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
 #include <cstddef>
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include "check.hpp"
@@ -38,26 +39,26 @@ int main(int argc, char** argv)
     data["song"] = data["songs"][0];   // song displayed by the screen #song
 
     engine.on("open_song", [&](const std::size_t index) {
-        std::cout << "open_song(" << index << ")" << std::endl;
+        fmt::println("open_song({})", index);
         data["song"] = data["songs"].at(index);
         engine.show("song");
     });
     engine.on("open_settings", [&] {
-        std::cout << "open_settings()" << std::endl;
+        fmt::println("open_settings()");
         engine.show("settings");
     });
     engine.on("back", [&] {
-        std::cout << "back()" << std::endl;
+        fmt::println("back()");
         engine.show("home");
     });
     engine.on("set_metronome", [&](const bool value) {
-        std::cout << "set_metronome(" << std::boolalpha << value << ")" << std::endl;
+        fmt::println("set_metronome({})", value);
         data["metronome"] = value;
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-multiple-screens.layout") || !engine.show("home")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

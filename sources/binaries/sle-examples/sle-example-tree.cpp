@@ -7,11 +7,12 @@
 // Layout: layouts/sle-example-tree.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
+#include <cstdio>
 #include <cstdlib>
 #include <initializer_list>
-#include <iostream>
 #include <string>
 #include <vector>
 
@@ -158,13 +159,14 @@ int main(int argc, char** argv)
 
     // Selection of a track: kept by the host.
     engine.on("select", [&data](const std::string& name) {
-        std::cout << "select " << name << std::endl;
+        fmt::println("select {}", name);
         data["selected"] = name;
     });
 
     // Mute of a track.
     engine.on("mute", [&data](const std::string& name, const bool muted) {
-        std::cout << name << (muted ? " muted" : " unmuted") << std::endl;
+        const char* state = muted ? "muted" : "unmuted";
+        fmt::println("{} {}", name, state);
         if (nlohmann::json* found = find_track(data["groups"], name)) {
             (*found)["muted"] = muted;
         }
@@ -172,7 +174,8 @@ int main(int argc, char** argv)
 
     // Folder opened or closed: its state is in the data.
     engine.on("set_open", [&data](const std::string& path, const bool open) {
-        std::cout << path << (open ? " opened" : " closed") << std::endl;
+        const char* state = open ? "opened" : "closed";
+        fmt::println("{} {}", path, state);
         if (nlohmann::json* found = find_entry(data["files"], path)) {
             (*found)["open"] = open;
         }
@@ -180,12 +183,12 @@ int main(int argc, char** argv)
 
     engine.on("log", [](const std::string& text) {
         // log
-        std::cout << text << std::endl;
+        fmt::println("{}", text);
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-tree.layout")) {
         for (const auto& diagnostic : engine.diagnostics()) {
-            std::cerr << diagnostic.to_string() << std::endl;
+            fmt::println(stderr, "{}", diagnostic.to_string());
         }
         return EXIT_FAILURE;
     }

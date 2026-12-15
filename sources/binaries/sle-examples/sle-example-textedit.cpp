@@ -5,10 +5,11 @@
 // Layout: layouts/sle-example-textedit.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #ifdef _WIN32
@@ -46,20 +47,20 @@ int main(int argc, char** argv)
 
     engine.on("edit", [&data](const std::string& text) {
         // Add text
-        std::cout << text << std::endl;
+        fmt::println("{}", text);
         data["notes"] = text;
     });
 
     engine.on("show", [](const std::string& text) {
         // Display text on terminal
-        std::cout << text << std::endl;
+        fmt::println("{}", text);
     });
 
     engine.on("clear", [&data] { data["notes"] = ""; });
 
     if (!engine.load_text(kLayout, data, "sle-example-textedit.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

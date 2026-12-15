@@ -6,8 +6,10 @@
 // Layout: layouts/sle-example-dialog.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
 
+#include <fmt/base.h>
+
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include "check.hpp"
@@ -35,22 +37,23 @@ int main(int argc, char** argv)
     }
 
     engine.on("set_open", [&](const std::string& name, const bool open) {
-        std::cout << name << (open ? " opened" : " closed") << std::endl;
+        const char* state = open ? "opened" : "closed";
+        fmt::println("{} {}", name, state);
         data["open"][name] = open;
     });
-    engine.on("choose", [](const int line) { std::cout << "line " << line << std::endl; });
+    engine.on("choose", [](const int line) { fmt::println("line {}", line); });
     engine.on("set_volume", [&](const double value) { data["volume"] = value; });
     engine.on("set_pan", [&](const double value) { data["pan"] = value; });
     engine.on("set_notes", [&](const std::string& value) { data["notes"] = value; });
     engine.on("reset", [&] {
-        std::cout << "reset" << std::endl;
+        fmt::println("reset");
         data.update(defaults);
         data["open"]["confirm"] = false;
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-dialog.layout")) {
         for (const auto& d : engine.diagnostics()) {
-            std::cerr << d.to_string() << std::endl;
+            fmt::println(stderr, "{}", d.to_string());
         }
         return EXIT_FAILURE;
     }

@@ -13,7 +13,6 @@
 #include <exception>
 #include <filesystem>
 #include <fstream>
-#include <iostream>
 #include <regex>
 #include <string>
 
@@ -68,7 +67,7 @@ bool write_svg(demo::Host& host, const Options& opt, sle::Vec2 size)
     }
     std::ofstream out(opt.output, std::ios::binary);
     if (!out) {
-        std::cerr << "error: cannot write: " << opt.output.string() << '\n';
+        fmt::println(stderr, "error: cannot write: {}", opt.output.string());
         return false;
     }
     bool ok = true;
@@ -126,7 +125,7 @@ int main(int argc, char** argv)
         return 0;
     }
     catch (const std::exception& e) {
-        std::cerr << "error: " << e.what() << '\n';
+        fmt::println(stderr, "error: {}", e.what());
         return 1;
     }
 }

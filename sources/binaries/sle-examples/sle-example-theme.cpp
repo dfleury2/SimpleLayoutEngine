@@ -10,11 +10,12 @@
 #include <sle/engine.hpp>
 #include <sle/theme.hpp>
 
+#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
 #include <array>
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <string>
 
 #include "check.hpp"
@@ -113,11 +114,11 @@ const std::array kPalettes = {
 // --------------------------------------------------------------------------
 void dump_colors(const std::string& title, const sle::ThemeOptions& colors)
 {
-    std::cout << title << '\n';
+    fmt::println("{}", title);
     for (const sle::EngineColor color : sle::kEngineColors) {
-        std::cout << "  " << sle::engine_color_name(color) << " : " << colors.get(color).to_string() << '\n';
+        fmt::println("  {} : {}", sle::engine_color_name(color), colors.get(color).to_string());
     }
-    std::cout << std::flush;
+    std::fflush(stdout);
 }
 
 // --------------------------------------------------------------------------
@@ -126,7 +127,7 @@ void dump_colors(const std::string& title, const sle::ThemeOptions& colors)
 void register_actions(sle::Engine& engine, nlohmann::json& data, const std::string& title)
 {
     engine.on("report", [&data](const std::string& text) {
-        std::cout << text << std::endl;
+        fmt::println("{}", text);
         data["event"] = text;
     });
     engine.on("dump_colors", [&engine, title] { dump_colors(title, engine.colors()); });
@@ -143,7 +144,7 @@ bool load(sle::Engine& engine, const nlohmann::json& data)
         return true;
     }
     for (const auto& d : engine.diagnostics()) {
-        std::cerr << d.to_string() << std::endl;
+        fmt::println(stderr, "{}", d.to_string());
     }
     return false;
 }
@@ -171,7 +172,7 @@ int main(int argc, char** argv)
             }
         }
         if (!palette) {
-            std::cerr << "unknown palette: " << arg << std::endl;
+            fmt::println(stderr, "unknown palette: {}", arg);
             return EXIT_FAILURE;
         }
     }

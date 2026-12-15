@@ -5,7 +5,6 @@
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
-#include <iostream>
 #include <iterator>
 #include <optional>
 #include <stdexcept>
@@ -61,7 +60,7 @@ bool report(const sle::Engine& engine, bool strict, std::unordered_set<std::stri
     for (const auto& d : engine.diagnostics()) {
         const std::string text = d.to_string();
         if (printed.insert(text).second) {
-            std::cerr << text << '\n';
+            fmt::println(stderr, "{}", text);
         }
         fail = fail || d.severity == sle::Diagnostic::Severity::Error || strict;
     }

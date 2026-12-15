@@ -16,9 +16,11 @@
 #include "embedded/sle-example-host-loop.layout.hpp"
 #include "host_loop_game.hpp"
 
+#include <fmt/base.h>
+
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
-#include <iostream>
 #include <numbers>
 #include <vector>
 
@@ -133,7 +135,7 @@ int main(int argc, char** argv)
     engine.on("reset", [&game] { game.reset(); });
     if (!engine.load_text(kLayout, {{"score", game.score}}, "sle-example-host-loop.layout")) {
         for (const auto& diagnostic : engine.diagnostics()) {
-            std::cerr << diagnostic.to_string() << std::endl;
+            fmt::println(stderr, "{}", diagnostic.to_string());
         }
         return EXIT_FAILURE;
     }
@@ -143,13 +145,13 @@ int main(int argc, char** argv)
 
     // Window and renderer of the game.
     if (!SDL_Init(SDL_INIT_VIDEO)) {
-        std::cerr << "SDL_Init: " << SDL_GetError() << std::endl;
+        fmt::println(stderr, "SDL_Init: {}", SDL_GetError());
         return EXIT_FAILURE;
     }
     SDL_Window* window = SDL_CreateWindow("Ball on a grid (SDL3)", kWindowWidth, kWindowHeight, SDL_WINDOW_RESIZABLE);
     SDL_Renderer* renderer = window ? SDL_CreateRenderer(window, nullptr) : nullptr;
     if (!renderer) {
-        std::cerr << "SDL window: " << SDL_GetError() << std::endl;
+        fmt::println(stderr, "SDL window: {}", SDL_GetError());
         SDL_Quit();
         return EXIT_FAILURE;
     }
