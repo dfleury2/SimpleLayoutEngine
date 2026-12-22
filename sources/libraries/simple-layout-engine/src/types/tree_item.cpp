@@ -1,3 +1,4 @@
+#include <sle/internal/background.hpp>
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/properties.hpp>
@@ -133,7 +134,7 @@ TreeItemLook TreeItemType::look(const Widget& widget, const DrawContext& context
 {
     // Background of the selection: a selected item, unless its :checked block writes the background.
     const bool writes_background = std::ranges::any_of(widget.states, [](const StateProp& property) {
-        return property.state == ast::State::Checked && property.name == Property::background;
+        return property.state == ast::State::Checked && is_background_property(property.name);
     });
     const Color primary = context.named(EngineColor::Primary);
 

@@ -96,7 +96,7 @@ class SleColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor("Name", SleColors.NAME),
         AttributesDescriptor("Symbol (keyword of a property, color of the engine)", SleColors.SYMBOL),
         AttributesDescriptor("Color (#hex)", SleColors.COLOR),
-        AttributesDescriptor("Color function (rgb, lighten…)", SleColors.COLOR_FUNCTION),
+        AttributesDescriptor("Function (rgb, lighten, image…)", SleColors.COLOR_FUNCTION),
         AttributesDescriptor("Node id", SleColors.NODE_ID),
         AttributesDescriptor("Property", SleColors.PROPERTY),
         AttributesDescriptor("State (:hover…)", SleColors.STATE),
@@ -119,6 +119,7 @@ class SleColorSettingsPage : ColorSettingsPage {
         "state" to SleColors.STATE,
         "event" to SleColors.EVENT,
         "fn" to SleColors.ACTION,
+        "call" to SleColors.COLOR_FUNCTION,
         "style" to SleColors.STYLE_NAME,
         "id" to SleColors.NODE_ID,
         "interp" to SleColors.INTERPOLATION,
@@ -161,7 +162,7 @@ class SleColorSettingsPage : ColorSettingsPage {
         }
 
         Row <id>#header</id> {
-            <prop>background</prop>: rgb(32, 35, 41);
+            <prop>background</prop>: <call>image</call>("wood.png") <sym>center</sym> / <sym>cover</sym>, rgb(32, 35, 41);
         }
     """.trimIndent()
 }

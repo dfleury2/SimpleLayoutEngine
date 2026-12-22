@@ -96,6 +96,12 @@ class Engine
     void default_font(std::string family, float size);
     // Icon `name`, shapes on a 24 × 24 grid. A new engine has the icon `chevron`, arrow of a Combo.
     void icon(std::string name, IconDef icon);
+    // Image `name`, a PNG file or its bytes in memory. A name written in a layout must be loaded before it; a name read
+    // from the data may be loaded at any time. An image loaded again under the same name replaces the previous one,
+    // from the next draw on. False, with an error in the diagnostics, if it cannot be read or decoded; an image already
+    // loaded under this name is then kept.
+    bool load_image_file(const std::string& name, const std::filesystem::path& path);
+    bool load_image_data(const std::string& name, std::vector<unsigned char> png_bytes);
 
     // Action called by the handlers `on …: name(…)`: the signature of `f` gives the number and types of the
     // parameters (bool, integer, floating point, std::string), checked on loading. See action.hpp.

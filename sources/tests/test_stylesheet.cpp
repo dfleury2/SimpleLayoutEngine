@@ -154,7 +154,7 @@ TEST_SUITE("stylesheet")
         std::vector<Diagnostic> d;
         const auto check = [&](const ast::Property& prop, const PropSpec& spec) {
             seen.push_back(prop.name);
-            CHECK_EQ(spec.kind, (prop.name == "gap" ? PropKind::Length : PropKind::Color));
+            CHECK_EQ(spec.kind, (prop.name == "gap" ? PropKind::Length : PropKind::Background));
             return prop.name != "background";
         };
         CHECK_FALSE(s.sheet.check_used(s.use(), "Row", false, check, d));

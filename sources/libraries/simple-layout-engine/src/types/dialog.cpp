@@ -91,9 +91,10 @@ void DialogType::draw(const Widget& widget, DrawContext& context) const
     const Rect& close = placement.close;
     Painter& painter = context.painter();
 
-    // Background of the Dialog, then the background of the title bar: that of the whole Dialog, clipped to
+    // Background of the Dialog and its images, then the background of the title bar: that of the whole Dialog, clipped to
     // the bar.
     context.background(widget, appearance.background);
+    context.background_images(widget);
     painter.push_clip(title_bar);
     context.background(widget, appearance.title_background);
     painter.pop_clip();

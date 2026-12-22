@@ -25,7 +25,7 @@ struct Input;
 //   - Own: a value given by the type (`28px` for the `height` of a `Button`);
 //   - Inherited: the value of the parent node, the virtual root for the root;
 //   - Default: the value of the virtual root;
-//   - Shorthand: none, the property is written into those it covers (`font`, `flex`, `grow`);
+//   - Shorthand: none, the property is written into those it covers (`font`, `flex`, `grow`, `background`);
 //   - Side: the value of its shorthand (`margin-top` takes that of `margin`).
 // --------------------------------------------------------------------------
 struct Fallback
@@ -67,6 +67,10 @@ class MeasureContext
 
     // Options of the output: scale, thickness of the frames of the controls, space taken by the borders.
     [[nodiscard]] virtual const DrawOptions& options() const = 0;
+
+    // Image given by the value of a property of `widget`: that of a file, or loaded by the host under a name; null for a
+    // null value, and with a warning for an unknown name.
+    [[nodiscard]] virtual ImagePtr image(const Widget& widget, const Value& value) const = 0;
 };
 
 // --------------------------------------------------------------------------
@@ -93,8 +97,10 @@ class DrawContext : public MeasureContext
     virtual void icon(const std::string& name, const Rect& rect, Color color, float stroke) = 0;
     [[nodiscard]] virtual bool has_icon(const std::string& name) const = 0;
 
-    // Background of `widget` in `color`, with its rounding; border of its Box, all its sides in `color` if given.
+    // Background of `widget` in `color`, with its rounding; its background images, over it; border of its Box, all its sides in `color` if
+    // given.
     virtual void background(const Widget& widget, Color color) = 0;
+    virtual void background_images(const Widget& widget) = 0;
     virtual void border(const Widget& widget) = 0;
     virtual void border(const Widget& widget, Color color) = 0;
 
@@ -225,7 +231,7 @@ class WidgetType
 };
 
 // --------------------------------------------------------------------------
-// The 25 builtin types, in the order of the language (Tooltip: only as a type style): those of builtin_registry().
+// The 26 builtin types, in the order of the language (Tooltip: only as a type style): those of builtin_registry().
 // --------------------------------------------------------------------------
 const std::vector<std::reference_wrapper<const WidgetType>>& builtin_types();
 
@@ -323,7 +329,7 @@ class VirtualRootScope
 //   - Side: the side of the value of its shorthand (`margin-left` of `margin: 0 8px` is `8px`); a side of
 //     `border` takes the whole value of `border`.
 // The reference lives as long as the tree. std::out_of_range if the type does not accept the property,
-// std::invalid_argument for a shorthand (`font`, `flex`, `grow`), which a node does not keep.
+// std::invalid_argument for a shorthand (`font`, `flex`, `grow`, `background`), which a node does not keep.
 // --------------------------------------------------------------------------
 const Value& get(const Widget& widget, const std::string& property);
 

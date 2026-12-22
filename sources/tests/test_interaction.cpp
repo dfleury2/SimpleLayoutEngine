@@ -215,6 +215,7 @@ class RecordingPainter final : public Painter
     void circle(Vec2, float, const Fill&, const Stroke&) override {}
     void path(std::span<const PathCmd>, const Fill&, const Stroke&) override {}
     void text(Vec2 baseline, const Font&, Color, std::string_view t) override { drawing.texts.emplace_back(baseline, t); }
+    void image(const ImageFile&, const ImageFill&) override {}
     void push_clip(const Rect&) override {}
     void pop_clip() override {}
 };

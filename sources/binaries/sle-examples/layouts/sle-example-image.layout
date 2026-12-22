@@ -1,0 +1,93 @@
+// Layout of sle-example-image.
+//
+// The files are searched in the folder of the layouts, given by the host (Engine::add_import_dir). The covers are
+// loaded by the host under a name: $track.cover and $cover are such names, read from the data.
+
+$logo = image("images/logo.png");
+$dots = image("images/dots.png");
+$landscape = image("images/landscape.png");
+$panel = #1c1f23;
+
+style caption {
+    font: 12px;
+    color: muted;
+}
+
+style sample {
+    height: 80px;
+    rounding: 6px;
+}
+
+Column #main {
+    padding: 16px;
+    gap: 16px;
+
+    // Title over a photo: images from the front to the back.
+    Row {
+        height: 90px;
+        padding: 12px;
+        gap: 10px;
+        align: center;
+        rounding: 8px;
+        background: $dots, $landscape center / cover;
+        Image { image: $logo; height: 48px; }
+        Label { text: "Images"; font: 24px; color: #202020; }
+    }
+
+    // Names of the data: a click shows the cover in the large image.
+    Row {
+        gap: 12px;
+        align: start;
+        for $track in $tracks {
+            Row {
+                padding: 6px;
+                gap: 8px;
+                align: center;
+                rounding: 6px;
+                background: ($track.cover == $cover ? primary : $panel);
+                on click: show_cover($track.cover);
+                Image { image: $track.cover; width: 48px; height: 48px; fit: cover; rounding: 4px; }
+                Label { text: $track.title; }
+            }
+        }
+        Image { image: $cover; height: 96px; rounding: 8px; }
+    }
+
+    Row {
+        gap: 12px;
+        Column {
+            flex: 1 1 0;
+            gap: 4px;
+            Label { use caption; text: "position, size"; }
+            Row { use sample; background: $logo right 8px bottom 8px / 32px no-repeat $panel; }
+        }
+        Column {
+            flex: 1 1 0;
+            gap: 4px;
+            Label { use caption; text: "repeat-x"; }
+            Row { use sample; background: $logo left / 24px repeat-x $panel; }
+        }
+        Column {
+            flex: 1 1 0;
+            gap: 4px;
+            Label { use caption; text: "contain"; }
+            Row { use sample; background: $logo center / contain no-repeat $panel; }
+        }
+    }
+
+    // Image and color of a Button, changed separately by its states.
+    Row {
+        Button {
+            text: "Play";
+            padding: 8px 12px 8px 36px;
+            content-align: left;
+            background-image: $logo;
+            background-position: left 8px center;
+            background-size: 20px;
+            background-repeat: no-repeat;
+            :hover { background-color: #2f5fb3; }
+            :pressed { background-position: left 8px bottom 6px; }
+            on click: play();
+        }
+    }
+}

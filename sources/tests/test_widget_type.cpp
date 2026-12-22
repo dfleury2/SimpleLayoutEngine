@@ -37,6 +37,9 @@ std::string spec_text(const Value& v)
     if (v.is<Dpx>()) {
         return format_number(v.number()) + "dpx";
     }
+    if (v.is<Percent>()) {
+        return format_number(v.number()) + "%";
+    }
     if (v.is<double>()) {
         return format_number(v.number());
     }
@@ -163,15 +166,16 @@ Widget node(const std::string& type, const std::vector<std::pair<std::string, Va
 TEST_SUITE("widget_type")
 {
     // ----------------------------------------------------------------------
-    TEST_CASE("builtin_types: 25 types, each property once, the shorthands and the sides without a fallback of their own")
+    TEST_CASE("builtin_types: 26 types, each property once, the shorthands and the sides without a fallback of their own")
     {
-        const std::set<std::string> shorthands = {Property::font, Property::flex, Property::grow};
+        const std::set<std::string> shorthands = {Property::font, Property::flex, Property::grow, Property::background,
+                                                  Property::background_position};
         std::set<std::string> sides;
         for (const auto* list : {&Property::margin_sides, &Property::padding_sides, &Property::border_sides}) {
             sides.insert(list->begin(), list->end());
         }
 
-        CHECK_EQ(builtin_types().size(), 25);
+        CHECK_EQ(builtin_types().size(), 26);
         for (const WidgetType& t : builtin_types()) {
             CAPTURE(t.name());
             std::set<std::string> seen;
@@ -305,7 +309,7 @@ TEST_SUITE("widget_type")
         CHECK_EQ(get(root, Property::height), Value::Px(40));               // written
         CHECK_EQ(get(root.children[1], Property::height), Value::Px(30));   // written
         CHECK_EQ(get(root.children[0], Property::height), Value::Px(28));   // own value of Button
-        CHECK_EQ(get(root.children[0], Property::background), Value::Color(ThemeOptions{}.control));
+        CHECK_EQ(get(root.children[0], Property::background_color), Value::Color(ThemeOptions{}.control));
     }
 
     // ----------------------------------------------------------------------

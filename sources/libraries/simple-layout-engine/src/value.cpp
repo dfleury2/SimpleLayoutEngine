@@ -322,6 +322,8 @@ std::string Value::to_text() const
                           [](const std::string& string) { return string; },
                           [](const sle::Symbol& symbol) { return symbol.name; },
                           [](const sle::Color& color) { return color.to_string(); },
+                          [](const ImagePtr& image) { return image ? image->name() : std::string(); },
+                          [](const LayerList&) { return std::string("list"); },
                           [](const DataRef& reference) { return reference.node->dump(); },
 
                           // List: its items separated by a space.
@@ -351,7 +353,9 @@ std::string Value::describe() const
                           [](const std::string&) { return std::string("string"); },
                           [](const sle::Symbol& symbol) { return fmt::format("symbol '{}'", symbol.name); },
                           [](const sle::Color&) { return std::string("color"); },
+                          [](const ImagePtr&) { return std::string("image"); },
                           [](const Values&) { return std::string("list"); },
+                          [](const LayerList&) { return std::string("list"); },
                           [](const DataRef& reference) { return std::string(reference.node->is_array() ? "array" : "object"); },
                           [](const auto& number) { return quantity_type_name(sle::Quantity(number)); },
                       },
@@ -367,6 +371,8 @@ nlohmann::json Value::to_json() const
                           [](const std::string& string) -> nlohmann::json { return string; },
                           [](const sle::Symbol& symbol) -> nlohmann::json { return symbol.name; },
                           [](const sle::Color& color) -> nlohmann::json { return color.to_string(); },
+                          [](const ImagePtr&) -> nlohmann::json { return nullptr; },
+                          [](const LayerList&) -> nlohmann::json { return nullptr; },
                           [](const DataRef& reference) -> nlohmann::json { return *reference.node; },
                           [](const Values& list) -> nlohmann::json {
                               nlohmann::json array = nlohmann::json::array();

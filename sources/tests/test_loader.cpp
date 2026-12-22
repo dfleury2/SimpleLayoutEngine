@@ -206,4 +206,50 @@ style none { use null; }
         CHECK_EQ(scope.at("first_only").front().kind, Kind::Unknown);
         CHECK_EQ(scope.at("second_only").front().kind, Kind::Unknown);
     }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("images and layers: accepted where they have a meaning, errors on loading elsewhere")
+    {
+        const Host host = make_host();
+        const auto message = [&](const std::string& body, const std::string& before = "") {
+            const Loaded loaded = load(before + "Row #main { " + body + " }", host);
+            return loaded.ok ? std::string("ok") : loaded.errors();
+        };
+        const auto rejects = [&](const std::string& body, const std::string& part) {
+            const std::string text = message(body);
+            CHECK_MESSAGE(text.find(part) != std::string::npos, body, " -> ", text);
+        };
+
+        CHECK_EQ(message("background: image(\"a.png\") right 8px bottom 8px / 48px no-repeat, image(\"b.png\"), #202020;"), "ok");
+        CHECK_EQ(message("background-image: image(\"a.png\"), null; background-position: center, left 10%; background-size: cover;"), "ok");
+        CHECK_EQ(message(":hover { background-position-x: -8px; background-color: primary; }"), "ok");
+        CHECK_EQ(message("background: $corner / 16px no-repeat;", "$corner = image(\"a.png\") right bottom; "), "ok");
+        CHECK_EQ(message("background: ($wide ? primary : control);"), "ok");
+
+        // Separators.
+        rejects("gap: 1px, 2px;", "gap: ',' not allowed here");
+        rejects("padding: 1px / 2px;", "padding: '/' not allowed here");
+        rejects("background-color: primary, control;", "background-color: ',' not allowed here");
+        rejects("background-size: 1px / 2px;", "'/' only allowed in background");
+
+        // Images and names.
+        rejects("gap: image(\"a.png\");", "gap: image not allowed here");
+        rejects("background-color: image(\"a.png\");", "image not allowed here");
+        rejects("background-image: logo;", "no image loaded under the name 'logo'");
+        rejects("background: logo;", "background: invalid color 'logo'");
+        rejects("Image { image: 12px; }", "image(\"file.png\"), the name of an image or null expected");
+        rejects("on click: pick(image(\"a.png\"));", "given image");
+
+        // Values and units.
+        rejects("background: primary, control;", "the color is only allowed in the last layer");
+        rejects("background-repeat: space;", "repeat, repeat-x, repeat-y or no-repeat expected");
+        rejects("background-position: right top left;", "background-position:");
+        rejects("background-position: 1em;", "em not allowed here");
+        rejects("background-size: 12;", "unitless length");
+        rejects("background: ($wide ? 1em : 2px);", "em not allowed here");
+
+        // A parameter takes neither.
+        const Loaded parameter = load("component C($p) { Row { } } Row #main { C { p: 1, 2; } }", host);
+        CHECK_NE(parameter.errors().find("parameter p: ',' and '/' not allowed"), std::string::npos);
+    }
 }

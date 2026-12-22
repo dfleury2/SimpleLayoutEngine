@@ -1,0 +1,38 @@
+// 640x110: fit
+import "shared/doc.layout";
+
+$landscape = image("shared/landscape.png");
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "fit: contain;"; }
+        Row {
+            flex: 1 1 0;
+            background: $panel;
+            border: 1px border;
+            Image { image: $landscape; fit: contain; grow: 1; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "fit: cover;"; }
+        Row {
+            flex: 1 1 0;
+            background: $panel;
+            border: 1px border;
+            Image { image: $landscape; fit: cover; grow: 1; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "fit: fill;"; }
+        Row {
+            flex: 1 1 0;
+            background: $panel;
+            border: 1px border;
+            Image { image: $landscape; fit: fill; grow: 1; }
+        }
+    }
+}

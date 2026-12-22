@@ -1,0 +1,41 @@
+// 640x150: Image
+import "shared/doc.layout";
+
+$landscape = image("shared/landscape.png");
+$logo = image("shared/logo.png");
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "image: $logo;"; }
+        Row {
+            use frame centered;
+            Image { image: $logo; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "height: 80px;"; }
+        Row {
+            use frame centered;
+            Image { image: $landscape; height: 80px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "rounding: 12px;"; }
+        Row {
+            use frame centered;
+            Image { image: $landscape; height: 80px; rounding: 12px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "opacity: 0.4;"; }
+        Row {
+            use frame centered;
+            Image { image: $landscape; height: 80px; opacity: 0.4; }
+        }
+    }
+}

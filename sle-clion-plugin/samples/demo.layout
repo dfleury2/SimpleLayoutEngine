@@ -3,6 +3,7 @@ import "../../examples/shared/colors.layout";
 
 $pad = 12px;
 $accent = lighten(primary, 15%);
+$logo = image("../../docs/images/shared/logo.png");
 
 style accent {
     padding: 0 $pad;
@@ -48,9 +49,19 @@ Column #main {
     }
 }
 
+Tabs #pages {
+    Tab {
+        title: "Files";
+        :checked { background-color: $accent; }
+        Tree {
+            TreeItem { text: "Drums"; open: true; on change: item_open($value); }
+        }
+    }
+}
+
 Row #header {
     height: 40px;
-    background: rgb(32, 35, 41);
+    background: $logo right 8px center / 24px no-repeat, rgb(32, 35, 41);
     border-bottom: 1px border;
     Label { text: "{{literal braces}} and {$title}"; font: ui bold 13px; }
 }

@@ -6,13 +6,16 @@ target_compile_definitions(test-simple-layout PRIVATE SIMPLE_LAYOUT_FONT_DIR="${
 
 # Unit tests of the internal headers (include/sle/internal/), one file per header
 foreach (name IN ITEMS ast value properties parser schema stylesheet program loader runtime_log widget call_action color_math utf8 svg_text import_source builder renderer interaction context_menu scroll
-        text_edit font_loader widget_type builtin_types)
+        text_edit font_loader widget_type builtin_types image_layout background imgui_images)
     simple_layout_add_test(test-${name} SOURCES test_${name}.cpp LIBS sle::sle)
 endforeach ()
-foreach (name IN ITEMS program loader builder renderer interaction context_menu text_edit font_loader builtin_types)
+foreach (name IN ITEMS program loader builder renderer interaction context_menu text_edit font_loader builtin_types imgui_images)
     target_compile_definitions(test-${name} PRIVATE SIMPLE_LAYOUT_FONT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/fonts")
 endforeach ()
 target_compile_definitions(test-widget_type PRIVATE SIMPLE_LAYOUT_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+
+# PNG images (image.hpp, Engine::load_image_file, image("file.png") in a layout)
+simple_layout_add_test(test-image SOURCES test_image.cpp LIBS sle::sle)
 
 # Colors (color.hpp)
 simple_layout_add_test(test-color SOURCES test_color.cpp LIBS sle::sle)
@@ -23,6 +26,11 @@ target_compile_definitions(test-font_metrics PRIVATE SIMPLE_LAYOUT_FONT_DIR="${C
 
 # SVG output (painter_svg.hpp)
 simple_layout_add_test(test-painter_svg SOURCES test_painter_svg.cpp LIBS sle::sle)
+
+# Folder of the test images
+foreach (name IN ITEMS image imgui_images painter_svg renderer builtin_types)
+    target_compile_definitions(test-${name} PRIVATE SIMPLE_LAYOUT_IMAGE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/images")
+endforeach ()
 
 # Theme (theme.hpp, Engine::theme)
 simple_layout_add_test(test-theme SOURCES test_theme.cpp LIBS sle::sle)

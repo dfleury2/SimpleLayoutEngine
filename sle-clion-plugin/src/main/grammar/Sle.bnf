@@ -102,7 +102,9 @@ private member ::= use_statement | property | state_block | handler | declaratio
 private member_recover ::= !(RBRACE | USE | NAME | COLON | ON | VARIABLE | IF | FOR | TYPE_NAME)
 
 use_statement ::= USE value_list SEMI {pin=1}
-property ::= NAME COLON value_list SEMI {pin=2}
+property ::= NAME COLON layer (COMMA layer)* SEMI {pin=2}
+// Several layers, or a `/`: only in the backgrounds, checked by the annotator, as in the engine
+layer ::= value_list (DIV value_list)?
 handler ::= ON NAME COLON (trigger_call | call) SEMI {pin=1}
 trigger_call ::= TRIGGER NAME arguments {pin=1}
 call ::= NAME arguments
@@ -117,7 +119,9 @@ private or_expr ::= and_expr (OROR and_expr)*
 private and_expr ::= compare (ANDAND compare)*
 private compare ::= unary (comparison_operator unary)?
 private unary ::= NOT unary | primary
-private primary ::= literal | reference | symbol | paren_expr
+private primary ::= literal | reference | image_file | symbol | paren_expr
+// `image` is not a keyword: it is also the name of a property
+image_file ::= "image" LPAREN STRING RPAREN {pin=2}
 symbol ::= NAME
 paren_expr ::= LPAREN inner_expr RPAREN
 literal ::= NUMBER | STRING | color | TRUE | FALSE | NULL

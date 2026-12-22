@@ -148,12 +148,12 @@ TEST_CASE("TypeRegistry: own fallbacks that name a color of the engine resolved 
     const TypeRegistry registry(colors);
     CHECK_EQ(registry.colors(), colors);
     const WidgetType& button = registry.at("Button");
-    CHECK_EQ(button.property(Property::background).fallback.value, Value::Color(colors.control));
+    CHECK_EQ(button.property(Property::background_color).fallback.value, Value::Color(colors.control));
     CHECK_EQ(button.property(Property::border).fallback.value, Value::List({Value::Dpx(1), Value::Color(colors.border)}));
     CHECK_EQ(registry.at("Separator").property(Property::color).fallback.value, Value::Color(colors.border));
 
     // The shared registry has the default colors.
-    CHECK_EQ(builtin_registry().at("Button").property(Property::background).fallback.value, Value::Color(ThemeOptions{}.control));
+    CHECK_EQ(builtin_registry().at("Button").property(Property::background_color).fallback.value, Value::Color(ThemeOptions{}.control));
 }
 
 // --------------------------------------------------------------------------

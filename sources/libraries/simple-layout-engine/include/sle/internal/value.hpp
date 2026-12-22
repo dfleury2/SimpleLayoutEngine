@@ -1,6 +1,7 @@
 #pragma once
 
 #include <sle/geometry.hpp>
+#include <sle/image.hpp>
 
 #include <nlohmann/json.hpp>
 
@@ -144,13 +145,23 @@ struct DataRef
 };
 
 // --------------------------------------------------------------------------
-// Value: null, boolean, number (one unit per type), string, symbol, color, list or host data. Built by the
-// named factories, read by the accessors.
+// Value: null, boolean, number (one unit per type), string, symbol, color, image file, list, layers or host data.
+// Built by the named factories, read by the accessors.
 // --------------------------------------------------------------------------
 class Value
 {
   public:
     using Values = std::vector<Value>;
+
+    // Layer of a property written with `,` or `/` (`background: image("a.png") center / 48px, $blue;`): its values
+    // before the `/`, then those after it.
+    struct Layer
+    {
+        Values values;
+        Values after_slash;
+        bool operator==(const Layer& other) const { return values == other.values && after_slash == other.after_slash; }
+    };
+    using LayerList = std::vector<Layer>;
 
     Value() = default;
 
@@ -165,7 +176,9 @@ class Value
     static Value String(std::string text = "") { return Value(Storage(std::move(text))); }
     static Value Symbol(std::string name = "") { return Value(Storage(sle::Symbol{std::move(name)})); }
     static Value Color(const sle::Color color = {}) { return Value(Storage(color)); }
+    static Value Image(ImagePtr image = {}) { return Value(Storage(std::move(image))); }
     static Value List(const Values& values = {});   // a single item: the item itself
+    static Value Layers(LayerList layers = {}) { return Value(Storage(std::move(layers))); }
 
     // Scalars converted; array or object referenced without copy (DataRef), hence the rejection of a
     // temporary.
@@ -199,7 +212,7 @@ class Value
     [[nodiscard]] std::string to_text() const;
     [[nodiscard]] std::string describe() const;   // for diagnostics
 
-    // JSON model value (host): units removed, color as "#RRGGBB" or "#RRGGBBAA", list as an array.
+    // JSON model value (host): units removed, color as "#RRGGBB" or "#RRGGBBAA", list as an array, image as null.
     [[nodiscard]] nlohmann::json to_json() const;
 
     // List seen flat: a list gives its items, a null value none, any other value gives itself. The view does
@@ -208,7 +221,7 @@ class Value
 
   private:
     using Storage = std::variant<std::monostate, bool, double, sle::Px, sle::Dpx, sle::Percent, sle::Em, std::string, sle::Symbol,
-                                 sle::Color, Values, DataRef>;
+                                 sle::Color, ImagePtr, Values, LayerList, DataRef>;
 
     explicit Value(Storage storage) : storage_(std::move(storage)) {}
 

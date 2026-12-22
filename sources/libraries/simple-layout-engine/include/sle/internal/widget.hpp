@@ -64,6 +64,7 @@ struct Box
     float border[4] = {};    //
     Color border_color[4];
     Color background{0, 0, 0, 0};
+    bool background_image = false;   // one background image at least
     float rounding = 0;
     float gap = 0;
     Align align = Align::Stretch;

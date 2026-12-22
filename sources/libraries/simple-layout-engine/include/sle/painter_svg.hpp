@@ -35,8 +35,8 @@ struct SvgOptions
 };
 
 // --------------------------------------------------------------------------
-// SVG output: <rect>, <circle>, <path>, <text>, <clipPath>, one <g> per node. The drawing is kept until finish(),
-// which writes the document: the header declares only the faces used.
+// SVG output: <rect>, <circle>, <path>, <text>, <image>, <clipPath>, one <g> per node. An image is embedded once. The drawing is kept until
+// finish(), which writes the document: the header declares only the faces used.
 // --------------------------------------------------------------------------
 class SvgPainter final : public Painter
 {
@@ -48,6 +48,7 @@ class SvgPainter final : public Painter
     void circle(Vec2 center, float radius, const Fill& fill, const Stroke& line) override;
     void path(std::span<const PathCmd> commands, const Fill& fill, const Stroke& line) override;
     void text(Vec2 baseline, const Font& font, Color color, std::string_view text) override;
+    void image(const ImageFile& image, const ImageFill& fill) override;
     void push_clip(const Rect& rect) override;
     void pop_clip() override;
     void begin_node(const LayoutBox& node) override;
@@ -60,14 +61,19 @@ class SvgPainter final : public Painter
     std::string paint(const Fill& fill, const Stroke& line) const;
     void indent();
 
+    // Number of `image` in the document, which embeds it at the first call.
+    int embed(const ImageFile& image);
+
     void use_face(const std::string& family, FontWeight weight, FontStyle style);
 
     std::ostream& target_;     // document, written by finish()
     std::ostringstream out_;   // drawing, until finish()
     Vec2 size_;
     SvgOptions options_;
-    std::vector<bool> used_;   // by face of options_.fonts
+    std::vector<bool> used_;         // by face of options_.fonts
+    std::vector<ImagePtr> images_;   // embedded, the first one being image1
     int clip_counter_ = 0;
+    int pattern_counter_ = 0;
     int depth_ = 1;
     bool finished_ = false;
 };

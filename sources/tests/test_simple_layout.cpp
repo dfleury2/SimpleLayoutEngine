@@ -48,6 +48,7 @@ class RecordingPainter final : public Painter
         fonts.push_back(f);
         positions.push_back(baseline);
     }
+    void image(const ImageFile&, const ImageFill&) override {}
     void push_clip(const Rect&) override {}
     void pop_clip() override {}
 };

@@ -11,27 +11,30 @@ JetBrains. The plugin only depends on `com.intellij.modules.platform`: it works 
   - start of a member: properties of the type of the node (or of the type style, or the parameters
     of a component), `use`, `on`, `if`, `for`, `else`, types (builtin, components, types of the
     host seen in the files);
-  - value of a property: keywords of an enumeration (`align: center`), colors of the engine and
-    color functions, `true` / `false`, `auto`, icons and font families written elsewhere;
+  - value of a property: keywords of an enumeration (`align: center`) or of a background, colors of
+    the engine and color functions, `image("…")`, `true` / `false`, `auto`, icons, images and font
+    families written elsewhere;
   - `use` → named styles; `:` → states supported by the type; `on` → events of the type; after
     `on x:` → actions and `trigger`; after `trigger` → events of the component;
   - `$…` → variables; `Type #…` → nodes of the file level of that type (NodeRef).
 - **Checks** made by the engine on loading, shown as errors: unknown property for the type or the
   component, property written twice in a block, invalid keyword or color, unknown state or state not
   supported by the type, unknown event, `trigger` outside a component or on an unknown event,
-  unknown style in `use`, NodeRef without definition or of another type, node id and
-  `#rrggbb[aa]` colors, lone braces in a string. An import not found next to the file is a weak
-  warning.
+  `,` and `/` outside the backgrounds, `image("…")` in a property that takes no image, parts of a
+  `background` at a wrong place (color before the last layer, size without `/`), unknown style in
+  `use`, NodeRef without definition or of another type, node id and
+  `#rrggbb[aa]` colors, lone braces in a string. An import or an image not found
+  next to the file is a weak warning.
 - **Navigation** (Ctrl+click, Ctrl+B): style of a `use`, component of an instance, parameter or
   event of a component, definition of a NodeRef and back, declaration of a variable (with the scopes
-  of § 5.10), imported file.
+  of § 5.10), imported file, file of an image.
 - **Structure view**: imports, variables, styles and their states, components, tree of the nodes.
 - **Quick documentation** (Ctrl+Q, hover): types, properties, keywords, events, states, colors.
 - **Colors**: square in the gutter for `#rrggbb[aa]` and `rgb(…)`, with a color picker.
 - Matching braces and quotes, comments (Ctrl+/), folding of the blocks.
 
 What depends on the host is not checked: the types it registers (their properties and events),
-the icons and fonts it loads, and the files it provides in its memory tree or import folders. When
+the icons, images and fonts it loads, and the files it provides in its memory tree or import folders. When
 an import is not found next to the file, the checks that need all the symbols (unknown style,
 NodeRef without definition) are not made.
 
@@ -41,7 +44,7 @@ Requirements: Gradle 8 or 9 (or IntelliJ IDEA). The JDK 21 of the toolchain is d
 when the machine has none.
 
 ```bash
-gradle buildPlugin   # -> build/distributions/sle-intellij-plugin-0.1.0.zip
+gradle buildPlugin   # -> build/distributions/sle-intellij-plugin-0.2.0.zip
 gradle test          # tests, with the parsing and the checks of the .layout of the repository
 gradle runIde        # starts a test IDE with the plugin
 ```
@@ -57,9 +60,11 @@ Grammar-Kit from `src/main/grammar/Sle.bnf` during the build (task `generatePars
   `SleLexer.kt`;
 - builtin types, properties, keywords, events, states, colors of the engine: `SleSchema.kt`, a copy
   of `sources/libraries/simple-layout-engine/src/widget_type.cpp`;
+- the test `testSchemaMatchesTheSpecification` compares the types, their properties and the roles
+  with `docs/language.md` (§ 9, 10 and 12);
 - the test `testLayoutsOfTheRepositoryHaveNoError` parses and checks every `.layout` of
-  `examples/`, `docs/images/`, `sources/binaries/sle-examples/layouts/` and `samples/`: run it
-  after a change of the language.
+  `examples/`, `docs/images/`, `sources/binaries/sle-examples/layouts/`, `tutorial/` and
+  `samples/`. Run both after a change of the language.
 
 ## Tokens (lexical structure, § 3.2, see `SleLexer.kt`)
 

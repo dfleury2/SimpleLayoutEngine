@@ -1,5 +1,6 @@
 // Unit tests of internal/renderer.hpp: layout_and_draw, without Engine.
 #include "helpers.hpp"
+#include "image_file.hpp"
 
 #include <sle/internal/builder.hpp>
 #include <sle/internal/properties.hpp>
@@ -263,5 +264,121 @@ Row #main {
         CHECK(inherits_from_parent(root.children[0], Property::color));
         CHECK_FALSE(inherits_from_parent(root.children[1], Property::color));
         CHECK(inherits_from_parent(root.children[0], Property::columns));
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("Image: natural size, proportions, bounds, no size without an image")
+    {
+        Host host = make_host();
+        host.assets.images["logo"] = image();   // 4 x 2
+        const Loaded loaded = load(R"L(
+Row #main {
+    align: start;
+    Image { image: logo; }
+    Image { image: logo; width: 40px; }
+    Image { image: logo; height: 40px; }
+    Image { image: logo; width: 40px; max-height: 10px; }
+    Image { image: logo; width: 50%; }
+    Image { image: null; }
+    Image { image: logo; zoom: 3; }
+}
+)L",
+                                   host);
+        REQUIRE_MESSAGE(loaded.ok, loaded.errors());
+        RuntimeLog log;
+        const Widget root = laid_out(loaded, host, "main", {0, 0, 400, 300}, log);
+        const auto check = [&](const std::size_t index, const float width, const float height) {
+            CAPTURE(index);
+            CHECK_EQ(root.children.at(index).rect.w, doctest::Approx(width));
+            CHECK_EQ(root.children.at(index).rect.h, doctest::Approx(height));
+        };
+        check(0, 4, 2);
+        check(1, 40, 20);
+        check(2, 80, 40);
+        check(3, 40, 10);
+        check(4, 200, 100);
+        check(5, 0, 0);
+        check(6, 12, 6);
+        CHECK(log.take().empty());
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("background images: from the back to the front, placed in their area, over the color")
+    {
+        Host host = make_host();
+        host.assets.images["logo"] = image();   // 4 x 2
+        const Loaded loaded = load(R"L(
+Row #main {
+    padding: 10px;
+    rounding: 6px;
+    background-color: primary;
+    background-image: logo, null, "logo";
+    background-position: right 8px bottom 8px, left, center;
+    background-size: 40px, auto;
+    background-repeat: no-repeat, repeat, repeat-x;
+    background-origin: padding-box, padding-box, content-box;
+}
+)L",
+                                   host);
+        REQUIRE_MESSAGE(loaded.ok, loaded.errors());
+        RuntimeLog log;
+        Widget root = laid_out(loaded, host, "main", {0, 0, 200, 100}, log);
+        CHECK(root.box.background_image);
+
+        // Calls of the painter: the rectangle of the color, then the images.
+        struct ImagePainter final : Painter
+        {
+            int rects = 0;
+            std::vector<ImageFill> images;
+            void rect(const Rect&, const Fill&, const Stroke&, const Corners&) override
+            {
+                CHECK(images.empty());
+                ++rects;
+            }
+            void circle(Vec2, float, const Fill&, const Stroke&) override {}
+            void path(std::span<const PathCmd>, const Fill&, const Stroke&) override {}
+            void text(Vec2, const Font&, Color, std::string_view) override {}
+            void image(const ImageFile&, const ImageFill& fill) override { images.push_back(fill); }
+            void push_clip(const Rect&) override {}
+            void pop_clip() override {}
+        } painter;
+        std::vector<LayoutBox> boxes;
+        const DrawOptions options;
+        draw_tree(root, FrameContext{host.assets, options, log}, painter, boxes);
+        CHECK_EQ(painter.rects, 1);
+        REQUIRE_EQ(painter.images.size(), 2);
+
+        // The third one first: the size list starts again (40px), centered in the content, repeated on x.
+        const ImageFill& back = painter.images[0];
+        CHECK_EQ(back.copy, Rect{.x = 80, .y = 40, .w = 40, .h = 20});
+        CHECK(back.repeat_x);
+        CHECK_FALSE(back.repeat_y);
+        CHECK_EQ(back.area, root.rect);
+        CHECK_EQ(back.corners.tl, 6);
+
+        const ImageFill& front = painter.images[1];
+        CHECK_EQ(front.copy, Rect{.x = 152, .y = 72, .w = 40, .h = 20});
+        CHECK_FALSE(front.repeat_x);
+        CHECK(log.take().empty());
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("OpacityPainter: opacity of an image multiplied")
+    {
+        struct Target final : Painter
+        {
+            float opacity = 0;
+            void rect(const Rect&, const Fill&, const Stroke&, const Corners&) override {}
+            void circle(Vec2, float, const Fill&, const Stroke&) override {}
+            void path(std::span<const PathCmd>, const Fill&, const Stroke&) override {}
+            void text(Vec2, const Font&, Color, std::string_view) override {}
+            void image(const ImageFile&, const ImageFill& fill) override { opacity = fill.opacity; }
+            void push_clip(const Rect&) override {}
+            void pop_clip() override {}
+        } target;
+        OpacityPainter painter(target);
+        painter.opacity = 0.5f;
+        painter.image(*image(), {.opacity = 0.5f});
+        CHECK_EQ(target.opacity, doctest::Approx(0.25f));
     }
 }

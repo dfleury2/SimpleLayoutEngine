@@ -62,6 +62,13 @@ ast::State node_state(bool enabled, bool pressed, bool hovered);
 void set_property(Properties& properties, const std::string& name, const Value& value);
 
 // --------------------------------------------------------------------------
+// Writes the shorthands `background` and `background-position`, layer by layer, in the properties that they cover; the
+// parts not written are set to their initial value. `value` must be correct (background_error).
+// --------------------------------------------------------------------------
+void set_background(Properties& properties, const Value& value);
+void set_background_position(Properties& properties, const Value& value);
+
+// --------------------------------------------------------------------------
 // Writes the shorthand `font: [family] [weight] [style] [size]`: each part is known by its value (a number is the
 // size, a weight or a style keyword, otherwise the family), the order is checked on loading for the written
 // values. As in CSS, a weight or a style not written is set back to `regular` or `normal`; a family or a size not
@@ -127,6 +134,11 @@ class Builder : public std::enable_shared_from_this<Builder>
 
     // ----------------------------------------------------------------------
     Value eval_list(const std::vector<ast::Expr>& values, const Scope& scope);
+
+    // ----------------------------------------------------------------------
+    // Value of a property: that of its list, or its layers when it has separators.
+    // ----------------------------------------------------------------------
+    Value eval_property(const ast::Property& property, const Scope& scope);
 
     // ----------------------------------------------------------------------
     Value field(const ast::Field& field, const ast::Pos& pos, const Scope& scope);

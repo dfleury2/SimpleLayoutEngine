@@ -45,6 +45,9 @@ val SleDeclaration.variableName: String get() = firstChild.text
 
 val SleImportStatement.path: String? get() = tokenText(SleTypes.STRING)?.removeSurrounding("\"")
 
+/** Path of `image("logo.png")`. */
+val SleImageFile.path: String? get() = tokenText(SleTypes.STRING)?.removeSurrounding("\"")
+
 // --- Symbols of the file and of its imports -----------------------------------------------------
 
 /** Component written in a file: parameters, events and type of its root. */
@@ -71,6 +74,9 @@ class SleSymbols {
     val fileNodes = linkedMapOf<String, SleNode>()
     val actions = linkedSetOf<String>()
     val icons = linkedSetOf<String>()
+
+    /** Names of images of the host written in the files. */
+    val images = linkedSetOf<String>()
     val fontFamilies = linkedSetOf<String>()
     val hostTypes = linkedSetOf<String>()
     val files = mutableListOf<SleFile>()
@@ -105,10 +111,16 @@ class SleSymbols {
         /** File imported by [import], next to the file that imports it, or null. */
         fun importedFile(import: SleImportStatement): SleFile? {
             val path = import.path ?: return null
-            val directory = import.containingFile.originalFile.virtualFile?.parent ?: return null
-            val virtualFile = directory.findFileByRelativePath(path) ?: return null
 
-            return PsiManager.getInstance(import.project).findFile(virtualFile) as? SleFile
+            return fileNextTo(import, path) as? SleFile
+        }
+
+        /** File at [path], relative to the file that contains [element], or null. */
+        fun fileNextTo(element: PsiElement, path: String): PsiFile? {
+            val directory = element.containingFile.originalFile.virtualFile?.parent ?: return null
+            val virtualFile = directory.findFileByRelativePath(path)?.takeIf { !it.isDirectory } ?: return null
+
+            return PsiManager.getInstance(element.project).findFile(virtualFile)
         }
     }
 
@@ -144,6 +156,7 @@ class SleSymbols {
             val names = PsiTreeUtil.findChildrenOfType(property, SleSymbol::class.java).map { it.text }
             when (property.propertyName) {
                 "icon" -> icons.addAll(names)
+                "image", "background-image" -> images.addAll(names)
                 "font", "font-name" -> fontFamilies.addAll(names.filter { it !in FONT_KEYWORDS })
             }
         }

@@ -1,0 +1,97 @@
+// 640x330: background-image, position, size and repeat
+import "shared/doc.layout";
+
+$landscape = image("shared/landscape.png");
+$logo = image("shared/logo.png");
+$dots = image("shared/dots.png");
+
+Column #main {
+    padding: 16px;
+    gap: 12px;
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "background: $dots, $blue;"; }
+            Row {
+                flex: 1 1 0;
+                rounding: 6px;
+                background: $dots, $blue;
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "background: $landscape center / cover;"; }
+            Row {
+                flex: 1 1 0;
+                rounding: 6px;
+                background: $landscape center / cover;
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "background: $logo center / contain no-repeat $panel;"; }
+            Row {
+                flex: 1 1 0;
+                rounding: 6px;
+                background: $logo center / contain no-repeat $panel;
+            }
+        }
+    }
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "position: right 8px bottom 8px;"; }
+            Row {
+                flex: 1 1 0;
+                rounding: 6px;
+                background: $logo right 8px bottom 8px / 32px no-repeat $panel;
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "repeat: repeat-x;"; }
+            Row {
+                flex: 1 1 0;
+                rounding: 6px;
+                background: $logo left / 24px repeat-x $panel;
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "origin: content-box;"; }
+            Row {
+                flex: 1 1 0;
+                rounding: 6px;
+                padding: 12px;
+                background: $logo right top / 24px no-repeat content-box $panel;
+            }
+        }
+    }
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "three layers"; }
+            Row {
+                flex: 1 1 0;
+                rounding: 6px;
+                background: $logo right 8px bottom 8px / 32px no-repeat, $dots, $landscape center / cover;
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "background-image, background-size, …"; }
+            Row {
+                flex: 1 1 0;
+                rounding: 6px;
+                background-color: $panel;
+                background-image: $logo, $logo, $logo;
+                background-position: left 8px center, center, right 8px center;
+                background-size: 24px, 40px;
+                background-repeat: no-repeat;
+            }
+        }
+    }
+}

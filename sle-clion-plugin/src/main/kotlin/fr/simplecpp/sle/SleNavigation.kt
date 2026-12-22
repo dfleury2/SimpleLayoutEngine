@@ -10,7 +10,7 @@ import fr.simplecpp.sle.psi.*
 /**
  * Ctrl+click / Ctrl+B: style of a `use`, component of an instance, definition of a NodeRef (and
  * back, from a definition to its NodeRef), declaration of a variable, parameter or event of a
- * component, imported file.
+ * component, imported file, file of an image.
  */
 class SleGotoDeclarationHandler : GotoDeclarationHandler {
     override fun getGotoDeclarationTargets(sourceElement: PsiElement?, offset: Int, editor: Editor?): Array<PsiElement>? {
@@ -54,7 +54,11 @@ class SleGotoDeclarationHandler : GotoDeclarationHandler {
                 else -> emptyList()
             }
 
-            SleTypes.STRING -> (parent as? SleImportStatement)?.let { listOfNotNull(SleSymbols.importedFile(it)) }.orEmpty()
+            SleTypes.STRING -> when (parent) {
+                is SleImportStatement -> listOfNotNull(SleSymbols.importedFile(parent))
+                is SleImageFile -> listOfNotNull(parent.path?.let { SleSymbols.fileNextTo(parent, it) })
+                else -> emptyList()
+            }
 
             else -> emptyList()
         }

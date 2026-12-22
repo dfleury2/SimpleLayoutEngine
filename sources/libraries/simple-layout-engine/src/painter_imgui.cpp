@@ -1,9 +1,14 @@
 #include <sle/internal/font_loader.hpp>
+#include <sle/internal/image_layout.hpp>
+#include <sle/internal/imgui_images.hpp>
 #include <sle/internal/utf8.hpp>
 #include <sle/painter_imgui.hpp>
 
+#include <imgui_internal.h>   // ShadeVertsLinearUV
+
 #include <algorithm>
 #include <cfloat>
+#include <cmath>
 #include <numbers>
 #include <stdexcept>
 
@@ -13,6 +18,9 @@ namespace {
 
 // Size at which ImGui loads a font; the drawn size is given to each text.
 constexpr float kAtlasFontSize = 13.0f;
+
+// Size below which a repeated copy of an image is not drawn, in output pixels.
+constexpr float kSmallestCopy = 0.5f;
 
 // --------------------------------------------------------------------------
 ImU32 to_imgui(const Color color)
@@ -195,6 +203,13 @@ void ImGuiPainter::finish_path(const Fill& fill, const Stroke& line, const bool 
 // --------------------------------------------------------------------------
 void ImGuiPainter::rect(const Rect& rect, const Fill& fill, const Stroke& line, const Corners& corners)
 {
+    round_path(rect, corners);
+    finish_path(fill, line, true, true);
+}
+
+// --------------------------------------------------------------------------
+void ImGuiPainter::round_path(const Rect& rect, const Corners& corners)
+{
     constexpr float pi = std::numbers::pi_v<float>;
 
     // Radii bounded by half of the short side.
@@ -219,7 +234,6 @@ void ImGuiPainter::rect(const Rect& rect, const Fill& fill, const Stroke& line, 
     corner(top_right, {rect.right() - top_right, rect.y + top_right}, {rect.right(), rect.y}, pi * 1.5f);
     corner(bottom_right, {rect.right() - bottom_right, rect.bottom() - bottom_right}, {rect.right(), rect.bottom()}, 0.0f);
     corner(bottom_left, {rect.x + bottom_left, rect.bottom() - bottom_left}, {rect.x, rect.bottom()}, pi / 2);
-    finish_path(fill, line, true, true);
 }
 
 // --------------------------------------------------------------------------
@@ -291,6 +305,90 @@ void ImGuiPainter::text(const Vec2 baseline, const Font& font, const Color color
         x += imgui_font.CalcTextSizeA(font.size, FLT_MAX, 0, first, last).x + font.letter_spacing;
         begin = end;
     }
+}
+
+// --------------------------------------------------------------------------
+void ImGuiPainter::image(const ImageFile& image, const ImageFill& fill)
+{
+    // Nothing seen; a repeated copy smaller than half a pixel is not drawn.
+    const Rect covered = covered_area(fill);
+    const Color tint = Colors::White.with_opacity(fill.opacity);
+    const bool repeated = fill.repeat_x || fill.repeat_y;
+    const float smallest = repeated ? kSmallestCopy : 0.0f;
+    if (covered.w <= 0 || covered.h <= 0 || fill.copy.w <= smallest || fill.copy.h <= smallest || !tint.visible()) {
+        return;
+    }
+
+    // Texture, which holds several copies of a small repeated image: block of copies drawn at once.
+    const auto texture = ImGuiImages::current().texture(image, {fill.copy.w, fill.copy.h}, repeated);
+    const Vec2 block{
+        .x = fill.copy.w * float(texture.across),
+        .y = fill.copy.h * float(texture.down),
+    };
+
+    // Visible area with its rounded corners, as a polygon.
+    const bool rounded = fill.corners.tl > 0 || fill.corners.tr > 0 || fill.corners.br > 0 || fill.corners.bl > 0;
+    std::vector<Vec2> area;
+    if (rounded) {
+        round_path(fill.area, fill.corners);
+        for (const ImVec2& point : draw_._Path) {
+            area.push_back({.x = point.x, .y = point.y});
+        }
+        draw_.PathClear();
+    }
+
+    // Place of a block in the texture; its edges are only smoothed when it is alone, otherwise the joints would be seen.
+    const float first_x = first_copy(fill.copy.x, block.x, covered.x);
+    const float first_y = first_copy(fill.copy.y, block.y, covered.y);
+    const bool alone = first_x + block.x >= covered.right() && first_y + block.y >= covered.bottom();
+    const ImDrawListFlags flags = draw_.Flags;
+    if (!alone) {
+        draw_.Flags &= ~ImDrawListFlags_AntiAliasedFill;
+    }
+    const auto draw_block = [&](const Rect& place) {
+        const Rect seen = intersection(place, covered);
+        if (seen.w <= 0 || seen.h <= 0) {
+            return;
+        }
+        const auto coordinates = [&](const float x, const float y) { return ImVec2((x - place.x) / place.w, (y - place.y) / place.h); };
+
+        // Rectangle, when no corner is cut.
+        if (!rounded) {
+            draw_.AddImage(texture.reference, {seen.x, seen.y}, {seen.right(), seen.bottom()}, coordinates(seen.x, seen.y),
+                           coordinates(seen.right(), seen.bottom()), to_imgui(tint));
+            return;
+        }
+
+        // Otherwise the part of the area in the block.
+        points_.clear();
+        for (const Vec2 point : clip_polygon(area, seen)) {
+            points_.push_back(to_imgui(point));
+        }
+        if (points_.size() < 3) {
+            return;
+        }
+        const int first_vertex = draw_.VtxBuffer.Size;
+        draw_.AddConvexPolyFilled(points_.data(), int(points_.size()), to_imgui(tint));
+        ImGui::ShadeVertsLinearUV(&draw_, first_vertex, draw_.VtxBuffer.Size, {place.x, place.y}, {place.right(), place.bottom()}, {0, 0},
+                                  {1, 1}, true);
+    };
+
+    // Blocks from the first one that is seen.
+    draw_.PushTexture(texture.reference);
+    const int columns = int(std::ceil((covered.right() - first_x) / block.x));
+    const int rows = int(std::ceil((covered.bottom() - first_y) / block.y));
+    for (int row = 0; row < rows; ++row) {
+        for (int column = 0; column < columns; ++column) {
+            draw_block({
+                .x = first_x + float(column) * block.x,
+                .y = first_y + float(row) * block.y,
+                .w = block.x,
+                .h = block.y,
+            });
+        }
+    }
+    draw_.PopTexture();
+    draw_.Flags = flags;
 }
 
 // --------------------------------------------------------------------------

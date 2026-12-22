@@ -459,6 +459,7 @@ Loader::StaticType Loader::infer(const ast::Expr& expression, const Scopes& scop
                           [](const ast::Interp&) { return StaticType::other(); },
                           [](const ast::Rgb&) { return StaticType::other(); },
                           [](const ast::ColorFunction&) { return StaticType::other(); },
+                          [](const ast::Image&) { return StaticType::other(); },
 
                           // Field or index of the global scope.
                           [](const ast::Field&) { return StaticType::unknown(); },
@@ -593,6 +594,9 @@ void Loader::check_property(const ast::Property& property, const std::string& ty
 
     // Parameter of the instantiated component.
     if (instance && contains(instance->get().params, property.name)) {
+        if (!property.separators.empty()) {
+            error(property.pos, fmt::format("parameter {}: ',' and '/' not allowed", property.name));
+        }
         return;
     }
 
@@ -982,6 +986,7 @@ std::optional<std::string> Loader::arg_type_error(const ast::Expr& expression, c
                           [&](const ast::Symbol& symbol) -> Refusal { return refuse(fmt::format("symbol '{}'", symbol.name)); },
                           [&](const ast::Rgb&) -> Refusal { return refuse("color"); },
                           [&](const ast::ColorFunction&) -> Refusal { return refuse("color"); },
+                          [&](const ast::Image&) -> Refusal { return refuse("image"); },
 
                           // `$value`: the value of the event of a builtin type; an integer is a suitable real.
                           [&](const ast::Var& variable) -> Refusal {

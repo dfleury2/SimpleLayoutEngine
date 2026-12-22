@@ -83,6 +83,12 @@ class OpacityPainter final : public Painter
     {
         target_.text(baseline, font, apply(color), text);
     }
+    void image(const ImageFile& image, const ImageFill& fill) override
+    {
+        ImageFill dimmed = fill;
+        dimmed.opacity *= opacity;
+        target_.image(image, dimmed);
+    }
     void push_clip(const Rect& rect) override { target_.push_clip(rect); }
     void pop_clip() override { target_.pop_clip(); }
     void begin_node(const LayoutBox& box) override { target_.begin_node(box); }
@@ -187,6 +193,7 @@ class Renderer : public DrawContext
     }
     [[nodiscard]] Color named(const EngineColor color) const override { return assets_.color(color); }
     [[nodiscard]] const DrawOptions& options() const override { return options_; }
+    [[nodiscard]] ImagePtr image(const Widget& widget, const Value& value) const override;
     void text(const Font& font, const std::string& text, const Rect& rect, Color color, Box::TextAlign align, bool ellipsis) override
     {
         text_in(font, text, rect, color, align, ellipsis);
@@ -194,6 +201,7 @@ class Renderer : public DrawContext
     void icon(const std::string& name, const Rect& rect, Color color, float stroke) override;
     [[nodiscard]] bool has_icon(const std::string& name) const override { return assets_.find_icon(name) != nullptr; }
     void background(const Widget& widget, const Color color) override { draw_background(widget, color); }
+    void background_images(const Widget& widget) override { draw_background_images(widget, widget.rect); }
     void border(const Widget& widget) override { draw_border(widget); }
     void border(const Widget& widget, const Color color) override { draw_border(widget, color); }
     [[nodiscard]] bool hovered(const Widget& widget) const override { return !hovered_.empty() && widget.path == hovered_; }
@@ -437,6 +445,11 @@ class Renderer : public DrawContext
 
     // ----------------------------------------------------------------------
     void draw_background(const Widget& widget, const Color color);
+
+    // ----------------------------------------------------------------------
+    // Background images of `widget` in `rect`, its rectangle, the first one in front, cut at its rounded corners.
+    // ----------------------------------------------------------------------
+    void draw_background_images(const Widget& widget, const Rect& rect);
 
     // ----------------------------------------------------------------------
     // Uniform border stroked inside the rectangle, over the padding; all its sides in `color` if given.

@@ -43,6 +43,7 @@ class NullPainter final : public sle::Painter
     void circle(sle::Vec2, float, const sle::Fill&, const sle::Stroke&) override {}
     void path(std::span<const sle::PathCmd>, const sle::Fill&, const sle::Stroke&) override {}
     void text(sle::Vec2, const sle::Font&, sle::Color, std::string_view) override {}
+    void image(const sle::ImageFile&, const sle::ImageFill&) override {}
     void push_clip(const sle::Rect&) override {}
     void pop_clip() override {}
 };

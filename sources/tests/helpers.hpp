@@ -28,6 +28,7 @@ class NullPainter final : public Painter
     void circle(Vec2, float, const Fill&, const Stroke&) override {}
     void path(std::span<const PathCmd>, const Fill&, const Stroke&) override {}
     void text(Vec2, const Font&, Color, std::string_view s) override { texts.emplace_back(s); }
+    void image(const ImageFile&, const ImageFill&) override {}
     void push_clip(const Rect&) override {}
     void pop_clip() override {}
 };

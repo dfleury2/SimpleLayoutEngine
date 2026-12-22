@@ -40,7 +40,7 @@ namespace {
 constexpr std::chrono::milliseconds kIdleWait{10};
 
 // --------------------------------------------------------------------------
-// Text of a file, or nothing if it cannot be read.
+// Content of a file, text or bytes, or nothing if it cannot be read.
 // --------------------------------------------------------------------------
 std::optional<std::string> read_text_file(const std::filesystem::path& path)
 {
@@ -195,7 +195,28 @@ struct Engine::Impl
     }
 
     // ----------------------------------------------------------------------
-    // Imported file `path`: next to `at`, then in the memory tree, then in the import folders. `tried`: places
+    // Image registered under `name`; `source`: file or name, for the diagnostics. The diagnostics of the loaded layout
+    // are kept: an image may be loaded at any time.
+    // ----------------------------------------------------------------------
+    bool load_image(const std::string& name, std::vector<unsigned char> bytes, const std::string& source)
+    {
+        if (name.empty()) {
+            set_error(fmt::format("image without a name: {}", source));
+            return false;
+        }
+        try {
+            assets.images[name] = ImageFile::from_bytes(std::move(bytes), source);
+        }
+        catch (const std::exception& exception) {
+            set_error(exception.what());
+            return false;
+        }
+
+        return true;
+    }
+
+    // ----------------------------------------------------------------------
+    // Imported file or image `path`: next to `at`, then in the memory tree, then in the import folders. `tried`: places
     // searched, in order.
     // ----------------------------------------------------------------------
     bool find_import(const SourceLocation& at, const std::filesystem::path& path, SourceLocation& found,
@@ -249,10 +270,85 @@ struct Engine::Impl
     }
 
     // ----------------------------------------------------------------------
-    // Reading of a file and its imports; a circular import is an error.
+    // What a loading has read: files and their imports, `done` being their places, `stack` those being read, and the
+    // images named by the layouts, by their places.
     // ----------------------------------------------------------------------
-    bool read(const SourceLocation& at, const std::string& source, const std::string& name, std::vector<ast::Document>& documents,
-              std::set<std::string>& done, std::vector<std::string>& stack)
+    struct Reading
+    {
+        std::vector<ast::Document> documents;
+        std::set<std::string> done;
+        std::vector<std::string> stack;
+        std::map<std::string, ImagePtr> images;
+    };
+
+    // ----------------------------------------------------------------------
+    // Content of a file found by find_import; none if it cannot be read.
+    // ----------------------------------------------------------------------
+    std::optional<std::string> content_of(const SourceLocation& found) const
+    {
+        if (found.memory) {
+            return sources.at(found.path.generic_string());
+        }
+
+        return read_text_file(found.path);
+    }
+
+    // ----------------------------------------------------------------------
+    // Images named by `document`, a file at `at`: each file is searched like an import, and read once.
+    // ----------------------------------------------------------------------
+    bool read_images(const ast::Document& document, const SourceLocation& at, std::map<std::string, ImagePtr>& images)
+    {
+        bool ok = true;
+        for (const auto& source : document.images) {
+            const auto error = [&](std::string message) {
+                diagnostics.push_back({
+                    .severity = Diagnostic::Severity::Error,
+                    .file = source->pos.file,
+                    .line = source->pos.line,
+                    .column = source->pos.column,
+                    .message = std::move(message),
+                });
+                ok = false;
+            };
+
+            // A relative path, to a file found.
+            const std::filesystem::path path(source->path);
+            if (path.has_root_name() || path.has_root_directory()) {
+                error(fmt::format("absolute path of an image: {}", source->path));
+                continue;
+            }
+            SourceLocation found;
+            if (std::vector<std::string> tried; !find_import(at, path, found, tried)) {
+                error(fmt::format("image not found: {} (searched: {})", source->path, fmt::join(tried, ", ")));
+                continue;
+            }
+
+            // Already read, or read and decoded now.
+            ImagePtr& image = images[found.key()];
+            if (!image) {
+                const auto content = content_of(found);
+                if (!content) {
+                    error(fmt::format("image cannot be read: {}", found.path.string()));
+                    continue;
+                }
+                try {
+                    image = ImageFile::from_bytes({content->begin(), content->end()}, source->path);
+                }
+                catch (const std::exception& exception) {
+                    error(exception.what());
+                    continue;
+                }
+            }
+            source->image = image;
+        }
+
+        return ok;
+    }
+
+    // ----------------------------------------------------------------------
+    // Reading of a file, its images and its imports; a circular import is an error.
+    // ----------------------------------------------------------------------
+    bool read(const SourceLocation& at, const std::string& source, const std::string& name, Reading& reading)
     {
         ast::Document document;
         if (!parse_document(source, name, document, diagnostics)) {
@@ -266,9 +362,9 @@ struct Engine::Impl
                 imports.push_back(*import);
             }
         }
-        documents.push_back(std::move(document));
+        bool ok = read_images(document, at, reading.images);
+        reading.documents.push_back(std::move(document));
 
-        bool ok = true;
         for (const auto& import : imports) {
             const auto error = [&](std::string message) {
                 diagnostics.push_back({
@@ -295,32 +391,26 @@ struct Engine::Impl
 
             // Not being read; importing twice has no further effect.
             const auto key = found.key();
-            if (std::ranges::find(stack, key) != stack.end()) {
+            if (std::ranges::find(reading.stack, key) != reading.stack.end()) {
                 error(fmt::format("circular import: {}", import.path));
                 continue;
             }
-            if (!done.insert(key).second) {
+            if (!reading.done.insert(key).second) {
                 continue;
             }
 
             // Its text, from the memory tree or the disk.
-            std::string text;
-            if (found.memory) {
-                text = sources.at(found.path.generic_string());
-            }
-            else if (auto read_text = read_text_file(found.path)) {
-                text = std::move(*read_text);
-            }
-            else {
+            const auto text = content_of(found);
+            if (!text) {
                 error(fmt::format("imported file cannot be read: {}", found.path.string()));
                 continue;
             }
 
             // Read in turn, under its key in the memory tree or its file name.
-            stack.push_back(key);
+            reading.stack.push_back(key);
             const auto shown_name = found.memory ? found.path.generic_string() : found.path.filename().string();
-            ok = read(found, text, shown_name, documents, done, stack) && ok;
-            stack.pop_back();
+            ok = read(found, *text, shown_name, reading) && ok;
+            reading.stack.pop_back();
         }
 
         return ok;
@@ -329,17 +419,18 @@ struct Engine::Impl
     // ----------------------------------------------------------------------
     bool load(const SourceLocation& at, const std::string& source, const std::string& name, const StrictData& data)
     {
-        // The file and its imports.
+        // The file, its imports and their images.
         diagnostics.clear();
-        std::vector<ast::Document> documents;
-        std::set<std::string> done{at.key()};
-        if (std::vector stack{at.key()}; !read(at, source, name, documents, done, stack)) {
+        Reading reading;
+        reading.done.insert(at.key());
+        reading.stack.push_back(at.key());
+        if (!read(at, source, name, reading)) {
             return false;
         }
 
         // A failure does not replace the already loaded tree.
         Program loaded;
-        if (!load_program(documents, assets, actions, types, data, loaded, diagnostics)) {
+        if (!load_program(reading.documents, assets, actions, types, data, loaded, diagnostics)) {
             return false;
         }
         program = std::move(loaded);
@@ -865,6 +956,24 @@ void Engine::default_font(std::string family, const float size)
 void Engine::icon(std::string name, IconDef icon)
 {
     impl_->assets.icon(std::move(name), std::move(icon));
+}
+
+// --------------------------------------------------------------------------
+bool Engine::load_image_file(const std::string& name, const std::filesystem::path& path)
+{
+    const auto content = read_text_file(path);
+    if (!content) {
+        impl_->set_error(fmt::format("image not found: {}", path.string()));
+        return false;
+    }
+
+    return impl_->load_image(name, {content->begin(), content->end()}, path.string());
+}
+
+// --------------------------------------------------------------------------
+bool Engine::load_image_data(const std::string& name, std::vector<unsigned char> png_bytes)
+{
+    return impl_->load_image(name, std::move(png_bytes), name);
 }
 
 // --------------------------------------------------------------------------

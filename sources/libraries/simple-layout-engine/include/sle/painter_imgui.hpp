@@ -73,7 +73,9 @@ class ImGuiFonts
 // Drawing with an ImDrawList, in pixels of the ImDrawList (the host passes the scale to the engine,
 // DrawOptions), between ImGui::NewFrame() and ImGui::Render(). Text is placed on the given baseline
 // (ImFontBaked::Ascent), same convention as the measurement of the engine. Differences: a filled path is
-// filled sub-path by sub-path (AddConcavePolyFilled, a hole is not cut out); round stroke caps are square.
+// filled sub-path by sub-path (AddConcavePolyFilled, a hole is not cut out); round stroke caps are square. The images
+// need a renderer backend with ImGuiBackendFlags_RendererHasTextures, like the fonts; their textures belong to the ImGui
+// context.
 // --------------------------------------------------------------------------
 class ImGuiPainter final : public Painter
 {
@@ -84,10 +86,14 @@ class ImGuiPainter final : public Painter
     void circle(Vec2 center, float radius, const Fill& fill, const Stroke& line) override;
     void path(std::span<const PathCmd> commands, const Fill& fill, const Stroke& line) override;
     void text(Vec2 baseline, const Font& font, Color color, std::string_view text) override;
+    void image(const ImageFile& image, const ImageFill& fill) override;
     void push_clip(const Rect& rect) override;
     void pop_clip() override;
 
   private:
+    // Rounded rectangle added to the current path of the ImDrawList.
+    void round_path(const Rect& rect, const Corners& corners);
+
     // Fills then strokes the current path of the ImDrawList (_Path), which is cleared.
     void finish_path(const Fill& fill, const Stroke& line, bool closed, bool convex);
 

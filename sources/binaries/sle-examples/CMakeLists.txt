@@ -194,3 +194,10 @@ endif ()
 add_executable(sle-example-tree sle-example-tree.cpp)
 simple_layout_embed(sle-example-tree layouts/sle-example-tree.layout kLayout)
 target_link_libraries(sle-example-tree PRIVATE sle::sle fmt::fmt)
+
+# sle-example-image: PNG images, files named by the layout (searched in layouts/, in the sources) or loaded by the host
+# under a name read from the data, and backgrounds made of images.
+add_executable(sle-example-image sle-example-image.cpp)
+simple_layout_embed(sle-example-image layouts/sle-example-image.layout kLayout)
+target_compile_definitions(sle-example-image PRIVATE SIMPLE_LAYOUT_EXAMPLE_LAYOUT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/layouts")
+target_link_libraries(sle-example-image PRIVATE sle::sle fmt::fmt)

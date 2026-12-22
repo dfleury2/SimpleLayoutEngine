@@ -20,6 +20,11 @@ enum class PropertyKind(val description: String) {
     TEXT("text"),
     ICON("icon name"),
     BORDER("thickness color"),
+    IMAGE("image(\"file.png\"), name of an image loaded by the host, or null"),
+    BACKGROUND("layers separated by commas: [image] [position [/ size]] [repeat] [origin] [color]"),
+    BACKGROUND_IMAGE("images separated by commas: image(\"file.png\"), name of an image loaded by the host, or null"),
+    BACKGROUND_POSITION("places separated by commas: 1 to 4 of a side, center, a length or a %"),
+    BACKGROUND_KEYWORDS("keywords, or lengths, separated by commas"),
     ANY("any value"),
 }
 
@@ -27,35 +32,47 @@ data class PropertyDef(
     val name: String,
     val kind: PropertyKind,
     val keywords: List<String> = emptyList(),
-)
+) {
+    /** The property takes several layers separated by commas. */
+    val hasLayers: Boolean
+        get() = kind == PropertyKind.BACKGROUND || kind == PropertyKind.BACKGROUND_IMAGE ||
+            kind == PropertyKind.BACKGROUND_POSITION || kind == PropertyKind.BACKGROUND_KEYWORDS
 
-enum class StateSupport { ALL, HOVER_AND_DISABLED, NONE }
+    /** The property takes `image("file.png")`. */
+    val acceptsImage: Boolean
+        get() = kind == PropertyKind.IMAGE || kind == PropertyKind.BACKGROUND || kind == PropertyKind.BACKGROUND_IMAGE ||
+            kind == PropertyKind.ANY
+}
 
 data class WidgetType(
     val name: String,
     val role: String,
     val properties: List<PropertyDef>,
     val events: List<String>,
-    val states: StateSupport,
+    /** States accepted in its state blocks. */
+    val states: List<String>,
 ) {
     private val byName = properties.associateBy { it.name }
 
     fun property(name: String): PropertyDef? = byName[name]
 
-    fun acceptsState(state: String): Boolean = when (states) {
-        StateSupport.ALL -> true
-        StateSupport.HOVER_AND_DISABLED -> state != SleSchema.PRESSED
-        StateSupport.NONE -> false
-    }
+    fun acceptsState(state: String): Boolean = state in states
 }
 
 object SleSchema {
     const val HOVER = "hover"
     const val PRESSED = "pressed"
     const val DISABLED = "disabled"
+    const val CHECKED = "checked"
+    const val FOCUS = "focus"
 
     /** Names allowed after `:` in a state block. */
-    val states = listOf(HOVER, PRESSED, DISABLED)
+    val states = listOf(HOVER, PRESSED, DISABLED, CHECKED, FOCUS)
+
+    /** States of a node that reacts to the pointer, of a row of a menu, and of a type without states. */
+    private val pointerStates = listOf(HOVER, PRESSED, DISABLED)
+    private val menuStates = listOf(HOVER, DISABLED)
+    private val noStates = emptyList<String>()
 
     /** The six colors of the engine, given by the host (§ 11.2). */
     val engineColors = listOf("background", "foreground", "control", "border", "primary", "muted")
@@ -69,22 +86,44 @@ object SleSchema {
         "contrast" to "(color)",
     )
 
+    /** Notation of the image of a file (§ 9.21): a name, not a keyword of the grammar. */
+    const val IMAGE_FUNCTION = "image"
+
+    // --- Keywords of the backgrounds (§ 9.3) -----------------------------------------------------
+
+    val horizontalPositions = listOf("left", "center", "right")
+    val verticalPositions = listOf("top", "center", "bottom")
+    val positions = (horizontalPositions + verticalPositions).distinct()
+    val backgroundSizes = listOf("auto", "cover", "contain")
+    val backgroundRepeats = listOf("repeat", "repeat-x", "repeat-y", "no-repeat")
+    val backgroundOrigins = listOf("padding-box", "content-box")
+
     /** Role of each property, from the table of § 9. */
     val propertyRoles: Map<String, String> = mapOf(
         "align" to "place of the children on the cross axis",
         "anchor" to "place in a Stack, or of a Dialog in the root",
-        "background" to "background color",
+        "background" to "shorthand of the background-*",
+        "background-color" to "background color",
+        "background-image" to "background images",
+        "background-origin" to "area in which the background images are placed",
+        "background-position" to "place of the background images",
+        "background-position-x" to "place of the background images, horizontal",
+        "background-position-y" to "place of the background images, vertical",
+        "background-repeat" to "repeat of the background images",
+        "background-size" to "size of the background images",
         "border" to "border of all the sides",
         "border-top" to "border of the top side",
         "border-right" to "border of the right side",
         "border-bottom" to "border of the bottom side",
         "border-left" to "border of the left side",
         "cell-height" to "height of the rows of a Grid",
+        "checked" to "check mark of a MenuItem",
         "color" to "color of the text, of the icons or of the line",
         "columns" to "number of columns of a Grid",
         "content-align" to "place of the content of a Button",
         "direction" to "scrolling axes of a Scroll",
         "enabled" to "node usable or not",
+        "fit" to "place of the image in an Image",
         "flex" to "shorthand of flex-grow, flex-shrink and flex-basis",
         "flex-basis" to "size before the sharing of the free space",
         "flex-grow" to "share of the free space",
@@ -98,7 +137,8 @@ object SleSchema {
         "grow" to "shorthand of flex: N 0 auto",
         "height" to "height of the node",
         "icon" to "icon shown",
-        "icon-size" to "size of the icon of a Button",
+        "icon-size" to "size of the icon of a Button or a TreeItem",
+        "image" to "image shown",
         "items" to "choices of a Combo",
         "justify" to "distribution of the children on the main axis",
         "length" to "length of a Separator",
@@ -115,7 +155,9 @@ object SleSchema {
         "min-height" to "minimum height",
         "min-width" to "minimum width",
         "multiline" to "TextEdit on several lines",
-        "opacity" to "opacity of the text or of the icon",
+        "opacity" to "opacity of the text, of the icon or of the image",
+        "open" to "sub-items of a TreeItem shown, ContextMenu open",
+        "open-on" to "click that opens a ContextMenu",
         "orientation" to "direction of a Separator",
         "overflow" to "what becomes of a text that is too wide",
         "padding" to "space between the edge and the content",
@@ -124,6 +166,7 @@ object SleSchema {
         "padding-bottom" to "space between the bottom edge and the content",
         "padding-left" to "space between the left edge and the content",
         "rounding" to "radius of the corners",
+        "selected" to "TreeItem selected by the host",
         "shortcut" to "keys shown by a MenuItem",
         "size" to "size of an Icon",
         "step" to "gap between two values of a Slider",
@@ -131,7 +174,7 @@ object SleSchema {
         "text" to "text shown",
         "text-align" to "alignment of the text",
         "thickness" to "thickness of a Separator or of a Splitter",
-        "title" to "text of the title bar of a Dialog",
+        "title" to "text of the title bar of a Dialog, or of a Tab",
         "title-background" to "background of the title bar of a Dialog",
         "tooltip" to "text of the tooltip of the node",
         "value" to "value shown by a control",
@@ -202,7 +245,15 @@ object SleSchema {
         PropertyDef("padding-right", PropertyKind.LENGTH),
         PropertyDef("padding-bottom", PropertyKind.LENGTH),
         PropertyDef("padding-left", PropertyKind.LENGTH),
-        PropertyDef("background", PropertyKind.COLOR),
+        PropertyDef("background", PropertyKind.BACKGROUND),
+        PropertyDef("background-color", PropertyKind.COLOR),
+        PropertyDef("background-image", PropertyKind.BACKGROUND_IMAGE),
+        PropertyDef("background-position", PropertyKind.BACKGROUND_POSITION, positions),
+        PropertyDef("background-position-x", PropertyKind.BACKGROUND_POSITION, horizontalPositions),
+        PropertyDef("background-position-y", PropertyKind.BACKGROUND_POSITION, verticalPositions),
+        PropertyDef("background-size", PropertyKind.BACKGROUND_KEYWORDS, backgroundSizes),
+        PropertyDef("background-repeat", PropertyKind.BACKGROUND_KEYWORDS, backgroundRepeats),
+        PropertyDef("background-origin", PropertyKind.BACKGROUND_KEYWORDS, backgroundOrigins),
         PropertyDef("border", PropertyKind.BORDER),
         PropertyDef("border-top", PropertyKind.BORDER),
         PropertyDef("border-right", PropertyKind.BORDER),
@@ -220,6 +271,8 @@ object SleSchema {
     /** Padding of a control. */
     private val controlPadding = decorOnly { it.startsWith("padding") }
 
+    private fun isBackground(name: String) = name == "background" || name.startsWith("background-")
+
     /** Text group, inherited by the descendants. */
     private fun isTextProperty(name: String) = isFontProperty(name) || name == "color" || name == "text-align"
 
@@ -230,16 +283,16 @@ object SleSchema {
     )
 
     private val menuRow = commonOnly { isTextProperty(it) || it == "height" || it == "visible" || it == "enabled" } +
-        decorOnly { it.startsWith("padding") || it == "background" || it == "rounding" }
+        decorOnly { it.startsWith("padding") || isBackground(it) || it == "rounding" }
 
     private val pointer = listOf("click", "right-click", "double-click")
     private val change = pointer + "change"
 
     /** The builtin types, in the order of the language. */
     val types: Map<String, WidgetType> = listOf(
-        WidgetType("Row", "children from left to right", common + decor + box, pointer, StateSupport.ALL),
-        WidgetType("Column", "children from top to bottom", common + decor + box, pointer, StateSupport.ALL),
-        WidgetType("Stack", "stacked children", common + decor, pointer, StateSupport.ALL),
+        WidgetType("Row", "children from left to right", common + decor + box, pointer, pointerStates),
+        WidgetType("Column", "children from top to bottom", common + decor + box, pointer, pointerStates),
+        WidgetType("Stack", "stacked children", common + decor, pointer, pointerStates),
         WidgetType(
             "Grid",
             "cells of the same size",
@@ -249,16 +302,16 @@ object SleSchema {
                 PropertyDef("gap", PropertyKind.LENGTH),
             ),
             pointer,
-            StateSupport.ALL,
+            pointerStates,
         ),
         WidgetType(
             "Scroll",
             "scrolling area",
             common + decor + PropertyDef("direction", PropertyKind.ENUM, listOf("vertical", "horizontal", "both")),
             pointer,
-            StateSupport.ALL,
+            pointerStates,
         ),
-        WidgetType("Spacer", "empty space", common, pointer, StateSupport.ALL),
+        WidgetType("Spacer", "empty space", common, pointer, pointerStates),
         WidgetType(
             "Label",
             "text",
@@ -269,7 +322,7 @@ object SleSchema {
                 PropertyDef("opacity", PropertyKind.NUMBER),
             ),
             pointer,
-            StateSupport.ALL,
+            pointerStates,
         ),
         WidgetType(
             "Icon",
@@ -281,7 +334,19 @@ object SleSchema {
                 PropertyDef("opacity", PropertyKind.NUMBER),
             ),
             pointer,
-            StateSupport.ALL,
+            pointerStates,
+        ),
+        WidgetType(
+            "Image",
+            "image in pixels, from a file or loaded by the host",
+            common + listOf(
+                PropertyDef("image", PropertyKind.IMAGE),
+                PropertyDef("fit", PropertyKind.ENUM, listOf("contain", "cover", "fill")),
+                PropertyDef("rounding", PropertyKind.LENGTH),
+                PropertyDef("opacity", PropertyKind.NUMBER),
+            ),
+            pointer,
+            pointerStates,
         ),
         WidgetType(
             "Separator",
@@ -292,7 +357,7 @@ object SleSchema {
                 PropertyDef("thickness", PropertyKind.LENGTH),
             ),
             pointer,
-            StateSupport.ALL,
+            pointerStates,
         ),
         WidgetType(
             "Button",
@@ -305,7 +370,7 @@ object SleSchema {
                 PropertyDef("content-align", PropertyKind.ENUM, listOf("center", "left")),
             ),
             pointer,
-            StateSupport.ALL,
+            pointerStates,
         ),
         WidgetType(
             "Toggle",
@@ -315,7 +380,7 @@ object SleSchema {
                 PropertyDef("value", PropertyKind.BOOL),
             ),
             change,
-            StateSupport.ALL,
+            pointerStates + CHECKED,
         ),
         WidgetType(
             "Combo",
@@ -325,7 +390,7 @@ object SleSchema {
                 PropertyDef("value", PropertyKind.NUMBER),
             ),
             change,
-            StateSupport.ALL,
+            pointerStates,
         ),
         WidgetType(
             "Slider",
@@ -337,7 +402,7 @@ object SleSchema {
                 PropertyDef("value", PropertyKind.NUMBER),
             ),
             change + "release",
-            StateSupport.ALL,
+            pointerStates,
         ),
         WidgetType(
             "TextEdit",
@@ -347,22 +412,65 @@ object SleSchema {
                 PropertyDef("value", PropertyKind.TEXT),
             ),
             change + "submit",
-            StateSupport.ALL,
+            pointerStates + FOCUS,
         ),
         WidgetType(
             "Splitter",
             "line to drag to resize a node",
             common + PropertyDef("thickness", PropertyKind.LENGTH),
             change,
-            StateSupport.ALL,
+            pointerStates,
+        ),
+        WidgetType(
+            "Tabs",
+            "tabs, one page shown at a time",
+            common + decor + listOf(
+                PropertyDef("gap", PropertyKind.LENGTH),
+                PropertyDef("value", PropertyKind.NUMBER),
+            ),
+            change,
+            pointerStates,
+        ),
+        WidgetType(
+            "Tab",
+            "tab of a Tabs: its title and its page",
+            listOf(PropertyDef("title", PropertyKind.TEXT)) +
+                commonOnly {
+                    isTextProperty(it) || it == "visible" || it == "enabled" || it == "tooltip" || it == "min-width" || it == "max-width"
+                } + decor,
+            pointer,
+            pointerStates + CHECKED,
+        ),
+        WidgetType(
+            "Tree",
+            "tree of TreeItem nodes",
+            common + decor + PropertyDef("gap", PropertyKind.LENGTH),
+            pointer,
+            pointerStates,
+        ),
+        WidgetType(
+            "TreeItem",
+            "item of a Tree: its row and its sub-items",
+            listOf(
+                PropertyDef("text", PropertyKind.TEXT),
+                PropertyDef("icon", PropertyKind.ICON),
+                PropertyDef("icon-size", PropertyKind.LENGTH),
+                PropertyDef("gap", PropertyKind.LENGTH),
+                PropertyDef("open", PropertyKind.BOOL),
+                PropertyDef("selected", PropertyKind.BOOL),
+            ) + commonOnly {
+                isTextProperty(it) || it == "visible" || it == "enabled" || it == "tooltip" || it.endsWith("height")
+            } + decor,
+            change,
+            pointerStates + CHECKED,
         ),
         WidgetType(
             "Overlay",
             "modal overlay",
             commonOnly { it == "visible" || it == "enabled" || it == "zoom" || isTextProperty(it) } +
-                decorOnly { it == "background" || it.startsWith("padding") },
+                decorOnly { isBackground(it) || it.startsWith("padding") },
             listOf("close"),
-            StateSupport.NONE,
+            noStates,
         ),
         WidgetType(
             "Dialog",
@@ -372,14 +480,17 @@ object SleSchema {
                 PropertyDef("title-background", PropertyKind.COLOR),
             ) + commonOnly { !it.startsWith("flex") && it != "grow" && !it.startsWith("margin") && it != "tooltip" } + decor,
             listOf("close"),
-            StateSupport.NONE,
+            noStates,
         ),
         WidgetType(
             "ContextMenu",
-            "menu opened by a right click",
-            commonOnly { isTextProperty(it) || it == "min-width" || it == "max-width" } + decor,
-            emptyList(),
-            StateSupport.NONE,
+            "menu opened by a click on its parent",
+            listOf(
+                PropertyDef("open-on", PropertyKind.ENUM, listOf("right-click", "click")),
+                PropertyDef("open", PropertyKind.BOOL),
+            ) + commonOnly { isTextProperty(it) || it == "min-width" || it == "max-width" } + decor,
+            listOf("change"),
+            noStates,
         ),
         WidgetType(
             "Menu",
@@ -389,7 +500,7 @@ object SleSchema {
                 PropertyDef("icon", PropertyKind.ICON),
             ) + menuRow,
             emptyList(),
-            StateSupport.HOVER_AND_DISABLED,
+            menuStates,
         ),
         WidgetType(
             "MenuItem",
@@ -398,9 +509,10 @@ object SleSchema {
                 PropertyDef("text", PropertyKind.TEXT),
                 PropertyDef("icon", PropertyKind.ICON),
                 PropertyDef("shortcut", PropertyKind.TEXT),
+                PropertyDef("checked", PropertyKind.BOOL),
             ) + menuRow,
             listOf("click"),
-            StateSupport.HOVER_AND_DISABLED,
+            menuStates + CHECKED,
         ),
         WidgetType(
             "Tooltip",
@@ -408,7 +520,7 @@ object SleSchema {
             commonOnly { isTextProperty(it) || it.startsWith("min-") || it.startsWith("max-") } +
                 PropertyDef("letter-spacing", PropertyKind.NUMBER) + decor,
             emptyList(),
-            StateSupport.NONE,
+            noStates,
         ),
     ).associateBy { it.name }
 

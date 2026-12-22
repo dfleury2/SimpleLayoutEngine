@@ -578,4 +578,40 @@ Column #a {
         CHECK_EQ(state_of("focus"), ast::State::Focus);
         CHECK_FALSE(state_of("focused"));
     }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("image(): file of a property, listed in the document; `image` alone stays a name")
+    {
+        const Parsed parsed = parse("$logo = image(\"logo.png\"); Image #main { image: image ( \"a.png\" ); fit: image; }");
+        REQUIRE(parsed.ok);
+        REQUIRE_EQ(parsed.doc.images.size(), 2);
+        CHECK_EQ(parsed.doc.images[0]->path, "logo.png");
+        CHECK_EQ(parsed.doc.images[1]->path, "a.png");
+        const auto& body = as<ast::Node>(parsed.doc.statements.at(1)).body;
+        CHECK_EQ(as<ast::Image>(as<ast::Property>(body.at(0)).values.at(0)).source, parsed.doc.images[1]);
+        CHECK_EQ(as<ast::Symbol>(as<ast::Property>(body.at(1)).values.at(0)).name, "image");
+
+        CHECK_FALSE(parse("Image #main { image: image(\"{$name}.png\"); }").ok);
+        CHECK_FALSE(parse("Image #main { image: image(logo); }").ok);
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("layers of a property: values one after the other, separators at their places")
+    {
+        const Parsed parsed = parse("Row #main { background: a b / c, d; gap: 1px 2px; }");
+        REQUIRE(parsed.ok);
+        const auto& layers = as<ast::Property>(first_body(parsed).at(0));
+        CHECK_EQ(layers.values.size(), 4);
+        REQUIRE_EQ(layers.separators.size(), 2);
+        CHECK_EQ(layers.separators[0].kind, ast::Separator::Kind::Slash);
+        CHECK_EQ(layers.separators[0].index, 2);
+        CHECK_EQ(layers.separators[1].kind, ast::Separator::Kind::Comma);
+        CHECK_EQ(layers.separators[1].index, 3);
+        CHECK(as<ast::Property>(first_body(parsed).at(1)).separators.empty());
+
+        // Neither in a declaration, nor without a value.
+        CHECK_FALSE(parse("$x = a, b;").ok);
+        CHECK_FALSE(parse("Row #main { background: a,; }").ok);
+        CHECK_FALSE(parse("Row #main { background: a / b / c; }").ok);
+    }
 }

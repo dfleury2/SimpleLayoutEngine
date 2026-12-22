@@ -1,4 +1,6 @@
 // Unit tests of painter_svg.hpp: escaping of the CSS strings and of the texts.
+#include "image_file.hpp"
+
 #include <sle/painter_svg.hpp>
 
 #include <doctest/doctest.h>
@@ -83,5 +85,33 @@ TEST_SUITE("painter_svg")
         CHECK_EQ(svg.find("mono.ttf"), std::string::npos);
         CHECK_LT(svg.find("<style>"), svg.find("<text"));   // header before the drawing
         CHECK(svg.ends_with("</svg>\n"));
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("SvgPainter: an image embedded once, cut at its area, repeated by a pattern")
+    {
+        const ImagePtr image = test::image();
+        std::ostringstream out;
+        {
+            SvgPainter painter(out, {100, 100}, {});
+            const Rect area{0, 0, 100, 100};
+            painter.image(*image, {.copy = {10, 10, 40, 20}, .area = area});
+            painter.image(*image, {.copy = {-10, 10, 40, 20}, .area = area, .corners = Corners::all(8), .opacity = 0.5f});
+            painter.image(*image, {.copy = {0, 10, 4, 2}, .repeat_x = true, .area = area});
+        }
+        const std::string svg = out.str();
+        const auto count = [&](const std::string& part) {
+            int found = 0;
+            for (std::size_t at = svg.find(part); at != std::string::npos; at = svg.find(part, at + 1)) {
+                ++found;
+            }
+            return found;
+        };
+        CHECK_EQ(count("data:image/png;base64,"), 1);
+        CHECK_EQ(count("<use href=\"#image1\""), 3);
+        CHECK_NE(svg.find(R"svg(<g><use href="#image1" transform="translate(10 10) scale(40 20)"/></g>)svg"), std::string::npos);
+        CHECK_NE(svg.find(R"(width="100" height="100" rx="8"/></clipPath>)"), std::string::npos);
+        CHECK_NE(svg.find(R"svg(<g clip-path="url(#clip1)" opacity="0.5">)svg"), std::string::npos);
+        CHECK_NE(svg.find(R"svg(<rect x="0" y="10" width="100" height="2" fill="url(#pattern1)"/>)svg"), std::string::npos);
     }
 }

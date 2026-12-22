@@ -43,7 +43,8 @@ NodeId      <- < '#' [a-zA-Z0-9_-]+ >
 Block       <- '{' Member* '}'
 Member      <- Use / Property / StateBlock / Handler / Declaration / If / For / NodeRef / Node
 Use         <- 'use' ValueList ';'
-Property    <- Name ':' ValueList ';'
+Property    <- Name ':' Layer (',' Layer)* ';'
+Layer       <- ValueList ('/' ValueList)?
 ValueList   <- Expr+
 Handler     <- 'on' Name ':' (Trigger / Call) ';'
 Trigger     <- 'trigger' Name Args
@@ -58,7 +59,8 @@ Or          <- And (OrOp And)*
 And         <- Compare (AndOp Compare)*
 Compare     <- Unary (CmpOp Unary)?
 Unary       <- NotOp Unary / Primary
-Primary     <- Number / String / Color / Boolean / Null / Ref / Symbol / '(' Inner ')'
+Primary     <- Number / String / Color / Boolean / Null / Ref / ImageFile / Symbol / '(' Inner ')'
+ImageFile   <- 'image' '(' String ')'
 
 Inner       <- InCoalesce ('?' Inner ':' Inner)?
 InCoalesce  <- InOr (CoalesceOp InOr)*
@@ -80,7 +82,7 @@ CmpOp       <- < '==' / '!=' / '<=' / '>=' / '<' / '>' >
 
 Ref         <- Variable Access*
 Access      <- '.' Field / '[' Expr ']'
-Symbol      <- Name
+Symbol      <- !('image' '(') Name
 
 Variable    <- < '$' [a-z_] [a-zA-Z0-9_]* >
 Field       <- < [a-zA-Z_] [a-zA-Z0-9_-]* >
@@ -168,6 +170,7 @@ class Converter
         for (const auto& statement_node : root.nodes) {
             out.statements.push_back(statement(*statement_node));
         }
+        out.images = std::move(images_);
     }
 
     // ----------------------------------------------------------------------
@@ -238,6 +241,11 @@ class Converter
                 .variant = ast::ColorFunction{.kind = *kind, .args = value_list(tree)},
                 .pos = pos(tree),
             };
+        }
+
+        // Image file.
+        if (name == "ImageFile") {
+            return image_file(tree);
         }
 
         // Symbol, and variable followed by its accesses.
@@ -573,6 +581,29 @@ class Converter
     }
 
     // ----------------------------------------------------------------------
+    // `image("path")`: a string without interpolation, the file being read on loading.
+    // ----------------------------------------------------------------------
+    ast::Expr image_file(const peg::Ast& tree)
+    {
+        const ast::Expr path = string(*tree.nodes.front());
+        const auto* written = path.get<ast::Literal>();
+        if (!written) {
+            error(tree, "image(): string without interpolation expected");
+        }
+        auto source = std::make_shared<ast::ImageSource>(ast::ImageSource{
+            .pos = pos(tree),
+            .path = written ? written->value.text() : std::string(),
+            .image = {},
+        });
+        images_.push_back(source);
+
+        return {
+            .variant = ast::Image{.source = std::move(source)},
+            .pos = pos(tree),
+        };
+    }
+
+    // ----------------------------------------------------------------------
     // `component Type($param, event name) { … }`, the parameters being optional.
     // ----------------------------------------------------------------------
     ast::Component component(const peg::Ast& tree)
@@ -605,13 +636,41 @@ class Converter
     }
 
     // ----------------------------------------------------------------------
+    // Property: its layers after its name, their values one after the other.
+    // ----------------------------------------------------------------------
     ast::Property property(const peg::Ast& tree)
     {
-        return {
+        ast::Property property{
             .pos = pos(tree),
             .name = tree.nodes.front()->token_to_string(),
-            .values = value_list(*tree.nodes.back()),
+            .values = {},
+            .separators = {},
         };
+        const auto add_values = [&](const peg::Ast& list) {
+            for (ast::Expr& value : value_list(list)) {
+                property.values.push_back(std::move(value));
+            }
+        };
+        const auto add_separator = [&](const ast::Separator::Kind kind) {
+            property.separators.push_back({
+                .kind = kind,
+                .index = property.values.size(),
+            });
+        };
+
+        for (std::size_t index = 1; index < tree.nodes.size(); ++index) {
+            if (index > 1) {
+                add_separator(ast::Separator::Kind::Comma);
+            }
+            const peg::Ast& layer = *tree.nodes[index];
+            add_values(*layer.nodes.front());
+            if (layer.nodes.size() > 1) {
+                add_separator(ast::Separator::Kind::Slash);
+                add_values(*layer.nodes.back());
+            }
+        }
+
+        return property;
     }
 
     // ----------------------------------------------------------------------
@@ -826,6 +885,7 @@ class Converter
 
     const std::string& file_;
     std::vector<Diagnostic>& diagnostics_;
+    std::vector<std::shared_ptr<ast::ImageSource>> images_;   // of the document
     bool ok_ = true;
 };
 

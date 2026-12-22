@@ -1,8 +1,10 @@
 // Unit tests of internal/builder.hpp: build_tree and apply_states, without Engine.
 #include "helpers.hpp"
 
+#include <sle/internal/background.hpp>
 #include <sle/internal/builder.hpp>
 #include <sle/internal/interaction.hpp>
+#include <sle/internal/properties.hpp>
 #include <sle/internal/renderer.hpp>
 
 #include <doctest/doctest.h>
@@ -888,5 +890,60 @@ $e5 = ($count > 1 ? $w : $pad);
         CHECK_FALSE(tree.children.at(3).focused);
         CHECK_EQ(rounding(tree.children.at(3)), px(1));
         CHECK(log.take().empty());
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("set_property: background and background-position written in the properties that they cover")
+    {
+        Properties properties;
+        const auto text = [&](const std::string& name) { return properties.at(name).to_text(); };
+
+        // Color alone: the images removed.
+        properties[Property::background_image] = Value::String("old");
+        set_property(properties, "background", Value::Symbol("primary"));
+        CHECK_EQ(text(Property::background_color), "primary");
+        CHECK(properties.at(Property::background_image).is_null());
+        CHECK_FALSE(properties.contains("background"));
+
+        // Two layers: the color removed, one value per layer.
+        const Value image = Value::Image();
+        set_property(properties, "background",
+                     Value::Layers({
+                         {.values = {image, Value::Symbol("right")}, .after_slash = {Value::Px(8)}},
+                         {.values = {image, Value::Symbol("no-repeat")}, .after_slash = {}},
+                     }));
+        CHECK_EQ(properties.at(Property::background_color).get<Color>()->a, 0);
+        const auto repeats = background_layers(properties.at(Property::background_repeat));
+        REQUIRE_EQ(repeats.size(), 2);
+        CHECK_EQ(repeats[0].values[0].text(), "repeat");
+        CHECK_EQ(repeats[1].values[0].text(), "no-repeat");
+        CHECK_EQ(background_layers(properties.at(Property::background_size))[0].values[0], Value::Px(8));
+
+        // Position on its two axes.
+        set_property(properties, "background-position", Value::List({Value::Symbol("top"), Value::Symbol("left")}));
+        CHECK_EQ(text(Property::background_position_x), "left");
+        CHECK_EQ(text(Property::background_position_y), "top");
+        set_property(properties, "background-position", Value::Null());
+        CHECK_EQ(properties.at(Property::background_position_x), Value::Percent(0));
+
+        // A wrong value: kept for the check of the units, the others unchanged.
+        set_property(properties, "background-position", Value::Em(1));
+        CHECK(properties.contains("background-position"));
+        CHECK_EQ(properties.at(Property::background_position_x), Value::Percent(0));
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("background from the data: a wrong value is a warning, the fallback of the type is kept")
+    {
+        const Host host = make_host();
+        const Loaded loaded = load("Row #main { Button { background: $wrong; gap: $image; } }", host);
+        REQUIRE_MESSAGE(loaded.ok, loaded.errors());
+        RuntimeLog log;
+        const Widget root = build_tree(loaded.program, loaded.program.nodes.at("main"), {{"wrong", 12}, {"image", nullptr}}, log);
+        const std::vector<Diagnostic> warnings = log.take();
+        REQUIRE_EQ(warnings.size(), 1);
+        CHECK_NE(warnings[0].message.find("background: "), std::string::npos);
+        CHECK_FALSE(root.children.at(0).props.contains("background"));
+        CHECK_FALSE(root.children.at(0).props.contains("background-color"));
     }
 }

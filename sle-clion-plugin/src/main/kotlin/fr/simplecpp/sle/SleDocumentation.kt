@@ -36,6 +36,7 @@ class SleDocumentationProvider : AbstractDocumentationProvider() {
             SleTypes.NAME -> when (parent) {
                 is SleProperty -> propertyDocumentation(text, parent)
                 is SleSymbol -> symbolDocumentation(text, parent)
+                is SleImageFile -> section("image(\"file.png\")", "PNG file, searched like an import: next to this file first (§ 9.21)")
                 is SleHandler -> SleSchema.eventRoles[text]?.let { section("event $text", it) }
                 is SleStateBlock -> stateDocumentation(text)
                 else -> null
@@ -59,11 +60,7 @@ class SleDocumentationProvider : AbstractDocumentationProvider() {
         // Builtin type
         val type = SleSchema.types[name] ?: return null
         val events = type.events.joinToString(", ").ifEmpty { "none" }
-        val states = when (type.states) {
-            StateSupport.ALL -> ":hover, :pressed, :disabled"
-            StateSupport.HOVER_AND_DISABLED -> ":hover, :disabled"
-            StateSupport.NONE -> "none"
-        }
+        val states = type.states.joinToString(", ") { ":$it" }.ifEmpty { "none" }
         val properties = type.properties.joinToString(", ") { it.name }
 
         return section(name, type.role, listOf("Events" to events, "States" to states, "Properties" to properties))
@@ -77,7 +74,12 @@ class SleDocumentationProvider : AbstractDocumentationProvider() {
         }
 
         val definition = info?.properties?.get(name) ?: SleSchema.allProperties[name] ?: return null
-        val values = if (definition.kind == PropertyKind.ENUM) definition.keywords.joinToString(", ") else definition.kind.description
+        val keywords = definition.keywords.joinToString(", ")
+        val values = when {
+            definition.kind == PropertyKind.ENUM -> keywords
+            keywords.isEmpty() -> definition.kind.description
+            else -> "${definition.kind.description} ($keywords)"
+        }
         val types = SleSchema.typesWithProperty(name).joinToString(", ")
 
         return section(name, SleSchema.propertyRoles[name].orEmpty(), listOf("Values" to values, "Widgets" to types))
@@ -101,6 +103,8 @@ class SleDocumentationProvider : AbstractDocumentationProvider() {
             SleSchema.HOVER -> "the pointer is over the node, or over a node that it contains"
             SleSchema.PRESSED -> "the left button is held down on the node, and the release would be a click for it"
             SleSchema.DISABLED -> "the node is not enabled, or is in such a node"
+            SleSchema.CHECKED -> "the Tab is the chosen one, the TreeItem is selected, the Toggle or the MenuItem is checked"
+            SleSchema.FOCUS -> "the TextEdit is being edited"
             else -> return null
         }
 

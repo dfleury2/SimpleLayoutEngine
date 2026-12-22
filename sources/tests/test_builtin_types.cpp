@@ -1,5 +1,7 @@
 // Unit tests of internal/builtin_types.hpp: builtin types that measure and draw themselves, with their look, and
 // react to the pointer.
+#include "image_file.hpp"
+
 #include <sle/internal/assets.hpp>
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/interaction.hpp>
@@ -29,11 +31,13 @@ class RecordingPainter final : public Painter
     void circle(Vec2, float, const Fill&, const Stroke&) override {}
     void path(std::span<const PathCmd>, const Fill&, const Stroke& stroke) override { path_strokes.push_back(stroke); }
     void text(Vec2, const Font&, Color, std::string_view) override {}
+    void image(const ImageFile& image, const ImageFill& fill) override { images.emplace_back(image.name(), fill); }
     void push_clip(const Rect&) override {}
     void pop_clip() override {}
 
     std::vector<std::pair<Rect, Color>> rects;
     std::vector<Stroke> path_strokes;
+    std::vector<std::pair<std::string, ImageFill>> images;
 };
 
 // --------------------------------------------------------------------------
@@ -60,9 +64,14 @@ class Context final : public DrawContext
     [[nodiscard]] bool hovered(const Widget& w) const override { return w.path == hovered_path; }
     [[nodiscard]] bool has_icon(const std::string& name) const override { return name != "close"; }
     void background(const Widget&, const Color color) override { backgrounds.push_back(color); }
+    void background_images(const Widget&) override { ++background_image_calls; }
     void border(const Widget&) override { ++borders; }
     void border(const Widget&, const Color color) override { border_colors.push_back(color); }
     void warn(const Widget&, const std::string& message) const override { warnings.push_back(message); }
+    [[nodiscard]] ImagePtr image(const Widget&, const Value& value) const override
+    {
+        return value.is<ImagePtr>() ? *value.get<ImagePtr>() : theme.find_image(value.text());
+    }
     [[nodiscard]] const FontMetrics& metrics() const override { return font_metrics; }
     [[nodiscard]] bool interactive() const override { return false; }
     [[nodiscard]] const Interaction& interaction() const override { throw std::logic_error("static output"); }
@@ -93,6 +102,7 @@ class Context final : public DrawContext
     std::vector<Text> texts;
     std::vector<Icon> icons;
     std::vector<Color> backgrounds;
+    int background_image_calls = 0;
     int borders = 0;
     std::vector<Color> border_colors;
     mutable std::vector<std::string> warnings;
@@ -162,6 +172,7 @@ TEST_SUITE("builtin_types")
         CHECK(dynamic_cast<const SeparatorType*>(&builtin_type("Separator")));
         CHECK(dynamic_cast<const LabelType*>(&builtin_type("Label")));
         CHECK(dynamic_cast<const IconType*>(&builtin_type("Icon")));
+        CHECK(dynamic_cast<const ImageType*>(&builtin_type("Image")));
         CHECK(dynamic_cast<const SplitterType*>(&builtin_type("Splitter")));
         CHECK(dynamic_cast<const ToggleType*>(&builtin_type("Toggle")));
         CHECK(dynamic_cast<const SliderType*>(&builtin_type("Slider")));
@@ -259,6 +270,41 @@ TEST_SUITE("builtin_types")
         REQUIRE_EQ(context.icons.size(), 1);
         CHECK_EQ(context.icons[0].rect.x, 10);
         CHECK_EQ(context.icons[0].rect.w, 20);
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("Image: natural size with the scale, fitted in its rectangle, nothing without an image")
+    {
+        Widget root = node("Row", {}, {node("Image", {{Property::image, Value::Image(test::image())}}), node("Image")});
+        link_parents(root);
+        Widget& widget = root.children[0];
+        widget.box.k = 2;
+        widget.box.rounding = 6;
+        widget.rect = {0, 0, 100, 100};
+        const auto& type = dynamic_cast<const ImageType&>(widget.widget_type());
+        Context context;
+        const Vec2 natural = type.measure(widget, context);   // 4 x 2 pixels
+        CHECK_EQ(natural.x, 8);
+        CHECK_EQ(natural.y, 4);
+
+        // contain: the rounded corners are those of the image.
+        const ImageFill contain = type.look(widget, context).fill;
+        CHECK_EQ(contain.copy, Rect{.x = 0, .y = 25, .w = 100, .h = 50});
+        CHECK_EQ(contain.area, contain.copy);
+        CHECK_EQ(contain.corners.tl, 6);
+
+        // cover: cut at the rectangle of the node.
+        widget.props[Property::fit] = Value::Symbol(Keyword::cover);
+        widget.props[Property::opacity] = Value::Number(0.5);
+        const ImageFill cover = type.look(widget, context).fill;
+        CHECK_EQ(cover.copy, Rect{.x = -50, .y = 0, .w = 200, .h = 100});
+        CHECK_EQ(cover.area, widget.rect);
+        CHECK_EQ(cover.opacity, 0.5f);
+
+        type.draw(widget, context);
+        type.draw(root.children[1], context);
+        CHECK_EQ(context.recorder.images.size(), 1);
+        CHECK_EQ(type.measure(root.children[1], context).x, 0);
     }
 
     // ----------------------------------------------------------------------

@@ -252,6 +252,24 @@ struct Rgb
 };
 
 // --------------------------------------------------------------------------
+// Image file named by the layout: its notation, and the image read on loading (null before).
+// --------------------------------------------------------------------------
+struct ImageSource
+{
+    Pos pos;
+    std::string path;
+    ImagePtr image;
+};
+
+// --------------------------------------------------------------------------
+// image("path"): the source is shared with the document, which lists those to read (Document::images).
+// --------------------------------------------------------------------------
+struct Image
+{
+    std::shared_ptr<ImageSource> source;
+};
+
+// --------------------------------------------------------------------------
 // lighten(color, amount), darken(color, amount), mix(color, color, amount), contrast(color): a color computed from
 // others.
 // --------------------------------------------------------------------------
@@ -284,7 +302,7 @@ struct ColorFunction
 struct Expr
 {
     std::variant<Literal, Var, Symbol, Not, Negate, Arithmetic, Comparison, Equality, Logical, Coalesce, Conditional, Field, Index, Interp,
-                 Rgb, ColorFunction>
+                 Rgb, ColorFunction, Image>
         variant;
     Pos pos;
 
@@ -402,11 +420,24 @@ struct NodeRef
 };
 
 // --------------------------------------------------------------------------
+// Separator between two values of a property: `,` between two layers, `/` in a layer. `index`: value that follows it.
+// --------------------------------------------------------------------------
+struct Separator
+{
+    enum class Kind { Comma, Slash };
+    Kind kind = Kind::Comma;
+    std::size_t index = 0;
+};
+
+// --------------------------------------------------------------------------
+// `values`: all of them in writing order, those of several layers included.
+// --------------------------------------------------------------------------
 struct Property
 {
     Pos pos;
     std::string name;
     std::vector<Expr> values;
+    std::vector<Separator> separators;
 };
 
 // --------------------------------------------------------------------------
@@ -510,6 +541,7 @@ struct Document
 {
     std::string file;
     std::vector<Statement> statements;
+    std::vector<std::shared_ptr<ImageSource>> images;   // files named by image("path"), in writing order
 };
 
 // --------------------------------------------------------------------------

@@ -31,7 +31,7 @@ Conan dependencies:
 |---|---|---|
 | `cpp-peglib/1.9.1` | `peglib` | parsing (§ 3) |
 | `nlohmann_json/3.12.0` | `nlohmann_json::nlohmann_json` | data document |
-| `stb/cci.20240531` | `stb::stb` | `stb_truetype` (§ 5.3), `stb_image_write` (capture) |
+| `stb/cci.20240531` | `stb::stb` | `stb_truetype` (§ 5.3), `stb_image` and `stb_image_resize2` (§ 5.4) |
 | `imgui/1.93.0` | `imgui::imgui` | core (visible headers: same version in the client), capture |
 | `freetype/2.15.0` | `Freetype::Freetype` | glyphs of the ImGui output (§ 5.4) |
 | `fmt/12.2.0` | `fmt::fmt` | diagnostic messages |
@@ -195,6 +195,9 @@ Files of the prototype (`src/`, private, except the public headers of `include/`
 | `render.cpp` | resolved boxes and inheritance, measurement, flex, drawing of the builtin types |
 | `font_metrics.cpp` | text measurement (stb_truetype) |
 | `font_loader.cpp` | glyphs of the ImGui output (FreeType) |
+| `image.hpp/.cpp` | `ImageFile`: PNG image, decoded by stb_image |
+| `background.cpp`, `image_layout.cpp` | layers of the backgrounds, place of the images |
+| `imgui_images.cpp` | textures of the images in an ImGui context |
 | `engine.cpp` | `Engine`: registrations, imports, loading as a whole, drawing |
 | `color.hpp/.cpp` | `Color`: RGBA color |
 | `engine.hpp`, `painter.hpp`, `layout_box.hpp`, `geometry.hpp`, `color.hpp`, `font_metrics.hpp` | public headers |
@@ -271,6 +274,9 @@ The prototype differs from the API above on these points:
   constructor, by default those of ImGui; no other named color (L § 11.2). `font()`,
   `default_font()` and `icon()` register the fonts and the icons; by default, the font `ui`
   embedded in ImGui, at 14 px, and the icon `chevron` of the Combo;
+- `load_image_file(name, path)`, `load_image_data(name, png_bytes)`: PNG image that the layout uses
+  by its name; false, with a diagnostic, if it cannot be read, the previous one being kept. The
+  files written `image("logo.png")` in a layout are read with it, without the host;
 - `draw(id, area, data, painter, DrawOptions)` with `DrawOptions`: `scale`, `font_scale` (L § 7.1),
   `round_font_size` and `border_takes_space` (false by default, L § 7.2; true: CSS model, kept for
   comparison); the frames of the controls come from their `border` (2026-12-07), no longer from
@@ -367,6 +373,7 @@ public:
     virtual void circle(Vec2 center, float radius, const Fill& fill, const Stroke& line) = 0;
     virtual void path(std::span<const PathCmd> cmds, const Fill& fill, const Stroke& line) = 0;
     virtual void text(Vec2 baseline, const Font& font, Color color, std::string_view text) = 0;
+    virtual void image(const ImageFile& image, const ImageFill& fill) = 0;
     virtual void push_clip(const Rect& r) = 0;
     virtual void pop_clip() = 0;
     virtual void begin_node(const LayoutBox&) {}
@@ -425,7 +432,12 @@ reproduces exactly:
   text: light (reinforced coverage, `2c / (1 + c)`) and dark (raw coverage); settings adjusted to
   the rendering of the SVG by Firefox on Windows. Differences: a filled path is filled sub-path by
   sub-path (`AddConcavePolyFilled`, no holes); round caps drawn square.
-- **SVG**: `<rect>`, `<circle>`, `<path>`, `<text>`, `<clipPath>`, one `<g>` per node (`begin_node`,
+  Images are textures created through ImGui (`ImTextureData`), so the renderer backend of the host
+  needs nothing more. ImGui has no mipmaps: an image drawn at half its size or less uses a texture
+  reduced by a power of two (stb_image_resize2); a small repeated image is copied several times in
+  its texture, to draw few rectangles.
+- **SVG**: each image embedded once, in base64 (`<defs>`), then placed by `<use>`, or by a
+  `<pattern>` when it is repeated. `<rect>`, `<circle>`, `<path>`, `<text>`, `<clipPath>`, one `<g>` per node (`begin_node`,
   attributes `data-path`, `data-type`, `data-source`). Fonts embedded in base64 (`@font-face`,
   standalone file, 2 MB for the five fonts) or referenced by URL (`--font-url`); an SVG displayed by
   `<img>` or drawn in a canvas does not load external fonts. `font-size` is the em size

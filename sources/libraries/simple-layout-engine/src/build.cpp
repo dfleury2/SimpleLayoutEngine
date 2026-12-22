@@ -1,3 +1,4 @@
+#include <sle/internal/background.hpp>
 #include <sle/internal/builder.hpp>
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/call_action.hpp>
@@ -191,10 +192,90 @@ void set_font(Properties& properties, const Value& value)
 }
 
 // --------------------------------------------------------------------------
+void set_background(Properties& properties, const Value& value)
+{
+    // Each part of each layer in its property, the parts not written having their initial value.
+    Value::LayerList images, x, y, sizes, repeats, origins;
+    Value color = virtual_root().props.at(Property::background_color);
+    const auto add = [](Value::LayerList& layers, Value::Values values) {
+        layers.push_back({
+            .values = std::move(values),
+            .after_slash = {},
+        });
+    };
+    for (const Value::Layer& layer : background_layers(value)) {
+        BackgroundParts parts = split_background_layer(layer);
+        add(images, {std::move(parts.image)});
+        add(x, std::move(parts.x));
+        add(y, std::move(parts.y));
+        add(sizes, std::move(parts.size));
+        add(repeats, {std::move(parts.repeat)});
+        add(origins, {std::move(parts.origin)});
+        if (parts.color) {
+            color = *parts.color;
+        }
+    }
+
+    properties[Property::background_color] = std::move(color);
+    properties[Property::background_image] = layers_value(std::move(images));
+    properties[Property::background_position_x] = layers_value(std::move(x));
+    properties[Property::background_position_y] = layers_value(std::move(y));
+    properties[Property::background_size] = layers_value(std::move(sizes));
+    properties[Property::background_repeat] = layers_value(std::move(repeats));
+    properties[Property::background_origin] = layers_value(std::move(origins));
+}
+
+// --------------------------------------------------------------------------
+void set_background_position(Properties& properties, const Value& value)
+{
+    Value::LayerList x, y;
+    for (const Value::Layer& layer : background_layers(value)) {
+        // null: the initial value on both axes.
+        const bool initial = layer.values.size() == 1 && layer.values.front().is_null();
+        BackgroundPosition position;
+        if (initial) {
+            position.x = {Value::Percent(0)};
+            position.y = {Value::Percent(0)};
+        }
+        else {
+            position = split_background_position(layer.values);
+        }
+        x.push_back({
+            .values = std::move(position.x),
+            .after_slash = {},
+        });
+        y.push_back({
+            .values = std::move(position.y),
+            .after_slash = {},
+        });
+    }
+
+    properties[Property::background_position_x] = layers_value(std::move(x));
+    properties[Property::background_position_y] = layers_value(std::move(y));
+}
+
+// --------------------------------------------------------------------------
 void set_property(Properties& properties, const std::string& name, const Value& value)
 {
     if (name == Property::font) {
         set_font(properties, value);
+        return;
+    }
+
+    // `background` and `background-position`; a wrong value is kept as it is, for Builder::check_units, which rejects it.
+    const bool background = name == Property::background;
+    if (background || name == Property::background_position) {
+        if (background_error(name, value)) {
+            properties[name] = value;
+            return;
+        }
+        properties.erase(name);
+        if (background) {
+            set_background(properties, value);
+        }
+        else {
+            set_background_position(properties, value);
+        }
         return;
     }
 
@@ -393,6 +474,20 @@ std::optional<std::string> Builder::unit_error(const std::string& type, const st
         return std::nullopt;
     }
 
+    // Images only where they are accepted, and layers of the background properties.
+    if (spec->kind == PropKind::Background) {
+        return background_error(name, value);
+    }
+    if (spec->kind == PropKind::Image) {
+        if (is_image_value(value)) {
+            return std::nullopt;
+        }
+        return kImageExpected;
+    }
+    if (std::ranges::any_of(value.items(), [](const Value& item) { return item.is<ImagePtr>(); })) {
+        return "image not allowed here";
+    }
+
     // First number whose unit its slot rejects.
     const auto items = value.items();
     for (std::size_t index = 0; index < items.size(); ++index) {
@@ -467,6 +562,26 @@ Value Builder::eval_list(const std::vector<ast::Expr>& values, const Scope& scop
 }
 
 // --------------------------------------------------------------------------
+Value Builder::eval_property(const ast::Property& property, const Scope& scope)
+{
+    if (property.separators.empty()) {
+        return eval_list(property.values, scope);
+    }
+
+    Value::LayerList layers;
+    for (const ast::Property& written : split_layers(property)) {
+        const std::size_t slash = written.separators.empty() ? written.values.size() : written.separators.front().index;
+        Value::Layer& layer = layers.emplace_back();
+        for (std::size_t index = 0; index < written.values.size(); ++index) {
+            Value::Values& part = index < slash ? layer.values : layer.after_slash;
+            part.push_back(eval(written.values[index], scope));
+        }
+    }
+
+    return Value::Layers(std::move(layers));
+}
+
+// --------------------------------------------------------------------------
 Value Builder::eval(const ast::Expr& expression, const Scope& scope)
 {
     return std::visit(Overloaded{
@@ -502,6 +617,7 @@ Value Builder::eval(const ast::Expr& expression, const Scope& scope)
                           },
                           [&](const ast::Rgb& color) { return rgb(color, expression.pos, scope); },
                           [&](const ast::ColorFunction& function) { return color_function(function, expression.pos, scope); },
+                          [](const ast::Image& image) { return Value::Image(image.source->image); },
                       },
                       expression.variant);
 }
@@ -853,7 +969,7 @@ void Builder::collect(const std::vector<ast::Member>& members, Scope& scope, Col
                 [&](const ast::Property& property) {
                     collected.assignments.push_back({
                         .name = property.name,
-                        .value = eval_list(property.values, scope),
+                        .value = eval_property(property, scope),
                     });
                 },
                 [&](const ast::StateBlock& block) { state_block(block, scope, collected); },
@@ -897,7 +1013,7 @@ void Builder::state_block(const ast::StateBlock& block, const Scope& scope, Coll
                 [&](const ast::Property& property) {
                     collected.assignments.push_back({
                         .name = property.name,
-                        .value = eval_list(property.values, scope),
+                        .value = eval_property(property, scope),
                         .from_style = false,
                         .state = block.state,
                     });
@@ -1033,7 +1149,7 @@ void Builder::style_property(const ast::Property& property, const std::string& t
 
     out.push_back({
         .name = property.name,
-        .value = eval_list(property.values, Scope{}),
+        .value = eval_property(property, Scope{}),
         .from_style = true,
         .state = state,
     });

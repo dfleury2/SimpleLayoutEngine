@@ -74,6 +74,9 @@ one window each, in one loop. A host with its own window and loop gives it to
   with its backend.
   `sle-example-import.cpp`: imports from the memory tree, `layouts/shared/` embedded by
   `simple_layout_embed_tree` (`kSources`) and given to `Engine::add_source`.
+  `sle-example-image.cpp`: PNG images: files named by the layout (`image("images/logo.png")`, found
+  with `Engine::add_import_dir`), covers loaded by the host (`Engine::load_image_file`) and named by
+  the data, backgrounds with several images, their position, size and repetition.
   `sle-example-fonts.cpp`: a typed text in several font faces, size chosen by a slider; by default
   the faces of `sources/tests/data/fonts` (Inter, JetBrains Mono), otherwise the files given on the
   command line (`file.ttf`, `family[:face]=file.ttf`, or `--dir folder` for all its `.ttf`).

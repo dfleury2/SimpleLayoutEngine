@@ -92,6 +92,28 @@ class IconType : public WidgetType
 };
 
 // --------------------------------------------------------------------------
+// Image: an image of a file or of the host, fitted in its rectangle, cut at it.
+// --------------------------------------------------------------------------
+struct ImageLook
+{
+    ImagePtr image;   // null: nothing drawn
+    ImageFill fill;
+};
+
+// --------------------------------------------------------------------------
+class ImageType : public WidgetType
+{
+  public:
+    explicit ImageType(WidgetType description) : WidgetType(std::move(description)) {}
+
+    [[nodiscard]] ImageLook look(const Widget& widget, const DrawContext& context) const;
+
+    // Natural size of the image: the renderer makes the size that is not written follow its proportions.
+    [[nodiscard]] Vec2 measure(const Widget& widget, const MeasureContext& context) const override;
+    void draw(const Widget& widget, DrawContext& context) const override;
+};
+
+// --------------------------------------------------------------------------
 // Splitter: a line across its rectangle, wider and of the muted color under the pointer, unless a state writes
 // its color.
 // --------------------------------------------------------------------------

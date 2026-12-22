@@ -52,7 +52,7 @@ TEST_SUITE("schema")
         CHECK_EQ(property_spec("Label", "width")->kind, PropKind::Size);
         CHECK_EQ(property_spec("Label", "text")->kind, PropKind::Text);
         CHECK_EQ(property_spec("Row", "padding")->kind, PropKind::Spacing);
-        CHECK_EQ(property_spec("Button", "background")->kind, PropKind::Color);
+        CHECK_EQ(property_spec("Button", "background")->kind, PropKind::Background);
         CHECK_FALSE(property_spec("Label", "padding").has_value());   // no decoration
         for (const char* type : {"Toggle", "Combo", "Slider", "TextEdit"}) {
             CAPTURE(type);
@@ -220,5 +220,44 @@ TEST_SUITE("schema")
         CHECK_FALSE(written_font_part(ast::Expr{.variant = ast::Var{"size"}, .pos = {}}));
         CHECK_FALSE(written_font_part(choice(symbol("bold"), number(12))));
         CHECK_FALSE(written_font_part(choice(symbol("bold"), ast::Expr{.variant = ast::Var{"weight"}, .pos = {}})));
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("split_layers: values, positions and separators of each layer")
+    {
+        ast::Property property;
+        property.name = "background";
+        for (const char* name : {"a", "b", "c", "d"}) {
+            property.values.push_back({.variant = ast::Symbol{name}, .pos = {}});
+        }
+        property.separators = {
+            {.kind = ast::Separator::Kind::Comma, .index = 1},
+            {.kind = ast::Separator::Kind::Slash, .index = 3},
+        };
+        const std::vector<ast::Property> layers = split_layers(property);
+        REQUIRE_EQ(layers.size(), 2);
+        CHECK_EQ(layers[0].values.size(), 1);
+        CHECK(layers[0].separators.empty());
+        CHECK_EQ(layers[1].name, "background");
+        CHECK_EQ(layers[1].values.size(), 3);
+        REQUIRE_EQ(layers[1].separators.size(), 1);
+        CHECK_EQ(layers[1].separators[0].index, 2);
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("written_value: known on loading or not")
+    {
+        const ast::Expr number{.variant = ast::Literal{Value::Px(8)}, .pos = {}};
+        CHECK_EQ(written_value(number), Value::Px(8));
+        CHECK_EQ(written_value({.variant = ast::Negate{.operand = number}, .pos = {}}), Value::Px(-8));
+        CHECK_EQ(written_value({.variant = ast::Symbol{"center"}, .pos = {}}), Value::Symbol("center"));
+        CHECK_FALSE(written_value({.variant = ast::Var{"x"}, .pos = {}}));
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("unknown_image: suggests the notation of a file")
+    {
+        CHECK_EQ(unknown_image("logo"), "no image loaded under the name 'logo'");
+        CHECK_NE(unknown_image("logo.png").find("write image(\"logo.png\")"), std::string::npos);
     }
 }

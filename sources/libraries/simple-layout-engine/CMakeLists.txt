@@ -15,13 +15,17 @@ add_library(simple-layout-engine STATIC
         include/sle/engine.hpp
         include/sle/font_metrics.hpp
         include/sle/geometry.hpp
+        include/sle/image.hpp
         include/sle/internal/ast.hpp
+        include/sle/internal/background.hpp
         include/sle/internal/backend.hpp
         include/sle/internal/builder.hpp
         include/sle/internal/call_action.hpp
         include/sle/internal/color_math.hpp
         include/sle/internal/context_menu.hpp
         include/sle/internal/font_loader.hpp
+        include/sle/internal/image_layout.hpp
+        include/sle/internal/imgui_images.hpp
         include/sle/internal/import_source.hpp
         include/sle/internal/interaction.hpp
         include/sle/internal/loader.hpp
@@ -45,6 +49,7 @@ add_library(simple-layout-engine STATIC
         include/sle/painter_svg.hpp
         include/sle/theme.hpp
         src/action.cpp
+        src/background.cpp
         src/backend.cpp
         src/build.cpp
         src/check_data.cpp
@@ -53,6 +58,9 @@ add_library(simple-layout-engine STATIC
         src/engine.cpp
         src/font_loader.cpp
         src/font_metrics.cpp
+        src/image.cpp
+        src/image_layout.cpp
+        src/imgui_images.cpp
         src/interaction.cpp
         src/painter_imgui.cpp
         src/painter_svg.cpp
@@ -70,6 +78,7 @@ add_library(simple-layout-engine STATIC
         src/types/combo.cpp
         src/types/dialog.cpp
         src/types/icon.cpp
+        src/types/image.cpp
         src/types/label.cpp
         src/types/separator.cpp
         src/types/slider.cpp

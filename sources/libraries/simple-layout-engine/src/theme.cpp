@@ -129,6 +129,17 @@ const IconDef* Assets::find_icon(const std::string& name) const
 }
 
 // --------------------------------------------------------------------------
+ImagePtr Assets::find_image(const std::string& name) const
+{
+    const auto it = images.find(name);
+    if (it == images.end()) {
+        return {};
+    }
+
+    return it->second;
+}
+
+// --------------------------------------------------------------------------
 Assets Assets::engine_defaults(const ThemeOptions& colors)
 {
     Assets assets;

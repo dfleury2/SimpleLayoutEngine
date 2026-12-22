@@ -274,9 +274,10 @@ flowchart TB
   `is_floating`, `property_spec`, `type_has_event`, `property_slot`, `slot_error`; `check_literal`,
   literal values of a property against its kind, the colors of the engine, the fonts and the
   icons, for the nodes and the styles (`schema.cpp`); `FontPart`, `font_part`, `written_font_part`,
-  parts of the shorthand `font` whose order it checks; `kSliderDefaultMin`, `kSliderDefaultMax`,
-  `kSliderDefaultStep`, bounds and step of a Slider that are not written. The properties and the events come from the
-  builtin types of `widget_type.hpp`.
+  parts of the shorthand `font` whose order it checks; `split_layers`, `written_value`, layers of a
+  background and the values known on loading; `unknown_image`; `kSliderDefaultMin`,
+  `kSliderDefaultMax`, `kSliderDefaultStep`, bounds and step of a Slider that are not written. The
+  properties and the events come from the builtin types of `widget_type.hpp`.
 - `internal/widget_type.hpp`: `Fallback` (own value, `inherited`, `default`, shorthand, side),
   `PropertyDef` (kind, keywords, fallback), `WidgetType` (name, properties, events, floating),
   `builtin_types`, `builtin_type`, `common_properties`; `TypeRegistry`, the types of an `Engine`
@@ -294,10 +295,21 @@ flowchart TB
   that reacts to the pointer (`takes_clicks`, `press`, `drag`, `release`) (`widget_type.cpp`).
   `test_widget_type` checks that the table of the chapter Fallbacks of `language.md` and
   `langage.md` is the one of the code.
+- `internal/background.hpp`: the `background*` properties, whose values are those of CSS:
+  `background_layers`, the layers of a value; `split_background_layer` and
+  `split_background_position`, a shorthand in the properties it covers; `background_error`, check
+  shared by the loading and by the values of the data; `axis_position`, `background_size`,
+  `background_layer_of`, place of each image when drawing (`background.cpp`).
+- `internal/image_layout.hpp`: size and place of an image in a rectangle, without drawing:
+  `ImageFit`, `proportional_size`, `fit_size`, `fit_rect`, `covered_area`, `first_copy`,
+  `clip_polygon` (`image_layout.cpp`).
+- `internal/imgui_images.hpp`: `ImGuiImages`, textures of the images drawn in an ImGui context,
+  owned by that context (its hooks), destroyed after 120 frames without being drawn;
+  `reduction_level`, `texture_pixels`, pixels of a texture (`imgui_images.cpp`).
 - `internal/builtin_types.hpp`: builtin types that measure and draw themselves, and react to the
   pointer, each with the struct of what it needs to draw, filled by `get`: `Separator`, `Label`,
-  `Icon`, `Splitter`, `Toggle`, `Slider`, `Combo` (with its open list), `TextEdit`, `Button`,
-  `Dialog`, `Tab`, `Tabs`, `TreeItem` with its `TreeItemRow` (`types/*.cpp`); `output_px`,
+  `Icon`, `Image`, `Splitter`, `Toggle`, `Slider`, `Combo` (with its open list), `TextEdit`,
+  `Button`, `Dialog`, `Tab`, `Tabs`, `TreeItem` with its `TreeItemRow` (`types/*.cpp`); `output_px`,
   `centered_square`, `text_lines`, `slider_fraction`, `splitter_dragged_size`, `line_selection`,
   `tab_index`, `shown_tab`, `tab_page`, `tree_item_depth`, `has_sub_items`, `tree_item_open`,
   `tree_rows`. `Renderer::measure` measures the children of a container (flex, `Grid`, `Scroll`,
@@ -430,13 +442,21 @@ Public header `theme.hpp`: `IconShape` / `IconDef`, `EngineColor` (the six color
 `CreateTheme` computes them from a `ThemeColor` palette; `theme.cpp`). Internal header
 `internal/assets.hpp`: `Assets`, what an `Engine` holds besides the program: the `ThemeOptions`,
 the fonts (`FontFamilies`, `font_metrics.hpp`: per family, up to four faces and fallback fonts,
-`Assets::load_font`), the default font and the icons
-(`Assets::engine_defaults`: font `ui` of ImGui at 14 px, icon `chevron`). The `TypeRegistry` of an
+`Assets::load_font`), the images loaded by the host under a name (`Assets::find_image`), the
+default font and the icons (`Assets::engine_defaults`: font `ui` of ImGui at 14 px, icon
+`chevron`). The `TypeRegistry` of an
 `Engine` is built with its `ThemeOptions`: the fallbacks of the builtin types written with a color
 of the engine (`control`, `1dpx border`…) are resolved once (`resolve_engine_colors`). Changing the
 colors means creating another `Engine`. `FontMetrics` is a view of `Assets::fonts`, without copy,
 built when needed (`Renderer`, `Interaction::update`): a face loaded by
 `engine.load_font_file(…)` is seen immediately.
+
+Public header `image.hpp`: `ImageFile`, a PNG image (its bytes, its size, its pixels decoded once
+by stb_image), shared by `ImagePtr`: kept by the AST (`ast::ImageSource`, filled by
+`Impl::read_images` before the checks, each file read once per load), by `Assets::images` and by
+`Value::Image`. A layout replaced while an image is drawn therefore leaves no dangling reference.
+`geometry.hpp`: `ImageFill`, what `Painter::image` receives: the rectangle of a copy, the axes on
+which it is repeated, the area and the corners that cut it.
 
 Unit tests: one file per header (`sources/tests/test_<header>.cpp`). `sources/tests/helpers.hpp`:
 host registrations, loading of a single file, tree built and laid out (`laid_out`) and painter

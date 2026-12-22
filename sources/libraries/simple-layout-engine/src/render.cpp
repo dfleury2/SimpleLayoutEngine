@@ -1,5 +1,7 @@
+#include <sle/internal/background.hpp>
 #include <sle/internal/builder.hpp>
 #include <sle/internal/builtin_types.hpp>
+#include <sle/internal/image_layout.hpp>
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/renderer.hpp>
 #include <sle/internal/schema.hpp>
@@ -83,6 +85,7 @@ class NullPainter final : public Painter
     void circle(Vec2, float, const Fill&, const Stroke&) override {}
     void path(std::span<const PathCmd>, const Fill&, const Stroke&) override {}
     void text(Vec2, const Font&, Color, std::string_view) override {}
+    void image(const ImageFile&, const ImageFill&) override {}
     void push_clip(const Rect&) override {}
     void pop_clip() override {}
 };
@@ -93,7 +96,7 @@ class NullPainter final : public Painter
 // --------------------------------------------------------------------------
 bool has_decor(const Widget& widget)
 {
-    return widget.widget_type().accepts(Property::background);
+    return widget.widget_type().accepts(Property::background_color);
 }
 
 // --------------------------------------------------------------------------
@@ -269,6 +272,7 @@ void Renderer::draw_menu()
         });
         painter_.begin_node(box);
         draw_background(menu, menu.box.background);
+        draw_background_images(menu, menu.rect);
 
         painter_.push_clip(panel.scroll.view);
         for (const MenuRow& row : panel.rows) {
@@ -314,12 +318,13 @@ void Renderer::draw_menu_row(const Widget& row, const Rect& rect, const MenuPane
 
     // Background of a highlighted row: `border`, unless a :hover of the row writes it.
     const bool own_hover_background = row.state == ast::State::Hover && std::ranges::any_of(row.states, [](const StateProp& property) {
-                                          return property.state == ast::State::Hover && property.name == Property::background;
+                                          return property.state == ast::State::Hover && is_background_property(property.name);
                                       });
     const Color background = highlighted && !own_hover_background ? named(EngineColor::Border) : box.background;
     if (background.a > 0) {
         painter_.rect(rect, {background}, {}, Corners::all(box.rounding));
     }
+    draw_background_images(row, rect);
 
     // Icon or check mark, in their column.
     const Rect content{
@@ -629,7 +634,9 @@ void Renderer::resolve(Widget& widget, const Box& parent)
     // Background and border: written, otherwise the fallback of the type (`control` and `1dpx border` for a Button,
     // `1dpx border` for the frame of a Combo, a Slider or a TextEdit).
     if (has_decor(widget)) {
-        box.background = color_of(sle::get(widget, Property::background), widget.pos, Colors::Transparent);
+        box.background = color_of(sle::get(widget, Property::background_color), widget.pos, Colors::Transparent);
+        const Value::LayerList images = background_layers(value(widget, Property::background_image));
+        box.background_image = std::ranges::any_of(images, [](const Value::Layer& layer) { return !layer.values.front().is_null(); });
     }
     border(widget, box);
 
@@ -953,7 +960,10 @@ void Renderer::measure(Widget& widget, const float available_width, const float 
     }
 
     // Content of the type itself: text, icon, box of a Toggle, title of a Dialog...
-    const Vec2 own = widget.widget_type().measure(widget, *this);
+    Vec2 own = widget.widget_type().measure(widget, *this);
+    if (type == "Image") {
+        own = proportional_size(own, written_width, written_height);
+    }
     content.x = std::max(content.x, own.x);
     content.y = std::max(content.y, own.y);
 
@@ -1506,6 +1516,86 @@ void Renderer::draw_background(const Widget& widget, const Color color)
 }
 
 // --------------------------------------------------------------------------
+void Renderer::draw_background_images(const Widget& widget, const Rect& rect)
+{
+    if (!widget.box.background_image) {
+        return;
+    }
+
+    // Lists of the properties that go with the images.
+    const auto layers = [&](const std::string& name) { return background_layers(value(widget, name)); };
+    const Value::LayerList images = layers(Property::background_image);
+    const Value::LayerList positions_x = layers(Property::background_position_x);
+    const Value::LayerList positions_y = layers(Property::background_position_y);
+    const Value::LayerList sizes = layers(Property::background_size);
+    const Value::LayerList repeats = layers(Property::background_repeat);
+    const Value::LayerList origins = layers(Property::background_origin);
+
+    // Inside of the padding, for `content-box`.
+    const Box& box = widget.box;
+    const Rect content{
+        .x = rect.x + box.padding[Box::Left],
+        .y = rect.y + box.padding[Box::Top],
+        .w = std::max(0.0f, rect.w - horizontal_sum(box.padding)),
+        .h = std::max(0.0f, rect.h - vertical_sum(box.padding)),
+    };
+
+    // From the back, the last one, to the front.
+    for (std::size_t index = images.size(); index-- > 0;) {
+        const ImagePtr image = this->image(widget, images[index].values.front());
+        if (!image) {
+            continue;
+        }
+
+        // Size and place of one copy in its area.
+        const Rect& area = background_layer_of(origins, index).front().text() == Keyword::content_box ? content : rect;
+        const Vec2 natural{
+            .x = float(image->width()) * box.k,
+            .y = float(image->height()) * box.k,
+        };
+        const Vec2 size = background_size(background_layer_of(sizes, index), natural, {.x = area.w, .y = area.h}, box.k);
+        const AxisPosition horizontal = axis_position(background_layer_of(positions_x, index), box.k);
+        const AxisPosition vertical = axis_position(background_layer_of(positions_y, index), box.k);
+
+        // Copies up to the edges of the node.
+        const std::string& repeat = background_layer_of(repeats, index).front().text();
+        painter_.image(*image, {
+                                   .copy =
+                                       {
+                                           .x = horizontal.place(area.x, area.w, size.x),
+                                           .y = vertical.place(area.y, area.h, size.y),
+                                           .w = size.x,
+                                           .h = size.y,
+                                       },
+                                   .repeat_x = repeat != Keyword::repeat_y && repeat != Keyword::no_repeat,
+                                   .repeat_y = repeat != Keyword::repeat_x && repeat != Keyword::no_repeat,
+                                   .area = rect,
+                                   .corners = Corners::all(box.rounding),
+                                   .opacity = 1,
+                               });
+    }
+}
+
+// --------------------------------------------------------------------------
+ImagePtr Renderer::image(const Widget& widget, const Value& value) const
+{
+    if (const auto* file = value.get<ImagePtr>()) {
+        return *file;
+    }
+    if (!value.is<Symbol>() && !value.is<std::string>()) {
+        return {};
+    }
+
+    // Name of an image of the host.
+    ImagePtr image = assets_.find_image(value.text());
+    if (!image) {
+        log_.warn(widget.pos, unknown_image(value.text()));
+    }
+
+    return image;
+}
+
+// --------------------------------------------------------------------------
 void Renderer::draw_border(const Widget& widget, const std::optional<Color> color)
 {
     const Box& box = widget.box;
@@ -1670,6 +1760,7 @@ void Renderer::draw(const Widget& widget, const int depth)
     if (!type.draws_decor()) {
         if (has_decor(widget)) {
             draw_background(widget, widget.box.background);
+            draw_background_images(widget, widget.rect);
         }
         draw_border(widget);
     }

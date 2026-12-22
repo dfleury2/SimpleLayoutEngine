@@ -1,5 +1,6 @@
 #include <sle/internal/schema.hpp>
 
+#include <sle/internal/background.hpp>
 #include <sle/internal/properties.hpp>
 #include <sle/internal/widget_type.hpp>
 
@@ -57,6 +58,19 @@ bool is_number_literal(const ast::Expr& expression)
     const auto* literal = expression.get<ast::Literal>();
 
     return literal && literal->value.is_quantity();
+}
+
+// --------------------------------------------------------------------------
+// Name written as a value: a symbol or a string, otherwise nothing.
+// --------------------------------------------------------------------------
+std::optional<std::string> written_name(const ast::Expr& expression)
+{
+    const auto* literal = expression.get<ast::Literal>();
+    if (literal && literal->value.is<std::string>()) {
+        return literal->value.text();
+    }
+
+    return symbol_name(expression);
 }
 
 // --------------------------------------------------------------------------
@@ -179,6 +193,7 @@ Slot property_slot(const PropKind kind, const std::size_t index, const std::size
         case PropKind::FontSize:
             return Slot::FontSize;
         case PropKind::Size:
+        case PropKind::Background:
             return Slot::Size;
         case PropKind::Number:
             return Slot::Number;
@@ -338,6 +353,123 @@ double slider_value(const double min, const double max, const double step, const
 }
 
 // --------------------------------------------------------------------------
+std::optional<Value> written_value(const ast::Expr& expression)
+{
+    if (const auto* literal = expression.get<ast::Literal>()) {
+        return literal->value;
+    }
+    if (const auto* symbol = expression.get<ast::Symbol>()) {
+        return Value::Symbol(symbol->name);
+    }
+    if (const auto* image = expression.get<ast::Image>()) {
+        return Value::Image(image->source->image);
+    }
+
+    // A color computed when drawing: its value does not matter.
+    if (expression.is<ast::Rgb>() || expression.is<ast::ColorFunction>()) {
+        return Value::Color(Color{});
+    }
+
+    // Negative number.
+    if (const auto* negate = expression.get<ast::Negate>()) {
+        const auto operand = written_value(*negate->operand);
+        if (const auto quantity = operand ? operand->quantity() : std::nullopt) {
+            return Value::Quantity(*arithmetic(Multiply{}, -1.0, *quantity));
+        }
+    }
+
+    return std::nullopt;
+}
+
+// --------------------------------------------------------------------------
+std::string unknown_image(const std::string& name)
+{
+    const std::string message = fmt::format("no image loaded under the name '{}'", name);
+    if (!name.ends_with(".png")) {
+        return message;
+    }
+
+    return fmt::format("{} (for a file, write image(\"{}\"))", message, name);
+}
+
+// --------------------------------------------------------------------------
+std::vector<ast::Property> split_layers(const ast::Property& property)
+{
+    // Each layer with its values, and the index of its `/` among them.
+    std::vector<ast::Property> layers(1);
+    layers.front().pos = property.pos;
+    layers.front().name = property.name;
+    auto separator = property.separators.begin();
+    for (std::size_t index = 0; index < property.values.size(); ++index) {
+        if (separator != property.separators.end() && separator->index == index) {
+            if (separator->kind == ast::Separator::Kind::Comma) {
+                layers.push_back({
+                    .pos = property.values[index].pos,
+                    .name = property.name,
+                    .values = {},
+                    .separators = {},
+                });
+            }
+            else {
+                layers.back().separators.push_back({
+                    .kind = ast::Separator::Kind::Slash,
+                    .index = layers.back().values.size(),
+                });
+            }
+            ++separator;
+        }
+        layers.back().values.push_back(property.values[index]);
+    }
+
+    return layers;
+}
+
+// --------------------------------------------------------------------------
+std::optional<std::string> written_layer_error(const ast::Property& layer, const bool last)
+{
+    // Values before the `/`, then after it; `known` false when one of them depends on a variable or a condition.
+    const std::size_t slash = layer.separators.empty() ? layer.values.size() : layer.separators.front().index;
+    Value::Layer written;
+    bool known = true;
+    for (std::size_t index = 0; index < layer.values.size(); ++index) {
+        const auto value = written_value(layer.values[index]);
+        if (!value) {
+            known = false;
+            continue;
+        }
+
+        // A wrong unit is reported by the check of the units.
+        const auto quantity = value->quantity();
+        if (quantity && slot_error(Slot::Size, *quantity, magnitude(*quantity) == 0)) {
+            return std::nullopt;
+        }
+        Value::Values& part = index < slash ? written.values : written.after_slash;
+        part.push_back(*value);
+    }
+    if (known) {
+        return background_layer_error(layer.name, written, last);
+    }
+    if (slash < layer.values.size() && layer.name != Property::background) {
+        return "'/' only allowed in background";
+    }
+
+    // Otherwise each value on its own, unless it is part of a size.
+    for (std::size_t index = 0; index < slash; ++index) {
+        std::optional<std::string> message;
+        ast::for_each_choice(layer.values[index], [&](const ast::Expr& choice) {
+            if (const auto value = written_value(choice); value && !message) {
+                message = background_layer_error(layer.name, {.values = {*value}, .after_slash = {}}, last);
+            }
+        });
+        if (message) {
+            return message;
+        }
+    }
+
+    return std::nullopt;
+}
+
+// --------------------------------------------------------------------------
 bool check_literal(const ast::Property& property, const PropSpec& spec, const Assets& assets, std::vector<Diagnostic>& diagnostics)
 {
     const auto first = diagnostics.size();
@@ -382,9 +514,69 @@ bool check_literal(const ast::Property& property, const PropSpec& spec, const As
         });
     };
 
-    // Values against the kind of the property.
+    // Image named by a symbol or a string: loaded by the host.
+    const auto check_image_name = [&](const ast::Expr& choice) {
+        if (const auto name = written_name(choice); name && !assets.images.contains(*name)) {
+            error(choice.pos, fmt::format("{}: {}", property.name, unknown_image(*name)));
+        }
+    };
+
+    // Separators and image files, in the properties that take them only.
     const auto& values = property.values;
+    if (spec.kind != PropKind::Background && !property.separators.empty()) {
+        const char* separator = property.separators.front().kind == ast::Separator::Kind::Comma ? "," : "/";
+        error(property.pos, fmt::format("{}: '{}' not allowed here", property.name, separator));
+    }
+    if (spec.kind != PropKind::Background && spec.kind != PropKind::Image) {
+        for (const auto& value : values) {
+            ast::for_each_choice(value, [&](const ast::Expr& choice) {
+                if (choice.is<ast::Image>()) {
+                    error(choice.pos, fmt::format("{}: image not allowed here", property.name));
+                }
+            });
+        }
+    }
+
+    // Values against the kind of the property.
     switch (spec.kind) {
+        case PropKind::Image:
+            if (values.size() != 1) {
+                error(property.pos, fmt::format("{}: one value expected", property.name));
+            }
+            for (const auto& value : values) {
+                ast::for_each_choice(value, [&](const ast::Expr& choice) {
+                    const auto written = written_value(choice);
+                    if (written && !is_image_value(*written)) {
+                        bad(choice, kImageExpected);
+                    }
+                    check_image_name(choice);
+                });
+            }
+            break;
+
+        // Layers, then the names of images, or of colors in the shorthand.
+        case PropKind::Background: {
+            const std::vector<ast::Property> layers = split_layers(property);
+            for (std::size_t index = 0; index < layers.size(); ++index) {
+                const bool last = index + 1 == layers.size();
+                if (const auto message = written_layer_error(layers[index], last)) {
+                    error(layers[index].pos, fmt::format("{}: {}", property.name, *message));
+                    continue;
+                }
+                for (const auto& value : layers[index].values) {
+                    if (property.name == Property::background_image) {
+                        ast::for_each_choice(value, check_image_name);
+                    }
+                    else if (property.name == Property::background) {
+                        check_symbols(value, "invalid color", [](const std::string& symbol) {
+                            return is_background_color_name(symbol) && !find_engine_color(symbol);
+                        });
+                    }
+                }
+            }
+            break;
+        }
+
         case PropKind::Color:
             for (const auto& value : values) {
                 check_color(value);

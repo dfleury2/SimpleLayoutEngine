@@ -1,5 +1,6 @@
 #include <sle/internal/widget_type.hpp>
 
+#include <sle/internal/background.hpp>
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/properties.hpp>
 
@@ -166,7 +167,20 @@ Defs decor()
         {Property::padding_right, PropKind::Length, {}, Fallback::Side()},
         {Property::padding_bottom, PropKind::Length, {}, Fallback::Side()},
         {Property::padding_left, PropKind::Length, {}, Fallback::Side()},
-        {Property::background, PropKind::Color, {}, by_default},
+        {Property::background, PropKind::Background, {}, Fallback::Shorthand()},
+        {Property::background_color, PropKind::Color, {}, by_default},
+        {Property::background_image, PropKind::Background, {}, by_default},
+        {Property::background_position, PropKind::Background, {}, Fallback::Shorthand()},
+        {Property::background_position_x, PropKind::Background, {Keyword::left, Keyword::center, Keyword::right}, by_default},
+        {Property::background_position_y, PropKind::Background, {Keyword::top, Keyword::center, Keyword::bottom}, by_default},
+        {Property::background_size, PropKind::Background, {Keyword::cover, Keyword::contain}, by_default},
+        {
+            Property::background_repeat,
+            PropKind::Background,
+            {Keyword::repeat, Keyword::repeat_x, Keyword::repeat_y, Keyword::no_repeat},
+            by_default,
+        },
+        {Property::background_origin, PropKind::Background, {Keyword::padding_box, Keyword::content_box}, by_default},
         {Property::border, PropKind::Border, {}, by_default},
         {Property::border_top, PropKind::Border, {}, Fallback::Side()},
         {Property::border_right, PropKind::Border, {}, Fallback::Side()},
@@ -243,6 +257,12 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
         {Property::stroke, PropKind::Number, {}, by_default},
         {Property::opacity, PropKind::Number, {}, by_default},
     };
+    const Defs image = {
+        {Property::image, PropKind::Image, {}, by_default},
+        {Property::fit, PropKind::Enum, {Keyword::contain, Keyword::cover, Keyword::fill}, by_default},
+        {Property::rounding, PropKind::Length, {}, by_default},
+        {Property::opacity, PropKind::Number, {}, by_default},
+    };
     const Defs separator = {
         {Property::orientation, PropKind::Enum, {Keyword::horizontal, Keyword::vertical}, by_default},
         {Property::length, PropKind::Length, {}, by_default},
@@ -280,7 +300,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     // Button: a decorated control.
     Defs button_all = join<PropertyDef>({control_common(), decor(), button});
     button_all = with(std::move(button_all), Property::height, Fallback::Own(px(28)));
-    button_all = with(std::move(button_all), Property::background, Fallback::Own(Value::Symbol("control")));
+    button_all = with(std::move(button_all), Property::background_color, Fallback::Own(Value::Symbol("control")));
     button_all = with(std::move(button_all), Property::border, thin_border());
     button_all = with(std::move(button_all), Property::padding, Fallback::Own(sides(8)));
     button_all = with(std::move(button_all), Property::rounding, Fallback::Own(px(6)));
@@ -293,10 +313,10 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
                  return name == Property::visible || name == Property::enabled || name == Property::zoom || is_font_property(name) ||
                         name == Property::color || name == Property::text_align;
              }),
-        only(decor(), [](const std::string& name) { return name == Property::background || name.starts_with("padding"); }),
+        only(decor(), [](const std::string& name) { return is_background_property(name) || name.starts_with("padding"); }),
     });
     const Color veil = Color::FromRgb(0, 0, 0, kVeilOpacity, clamped);
-    overlay = with(std::move(overlay), Property::background, Fallback::Own(Value::Color(veil)));
+    overlay = with(std::move(overlay), Property::background_color, Fallback::Own(Value::Color(veil)));
 
     // Dialog: own place and size, without the layout in a parent.
     Defs dialog = join<PropertyDef>({
@@ -311,7 +331,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
         decor(),
     });
     dialog = with(std::move(dialog), Property::anchor, Fallback::Own(Value::Symbol(Keyword::center)));
-    dialog = with(std::move(dialog), Property::background, Fallback::Own(Value::Symbol("background")));
+    dialog = with(std::move(dialog), Property::background_color, Fallback::Own(Value::Symbol("background")));
     dialog = with(std::move(dialog), Property::border, thin_border());
     dialog = with(std::move(dialog), Property::padding, Fallback::Own(px(14)));
     dialog = with(std::move(dialog), Property::rounding, Fallback::Own(px(8)));
@@ -328,7 +348,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
         decor(),
     });
     tooltip = with(std::move(tooltip), Property::text_align, by_default);
-    tooltip = with(std::move(tooltip), Property::background, Fallback::Own(Value::Symbol("background")));
+    tooltip = with(std::move(tooltip), Property::background_color, Fallback::Own(Value::Symbol("background")));
     tooltip = with(std::move(tooltip), Property::border, thin_border());
     tooltip = with(std::move(tooltip), Property::padding, Fallback::Own(Value::List({px(4), px(8)})));
     tooltip = with(std::move(tooltip), Property::rounding, Fallback::Own(px(4)));
@@ -349,7 +369,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
         decor(),
     });
     context_menu = with(std::move(context_menu), Property::text_align, by_default);
-    context_menu = with(std::move(context_menu), Property::background, Fallback::Own(Value::Symbol("control")));
+    context_menu = with(std::move(context_menu), Property::background_color, Fallback::Own(Value::Symbol("control")));
     context_menu = with(std::move(context_menu), Property::border, thin_border());
     context_menu = with(std::move(context_menu), Property::padding, Fallback::Own(px(4)));
     context_menu = with(std::move(context_menu), Property::rounding, Fallback::Own(px(4)));
@@ -366,7 +386,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
                  }),
             only(decor(),
                  [](const std::string& name) {
-                     return name.starts_with("padding") || name == Property::background || name == Property::rounding;
+                     return name.starts_with("padding") || is_background_property(name) || name == Property::rounding;
                  }),
         });
         row = with(std::move(row), Property::height, Fallback::Own(px(24)));
@@ -457,6 +477,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     types.push_back(make_type("Spacer", common(), pointer));
     types.push_back(make_type<LabelType>("Label", join<PropertyDef>({common(), label}), pointer));
     types.push_back(make_type<IconType>("Icon", join<PropertyDef>({common(), icon}), pointer));
+    types.push_back(make_type<ImageType>("Image", join<PropertyDef>({common(), image}), pointer));
     types.push_back(make_type<SeparatorType>("Separator", join<PropertyDef>({line, separator}), pointer));
     types.push_back(make_type<ButtonType>("Button", button_all, pointer));
     types.push_back(make_type<ToggleType>("Toggle", join<PropertyDef>({control_common(), control_padding(), toggle}), change));
@@ -800,7 +821,13 @@ const Widget& default_virtual_root()
         const Value zero = Value::Number(0);
         properties[Property::align] = Value::Symbol(Keyword::stretch);
         properties[Property::anchor] = Value::Symbol(Keyword::top_left);
-        properties[Property::background] = Value::Color(Color::rgb(0, 0, 0, 0));
+        properties[Property::background_color] = Value::Color(Color::rgb(0, 0, 0, 0));
+        properties[Property::background_image] = Value::Null();
+        properties[Property::background_origin] = Value::Symbol(Keyword::padding_box);
+        properties[Property::background_position_x] = Value::Percent(0);
+        properties[Property::background_position_y] = Value::Percent(0);
+        properties[Property::background_repeat] = Value::Symbol(Keyword::repeat);
+        properties[Property::background_size] = Value::Symbol(Keyword::auto_);
         properties[Property::border] = zero;
         properties[Property::cell_height] = zero;
         properties[Property::checked] = Value::Null();
@@ -808,6 +835,7 @@ const Widget& default_virtual_root()
         properties[Property::columns] = Value::Number(1);
         properties[Property::content_align] = Value::Symbol(Keyword::center);
         properties[Property::direction] = Value::Symbol(Keyword::vertical);
+        properties[Property::fit] = Value::Symbol(Keyword::contain);
         properties[Property::flex_basis] = Value::Symbol(Keyword::auto_);
         properties[Property::flex_grow] = zero;
         properties[Property::flex_shrink] = zero;
@@ -819,6 +847,7 @@ const Widget& default_virtual_root()
         properties[Property::height] = Value::Symbol(Keyword::auto_);
         properties[Property::icon] = Value::Null();
         properties[Property::icon_size] = px(13);
+        properties[Property::image] = Value::Null();
         properties[Property::items] = Value::Null();
         properties[Property::justify] = Value::Symbol(Keyword::start);
         properties[Property::length] = zero;

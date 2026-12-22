@@ -178,7 +178,7 @@ private class SleCompletionProvider : CompletionProvider<CompletionParameters>()
 
             // Value of a property
             statement.size >= 2 && statement[0].type == SleTypes.NAME && statement[1].type == SleTypes.COLON -> {
-                addPropertyValues(items, statement[0].text, owner, symbols)
+                addPropertyValues(items, statement, owner, symbols)
             }
 
             statement.last().type == SleTypes.DOT -> {}
@@ -263,8 +263,9 @@ private class SleCompletionProvider : CompletionProvider<CompletionParameters>()
         }
     }
 
-    /** Values allowed by the property [name], according to its kind. */
-    private fun addPropertyValues(items: CompletionResultSet, name: String, owner: BlockOwner, symbols: SleSymbols) {
+    /** Values allowed by the property that starts [statement], according to its kind. */
+    private fun addPropertyValues(items: CompletionResultSet, statement: List<Token>, owner: BlockOwner, symbols: SleSymbols) {
+        val name = statement[0].text
         val info = typeInfoOf(owner, symbols) ?: TypeInfo.UNKNOWN
         val definition = info.properties[name] ?: SleSchema.allProperties[name]
         if (definition == null) {
@@ -275,6 +276,10 @@ private class SleCompletionProvider : CompletionProvider<CompletionParameters>()
         when (definition.kind) {
             PropertyKind.ENUM -> definition.keywords.forEach { items.addElement(item(it, name, AllIcons.Nodes.Enum)) }
             PropertyKind.COLOR, PropertyKind.BORDER -> addColors(items)
+            PropertyKind.IMAGE, PropertyKind.BACKGROUND_IMAGE -> addImages(items, symbols)
+            PropertyKind.BACKGROUND_POSITION, PropertyKind.BACKGROUND_KEYWORDS ->
+                definition.keywords.forEach { items.addElement(item(it, name, AllIcons.Nodes.Enum)) }
+            PropertyKind.BACKGROUND -> addBackground(items, statement)
             PropertyKind.BOOL -> listOf("true", "false").forEach { items.addElement(keyword(it, tail = "")) }
             PropertyKind.SIZE -> items.addElement(item("auto", name, AllIcons.Nodes.Enum))
             PropertyKind.ICON -> symbols.icons.forEach { items.addElement(item(it, "icon", AllIcons.Nodes.Artifact)) }
@@ -288,6 +293,25 @@ private class SleCompletionProvider : CompletionProvider<CompletionParameters>()
         items.addElement(keyword("null", tail = ""))
     }
 
+    /** Parts of a layer of `background`; the sizes only after its `/`. */
+    private fun addBackground(items: CompletionResultSet, statement: List<Token>) {
+        val afterSlash = statement.indexOfLast { it.type == SleTypes.DIV } > statement.indexOfLast { it.type == SleTypes.COMMA }
+        val sizes = if (afterSlash) SleSchema.backgroundSizes else emptyList()
+        val keywords = sizes + SleSchema.positions + SleSchema.backgroundRepeats + SleSchema.backgroundOrigins
+        keywords.forEach { items.addElement(item(it, "background", AllIcons.Nodes.Enum)) }
+
+        // A lone name is a color: an image of the host is written in background-image
+        items.addElement(imageFile())
+        addColors(items)
+    }
+
+    private fun addImages(items: CompletionResultSet, symbols: SleSymbols) {
+        items.addElement(imageFile())
+        symbols.images.forEach { items.addElement(item(it, "image of the host", AllIcons.Nodes.Artifact)) }
+    }
+
+    private fun imageFile() = keyword(SleSchema.IMAGE_FUNCTION, tail = "(\"").withTailText("(\"file.png\")", true)
+
     private fun addColors(items: CompletionResultSet) {
         SleSchema.engineColors.forEach { items.addElement(item(it, "color of the engine", AllIcons.Nodes.Constant)) }
         SleSchema.colorFunctions.forEach { (function, parameters) ->
@@ -297,6 +321,7 @@ private class SleCompletionProvider : CompletionProvider<CompletionParameters>()
 
     private fun addGenericValues(items: CompletionResultSet) {
         listOf("true", "false", "null").forEach { items.addElement(keyword(it, tail = "")) }
+        items.addElement(imageFile())
         addColors(items)
     }
 

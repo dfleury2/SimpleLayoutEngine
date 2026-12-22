@@ -57,7 +57,9 @@ enum class PropKind {
     FontName,   // family
     FontSize,   // length in px, dpx or em, without `auto`
     Icon,
-    Enum,   // symbol among `keywords`
+    Image,        // image file, name of an image of the host, or null
+    Background,   // layers of a property of the background images (background.hpp), known by its name
+    Enum,         // symbol among `keywords`
     Bool,
     Text,      // string (or any value, displayed)
     Spacing,   // 1, 2 or 4 lengths
@@ -129,9 +131,40 @@ FontPart font_part(const std::string& symbol);
 std::optional<FontPart> written_font_part(const ast::Expr& value);
 
 // --------------------------------------------------------------------------
+// Value of an expression known on loading: literal, symbol, image file, negative number, color (its value does not
+// matter); nothing for another one.
+// --------------------------------------------------------------------------
+[[nodiscard]] std::optional<Value> written_value(const ast::Expr& expression);
+
+// --------------------------------------------------------------------------
+// True for a value accepted by `image`: image file, name of an image of the host, null.
+// --------------------------------------------------------------------------
+[[nodiscard]] inline bool is_image_value(const Value& value)
+{
+    return value.is_null() || value.is<ImagePtr>() || value.is<Symbol>() || value.is<std::string>();
+}
+inline constexpr const char* kImageExpected = "image(\"file.png\"), the name of an image or null expected";
+
+// --------------------------------------------------------------------------
+// Message for a name under which the host has loaded no image; suggests the notation of a file for "logo.png".
+// --------------------------------------------------------------------------
+[[nodiscard]] std::string unknown_image(const std::string& name);
+
+// --------------------------------------------------------------------------
+// Layers of a property, separated by its commas: one property each, with its `/`.
+// --------------------------------------------------------------------------
+[[nodiscard]] std::vector<ast::Property> split_layers(const ast::Property& property);
+
+// --------------------------------------------------------------------------
+// Rejection of a layer of a background property, from its values known on loading, or nothing. `last`: last layer of
+// the property.
+// --------------------------------------------------------------------------
+[[nodiscard]] std::optional<std::string> written_layer_error(const ast::Property& layer, bool last);
+
+// --------------------------------------------------------------------------
 // Literal values of a property against its kind: names of colors of the engine, of font families and of icons, symbols of an
-// enumeration, number of values. Variables and computations are only checked when drawing. Errors are added to
-// `diagnostics`; returns true if there are none.
+// enumeration, images, number of values, separators `,` and `/`. Variables and computations are only checked when drawing. Errors are added
+// to `diagnostics`; returns true if there are none.
 // --------------------------------------------------------------------------
 bool check_literal(const ast::Property& property, const PropSpec& spec, const Assets& assets, std::vector<Diagnostic>& diagnostics);
 

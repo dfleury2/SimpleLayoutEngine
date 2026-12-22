@@ -1,3 +1,4 @@
+#include <sle/internal/image_layout.hpp>
 #include <sle/internal/svg_text.hpp>
 #include <sle/painter_svg.hpp>
 
@@ -330,6 +331,76 @@ void SvgPainter::text(const Vec2 baseline, const Font& font, const Color color, 
     out_ << fmt::format(R"(<text x="{}" y="{}" font-family="{}" font-size="{}"{} fill="{}">{}</text>)", svg_number(baseline.x),
                         svg_number(baseline.y), xml_escape(families), svg_number(font.em_size), attributes, css_color(color),
                         xml_escape(text))
+         << '\n';
+}
+
+// --------------------------------------------------------------------------
+int SvgPainter::embed(const ImageFile& image)
+{
+    const auto known = std::ranges::find(images_, &image, &ImagePtr::get);
+    const int number = int(known - images_.begin()) + 1;
+    if (known != images_.end()) {
+        return number;
+    }
+
+    // The PNG file as it is, in a square of size 1, scaled where it is used.
+    images_.push_back(image.shared_from_this());
+    indent();
+    out_ << fmt::format(
+                R"(<defs><image id="image{}" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,{}"/></defs>)",
+                number, base64(image.bytes()))
+         << '\n';
+
+    return number;
+}
+
+// --------------------------------------------------------------------------
+void SvgPainter::image(const ImageFile& image, const ImageFill& fill)
+{
+    const Rect& copy = fill.copy;
+    const Rect covered = covered_area(fill);
+    if (covered.w <= 0 || covered.h <= 0 || copy.w <= 0 || copy.h <= 0 || fill.opacity <= 0) {
+        return;
+    }
+    const int number = embed(image);
+
+    // Rounded corners, or a copy larger than the area: cut at the area.
+    const float radius = std::min({fill.corners.tl, fill.area.w / 2, fill.area.h / 2});
+    const bool repeated = fill.repeat_x || fill.repeat_y;
+    const bool overflows = !repeated && covered != copy;
+    std::string attributes;
+    if (radius > 0 || overflows) {
+        const int id = ++clip_counter_;
+        const std::string rounding = radius > 0 ? fmt::format(R"( rx="{}")", svg_number(radius)) : "";
+        indent();
+        out_ << fmt::format(R"(<clipPath id="clip{}"><rect x="{}" y="{}" width="{}" height="{}"{}/></clipPath>)", id,
+                            svg_number(fill.area.x), svg_number(fill.area.y), svg_number(fill.area.w), svg_number(fill.area.h), rounding)
+             << '\n';
+        attributes += fmt::format(R"svg( clip-path="url(#clip{})")svg", id);
+    }
+    if (fill.opacity < 1) {
+        attributes += fmt::format(R"( opacity="{}")", svg_number(fill.opacity));
+    }
+
+    // One copy; the clip is on a group, so as not to be scaled with it.
+    const std::string size = fmt::format("scale({:.6g} {:.6g})", copy.w, copy.h);
+    if (!repeated) {
+        indent();
+        out_ << fmt::format(R"(<g{}><use href="#image{}" transform="translate({} {}) {}"/></g>)", attributes, number, svg_number(copy.x),
+                            svg_number(copy.y), size)
+             << '\n';
+        return;
+    }
+
+    // Pattern of one copy, which fills the area covered by the copies.
+    const int pattern = ++pattern_counter_;
+    indent();
+    out_ << fmt::format(R"(<pattern id="pattern{}" patternUnits="userSpaceOnUse" x="{}" y="{}" width="{:.6g}" height="{:.6g}">)", pattern,
+                        svg_number(copy.x), svg_number(copy.y), copy.w, copy.h)
+         << fmt::format(R"(<use href="#image{}" transform="{}"/></pattern>)", number, size) << '\n';
+    indent();
+    out_ << fmt::format(R"svg(<rect x="{}" y="{}" width="{}" height="{}" fill="url(#pattern{})"{}/>)svg", svg_number(covered.x),
+                        svg_number(covered.y), svg_number(covered.w), svg_number(covered.h), pattern, attributes)
          << '\n';
 }
 

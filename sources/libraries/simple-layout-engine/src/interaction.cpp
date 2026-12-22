@@ -424,7 +424,8 @@ std::string written_place(const Widget& dialog)
 bool is_pointer_target(const Widget& widget)
 {
     const bool clickable = widget.widget_type().takes_clicks() || !widget.handlers.empty() || context_menu_of(widget) != nullptr;
-    const bool visible = !widget.states.empty() || widget.box.background.a > 0 || !tooltip_text(widget).empty();
+    const bool has_background = widget.box.background.a > 0 || widget.box.background_image;
+    const bool visible = !widget.states.empty() || has_background || !tooltip_text(widget).empty();
 
     return !widget.box.enabled || clickable || visible;
 }

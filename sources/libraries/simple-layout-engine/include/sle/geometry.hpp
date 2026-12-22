@@ -26,6 +26,7 @@ struct Rect
     [[nodiscard]] float bottom() const { return y + h; }
     // Left and top edges included, right and bottom ones excluded.
     [[nodiscard]] bool contains(Vec2 p) const { return p.x >= x && p.x < right() && p.y >= y && p.y < bottom(); }
+    bool operator==(const Rect&) const = default;
 };
 
 // --------------------------------------------------------------------------
@@ -64,6 +65,20 @@ struct Corners
 
     static Corners all(float r) { return {r, r, r, r}; }
     bool uniform() const { return tl == tr && tr == br && br == bl; }
+};
+
+// --------------------------------------------------------------------------
+// Place of an image: one copy, stretched to `copy`, repeated on each axis asked for in both directions, and seen only in
+// `area`, whose corners are rounded.
+// --------------------------------------------------------------------------
+struct ImageFill
+{
+    Rect copy;
+    bool repeat_x = false;
+    bool repeat_y = false;
+    Rect area;
+    Corners corners;
+    float opacity = 1;
 };
 
 // --------------------------------------------------------------------------

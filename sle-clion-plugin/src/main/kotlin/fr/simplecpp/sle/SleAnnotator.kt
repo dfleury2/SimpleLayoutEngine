@@ -31,6 +31,7 @@ class SleAnnotator : Annotator {
             is SleStyleDefinition -> checkStyle(element, holder)
             is SleNodeId -> checkNodeId(element, holder)
             is SleColor -> checkColor(element, holder)
+            is SleImageFile -> checkImageFile(element, holder)
             else -> colorLeaf(element, holder)
         }
     }
@@ -46,6 +47,7 @@ class SleAnnotator : Annotator {
                 is SleStateBlock -> SleColors.STATE
                 is SleHandler, is SleTriggerCall, is SleParam -> SleColors.EVENT
                 is SleCall -> SleColors.ACTION
+                is SleImageFile -> SleColors.COLOR_FUNCTION
                 is SleStyleDefinition -> SleColors.STYLE_NAME
                 else -> null
             }
@@ -131,6 +133,10 @@ class SleAnnotator : Annotator {
             error(holder, nameElement, "A parameter of a component cannot be written in a state block")
             return
         }
+        if (inState && name == "enabled") {
+            error(holder, nameElement, "'enabled' is not allowed in a state block")
+            return
+        }
         if (!info.accepts(name)) {
             error(holder, nameElement, "Unknown property '$name' for ${describe(owner, symbols)}")
             return
@@ -138,8 +144,41 @@ class SleAnnotator : Annotator {
 
         // Written symbols, against the kind of the property
         val definition = if (info.known) info.properties[name] else SleSchema.commonDefinition(name)
-        if (definition != null && name !in info.parameters) {
+        if (name in info.parameters) {
+            checkSeparators(property, null, holder)
+        } else if (definition != null) {
+            checkSeparators(property, definition, holder)
+            checkImages(property, definition, holder)
             checkSymbols(property, definition, holder)
+        }
+    }
+
+    /** `,` between two layers and `/` before a size: only in the backgrounds; [definition] is null for a parameter. */
+    private fun checkSeparators(property: SleProperty, definition: PropertyDef?, holder: AnnotationHolder) {
+        val name = property.propertyName
+        if (definition?.hasLayers != true) {
+            property.token(SleTypes.COMMA)?.let { error(holder, it, "$name: ',' not allowed here") }
+        }
+        if (definition?.kind != PropertyKind.BACKGROUND) {
+            property.layerList.forEach { layer ->
+                layer.token(SleTypes.DIV)?.let { error(holder, it, "$name: '/' not allowed here") }
+            }
+        }
+    }
+
+    /** `image("…")`: only in the properties that take an image, once per layer. */
+    private fun checkImages(property: SleProperty, definition: PropertyDef, holder: AnnotationHolder) {
+        val name = definition.name
+        if (!definition.acceptsImage) {
+            PsiTreeUtil.findChildrenOfType(property, SleImageFile::class.java).forEach {
+                error(holder, it, "$name: image not allowed here")
+            }
+            return
+        }
+
+        property.layerList.forEach { layer ->
+            val images = layer.exprList.filter { PsiTreeUtil.findChildOfType(it, SleImageFile::class.java) != null }
+            images.drop(1).forEach { error(holder, it, "$name: a single image per layer, the others after a ','") }
         }
     }
 
@@ -153,15 +192,62 @@ class SleAnnotator : Annotator {
         else -> "this block"
     }
 
+    /** Layers of the shorthand `background`: colors, only in the last one, and sizes, only after a `/`. */
+    private fun checkBackground(property: SleProperty, holder: AnnotationHolder) {
+        val name = property.propertyName
+        val layers = property.layerList
+        for (layer in layers) {
+            val slash = layer.token(SleTypes.DIV)
+            val colors = mutableListOf<PsiElement>()
+            for (value in layer.exprList) {
+                val afterSlash = slash != null && value.textOffset > slash.textOffset
+                colors += PsiTreeUtil.findChildrenOfType(value, SleColor::class.java).filter { it.parent !is SleColor }
+
+                // Each symbol is a keyword of a part of the layer, otherwise a color of the engine
+                for (symbol in PsiTreeUtil.findChildrenOfType(value, SleSymbol::class.java)) {
+                    if (PsiTreeUtil.getParentOfType(symbol, SleColor::class.java) != null) {
+                        continue
+                    }
+                    when (val text = symbol.text) {
+                        in SleSchema.positions, in SleSchema.backgroundRepeats, in SleSchema.backgroundOrigins -> {}
+                        in SleSchema.backgroundSizes -> if (!afterSlash) {
+                            error(holder, symbol, "$name: a size is written after a position and a '/' (center / $text)")
+                        }
+                        in SleSchema.engineColors -> colors += symbol
+                        else -> error(holder, symbol, "$name: invalid color '$text'")
+                    }
+                }
+            }
+
+            // Color at the back of all the images
+            if (layer != layers.last()) {
+                colors.forEach { error(holder, it, "$name: the color is only allowed in the last layer") }
+            }
+
+            // Position before the `/`, unless it depends on a variable or a condition
+            val position = slash?.let { layer.exprList.lastOrNull { value -> value.textOffset < it.textOffset } } ?: continue
+            val isImageOrColor = PsiTreeUtil.findChildOfAnyType(position, SleImageFile::class.java, SleColor::class.java) != null
+            val isOtherKeyword = position.text in SleSchema.backgroundRepeats || position.text in SleSchema.backgroundOrigins
+            if (isImageOrColor || isOtherKeyword) {
+                error(holder, slash, "$name: a size after '/' follows a position (center / cover)")
+            }
+        }
+    }
+
     /** Symbols of the values of [property]: keywords of an enumeration, colors of the engine, `auto`. */
     private fun checkSymbols(property: SleProperty, definition: PropertyDef, holder: AnnotationHolder) {
-        val values = property.exprList
+        if (definition.kind == PropertyKind.BACKGROUND) {
+            checkBackground(property, holder)
+            return
+        }
+
+        val values = property.layerList.flatMap { it.exprList }
         val name = definition.name
         for ((index, value) in values.withIndex()) {
             for (symbol in PsiTreeUtil.findChildrenOfType(value, SleSymbol::class.java)) {
                 val text = symbol.text
                 val message = when (definition.kind) {
-                    PropertyKind.ENUM -> if (text in definition.keywords) {
+                    PropertyKind.ENUM, PropertyKind.BACKGROUND_POSITION, PropertyKind.BACKGROUND_KEYWORDS -> if (text in definition.keywords) {
                         null
                     } else {
                         "$name: invalid value '$text' (expected: ${definition.keywords.joinToString(", ")})"
@@ -191,7 +277,7 @@ class SleAnnotator : Annotator {
             return
         }
 
-        // State supported by the type of the node
+        // State supported by the type of the node, or of the style
         val owner = blockOwnerOf(block)
         val typeName = when (owner) {
             is BlockOwner.Node -> owner.typeName
@@ -200,7 +286,8 @@ class SleAnnotator : Annotator {
         }
         val type = TypeInfo.of(typeName, SleSymbols.of(block.containingFile)).builtin ?: return
         if (!type.acceptsState(state)) {
-            error(holder, nameElement, "${type.name} has no state ':$state'")
+            val accepted = if (type.states.isEmpty()) "none" else type.states.joinToString(", ") { ":$it" }
+            error(holder, nameElement, "${type.name} has no state ':$state' (expected: $accepted)")
         }
     }
 
@@ -266,16 +353,34 @@ class SleAnnotator : Annotator {
     private fun checkImport(import: SleImportStatement, holder: AnnotationHolder) {
         val pathElement = import.token(SleTypes.STRING) ?: return
         val path = import.path.orEmpty()
-        if (path.startsWith("/") || Regex("^[A-Za-z]:").containsMatchIn(path)) {
+        if (isAbsolutePath(path)) {
             error(holder, pathElement, "An import path is relative")
             return
         }
         if (SleSymbols.importedFile(import) == null) {
-            holder.newAnnotation(
-                HighlightSeverity.WEAK_WARNING,
-                "'$path' not found next to this file: it must be in the memory tree or in an import folder of the host",
-            ).range(pathElement).create()
+            warnNotFound(path, pathElement, holder)
         }
+    }
+
+    /** File of `image("…")`: a relative path without interpolation; searched like an import. */
+    private fun checkImageFile(image: SleImageFile, holder: AnnotationHolder) {
+        val pathElement = image.token(SleTypes.STRING) ?: return
+        val path = image.path.orEmpty()
+        when {
+            stringParts(pathElement.text).interpolations.isNotEmpty() ->
+                error(holder, pathElement, "The path of an image has no interpolation: write the name of an image loaded by the host")
+            isAbsolutePath(path) -> error(holder, pathElement, "An image path is relative")
+            SleSymbols.fileNextTo(image, path) == null -> warnNotFound(path, pathElement, holder)
+        }
+    }
+
+    private fun isAbsolutePath(path: String) = path.startsWith("/") || Regex("^[A-Za-z]:").containsMatchIn(path)
+
+    private fun warnNotFound(path: String, pathElement: PsiElement, holder: AnnotationHolder) {
+        holder.newAnnotation(
+            HighlightSeverity.WEAK_WARNING,
+            "'$path' not found next to this file: it must be in the memory tree or in an import folder of the host",
+        ).range(pathElement).create()
     }
 
     private fun checkNodeRef(reference: SleNodeRef, holder: AnnotationHolder) {
