@@ -216,6 +216,33 @@ TEST_CASE("Engine::run: SDL3 window, click, data changed by the action, quit, tw
 }
 
 // --------------------------------------------------------------------------
+TEST_CASE("Engine::run_loop: fullscreen SDL3 window, of the size of the screen")
+{
+    const DummySdl sdl;
+    const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+    REQUIRE_NE(mode, nullptr);
+
+    Engine engine;
+    engine.backend(Backend::SDL3, {.title = "test", .width = 200, .height = 100, .fullscreen = true});
+    REQUIRE(engine.load_text("Column #main { }"));
+
+    // A few frames: the size of the window may only be known after the first one.
+    int frame_count = 0;
+    ImVec2 size;
+    const int result = engine.run_loop([&](const float scale) {
+        engine.frame({}, {}, {.draw = {.scale = scale}});
+        size = ImGui::GetIO().DisplaySize;
+        if (++frame_count == 5) {
+            engine.quit();
+        }
+    });
+
+    CHECK_EQ(result, EXIT_SUCCESS);
+    CHECK_EQ(static_cast<int>(size.x), mode->w);
+    CHECK_EQ(static_cast<int>(size.y), mode->h);
+}
+
+// --------------------------------------------------------------------------
 TEST_CASE("sle::run: two engines in two SDL3 windows, shared data, quit of the other engine")
 {
     const DummySdl sdl;

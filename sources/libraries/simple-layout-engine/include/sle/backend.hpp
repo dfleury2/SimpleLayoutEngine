@@ -17,6 +17,7 @@ enum class Backend {
 // --------------------------------------------------------------------------
 // Window to open; size in pixels at 96 dpi, multiplied by the display density. Position of the top-left corner
 // in screen coordinates of the backend; without it, the window is centered (SDL3) or placed by the system (GLFW).
+// `fullscreen`: borderless, over the whole primary screen in its current resolution; size and position are then ignored.
 // --------------------------------------------------------------------------
 struct WindowOptions
 {
@@ -25,6 +26,7 @@ struct WindowOptions
     int height = 600;
     std::optional<int> x;
     std::optional<int> y;
+    bool fullscreen = false;
 };
 
 }   // namespace sle

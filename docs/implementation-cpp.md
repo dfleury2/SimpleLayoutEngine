@@ -458,11 +458,11 @@ the position `file:line` of the node.
 
 ### 5.5 Windows of `Engine::run()`
 
-`Engine::backend(sle::Backend, WindowOptions)` selects the window (title, size, optional position),
-`Engine::run(data)` opens it, creates an ImGui context and loops: `poll_events`, `new_frame`,
-`frame()` on the screen selected by `show(id)` or, otherwise, on the first root, `render`. A host
-that has its own window and its own loop calls `set_window()` and `render()` (below), or `frame()`
-if it handles Dear ImGui itself.
+`Engine::backend(sle::Backend, WindowOptions)` selects the window (title, size, optional position,
+or `fullscreen`), `Engine::run(data)` opens it, creates an ImGui context and loops: `poll_events`,
+`new_frame`, `frame()` on the screen selected by `show(id)` or, otherwise, on the first root,
+`render`. A host that has its own window and its own loop calls `set_window()` and `render()`
+(below), or `frame()` if it handles Dear ImGui itself.
 
 `Engine::show(id)` (L § 7.5) sets the default root of `run()`, `frame()` and `draw()`, from an
 action or between two frames; `show("")` goes back to that of the layout. It calls

@@ -67,8 +67,14 @@ WindowPtr create_window(const WindowOptions& options)
 {
     const float density = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
     const float k = density > 0 ? density : 1.0f;
-    WindowPtr window(SDL_CreateWindow(options.title.c_str(), int(float(options.width) * k), int(float(options.height) * k),
-                                      SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN),
+
+    // Without a chosen display mode, a fullscreen window of SDL is borderless, in the resolution of the desktop.
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN;
+    if (options.fullscreen) {
+        flags |= SDL_WINDOW_FULLSCREEN;
+    }
+
+    WindowPtr window(SDL_CreateWindow(options.title.c_str(), int(float(options.width) * k), int(float(options.height) * k), flags),
                      &SDL_DestroyWindow);
     if (!window) {
         fail("SDL_CreateWindow");
@@ -95,8 +101,10 @@ class Sdl3Window final : public BackendWindow
         : window_(create_window(options)), renderer_(create_renderer(*window_)), outputs_(*window_, *renderer_)
     {
         backend_ = Backend::SDL3;
-        SDL_SetWindowPosition(window_.get(), options.x.value_or(int(SDL_WINDOWPOS_CENTERED)),
-                              options.y.value_or(int(SDL_WINDOWPOS_CENTERED)));
+        if (!options.fullscreen) {
+            SDL_SetWindowPosition(window_.get(), options.x.value_or(int(SDL_WINDOWPOS_CENTERED)),
+                                  options.y.value_or(int(SDL_WINDOWPOS_CENTERED)));
+        }
         SDL_ShowWindow(window_.get());
     }
 

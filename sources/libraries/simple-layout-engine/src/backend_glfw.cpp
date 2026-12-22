@@ -85,11 +85,31 @@ WindowPtr create_window(const WindowOptions& options)
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
     glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
-    WindowPtr window(glfwCreateWindow(options.width, options.height, options.title.c_str(), nullptr, nullptr), &glfwDestroyWindow);
+
+    // Fullscreen: the current mode of the primary screen, so that its resolution does not change.
+    int width = options.width;
+    int height = options.height;
+    GLFWmonitor* monitor = nullptr;
+    if (options.fullscreen) {
+        monitor = glfwGetPrimaryMonitor();
+        const GLFWvidmode* mode = monitor ? glfwGetVideoMode(monitor) : nullptr;
+        if (!mode) {
+            fail("glfwGetVideoMode");
+        }
+        width = mode->width;
+        height = mode->height;
+        glfwWindowHint(GLFW_RED_BITS, mode->redBits);
+        glfwWindowHint(GLFW_GREEN_BITS, mode->greenBits);
+        glfwWindowHint(GLFW_BLUE_BITS, mode->blueBits);
+        glfwWindowHint(GLFW_REFRESH_RATE, mode->refreshRate);
+        glfwWindowHint(GLFW_AUTO_ICONIFY, GLFW_FALSE);   // stays displayed when another window takes the focus
+    }
+
+    WindowPtr window(glfwCreateWindow(width, height, options.title.c_str(), monitor, nullptr), &glfwDestroyWindow);
     if (!window) {
         fail("glfwCreateWindow");
     }
-    if (options.x || options.y) {
+    if (!options.fullscreen && (options.x || options.y)) {
         int x = 0;
         int y = 0;
         glfwGetWindowPos(window.get(), &x, &y);
