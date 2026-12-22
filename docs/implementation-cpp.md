@@ -465,7 +465,8 @@ segment. The layout stays interactive. Nothing is declared, nor computed, while 
 - A host that draws ImGui windows (`frame()`, `run_loop()`) calls `ImGui::ShowIDStackToolWindow()`
   when it wants, without any setting of the engine.
 - `Engine::debug_tools(true)`, disabled by default, is a shortcut for the others (`run()`,
-  `sle::run()`, `render()`): F1 shows or hides the tool. Enabled by the player and the host examples.
+  `sle::run()`, `render()`): F1 shows or hides the tool. Enabled by the player, the host examples
+  and the tutorial.
 
 ### 5.5 Windows of `Engine::run()`
 

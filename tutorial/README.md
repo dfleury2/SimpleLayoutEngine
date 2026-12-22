@@ -34,6 +34,9 @@ Each application reads its `.layout` from this folder: change a color, a size or
 the application again, no rebuild needed. A mistake in the layout is reported on the standard error
 with its line and column, and the application does not start.
 
+F1 shows the ID stack of ImGui (`Engine::debug_tools()`): the path in the layout of the node under
+the pointer.
+
 ## Step 1: the calculator
 
 ![calculator](images/calculator.jpg)

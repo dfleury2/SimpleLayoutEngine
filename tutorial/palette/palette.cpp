@@ -39,6 +39,7 @@ int main(int argc, char** argv)
                                                                          .width = 560,
                                                                          .height = 460,
                                                                      });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     // Font of the layout: Inter, regular and bold faces of the family `ui` (the default family).
     const std::filesystem::path fonts = TUTORIAL_FONT_DIR;
