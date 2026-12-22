@@ -989,6 +989,23 @@ Vec2 Interaction::dialog_offset(const Widget& dialog) const
 }
 
 // --------------------------------------------------------------------------
+std::string Interaction::node_at(const Widget& tree, const Vec2 point) const
+{
+    // The open context menu above everything.
+    if (const auto hit = menu_ ? menu_->layout.at(point) : std::nullopt) {
+        const MenuPanel& panel = menu_->layout.panels[hit->panel];
+        return hit->row ? panel.rows[*hit->row].node->path : panel.container->path;
+    }
+
+    // The topmost Overlay, or the tree, with its Dialog nodes.
+    const auto overlays = open_overlays(tree);
+    const Widget& root = overlays.empty() ? tree : *overlays.back();
+    const Widget* node = topmost(surface_at(root, point), point, [](const Widget&) { return true; });
+
+    return node ? node->path : std::string();
+}
+
+// --------------------------------------------------------------------------
 const Widget& Interaction::surface_at(const Widget& root, const Vec2 point) const
 {
     // The front-most open Dialog under the point, otherwise the root.

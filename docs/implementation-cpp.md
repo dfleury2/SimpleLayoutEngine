@@ -456,6 +456,17 @@ drawing of the engine (L § 14.4). The other outputs draw a frame and the text w
 In the host (prototype): outline of the computed rectangles, tooltip with the path, the type and
 the position `file:line` of the node.
 
+The ID Stack Tool of ImGui shows the path of the node under the pointer (`main/row0/button0`). The
+layout has no ImGui item: while the tool is shown (`id_stack_tool_shown`), whoever shows it,
+`Engine::frame()` makes the deepest node under the pointer (`Interaction::node_at`), even an inert
+one, the hovered item of ImGui (`SetHoveredID` of `imgui_internal.h`), with one `PushID` per path
+segment. The layout stays interactive. Nothing is declared, nor computed, while the tool is hidden.
+
+- A host that draws ImGui windows (`frame()`, `run_loop()`) calls `ImGui::ShowIDStackToolWindow()`
+  when it wants, without any setting of the engine.
+- `Engine::debug_tools(true)`, disabled by default, is a shortcut for the others (`run()`,
+  `sle::run()`, `render()`): F1 shows or hides the tool. Enabled by the player and the host examples.
+
 ### 5.5 Windows of `Engine::run()`
 
 `Engine::backend(sle::Backend, WindowOptions)` selects the window (title, size, optional position,
@@ -470,10 +481,10 @@ action or between two frames; `show("")` goes back to that of the layout. It cal
 again the root of the layout, with a warning.
 
 `Engine::run_loop(on_frame)` has the same window and the same loop, but the host does the
-frame (root, scale, ImGui windows, diagnostics). The engine has no shortcut API: both backends pass
-the keyboard to ImGui, so `on_frame` reads F1, F5… with `ImGui::IsKeyPressed` and ends the loop with
-`quit()`. It may reload the layout in the same `Engine`; the `Engine` of the loop must not be
-destroyed.
+frame (root, scale, ImGui windows, diagnostics). Apart from `debug_tools()` (§ 5.6), the engine has
+no shortcut: both backends pass the keyboard to ImGui, so `on_frame` reads F5, Escape… with
+`ImGui::IsKeyPressed` and ends the loop with `quit()`. It may reload the layout in the same
+`Engine`; the `Engine` of the loop must not be destroyed.
 
 `sle::run({{a, data_a}, {b, data_b}})` (`EngineRun`) runs several engines in one loop of the main
 thread, each in its own window and its own ImGui context: `run()` is `sle::run()` with one engine.
@@ -645,9 +656,7 @@ covers the whole window, behind the others, and the layout is drawn in it on eac
 `Engine::frame()` with `in_window` (input, drawing, actions). Escape does not close the window when
 `io.WantCaptureKeyboard` is true (focused TextEdit, open Combo list).
 
-In that window, the player also declares one ImGui item without behavior per node (`ItemAdd` /
-`ItemHoverable` of `imgui_internal.h`), with one `PushID` per path segment. The deepest node under
-the pointer is thus the hovered item of ImGui, which the ID Stack Tool shows (F1 key).
+F1 shows the ID Stack Tool of ImGui (`Engine::debug_tools()`, § 5.6), F5 reloads.
 
 The interactions are those of the engine (§ 4.2). There is no application behind the actions: those
 of the demo theme are typed (`examples/README.md`) and write their call on the standard output

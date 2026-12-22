@@ -158,6 +158,7 @@ int main(int argc, char** argv)
     SDL_SetRenderVSync(renderer, 1);
 
     engine.set_window(*window, *renderer);   // SimpleLayout
+    engine.debug_tools(true);                // SimpleLayout: F1 shows the ID stack
 
     bool running = true;
     while (running) {

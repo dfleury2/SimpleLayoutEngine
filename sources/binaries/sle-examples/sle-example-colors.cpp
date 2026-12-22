@@ -126,6 +126,7 @@ int main(int argc, char** argv)
                        .width = 1000,
                        .height = 680,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     nlohmann::json hues = nlohmann::json::array({
         hue("Blue", {Colors::Blue100, Colors::Blue200, Colors::Blue300, Colors::Blue400, Colors::Blue500, Colors::Blue600, Colors::Blue700,

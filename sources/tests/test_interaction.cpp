@@ -2584,6 +2584,28 @@ Column #main {
     }
 
     // ----------------------------------------------------------------------
+    TEST_CASE("node_at: deepest node, inert or not, clipped by a Scroll, in the topmost Overlay")
+    {
+        Widget tree = make_tree();
+        const Interaction interaction;
+        CHECK_EQ(interaction.node_at(tree, {15, 8}), "main/button0/label0");
+        CHECK_EQ(interaction.node_at(tree, {15, 90}), "main");
+        CHECK(interaction.node_at(tree, {200, 90}).empty());
+
+        // A row scrolled out of the view of its Scroll is not there.
+        Widget scroll = make_widget("Scroll", "main/scroll0", {0, 60, 100, 20});
+        scroll.scroll = ScrollLayout{.view = {0, 60, 100, 20}};
+        scroll.children.push_back(make_widget("Label", "main/scroll0/label0", {0, 60, 100, 40}));
+        tree.children.push_back(std::move(scroll));
+        CHECK_EQ(interaction.node_at(tree, {15, 70}), "main/scroll0/label0");
+        CHECK_EQ(interaction.node_at(tree, {15, 90}), "main");
+
+        // An open Overlay hides the tree.
+        tree.floating.push_back(make_widget("Overlay", "main/overlay0", {0, 0, 100, 100}));
+        CHECK_EQ(interaction.node_at(tree, {15, 8}), "main/overlay0");
+    }
+
+    // ----------------------------------------------------------------------
     TEST_CASE("is_pointer_target: clickable, visible or disabled")
     {
         Widget root = make_widget("Column", "main", {0, 0, 100, 100});

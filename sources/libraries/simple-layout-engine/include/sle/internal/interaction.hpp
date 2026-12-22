@@ -322,6 +322,10 @@ class Interaction
     // Deepest hovered node, empty if none.
     [[nodiscard]] const std::string& hovered() const;
 
+    // Path of the deepest node drawn at `point` in `tree`, the tree of the last update(), even if it does not react to
+    // the pointer: a row of the open context menu, otherwise a node of the topmost surface. Empty if there is none.
+    [[nodiscard]] std::string node_at(const Widget& tree, Vec2 point) const;
+
     // Hovered node whose left release would be a click, or that is being used (control), empty if none.
     [[nodiscard]] const std::string& pressed() const { return pressed_node_; }
 

@@ -27,6 +27,7 @@ int main(int argc, char** argv)
                        .width = 640,
                        .height = 400,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     const nlohmann::json defaults = {{"volume", 50}, {"pan", 0}, {"notes", "some text"}};
     nlohmann::json data = defaults;

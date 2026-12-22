@@ -29,6 +29,7 @@ int main(int argc, char** argv)
                        .width = 640,
                        .height = 440,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     // Images of the layout: found by their path. Images of the data: loaded under a name.
     const std::filesystem::path layouts = SIMPLE_LAYOUT_EXAMPLE_LAYOUT_DIR;

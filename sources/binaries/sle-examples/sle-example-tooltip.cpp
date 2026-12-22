@@ -27,6 +27,7 @@ int main(int argc, char** argv)
                        .width = 720,
                        .height = 480,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     nlohmann::json data = {
         {"track", 3},    {"path", "songs/blue-bossa.mid"},

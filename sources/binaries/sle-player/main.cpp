@@ -55,8 +55,8 @@ sle::Vec2 parse_size(const std::string& s)
 }
 
 // --------------------------------------------------------------------------
-// Frame of the player, in the loop of the engine (Engine::run_loop): F1 shows the ID stack of ImGui, F5
-// reloads, Escape closes (except while editing).
+// Frame of the player, in the loop of the engine (Engine::run_loop): F1 shows the ID stack of ImGui
+// (Engine::debug_tools), F5 reloads, Escape closes (except while editing).
 // --------------------------------------------------------------------------
 class Player
 {
@@ -74,6 +74,7 @@ class Player
         };
 
         host_.engine().backend(opt_.backend, window);
+        host_.engine().debug_tools(true);
 
         return host_.engine().run_loop([this](const float scale) { frame(scale); });
     }
@@ -85,7 +86,7 @@ class Player
         handle_keys();
 
         // Transparent ImGui window over the whole window, behind the others: the layout takes all its space
-        // (input, drawing, actions), then one ImGui item per node for the ID Stack Tool.
+        // (input, drawing, actions).
         ImGui::SetNextWindowPos({0, 0});
         ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
@@ -96,28 +97,16 @@ class Player
                          ImGuiWindowFlags_NoScrollWithMouse);
         ImGui::PopStyleVar(2);
         host_.frame(scale * opt_.scale, true);
-        player::submit_items(host_.boxes());
         ImGui::End();
         if (announce_) {
             player::print_handlers(host_.boxes());
             announce_ = false;
-        }
-
-        // ImGui debugging: ID stack tool only (hovered item).
-        if (show_id_stack_) {
-            // Initial size, then the one chosen with the mouse.
-            const float em = ImGui::GetFontSize();
-            ImGui::SetNextWindowSize({em * 40, em * 24}, ImGuiCond_FirstUseEver);
-            ImGui::ShowIDStackToolWindow(&show_id_stack_);
         }
     }
 
     // ----------------------------------------------------------------------
     void handle_keys()
     {
-        if (ImGui::IsKeyPressed(ImGuiKey_F1, false)) {
-            show_id_stack_ = !show_id_stack_;
-        }
         if (ImGui::IsKeyPressed(ImGuiKey_F5, false)) {
             std::printf("reloading %s\n", opt_.host.input.string().c_str());
             if (host_.load()) {
@@ -133,8 +122,7 @@ class Player
 
     demo::Host& host_;
     const Options& opt_;
-    bool announce_ = true;         // list of the handlers after the first draw of a load
-    bool show_id_stack_ = false;   // F1: ID Stack Tool of ImGui
+    bool announce_ = true;   // list of the handlers after the first draw of a load
 };
 
 }   // namespace

@@ -190,10 +190,12 @@ int main(int argc, char** argv)
 
     sle::Engine dark(sle::ThemeOptions::CreateTheme(palette->colors, sle::ColorMode::Dark));
     dark.backend(backend, {.title = "Dark" + suffix, .width = 480, .height = 520, .x = 100, .y = 100});
+    dark.debug_tools(true);   // F1: ID stack of ImGui
     register_actions(dark, dark_data, "Dark");
 
     sle::Engine light(sle::ThemeOptions::CreateTheme(palette->colors, sle::ColorMode::Light));
     light.backend(backend, {.title = "Light" + suffix, .width = 480, .height = 520, .x = 600, .y = 100});
+    light.debug_tools(true);   // F1: ID stack of ImGui
     register_actions(light, light_data, "Light");
 
     if (!load(dark, dark_data) || !load(light, light_data)) {

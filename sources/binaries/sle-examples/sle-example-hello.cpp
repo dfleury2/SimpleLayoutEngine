@@ -23,6 +23,7 @@ int main(int argc, char** argv)
                    {
                        .title = std::string("Hello SimpleLayout ") + (is_sdl ? "(SDL)" : "(GLFW)"),
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     engine.on("hello", [](const std::string& name) {
         // hello function from the layout

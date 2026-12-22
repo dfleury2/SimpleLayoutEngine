@@ -179,6 +179,7 @@ int main(int argc, char** argv)
                        .width = 480,
                        .height = 320,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
     engine.add_type(std::make_unique<RatingType>());
 
     nlohmann::json data = {{"coffee", 4}, {"service", 2}, {"noise", 7}};

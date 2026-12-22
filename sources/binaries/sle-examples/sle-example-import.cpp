@@ -28,6 +28,7 @@ int main(int argc, char** argv)
                        .width = 520,
                        .height = 300,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     // Memory tree, before loading: "shared/styles.layout", "shared/widgets.layout".
     for (const auto& [path, text] : kSources) {

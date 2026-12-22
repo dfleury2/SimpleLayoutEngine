@@ -1,5 +1,6 @@
 #include <sle/internal/backend.hpp>
 #include <sle/internal/builder.hpp>
+#include <sle/internal/debug_tools.hpp>
 #include <sle/internal/import_source.hpp>
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/parser.hpp>
@@ -127,6 +128,8 @@ struct Engine::Impl
     std::vector<LayoutBox> boxes;
 
     Interaction interaction;
+    DebugTools debug_tools;
+    std::string pointed_node;          // path of the node under the pointer in the last draw, while the ID Stack Tool is shown
     std::vector<QueuedEvent> events;   // events of the last interactive draw, for dispatch()
 
     // Registered fonts in the atlas of the ImGui context where they were added (frame()).
@@ -583,6 +586,12 @@ struct Engine::Impl
             if (interaction.tooltip()) {
                 tooltip_style = build_tooltip_style(program, data, log);
             }
+        }
+
+        // Node under the pointer, for the ID Stack Tool of ImGui.
+        pointed_node.clear();
+        if (input && input->hovered && id_stack_tool_shown()) {
+            pointed_node = interaction.node_at(tree, input->pointer);
         }
 
         draw_tree(tree, frame, painter, boxes);
@@ -1085,7 +1094,17 @@ std::size_t Engine::frame(const std::string& id, const nlohmann::json& data, con
     impl_->draw(id, area, data, painter, options.draw, &input);
     write_imgui_requests(impl_->interaction, options.in_window);
 
+    // The layout has no ImGui item: the ID Stack Tool only sees the node declared here.
+    hover_imgui_node(impl_->pointed_node);
+    impl_->debug_tools.frame();
+
     return impl_->dispatch();
+}
+
+// --------------------------------------------------------------------------
+void Engine::debug_tools(const bool enabled)
+{
+    impl_->debug_tools.enable(enabled);
 }
 
 // --------------------------------------------------------------------------

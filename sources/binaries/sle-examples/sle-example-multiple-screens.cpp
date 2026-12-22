@@ -28,6 +28,7 @@ int main(int argc, char** argv)
                        .width = 480,
                        .height = 320,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     nlohmann::json data = {
         {"metronome", true},

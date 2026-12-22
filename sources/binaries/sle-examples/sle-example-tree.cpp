@@ -121,6 +121,7 @@ int main(int argc, char** argv)
                        .width = 860,
                        .height = 480,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
     add_icons(engine);
 
     // Session of the left Tree: groups of tracks.

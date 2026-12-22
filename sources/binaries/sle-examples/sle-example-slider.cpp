@@ -41,6 +41,7 @@ int main(int argc, char** argv)
                        .width = 640,
                        .height = 480,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     nlohmann::json data = {
         {"percent", 50}, {"pan", 0},   {"frequency", 440}, {"offset", 0.5},  {"steps", 2.5},

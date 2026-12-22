@@ -277,7 +277,8 @@ the registered fonts to the atlas, draws and calls the actions.
 
 One small executable per feature, in
 [sources/binaries/sle-examples](sources/binaries/sle-examples/), each one with its layout in
-`layouts/`. All of them take `--sdl` (default) or `--glfw`.
+`layouts/`. All of them take `--sdl` (default) or `--glfw`, except the two host loops. F1 shows the ID
+stack of ImGui (`Engine::debug_tools()`): the path of the node under the pointer.
 
 | Example | Shows |
 |---|---|

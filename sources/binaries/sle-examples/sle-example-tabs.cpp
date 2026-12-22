@@ -42,6 +42,7 @@ int main(int argc, char** argv)
                        .width = 760,
                        .height = 360,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     // Settings of the left Tabs, and the pages of the right one with the chosen page.
     const nlohmann::json pages = {"Mixer", "Editor", "Score", "Notes"};

@@ -23,6 +23,7 @@ add_library(simple-layout-engine STATIC
         include/sle/internal/call_action.hpp
         include/sle/internal/color_math.hpp
         include/sle/internal/context_menu.hpp
+        include/sle/internal/debug_tools.hpp
         include/sle/internal/font_loader.hpp
         include/sle/internal/image_layout.hpp
         include/sle/internal/imgui_images.hpp
@@ -55,6 +56,7 @@ add_library(simple-layout-engine STATIC
         src/check_data.cpp
         src/color.cpp
         src/context_menu.cpp
+        src/debug_tools.cpp
         src/engine.cpp
         src/font_loader.cpp
         src/font_metrics.cpp

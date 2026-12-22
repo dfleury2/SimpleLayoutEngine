@@ -183,6 +183,7 @@ int main(int argc, char** argv)
                        .width = 820,
                        .height = 720,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     // Interface in Inter; the faces given afterwards may replace those of `ui`.
     const fs::path inter = fs::path(SIMPLE_LAYOUT_EXAMPLE_FONT_DIR) / "Inter-Regular.ttf";

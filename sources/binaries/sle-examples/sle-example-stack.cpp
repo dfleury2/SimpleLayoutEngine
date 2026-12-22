@@ -28,6 +28,7 @@ int main(int argc, char** argv)
                        .width = 1200,
                        .height = 760,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     // `place`: number of white keys on the left of the black key.
     nlohmann::json data = {

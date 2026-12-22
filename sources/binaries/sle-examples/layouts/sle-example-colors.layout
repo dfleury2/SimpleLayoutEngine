@@ -31,12 +31,12 @@ component Line($name, $colors, $columns) {
 }
 
 Column #main {
-    Row {
+    Row #slider {
         padding: 16px 16px 0 16px;
         gap: 12px;
         align: center;
-        Label { text: "500"; width: 60px; }
-        Slider {
+        Label #label{ text: "500"; width: 60px; }
+        Slider #slider {
             flex: 1 1 0;
             height: 24px;
             text-align: center;

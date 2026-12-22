@@ -65,6 +65,7 @@ int main(int argc, char** argv)
                        .width = 900,
                        .height = 560,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
     add_icons(engine);
 
     nlohmann::json numbers = nlohmann::json::array();

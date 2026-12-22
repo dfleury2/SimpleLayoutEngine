@@ -190,6 +190,7 @@ int main(int argc, char** argv)
     glfwSetMouseButtonCallback(window, on_mouse_button);
 
     engine.set_window(*window);   // SimpleLayout: after the callbacks of the game
+    engine.debug_tools(true);     // SimpleLayout: F1 shows the ID stack
 
     while (!glfwWindowShouldClose(window)) {
         // Events: through the callbacks.

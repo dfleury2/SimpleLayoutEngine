@@ -6,7 +6,7 @@ target_compile_definitions(test-simple-layout PRIVATE SIMPLE_LAYOUT_FONT_DIR="${
 
 # Unit tests of the internal headers (include/sle/internal/), one file per header
 foreach (name IN ITEMS ast value properties parser schema stylesheet program loader runtime_log widget call_action color_math utf8 svg_text import_source builder renderer interaction context_menu scroll
-        text_edit font_loader widget_type builtin_types image_layout background imgui_images)
+        text_edit font_loader widget_type builtin_types image_layout background imgui_images debug_tools)
     simple_layout_add_test(test-${name} SOURCES test_${name}.cpp LIBS sle::sle)
 endforeach ()
 foreach (name IN ITEMS program loader builder renderer interaction context_menu text_edit font_loader builtin_types imgui_images)

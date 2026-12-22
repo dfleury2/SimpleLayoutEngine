@@ -66,9 +66,11 @@ int main(int argc, char** argv)
     // Two engines: one window each, side by side.
     sle::Engine controls;
     controls.backend(backend, {.title = "Controls" + suffix, .width = 460, .height = 260, .x = 100, .y = 100});
+    controls.debug_tools(true);   // F1: ID stack of ImGui
 
     sle::Engine display(sle::ThemeOptions::CreateTheme({}, sle::ColorMode::Light));
     display.backend(backend, {.title = "Display" + suffix, .width = 320, .height = 260, .x = 600, .y = 100});
+    display.debug_tools(true);   // F1: ID stack of ImGui
 
     // Actions: those of an engine can modify the data drawn by the other one, or close it.
     const auto add = [&data](const int n) {

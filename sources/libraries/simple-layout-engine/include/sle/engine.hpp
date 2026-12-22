@@ -184,6 +184,11 @@ class Engine
     // (captures_keyboard), it tells ImGui: io.WantCaptureKeyboard and platform text input (SDL3: SDL_StartTextInput) on the next frame.
     std::size_t frame(const std::string& id = {}, const nlohmann::json& data = {}, const FrameOptions& options = {});
 
+    // Debugging shortcut in the frames of the engine (frame(), run(), render()), disabled by default: F1 shows or hides
+    // the ID Stack Tool of Dear ImGui, which gives the path of the node under the pointer. A host that draws its own
+    // ImGui windows can do without it: the path is also given when it calls ImGui::ShowIDStackToolWindow() itself.
+    void debug_tools(bool enabled);
+
     // Complete application, on top of frame(): window of the selected backend, Dear ImGui context, loop until
     // the window is closed or quit() is called. A host that has its own window and its own loop calls set_window()
     // and render(), or frame() if it handles Dear ImGui itself; to select a root, read keys or add ImGui windows,

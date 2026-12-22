@@ -42,6 +42,7 @@ int main(int argc, char** argv)
                        .width = 520,
                        .height = 560,
                    });
+    engine.debug_tools(true);   // F1: ID stack of ImGui
 
     nlohmann::json data = {
         {"enabled", false},
