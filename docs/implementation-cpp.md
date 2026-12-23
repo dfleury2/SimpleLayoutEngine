@@ -673,7 +673,7 @@ document. `--action name:types` adds an action.
 ### 8.3 `sle-editor` editor
 
 ```
-sle-editor examples/08-controls.layout [--glfw] [--data d.json] [--root id]
+sle-editor [examples/08-controls.layout] [--glfw] [--data d.json] [--root id]
 ```
 
 Visual editor, written in steps: inspection, properties of a node, structure (nodes added, moved,
@@ -739,6 +739,29 @@ Edits (`Document`, `property_edit.hpp`, `PropertyPanel`):
 - Data (`data_edit.hpp`, `DataPanel`): the JSON text is edited like the layouts, by ranges, which
   keeps its order and its formatting. nlohmann::json checks it, but does not give the positions: a
   small reader finds them. `demo::Host::set_unsaved_data()` gives the text to the next loadings.
+  Another type keeps what it can of the value (`converted()`): the number written in a text, a value
+  as the only item of an array and back.
+- Reading of the data (`data_usage.hpp`): the syntax trees are walked with the scopes of the strict
+  check, through loops, components and their events, to find the value of the document behind each
+  `$name` and `.name`, and its place in the text.
+- New key (`data_rename.hpp`, `Document::rename_data()`): the data and the layouts change in one
+  edit. The edited layouts are read again before it is kept: each place must read the same value as
+  before, which a declaration of the new name would prevent.
+- Missing data document (`data_template.hpp`, `Document::create_data()`): each use of a variable
+  gives its value (type of the property, value it is compared to, operand). What is only read on the left of a `??` is left out.
+  An empty text stands for no document: undoing the creation of a saved one removes its file at the
+  next save.
+- `Workspace` holds the opened layout, with its host and its editor, and replaces them for New, Open
+  and Save as: a `Document` never changes its file. It does so before the drawing of a frame, since
+  the draw lists refer to the fonts of the host. The editor only asks (`FileAction`), once its edits
+  are saved or given up.
+- A layout that is not on disk is an unsaved text of the engine (`Document::is_new()`), without
+  being an edit to save: a new layout left as it is closes without a question.
+- `Document::save_as()` refuses to replace the `.json` of another layout, and writes the imports
+  that were edited in their own place.
+- Dialogs (`FileDialog`): portable-file-dialogs, whatever the backend, asked at each frame without
+  waiting. The tests replace them by a class that answers at once.
+- The title of the window follows the file by `Engine::set_window_title()`.
 - `save()` reads the disk first: a file changed in the meantime is not overwritten.
 - `WindowOptions::can_close` keeps the window open to ask what to do with the files not saved.
 
@@ -747,6 +770,9 @@ Edits (`Document`, `property_edit.hpp`, `PropertyPanel`):
 - Interfaces with virtual functions for `Painter` and `Input`; type erasure or command list to be
   reconsidered later.
 - No raw pointer; ownership by `std::unique_ptr`.
+- Every text of a path (imports, diagnostics, `LoadedFile::name`, `add_source()`) is in UTF-8, by
+  `path_text.hpp`: `std::filesystem::path::string()` and its constructor from a `std::string` use
+  the code page on Windows. The host gives the files on disk as `std::filesystem::path`.
 - No hot reload in the engine; `sle-editor` does it on top of `Engine::files()`.
 - Components instantiated when drawing (L § 5.4); `NodeRef` resolved on loading by copy.
 - Strict mode (L § 13.1): separate pass after the checks (`check_data.cpp`), which follows each

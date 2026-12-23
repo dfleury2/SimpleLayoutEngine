@@ -7,6 +7,7 @@
 
 #include <sle/internal/builder.hpp>
 #include <sle/internal/parser.hpp>
+#include <sle/internal/path_text.hpp>
 #include <sle/internal/program.hpp>
 #include <sle/internal/renderer.hpp>
 
@@ -104,13 +105,13 @@ bool read_documents(const fs::path& path, std::vector<sle::ast::Document>& docs,
                     std::vector<sle::Diagnostic>& diagnostics)
 {
     sle::ast::Document doc;
-    if (!sle::parse_document(read_file(path), path.filename().string(), doc, diagnostics)) {
+    if (!sle::parse_document(read_file(path), sle::to_utf8(path.filename()), doc, diagnostics)) {
         return false;
     }
     std::vector<fs::path> imports;
     for (const auto& st : doc.statements) {
         if (const auto* imp = std::get_if<sle::ast::Import>(&st)) {
-            imports.push_back(fs::weakly_canonical(path.parent_path() / imp->path));
+            imports.push_back(fs::weakly_canonical(path.parent_path() / sle::path_from_utf8(imp->path)));
         }
     }
     docs.push_back(std::move(doc));
@@ -269,6 +270,7 @@ int main(int argc, char** argv)
     app.add_option("-n,--frames", opt.frames, "Measured interactive frames per file")->capture_default_str();
     app.add_option("-s,--size", size, "Size of the drawing rectangle in px, WIDTHxHEIGHT")->capture_default_str();
     app.add_flag("--csv", opt.csv, "CSV output, without header line");
+    argv = app.ensure_utf8(argv);   // paths with any character, on Windows too
     CLI11_PARSE(app, argc, argv);
     if (std::sscanf(size.c_str(), "%fx%f", &opt.width, &opt.height) != 2) {
         fmt::println(stderr, "invalid size: {}", size);
@@ -300,7 +302,7 @@ int main(int argc, char** argv)
     int failures = 0;
     for (const auto& path : files) {
         Result r;
-        r.file = path.filename().string();
+        r.file = sle::to_utf8(path.filename());
         try {
             const auto data = load_data(path);
             if (!measure_engine(path, data, fonts, opt, r) || !measure_stages(path, data, fonts, opt, r)) {

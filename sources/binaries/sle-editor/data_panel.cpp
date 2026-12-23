@@ -6,9 +6,11 @@
 #include <imgui.h>
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <cmath>
 #include <cstddef>
+#include <utility>
 
 namespace editor {
 
@@ -21,6 +23,16 @@ constexpr float kValueColumn = 14.0f;
 constexpr float kDragSpeed = 0.5f;
 
 const ImVec4 kErrorColor{0.95f, 0.35f, 0.35f, 1.0f};
+
+// Kinds of the values, by their name in the menu.
+constexpr std::array<std::pair<DataValue::Kind, const char*>, 6> kKinds{{
+    {DataValue::Kind::String, "Text"},
+    {DataValue::Kind::Number, "Number"},
+    {DataValue::Kind::Bool, "Boolean"},
+    {DataValue::Kind::Array, "Array"},
+    {DataValue::Kind::Object, "Object"},
+    {DataValue::Kind::Null, "Null"},
+}};
 
 }   // namespace
 
@@ -41,14 +53,7 @@ void DataPanel::draw(Document& document)
 
     // Members of the root, then a new one.
     for (std::size_t index = 0; index < root->children.size(); ++index) {
-        draw_value(text, root->children[index], [&, index] {
-            if (ImGui::MenuItem("Remove")) {
-                request_ = Entry{
-                    .text = without_member(text, *root, index),
-                    .label = "remove " + root->children[index].path,
-                };
-            }
-        });
+        draw_value(text, *root, index);
     }
     draw_add(text, *root);
 
@@ -56,6 +61,11 @@ void DataPanel::draw(Document& document)
     if (request_) {
         write(document, *request_);
         request_.reset();
+    }
+    if (renaming_) {
+        const std::string error = document.rename_data(renaming_->member, renaming_->key);
+        error_ = error.empty() ? std::string() : fmt::format("rename {}: {}", renaming_->member.path, error);
+        renaming_.reset();
     }
 }
 
@@ -90,23 +100,21 @@ void DataPanel::replace(const std::string& text, const DataValue& value, const s
 }
 
 // --------------------------------------------------------------------------
-// Name, then value. `draw_menu`: items of the menu of its right click.
+// Name, then value.
 // --------------------------------------------------------------------------
-void DataPanel::draw_value(const std::string& text, const DataValue& value, const std::function<void()>& draw_menu)
+void DataPanel::draw_value(const std::string& text, const DataValue& container, const std::size_t index)
 {
+    const DataValue& value = container.children[index];
     ImGui::PushID(value.path.c_str());
     if (value.is_container()) {
-        draw_container(text, value, draw_menu);
+        draw_container(text, container, index);
         ImGui::PopID();
         return;
     }
 
     constexpr ImGuiTreeNodeFlags kLeaf = ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen | ImGuiTreeNodeFlags_FramePadding;
     ImGui::TreeNodeEx("name", kLeaf, "%s", value.name.c_str());
-    if (ImGui::BeginPopupContextItem("menu")) {
-        draw_menu();
-        ImGui::EndPopup();
-    }
+    draw_menu(text, container, index);
     ImGui::SameLine(ImGui::GetFontSize() * kValueColumn);
     ImGui::SetNextItemWidth(-1);
     switch (value.kind) {
@@ -128,38 +136,116 @@ void DataPanel::draw_value(const std::string& text, const DataValue& value, cons
 }
 
 // --------------------------------------------------------------------------
-void DataPanel::draw_container(const std::string& text, const DataValue& value, const std::function<void()>& draw_menu)
+void DataPanel::draw_container(const std::string& text, const DataValue& container, const std::size_t index)
 {
+    const DataValue& value = container.children[index];
     const bool is_array = value.kind == DataValue::Kind::Array;
     const std::string count = fmt::format(fmt::runtime(is_array ? "[{}]" : "{{{}}}"), value.children.size());
     const bool open = ImGui::TreeNodeEx("name", ImGuiTreeNodeFlags_FramePadding, "%s  %s", value.name.c_str(), count.c_str());
-    if (ImGui::BeginPopupContextItem("menu")) {
-        draw_menu();
-        ImGui::EndPopup();
-    }
+    draw_menu(text, container, index);
     if (!open) {
         return;
     }
 
-    for (std::size_t index = 0; index < value.children.size(); ++index) {
-        const DataValue& child = value.children[index];
-        draw_value(text, child, [&] {
-            if (is_array && ImGui::MenuItem("Duplicate at the end")) {
-                request_ = Entry{
-                    .text = with_member(text, value, {}, text.substr(child.range.begin, child.range.end - child.range.begin)),
-                    .label = "duplicate " + child.path,
-                };
-            }
-            if (ImGui::MenuItem("Remove")) {
-                request_ = Entry{
-                    .text = without_member(text, value, index),
-                    .label = "remove " + child.path,
-                };
-            }
-        });
+    for (std::size_t child = 0; child < value.children.size(); ++child) {
+        draw_value(text, value, child);
     }
     draw_add(text, value);
     ImGui::TreePop();
+}
+
+// --------------------------------------------------------------------------
+// Menu of the right click on the name of a value, drawn just before.
+// --------------------------------------------------------------------------
+void DataPanel::draw_menu(const std::string& text, const DataValue& container, const std::size_t index)
+{
+    const DataValue& value = container.children[index];
+    const bool is_item = container.kind == DataValue::Kind::Array;
+    bool renamed = false;
+    if (ImGui::BeginPopupContextItem("menu")) {
+        draw_kinds(text, value);
+        if (is_item) {
+            draw_moves(text, container, index);
+        }
+        if (is_item && ImGui::MenuItem("Duplicate at the end")) {
+            request_ = Entry{
+                .text = with_member(text, container, {}, text.substr(value.range.begin, value.range.end - value.range.begin)),
+                .label = "duplicate " + value.path,
+            };
+        }
+        renamed = !is_item && ImGui::MenuItem("Rename...");
+        if (ImGui::MenuItem("Remove")) {
+            request_ = Entry{
+                .text = without_member(text, container, index),
+                .label = "remove " + value.path,
+            };
+        }
+        ImGui::EndPopup();
+    }
+
+    // New key, once the menu is closed.
+    if (renamed) {
+        new_key_ = value.name;
+        ImGui::OpenPopup("rename");
+    }
+    if (ImGui::BeginPopup("rename")) {
+        if (draw_key(container, "Rename")) {
+            renaming_ = Renaming{
+                .member = value,
+                .key = new_key_,
+            };
+        }
+        ImGui::EndPopup();
+    }
+}
+
+// --------------------------------------------------------------------------
+// Items of the menu that exchange an item of an array with the one before it, or after it.
+// --------------------------------------------------------------------------
+void DataPanel::draw_moves(const std::string& text, const DataValue& array, const std::size_t index)
+{
+    const std::string label = "move " + array.children[index].path;
+    if (ImGui::MenuItem("Move up", nullptr, false, index > 0)) {
+        request_ = Entry{
+            .text = with_next_swapped(text, array, index - 1),
+            .label = label,
+        };
+    }
+    if (ImGui::MenuItem("Move down", nullptr, false, index + 1 < array.children.size())) {
+        request_ = Entry{
+            .text = with_next_swapped(text, array, index),
+            .label = label,
+        };
+    }
+}
+
+// --------------------------------------------------------------------------
+// Key typed in a popup, which is closed when it is accepted: true then. A key already used in `container` is not.
+// --------------------------------------------------------------------------
+bool DataPanel::draw_key(const DataValue& container, const char* action)
+{
+    if (ImGui::IsWindowAppearing()) {
+        ImGui::SetKeyboardFocusHere();
+    }
+    text_field("key", {}, new_key_);
+    const bool used = std::ranges::find(container.children, new_key_, &DataValue::name) != container.children.end();
+    const bool is_correct = !new_key_.empty() && !used;
+
+    // Refused: the typing goes on.
+    const bool entered = ImGui::IsKeyPressed(ImGuiKey_Enter);
+    if (entered && !is_correct) {
+        ImGui::SetKeyboardFocusHere(-1);
+    }
+
+    ImGui::BeginDisabled(!is_correct);
+    const bool pressed = ImGui::Button(action);
+    ImGui::EndDisabled();
+    const bool accepted = pressed || (is_correct && entered);
+    if (accepted) {
+        ImGui::CloseCurrentPopup();
+    }
+
+    return accepted;
 }
 
 // --------------------------------------------------------------------------
@@ -219,6 +305,23 @@ void DataPanel::draw_number(const std::string& text, const DataValue& value)
 }
 
 // --------------------------------------------------------------------------
+// Submenu of the kinds, that of the value checked: another one converts it.
+// --------------------------------------------------------------------------
+void DataPanel::draw_kinds(const std::string& text, const DataValue& value)
+{
+    if (!ImGui::BeginMenu("Type")) {
+        return;
+    }
+    for (const auto& [kind, name] : kKinds) {
+        const bool is_current = kind == value.kind;
+        if (ImGui::MenuItem(name, nullptr, is_current) && !is_current) {
+            replace(text, value, converted(text, value, kind));
+        }
+    }
+    ImGui::EndMenu();
+}
+
+// --------------------------------------------------------------------------
 // New member: like the last one in an array, with a key in an object.
 // --------------------------------------------------------------------------
 void DataPanel::draw_add(const std::string& text, const DataValue& container)
@@ -240,20 +343,12 @@ void DataPanel::draw_add(const std::string& text, const DataValue& container)
 
     // Its key; its value is written next.
     if (container.kind == DataValue::Kind::Object && ImGui::BeginPopup("new")) {
-        if (ImGui::IsWindowAppearing()) {
-            ImGui::SetKeyboardFocusHere();
-        }
-        text_field("key", {}, new_key_);
-        const bool used = std::ranges::find(container.children, new_key_, &DataValue::name) != container.children.end();
-        ImGui::BeginDisabled(new_key_.empty() || used);
-        if (ImGui::Button("Add") || (ImGui::IsKeyPressed(ImGuiKey_Enter) && !new_key_.empty() && !used)) {
+        if (draw_key(container, "Add")) {
             request_ = Entry{
                 .text = with_member(text, container, new_key_, "null"),
                 .label = "add " + new_key_,
             };
-            ImGui::CloseCurrentPopup();
         }
-        ImGui::EndDisabled();
         ImGui::EndPopup();
     }
     ImGui::PopID();

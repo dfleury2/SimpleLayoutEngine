@@ -30,12 +30,18 @@ std::optional<Value> number_value(std::string_view token);
 std::string unescape(std::string_view raw);
 
 // --------------------------------------------------------------------------
+// Byte of `raw` that gives the byte `offset` of its text (unescape).
+// --------------------------------------------------------------------------
+std::size_t escaped_offset(std::string_view raw, std::size_t offset);
+
+// --------------------------------------------------------------------------
 // Piece of an interpolated string: a text, or the source of an expression written between braces.
 // --------------------------------------------------------------------------
 struct StringPiece
 {
     std::string text;
     bool expression = false;
+    std::size_t offset = 0;   // of an expression, in the string
 
     bool operator==(const StringPiece&) const = default;
 };

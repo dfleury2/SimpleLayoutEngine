@@ -17,7 +17,7 @@ classDiagram
             +load_file() load_text() set_unsaved_text()
             +draw(id, area, data, Painter, DrawOptions)
             +frame(id, data, FrameOptions)
-            +backend(Backend, WindowOptions) run(data) run_loop(on_frame) quit()
+            +backend(Backend, WindowOptions) run(data) run_loop(on_frame) quit() set_window_title(title)
             +set_window(window) release_window() process(event) render(data)
             +show(id) debug_tools(enabled)
             +diagnostics() boxes() files()
@@ -268,7 +268,8 @@ flowchart TB
   `? :`), `for_each_alternative` (of a `? :` or a `??`). Only `Pos::to_string` is implemented
   (`resolve.cpp`).
 - `internal/parser.hpp`: `parse_document` (`parser.cpp`), with the parts that do not depend on
-  cpp-peglib: `number_value`, `unescape`, `split_interpolation` / `StringPiece`, `state_of`.
+  cpp-peglib: `number_value`, `unescape`, `escaped_offset`,
+  `split_interpolation` / `StringPiece`, `state_of`.
 - `internal/schema.hpp`: `PropKind`, `PropSpec` (`keywords` of an enumeration), `Slot`,
   `is_builtin_type`, `builtin_properties`, `builtin_keywords`,
   `is_floating`, `property_spec`, `type_has_event`, `property_slot`, `slot_error`; `check_literal`,
@@ -383,6 +384,8 @@ flowchart TB
   `ImGuiFonts`.
 - `internal/utf8.hpp`: walk through UTF-8 text: `is_utf8_continuation`, `utf8_sequence_length`,
   `utf8_next`, `utf8_previous`; `append_utf8`, a code point encoded (`font_metrics.cpp`).
+- `internal/path_text.hpp`: paths from and to UTF-8: `to_utf8`, `to_generic_utf8`, `path_from_utf8`
+  (`path_text.cpp`).
 - `internal/import_source.hpp`: places of the loaded files: `memory_key`, key of a file of the
   memory tree (`Engine::add_source`), `memory_place`, `SourceLocation` (`engine.cpp`).
 - `internal/svg_text.hpp`: texts of the SVG output: `svg_number`, `css_color`, `xml_escape`,

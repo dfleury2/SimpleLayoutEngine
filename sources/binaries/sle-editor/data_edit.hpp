@@ -23,6 +23,7 @@ struct DataValue
     std::string path;   // from the root: `songs[2].title`
     TextRange range;    // of the value
     TextRange member;   // with its key
+    TextRange key;      // with its quotes, empty out of an object
     std::vector<DataValue> children;
 
     [[nodiscard]] bool is_container() const { return kind == Kind::Object || kind == Kind::Array; }
@@ -53,5 +54,16 @@ std::string with_member(const std::string& text, const DataValue& container, con
 // Text without the child `index` of a container.
 // --------------------------------------------------------------------------
 std::string without_member(const std::string& text, const DataValue& container, std::size_t index);
+
+// --------------------------------------------------------------------------
+// Text with the item `index` of an array and the next one exchanged; what separates them stays in place.
+// --------------------------------------------------------------------------
+std::string with_next_swapped(const std::string& text, const DataValue& array, std::size_t index);
+
+// --------------------------------------------------------------------------
+// JSON text of a value changed to another kind, with what it can keep: the number written in a string, a value as the
+// only item of an array and back. Otherwise the empty value of that kind.
+// --------------------------------------------------------------------------
+std::string converted(const std::string& text, const DataValue& value, DataValue::Kind kind);
 
 }   // namespace editor

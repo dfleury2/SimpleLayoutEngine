@@ -1,78 +1,23 @@
 // Editor (editor.hpp): selection by a click, edit of a property, question on closing, in a Dear ImGui context without a
 // window.
 #include "editor_files.hpp"
+#include "editor_gui.hpp"
 
 #include <data_panel.hpp>
 #include <editor.hpp>
 
 #include <doctest/doctest.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 
-#include <concepts>
 #include <filesystem>
 #include <string>
 
 namespace fs = std::filesystem;
 using editor::test::Files;
+using editor::test::Gui;
+using editor::test::kDisplayHeight;
 using editor::test::options_of;
-
-namespace {
-
-constexpr float kDisplayWidth = 1200;
-constexpr float kDisplayHeight = 800;
-
-// --------------------------------------------------------------------------
-// Dear ImGui context without a window or rendering, textures declared created after each frame.
-// --------------------------------------------------------------------------
-class Gui
-{
-  public:
-    Gui()
-    {
-        ImGui::CreateContext();
-        ImGuiIO& io = ImGui::GetIO();
-        io.IniFilename = nullptr;
-        io.DisplaySize = {kDisplayWidth, kDisplayHeight};
-        io.DeltaTime = 1.0f / 60.0f;
-        io.ConfigInputTrickleEventQueue = false;
-        io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
-    }
-    ~Gui() { ImGui::DestroyContext(); }
-    Gui(const Gui&) = delete;
-    Gui& operator=(const Gui&) = delete;
-
-    void step(editor::Editor& editor)
-    {
-        step([&editor] { editor.frame(1.0f); });
-    }
-
-    template <class Body>
-        requires std::invocable<Body&>
-    void step(Body&& body)
-    {
-        ImGui::NewFrame();
-        body();
-        ImGui::Render();
-        for (ImTextureData* texture : *ImGui::GetDrawData()->Textures) {
-            if (texture->Status == ImTextureStatus_WantCreate || texture->Status == ImTextureStatus_WantUpdates) {
-                texture->SetStatus(ImTextureStatus_OK);
-            }
-        }
-    }
-
-    void click(editor::Editor& editor, const sle::Rect& rect)
-    {
-        ImGuiIO& io = ImGui::GetIO();
-        io.AddMousePosEvent(rect.x + rect.w / 2, rect.y + rect.h / 2);
-        step(editor);
-        io.AddMouseButtonEvent(ImGuiMouseButton_Left, true);
-        step(editor);
-        io.AddMouseButtonEvent(ImGuiMouseButton_Left, false);
-        step(editor);
-    }
-};
-
-}   // namespace
 
 // --------------------------------------------------------------------------
 TEST_CASE("Editor: a click selects a node without acting on the layout, unless it interacts")
@@ -210,18 +155,9 @@ TEST_CASE("Editor: shortcuts of undo and save, closed at once only if nothing is
     gui.step(editor);
     CHECK(editor.can_close());
 
-    const auto shortcut = [&](const ImGuiKey key) {
-        ImGuiIO& io = ImGui::GetIO();
-        io.AddKeyEvent(ImGuiMod_Ctrl, true);
-        io.AddKeyEvent(key, true);
-        gui.step(editor);
-        io.AddKeyEvent(key, false);
-        io.AddKeyEvent(ImGuiMod_Ctrl, false);
-        gui.step(editor);
-    };
+    const auto shortcut = [&](const ImGuiKey key) { gui.shortcut(editor, key); };
     document.select("main");
     REQUIRE_EQ(document.set_property("gap", "4px"), "");
-    CHECK_FALSE(editor.can_close());
     shortcut(ImGuiKey_Z);
     CHECK_FALSE(document.unsaved());
     shortcut(ImGuiKey_Y);
@@ -231,6 +167,12 @@ TEST_CASE("Editor: shortcuts of undo and save, closed at once only if nothing is
     CHECK_FALSE(document.unsaved());
     CHECK_EQ(files.read("main.layout"), "Column #main { gap: 4px; }\n");
     CHECK(editor.can_close());
+    CHECK_FALSE(editor.closed());
+
+    // The question is asked: the window stays open until its answer.
+    REQUIRE_EQ(document.set_property("gap", "8px"), "");
+    CHECK_FALSE(editor.can_close());
+    gui.step(editor);
     CHECK_FALSE(editor.closed());
 }
 
@@ -534,4 +476,205 @@ TEST_CASE("DataPanel: value toggled, text written once it is left")
     panel.commit(document);
     CHECK_EQ(host.data()["name"], "x\"y");
     CHECK_EQ(host.data()["count"], 3);
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("Editor: the last tab creates the missing data document, then shows it")
+{
+    Files files("sle-test-editor");
+    const auto options = options_of(files.write("main.layout", "Column #main { Label { text: $title; } }\n"));
+    demo::Host host(options, demo::load_fonts(options, {}));
+
+    Gui gui;
+    editor::Editor editor(host, options);
+    gui.step(editor);
+    gui.step(editor);
+    REQUIRE(editor.document().data_text().empty());
+
+    // Place of the button in the only tab bar.
+    REQUIRE_EQ(ImGui::GetCurrentContext()->TabBars.GetMapSize(), 1);
+    const ImGuiTabBar* tabs = ImGui::GetCurrentContext()->TabBars.TryGetMapData(0);
+    REQUIRE_NE(tabs, nullptr);
+    const ImGuiTabItem& button = tabs->Tabs.back();
+    const sle::Rect place{
+        .x = tabs->BarRect.Min.x + button.Offset,
+        .y = tabs->BarRect.Min.y,
+        .w = button.Width,
+        .h = tabs->BarRect.GetHeight(),
+    };
+    gui.click(editor, place);
+    gui.step(editor);
+    CHECK_EQ(editor.document().data_text(), "{\n  \"title\": \"title\"\n}\n");
+    CHECK_EQ(host.data()["title"], "title");
+
+    // Its tab is in front.
+    gui.step(editor);
+    REQUIRE_EQ(tabs->Tabs.Size, 2);
+    CHECK_EQ(tabs->VisibleTabId, tabs->Tabs[1].ID);
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("DataPanel: type of a value changed by the menu of its right click")
+{
+    Files files("sle-test-editor");
+    files.write("main.json", "{ \"tempo\": \"120\" }\n");
+    const auto options = options_of(files.write("main.layout", "Column #main { Label { text: $tempo; } }\n"));
+    demo::Host host(options, demo::load_fonts(options, {}));
+
+    Gui gui;
+    editor::Editor editor(host, options);
+    editor::Document& document = editor.document();
+    gui.step(editor);
+    editor::DataPanel panel;
+    ImGuiIO& io = ImGui::GetIO();
+    const auto step = [&] {
+        gui.step([&] {
+            ImGui::SetNextWindowPos({0, 0});
+            ImGui::SetNextWindowSize({400, 700});
+            ImGui::Begin("panel", nullptr, ImGuiWindowFlags_NoDecoration);
+            panel.draw(document);
+            ImGui::End();
+        });
+    };
+    const auto press = [&](const ImGuiKey key) {
+        for (const bool down : {true, false}) {
+            io.AddKeyEvent(key, down);
+            step();
+        }
+        step();
+    };
+
+    // Menu of the first line, opened on Type, then Number by the keyboard: the second item of the submenu.
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    step();
+    io.AddMousePosEvent(40, 20);
+    step();
+    for (const bool down : {true, false}) {
+        io.AddMouseButtonEvent(ImGuiMouseButton_Right, down);
+        step();
+    }
+    step();
+    press(ImGuiKey_RightArrow);
+    press(ImGuiKey_DownArrow);
+    press(ImGuiKey_Enter);
+    CHECK_EQ(document.data_text(), "{ \"tempo\": 120 }\n");
+    CHECK_EQ(document.history().undo_label(), "data tempo");
+    document.undo();
+    CHECK_EQ(host.data()["tempo"], "120");
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("DataPanel: key renamed by the menu of its right click")
+{
+    Files files("sle-test-editor");
+    files.write("main.json", "{ \"tempo\": 120, \"title\": \"One\" }\n");
+    const auto options = options_of(files.write("main.layout", "Column #main { Label { text: $title; } }\n"));
+    demo::Host host(options, demo::load_fonts(options, {}));
+
+    Gui gui;
+    editor::Editor editor(host, options);
+    editor::Document& document = editor.document();
+    gui.step(editor);
+    editor::DataPanel panel;
+    ImGuiIO& io = ImGui::GetIO();
+    const auto step = [&] {
+        gui.step([&] {
+            ImGui::SetNextWindowPos({0, 0});
+            ImGui::SetNextWindowSize({400, 700});
+            ImGui::Begin("panel", nullptr, ImGuiWindowFlags_NoDecoration);
+            panel.draw(document);
+            ImGui::End();
+        });
+    };
+    const auto press = [&](const ImGuiKey key) {
+        for (const bool down : {true, false}) {
+            io.AddKeyEvent(key, down);
+            step();
+        }
+        step();
+    };
+
+    // Menu of the first line, opened on Type; the item after it opens the field of the key.
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    step();
+    io.AddMousePosEvent(40, 20);
+    step();
+    for (const bool down : {true, false}) {
+        io.AddMouseButtonEvent(ImGuiMouseButton_Right, down);
+        step();
+    }
+    step();
+    press(ImGuiKey_DownArrow);
+    press(ImGuiKey_Enter);
+
+    // A key already used is not accepted.
+    const auto type = [&](const char* key) {
+        io.AddKeyEvent(ImGuiMod_Ctrl, true);
+        press(ImGuiKey_A);
+        io.AddKeyEvent(ImGuiMod_Ctrl, false);
+        io.AddInputCharactersUTF8(key);
+        step();
+        press(ImGuiKey_Enter);
+    };
+    type("title");
+    CHECK_EQ(host.data()["tempo"], 120);
+    type("speed");
+    CHECK_EQ(document.data_text(), "{ \"speed\": 120, \"title\": \"One\" }\n");
+    CHECK_EQ(document.history().undo_label(), "rename tempo");
+    document.undo();
+    CHECK_EQ(host.data()["tempo"], 120);
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("DataPanel: item moved by the menu of its right click")
+{
+    Files files("sle-test-editor");
+    files.write("main.json", "{ \"keys\": [\"a\", \"b\"] }\n");
+    const auto options = options_of(files.write("main.layout", "Column #main { for $key in $keys { Label { text: $key; } } }\n"));
+    demo::Host host(options, demo::load_fonts(options, {}));
+
+    Gui gui;
+    editor::Editor editor(host, options);
+    editor::Document& document = editor.document();
+    gui.step(editor);
+    editor::DataPanel panel;
+    ImGuiIO& io = ImGui::GetIO();
+    const auto step = [&] {
+        gui.step([&] {
+            ImGui::SetNextWindowPos({0, 0});
+            ImGui::SetNextWindowSize({400, 700});
+            ImGui::Begin("panel", nullptr, ImGuiWindowFlags_NoDecoration);
+            panel.draw(document);
+            ImGui::End();
+        });
+    };
+    const auto press = [&](const ImGuiKey key) {
+        for (const bool down : {true, false}) {
+            io.AddKeyEvent(key, down);
+            step();
+        }
+        step();
+    };
+
+    // Array opened by its arrow, then the menu of its first item: "Move down", as "Move up" is disabled.
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    const auto click = [&](const float x, const float y, const ImGuiMouseButton button) {
+        io.AddMousePosEvent(x, y);
+        step();
+        for (const bool down : {true, false}) {
+            io.AddMouseButtonEvent(button, down);
+            step();
+        }
+        step();
+    };
+    float line_height = 0;
+    gui.step([&line_height] { line_height = ImGui::GetFrameHeightWithSpacing(); });
+    click(16, 20, ImGuiMouseButton_Left);
+    click(60, 20 + line_height, ImGuiMouseButton_Right);
+    press(ImGuiKey_DownArrow);
+    press(ImGuiKey_Enter);
+    CHECK_EQ(document.data_text(), "{ \"keys\": [\"b\", \"a\"] }\n");
+    CHECK_EQ(document.history().undo_label(), "move keys[0]");
+    document.undo();
+    CHECK_EQ(host.data()["keys"][0], "a");
 }

@@ -1,5 +1,6 @@
 // SimpleLayout: parsing, checks on loading, flex, components, conditions and repetitions.
 #include <sle/engine.hpp>
+#include <sle/internal/path_text.hpp>
 #include <sle/internal/widget_type.hpp>
 
 #include <doctest/doctest.h>
@@ -134,7 +135,7 @@ class TempDir
     // Path of the written file.
     std::filesystem::path write(const std::string& name, const std::string& text) const
     {
-        const auto file = path_ / name;
+        const auto file = path_ / path_from_utf8(name);
         std::filesystem::create_directories(file.parent_path());
         std::ofstream(file, std::ios::binary) << text;
         return file;
@@ -474,6 +475,39 @@ TEST_CASE("import: memory tree, next to the importing file then from the root")
     CHECK_THROWS_AS(f.engine.add_source("/abs.layout", ""), std::invalid_argument);
     CHECK_THROWS_AS(f.engine.add_source("../up.layout", ""), std::invalid_argument);
     CHECK_THROWS_AS(f.engine.add_source("", ""), std::invalid_argument);
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("load_file, import: names in UTF-8, on disk and in the memory tree")
+{
+    // Accents, and characters that no Western code page has.
+    const std::string accents = "\xC3\xA9"
+                                "cran.layout";
+    const std::string kanji = "\xE6\x97\xA5\xE6\x9C\xAC.layout";
+    const TempDir dir("sle-test-utf8");
+    dir.write("shared/" + kanji, labelled("foot", "foot"));
+    const std::string imports = "import \"shared/" + kanji + "\";\nimport \"" + accents + "\";\n";
+    const auto main = dir.write(accents, imports + "Column #main { Row #foot; }\n");
+
+    // The file imports itself: found on disk, then rejected.
+    Fixture f;
+    CHECK_FALSE(f.engine.load_file(main));
+    CHECK_MESSAGE(f.errors().find("circular import: " + accents) != std::string::npos, f.errors());
+    REQUIRE_EQ(f.engine.files().size(), 2);
+    CHECK_EQ(f.engine.files()[0].name, accents);
+    CHECK_EQ(f.engine.files()[1].name, kanji);
+    CHECK_EQ(f.engine.diagnostics()[0].file, accents);
+
+    // Missing files, named in the diagnostics.
+    CHECK_FALSE(f.engine.load_text("import \"" + kanji + "\";\nRow #main {}\n"));
+    CHECK_MESSAGE(f.errors().find("searched: memory:" + kanji) != std::string::npos, f.errors());
+    CHECK_FALSE(f.engine.load_file(path_from_utf8(kanji)));
+    CHECK_MESSAGE(f.errors().find(kanji) != std::string::npos, f.errors());
+
+    // Memory tree.
+    f.engine.add_source("shared/" + kanji, labelled("foot", "memory"));
+    REQUIRE_MESSAGE(f.engine.load_text("import \"" + kanji + "\";\nColumn #main { Row #foot; }\n", "shared/" + accents), f.errors());
+    CHECK_EQ(drawn_texts(f), (std::vector<std::string>{"memory"}));
 }
 
 // --------------------------------------------------------------------------

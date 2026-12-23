@@ -142,14 +142,15 @@ class Engine
     // Sources of the imports. `import "p";` is searched next to the file that imports it (on disk or in memory,
     // like that file), then in the memory tree from its root, then in each import folder in the order of the
     // calls; the first file found wins. A text of load_text without base_dir is at the root of the memory tree.
-    // File of the memory tree, `path` relative to its root ("shared/doc.layout"), replaced if already there.
+    // File of the memory tree, `path` relative to its root ("shared/doc.layout"), in UTF-8 as in the layouts, replaced if
+    // already there.
     // std::invalid_argument if `path` is absolute or goes above the root.
-    void add_source(const std::filesystem::path& path, std::string text);
+    void add_source(const std::string& path, std::string text);
     // Import folder on disk; a relative folder is made absolute now, from the current directory.
     void add_import_dir(const std::filesystem::path& dir);
 
     // Text of a file on disk that its editor has not saved yet: the loadings read it in place of the file, imported or
-    // not; none, the file is read again. The file must exist.
+    // not; none, the file is read again. The file may not exist yet.
     void set_unsaved_text(const std::filesystem::path& path, std::optional<std::string> text);
 
     // Loading: succeeds or fails as a whole. Without data, a missing variable is only reported when
@@ -232,6 +233,8 @@ class Engine
     // and whatever it wants from ImGui: keys (ImGui::IsKeyPressed, whatever the backend), windows. Opening
     // errors are those of run(); the diagnostics of the frames are for the host to write.
     int run_loop(const std::function<void(float scale)>& on_frame);
+    // Title of the window: that of the open one, from an action or on_frame, or of the next one.
+    void set_window_title(const std::string& title);
     // From an action or on_frame: the window of the engine is closed after the current frame; the loop ends
     // when no window is left.
     void quit();

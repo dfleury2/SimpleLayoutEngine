@@ -1,5 +1,7 @@
 #include "demo_host.hpp"
 
+#include <sle/internal/path_text.hpp>
+
 #include <fmt/format.h>
 
 #include <algorithm>
@@ -36,6 +38,9 @@ std::optional<nlohmann::json> load_data(const HostOptions& opt, const std::optio
     if (!unsaved && opt.data.empty() && !fs::exists(path)) {
         return std::nullopt;
     }
+    if (unsaved && unsaved->empty()) {
+        return std::nullopt;
+    }
     nlohmann::json data;
     if (unsaved) {
         data = nlohmann::json::parse(*unsaved);
@@ -43,11 +48,11 @@ std::optional<nlohmann::json> load_data(const HostOptions& opt, const std::optio
     else {
         std::ifstream in(path);
         if (!in)
-            throw std::runtime_error(fmt::format("unreadable data: {}", path.string()));
+            throw std::runtime_error(fmt::format("unreadable data: {}", sle::to_utf8(path)));
         data = nlohmann::json::parse(in);
     }
     if (!data.is_object())
-        throw std::runtime_error(fmt::format("{}: the data document must be a JSON object", path.string()));
+        throw std::runtime_error(fmt::format("{}: the data document must be a JSON object", sle::to_utf8(path)));
     return data;
 }
 
@@ -123,7 +128,7 @@ std::vector<LoadedFont> load_fonts(const HostOptions& opt, const fs::path& exe_d
         if (face != "regular" && face != "bold" && face != "italic" && face != "bold-italic" && face != "fallback") {
             throw std::runtime_error(fmt::format("--font: unknown face '{}' (regular, bold, italic, bold-italic, fallback)", face));
         }
-        fonts.push_back({std::move(f), sle::FontFile::load(fs::path(spec.substr(eq + 1)))});
+        fonts.push_back({std::move(f), sle::FontFile::load(sle::path_from_utf8(spec.substr(eq + 1)))});
     }
 
     // Families of the demo not given by --font, from the first folder that has their regular face.

@@ -364,7 +364,8 @@ To go back to the package of the cache: `conan editable remove path/to/SimpleLay
 
 `sle-editor` opens a `.layout` file and shows its drawing, the tree of its nodes, its source with
 its imports, and its diagnostics. A click on a node, in any of the three, selects it in the
-others.
+others. Without a file, or with one that does not exist, it starts a new layout, written by the
+first Save.
 
 The properties of the selected node are listed under the tree, those that it writes first. A value
 is typed as in the file, dragged for a number, picked for a color or a keyword; an empty value
@@ -405,14 +406,26 @@ On the drawing, the left button acts directly on the nodes:
 - A drag that starts in the selected node moves that one, whatever is under the pointer. Escape
   gives the drag up.
 
-The last tab of the sources is the `.json` data document, if there is one: its values are edited in
-place, a right click removes one or duplicates an item, `+` adds one.
+The last tab of the sources is the `.json` data document: its values are edited in place, a right
+click changes the type of one, renames its key, removes it, moves or duplicates an item of an
+array, `+` adds one. A key that the layout reads is renamed there too, imports included, and in all
+the items of its array; it is refused if the new name would read something else. Without a
+document, the button `+ data` creates it, with an example of each variable that the layout reads
+without declaring it: an array for a `for`, an object for `$song.title`, a color for
+`color: $tint`, otherwise the name of the variable as a text, whose type is to be changed if a
+number is expected. The file is written by Save.
+
+New, Open and Save as (Ctrl+N, Ctrl+O, Ctrl+Shift+S) change the layout in the window, after a
+question if files are not saved; the undo history starts again. Save as copies the `.json` data
+document of the same name too, but not the imports and the images, which are searched next to the
+new file. The dialogs are those of the system; on Linux, they need `zenity` or `kdialog`.
 
 Ctrl+Z and Ctrl+Y undo and redo, Ctrl+S saves every modified file, imports and data included. The
 files can be modified in another editor at the same time (images and `.json` data too): they are
 read again as soon as they change, and an error keeps the last correct drawing on screen.
 
 ```
+build/Release/sle-editor
 build/Release/sle-editor examples/08-controls.layout
 ```
 

@@ -1,4 +1,5 @@
 #include <sle/font_metrics.hpp>
+#include <sle/internal/path_text.hpp>
 #include <sle/internal/utf8.hpp>
 #include <sle/theme.hpp>
 
@@ -94,12 +95,12 @@ std::shared_ptr<const FontFile> FontFile::load(const std::filesystem::path& path
 {
     std::ifstream in(path, std::ios::binary);
     if (!in) {
-        throw std::runtime_error(fmt::format("font not found: {}", path.string()));
+        throw std::runtime_error(fmt::format("font not found: {}", to_utf8(path)));
     }
 
     std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 
-    return from_bytes(std::move(bytes), path.filename().string());
+    return from_bytes(std::move(bytes), to_utf8(path.filename()));
 }
 
 // --------------------------------------------------------------------------

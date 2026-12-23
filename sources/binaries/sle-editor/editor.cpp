@@ -1,5 +1,7 @@
 #include "editor.hpp"
 
+#include <sle/internal/path_text.hpp>
+
 #include "text_field.hpp"
 
 #include <sle/internal/utf8.hpp>
@@ -72,7 +74,8 @@ void outline(ImDrawList& draw_list, const sle::Rect& rect, const ImU32 color)
 }   // namespace
 
 // --------------------------------------------------------------------------
-Editor::Editor(demo::Host& host, const demo::HostOptions& options) : host_(host), document_(host, options)
+Editor::Editor(demo::Host& host, const demo::HostOptions& options, const bool untitled)
+    : host_(host), document_(host, options), untitled_(untitled)
 {
 }
 
@@ -145,7 +148,7 @@ void Editor::frame(const float scale)
     ImGui::EndChild();
     draw_node_menu();
     draw_name_prompt();
-    draw_close_question();
+    draw_save_question();
     ImGui::End();
 }
 
@@ -191,11 +194,10 @@ void Editor::handle_keys()
         inspect_ = !inspect_;
     }
 
+    handle_file_keys();
+
     // Undo and redo: those of the text being typed first, if any.
     constexpr ImGuiInputFlags kGlobal = ImGuiInputFlags_RouteGlobal;
-    if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_S, kGlobal | ImGuiInputFlags_RouteOverActive)) {
-        save();
-    }
     if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, kGlobal | ImGuiInputFlags_Repeat)) {
         undo();
     }
@@ -205,6 +207,30 @@ void Editor::handle_keys()
         redo();
     }
     handle_structure_keys();
+}
+
+// --------------------------------------------------------------------------
+// Not while a question is asked.
+// --------------------------------------------------------------------------
+void Editor::handle_file_keys()
+{
+    if (ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) {
+        return;
+    }
+
+    constexpr ImGuiInputFlags kFlags = ImGuiInputFlags_RouteGlobal | ImGuiInputFlags_RouteOverActive;
+    if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_S, kFlags)) {
+        save();
+    }
+    if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_S, kFlags)) {
+        ask_file(FileRequest::SaveAs);
+    }
+    if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_N, kFlags)) {
+        ask_file(FileRequest::New);
+    }
+    if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_O, kFlags)) {
+        ask_file(FileRequest::Open);
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -308,10 +334,35 @@ void Editor::commit()
 }
 
 // --------------------------------------------------------------------------
-void Editor::save()
+void Editor::save(const FileRequest then)
 {
     commit();
-    document_.save();
+    if (untitled_) {
+        file_action_ = {
+            .request = FileRequest::SaveAs,
+            .then = then,
+        };
+    }
+    else if (document_.save()) {
+        file_action_ = {
+            .request = then,
+        };
+    }
+}
+
+// --------------------------------------------------------------------------
+void Editor::ask_file(const FileRequest request)
+{
+    commit();
+    if (request != FileRequest::SaveAs && document_.unsaved()) {
+        question_ = request;
+        open_question_ = true;
+    }
+    else {
+        file_action_ = {
+            .request = request,
+        };
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -332,15 +383,47 @@ void Editor::redo()
 bool Editor::can_close()
 {
     commit();
-    ask_close_ = document_.unsaved();
+    if (document_.unsaved()) {
+        ask_file(FileRequest::Close);
+        return false;
+    }
 
-    return !ask_close_;
+    return true;
+}
+
+// --------------------------------------------------------------------------
+void Editor::draw_file_buttons()
+{
+    if (ImGui::Button("New")) {
+        ask_file(FileRequest::New);
+    }
+    ImGui::SetItemTooltip("Ctrl+N");
+    ImGui::SameLine();
+    if (ImGui::Button("Open...")) {
+        ask_file(FileRequest::Open);
+    }
+    ImGui::SetItemTooltip("Ctrl+O");
+    ImGui::SameLine();
+    ImGui::BeginDisabled(!document_.unsaved() && !document_.is_new());
+    if (ImGui::Button("Save")) {
+        save();
+    }
+    ImGui::SetItemTooltip("Every modified file (Ctrl+S)");
+    ImGui::EndDisabled();
+    ImGui::SameLine();
+    if (ImGui::Button("Save as...")) {
+        ask_file(FileRequest::SaveAs);
+    }
+    ImGui::SetItemTooltip("The layout, with its data, under another name (Ctrl+Shift+S)");
 }
 
 // --------------------------------------------------------------------------
 void Editor::draw_toolbar()
 {
+    draw_file_buttons();
+
     // What the pointer does on the layout.
+    ImGui::SameLine(0, ImGui::GetFontSize() * 2);
     ImGui::AlignTextToFramePadding();
     if (ImGui::RadioButton("Inspect", inspect_)) {
         inspect_ = true;
@@ -385,13 +468,6 @@ void Editor::draw_toolbar()
         redo();
     }
     ImGui::SetItemTooltip("%s (Ctrl+Y)", history.redo_label().c_str());
-    ImGui::EndDisabled();
-    ImGui::SameLine();
-    ImGui::BeginDisabled(!document_.unsaved());
-    if (ImGui::Button("Save")) {
-        save();
-    }
-    ImGui::SetItemTooltip("Every modified file (Ctrl+S)");
     ImGui::EndDisabled();
 
     if (document_.outdated() && document_.drawable()) {
@@ -972,16 +1048,40 @@ void Editor::draw_sources()
             ImGui::EndTabItem();
         }
     }
-    if (!document_.data_text().empty()) {
-        const ImGuiTabItemFlags flags = document_.unsaved_data() ? ImGuiTabItemFlags_UnsavedDocument : ImGuiTabItemFlags_None;
-        if (ImGui::BeginTabItem(document_.data_file().filename().string().c_str(), nullptr, flags)) {
-            ImGui::BeginChild("data", {0, 0}, ImGuiChildFlags_Borders);
-            data_.draw(document_);
-            ImGui::EndChild();
-            ImGui::EndTabItem();
-        }
-    }
+    draw_data();
     ImGui::EndTabBar();
+}
+
+// --------------------------------------------------------------------------
+// Last tab: the data document, or the button that creates it.
+// --------------------------------------------------------------------------
+void Editor::draw_data()
+{
+    const std::string name = sle::to_utf8(document_.data_file().filename());
+    if (document_.data_text().empty()) {
+        ImGui::BeginDisabled(document_.outdated());
+        const bool pressed = ImGui::TabItemButton("+ data", ImGuiTabItemFlags_Trailing | ImGuiTabItemFlags_NoTooltip);
+        ImGui::SetItemTooltip("New %s, with an example of each variable that the layout reads", name.c_str());
+        ImGui::EndDisabled();
+        if (pressed) {
+            commit();
+            const std::string error = document_.create_data();
+            show_data_ = error.empty();
+            document_.report(error);
+        }
+        return;
+    }
+
+    ImGuiTabItemFlags flags = document_.unsaved_data() ? ImGuiTabItemFlags_UnsavedDocument : ImGuiTabItemFlags_None;
+    if (std::exchange(show_data_, false)) {
+        flags |= ImGuiTabItemFlags_SetSelected;
+    }
+    if (ImGui::BeginTabItem(name.c_str(), nullptr, flags)) {
+        ImGui::BeginChild("data", {0, 0}, ImGuiChildFlags_Borders);
+        data_.draw(document_);
+        ImGui::EndChild();
+        ImGui::EndTabItem();
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -1106,14 +1206,14 @@ void Editor::draw_diagnostics()
 }
 
 // --------------------------------------------------------------------------
-// Asked when the window is closed with files to save.
+// Asked when the window is closed, or another layout opened, with files to save.
 // --------------------------------------------------------------------------
-void Editor::draw_close_question()
+void Editor::draw_save_question()
 {
-    constexpr const char* kTitle = "Close the editor";
-    if (ask_close_) {
+    constexpr const char* kTitle = "Files not saved";
+    if (open_question_) {
         ImGui::OpenPopup(kTitle);
-        ask_close_ = false;
+        open_question_ = false;
     }
     if (!ImGui::BeginPopupModal(kTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
         return;
@@ -1121,12 +1221,14 @@ void Editor::draw_close_question()
 
     text_of("Some files are not saved.");
     if (ImGui::Button("Save")) {
-        closed_ = document_.save();
+        save(question_);
         ImGui::CloseCurrentPopup();
     }
     ImGui::SameLine();
     if (ImGui::Button("Do not save")) {
-        closed_ = true;
+        file_action_ = {
+            .request = question_,
+        };
         ImGui::CloseCurrentPopup();
     }
     ImGui::SameLine();

@@ -4,6 +4,7 @@
 #include <sle/internal/import_source.hpp>
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/parser.hpp>
+#include <sle/internal/path_text.hpp>
 #include <sle/internal/program.hpp>
 #include <sle/internal/renderer.hpp>
 #include <sle/internal/utf8.hpp>
@@ -82,17 +83,17 @@ std::optional<std::string> memory_key(const std::filesystem::path& path)
         return std::nullopt;
     }
 
-    return normal.generic_string();
+    return to_generic_utf8(normal);
 }
 
 // --------------------------------------------------------------------------
 std::string SourceLocation::key() const
 {
     if (memory) {
-        return memory_place(path.generic_string());
+        return memory_place(to_generic_utf8(path));
     }
 
-    return path.generic_string();
+    return to_generic_utf8(path);
 }
 
 // --------------------------------------------------------------------------
@@ -245,14 +246,14 @@ struct Engine::Impl
             }
             found = {
                 .memory = true,
-                .path = *key,
+                .path = path_from_utf8(*key),
             };
             return true;
         };
 
         // A file on disk.
         const auto on_disk = [&](const std::filesystem::path& candidate) {
-            note(candidate.lexically_normal().string());
+            note(to_utf8(candidate.lexically_normal()));
             std::error_code error;
             if (!std::filesystem::is_regular_file(candidate, error)) {
                 return false;
@@ -292,7 +293,7 @@ struct Engine::Impl
     std::optional<std::string> content_of(const SourceLocation& found) const
     {
         if (found.memory) {
-            return sources.at(found.path.generic_string());
+            return sources.at(to_generic_utf8(found.path));
         }
 
         return disk_text(found.path);
@@ -303,7 +304,7 @@ struct Engine::Impl
     // ----------------------------------------------------------------------
     std::optional<std::string> disk_text(const std::filesystem::path& path) const
     {
-        const auto replaced = unsaved.find(std::filesystem::weakly_canonical(path).generic_string());
+        const auto replaced = unsaved.find(to_generic_utf8(std::filesystem::weakly_canonical(path)));
         if (replaced != unsaved.end()) {
             return replaced->second;
         }
@@ -330,7 +331,7 @@ struct Engine::Impl
             };
 
             // A relative path, to a file found.
-            const std::filesystem::path path(source->path);
+            const std::filesystem::path path = path_from_utf8(source->path);
             if (path.has_root_name() || path.has_root_directory()) {
                 error(fmt::format("absolute path of an image: {}", source->path));
                 continue;
@@ -346,7 +347,7 @@ struct Engine::Impl
             if (!image) {
                 const auto content = content_of(found);
                 if (!content) {
-                    error(fmt::format("image cannot be read: {}", found.path.string()));
+                    error(fmt::format("image cannot be read: {}", to_utf8(found.path)));
                     continue;
                 }
                 files.push_back({
@@ -408,7 +409,7 @@ struct Engine::Impl
             };
 
             // A relative path, to a file found.
-            const std::filesystem::path path(import.path);
+            const std::filesystem::path path = path_from_utf8(import.path);
             if (path.has_root_name() || path.has_root_directory()) {
                 error(fmt::format("absolute path in an import: {}", import.path));
                 continue;
@@ -432,14 +433,14 @@ struct Engine::Impl
             // Its text, from the memory tree or the disk.
             const auto text = content_of(found);
             if (!text) {
-                error(fmt::format("imported file cannot be read: {}", found.path.string()));
+                error(fmt::format("imported file cannot be read: {}", to_utf8(found.path)));
                 continue;
             }
 
             // Read in turn, under its key in the memory tree or its file name; under its whole path if another file has
             // this name.
             reading.stack.push_back(key);
-            auto shown_name = found.memory ? found.path.generic_string() : found.path.filename().string();
+            auto shown_name = found.memory ? to_generic_utf8(found.path) : to_utf8(found.path.filename());
             const bool name_taken = std::ranges::any_of(
                 files, [&](const LoadedFile& file) { return file.kind == LoadedFile::Kind::Layout && file.name == shown_name; });
             if (name_taken) {
@@ -492,16 +493,16 @@ struct Engine::Impl
     bool load_text(const std::string& source, const std::string& name, const std::filesystem::path& base_dir, const StrictData& data)
     {
         SourceLocation at;
-        if (const auto key = memory_key(name); base_dir.empty() && key) {
+        if (const auto key = memory_key(path_from_utf8(name)); base_dir.empty() && key) {
             at = {
                 .memory = true,
-                .path = *key,
+                .path = path_from_utf8(*key),
             };
         }
         else {
             at = {
                 .memory = false,
-                .path = std::filesystem::weakly_canonical(base_dir / name),
+                .path = std::filesystem::weakly_canonical(base_dir / path_from_utf8(name)),
             };
         }
         const bool ok = load(at, source, name, data);
@@ -515,14 +516,14 @@ struct Engine::Impl
     {
         const auto text = disk_text(path);
         if (!text) {
-            return loading_error(path.string(), "file not found");
+            return loading_error(to_utf8(path), "file not found");
         }
 
         const SourceLocation at{
             .memory = false,
             .path = std::filesystem::weakly_canonical(path),
         };
-        const bool ok = load(at, *text, path.filename().string(), data);
+        const bool ok = load(at, *text, to_utf8(path.filename()), data);
         load_diagnostics = diagnostics.size();
 
         return ok;
@@ -972,11 +973,11 @@ bool Engine::load_font_file(const std::filesystem::path& path, const FontFace& f
 {
     std::ifstream in(path, std::ios::binary);
     if (!in) {
-        return impl_->loading_error(path.string(), "font file not found");
+        return impl_->loading_error(to_utf8(path), "font file not found");
     }
     std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 
-    return load_font_data(std::move(bytes), face, path.string());
+    return load_font_data(std::move(bytes), face, to_utf8(path));
 }
 
 // --------------------------------------------------------------------------
@@ -984,7 +985,7 @@ bool Engine::load_font_data(std::vector<unsigned char> bytes, const FontFace& fa
 {
     std::shared_ptr<const FontFile> file;
     try {
-        file = FontFile::from_bytes(std::move(bytes), std::filesystem::path(name).filename().string());
+        file = FontFile::from_bytes(std::move(bytes), to_utf8(path_from_utf8(name).filename()));
     }
     catch (const std::exception&) {
         return impl_->loading_error(name, "not a TrueType font");
@@ -1018,11 +1019,11 @@ bool Engine::load_image_file(const std::string& name, const std::filesystem::pat
 {
     const auto content = read_text_file(path);
     if (!content) {
-        impl_->set_error(fmt::format("image not found: {}", path.string()));
+        impl_->set_error(fmt::format("image not found: {}", to_utf8(path)));
         return false;
     }
 
-    return impl_->load_image(name, {content->begin(), content->end()}, path.string());
+    return impl_->load_image(name, {content->begin(), content->end()}, to_utf8(path));
 }
 
 // --------------------------------------------------------------------------
@@ -1038,11 +1039,11 @@ void Engine::add_type(std::unique_ptr<WidgetType> type)
 }
 
 // --------------------------------------------------------------------------
-void Engine::add_source(const std::filesystem::path& path, std::string text)
+void Engine::add_source(const std::string& path, std::string text)
 {
-    const auto key = memory_key(path);
+    const auto key = memory_key(path_from_utf8(path));
     if (!key) {
-        throw std::invalid_argument(fmt::format("Engine::add_source: absolute path or above the root: {}", path.generic_string()));
+        throw std::invalid_argument(fmt::format("Engine::add_source: absolute path or above the root: {}", path));
     }
     impl_->sources[*key] = std::move(text);
 }
@@ -1166,6 +1167,12 @@ void Engine::backend(const Backend backend, WindowOptions window)
 {
     impl_->backend = backend;
     impl_->window = std::move(window);
+}
+
+// --------------------------------------------------------------------------
+void Engine::set_window_title(const std::string& title)
+{
+    impl_->window.title = title;
 }
 
 // --------------------------------------------------------------------------
@@ -1294,8 +1301,9 @@ int Engine::loop(const std::span<Engine* const> engines, const std::function<voi
         Impl& impl;
         ImGuiContext* context = nullptr;
         std::unique_ptr<BackendWindow> backend;
+        std::string title;   // shown
 
-        explicit Window(Impl& engine) : impl(engine)
+        explicit Window(Impl& engine) : impl(engine), title(engine.window.title)
         {
             release_fonts();
             context = ImGui::CreateContext();
@@ -1387,6 +1395,10 @@ int Engine::loop(const std::span<Engine* const> engines, const std::function<voi
             ImGui::NewFrame();
             on_frame(index, window.backend->scale());
             ImGui::Render();
+            if (window.title != window.impl.window.title) {
+                window.title = window.impl.window.title;
+                window.backend->set_title(window.title);
+            }
             window.backend->render(window.impl.assets.color(EngineColor::Background));
             drawn = true;
         }
@@ -1458,7 +1470,7 @@ bool Engine::captures_keyboard() const
 // --------------------------------------------------------------------------
 void Engine::set_unsaved_text(const std::filesystem::path& path, std::optional<std::string> text)
 {
-    const std::string key = std::filesystem::weakly_canonical(path).generic_string();
+    const std::string key = to_generic_utf8(std::filesystem::weakly_canonical(path));
     if (text) {
         impl_->unsaved.insert_or_assign(key, *std::move(text));
     }

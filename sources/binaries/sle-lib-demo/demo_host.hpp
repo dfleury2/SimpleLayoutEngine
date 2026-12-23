@@ -80,7 +80,8 @@ class Host
     const std::vector<LoadedFont>& fonts() const { return fonts_; }
     nlohmann::json& data() { return data_; }
 
-    // Text of the data document for the next loadings, instead of that of its file; none: that of the file.
+    // Text of the data document for the next loadings, instead of that of its file; none: that of the file. An empty
+    // one: no data document.
     void set_unsaved_data(std::optional<std::string> text) { unsaved_data_ = std::move(text); }
 
   private:

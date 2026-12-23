@@ -1,5 +1,10 @@
 #include "document.hpp"
 
+#include "data_rename.hpp"
+#include "data_template.hpp"
+
+#include <sle/internal/path_text.hpp>
+
 #include <sle/internal/parser.hpp>
 #include <sle/internal/properties.hpp>
 #include <sle/internal/schema.hpp>
@@ -11,10 +16,12 @@
 #include <array>
 #include <exception>
 #include <fstream>
+#include <functional>
 #include <optional>
 #include <span>
 #include <sstream>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <variant>
 
@@ -45,11 +52,18 @@ bool write_file(const std::filesystem::path& path, const std::string& text)
     return !out.fail();
 }
 
+// Layout of a new file.
+constexpr const char* kNewLayout = "Column #main {\n}\n";
+
 }   // namespace
 
 // --------------------------------------------------------------------------
-Document::Document(demo::Host& host, const demo::HostOptions& options) : host_(host), options_(options)
+Document::Document(demo::Host& host, const demo::HostOptions& options)
+    : host_(host), options_(options), main_(std::filesystem::weakly_canonical(options.input))
 {
+    if (!std::filesystem::exists(main_)) {
+        host_.engine().set_unsaved_text(main_, kNewLayout);
+    }
     load();
 }
 
@@ -87,6 +101,9 @@ void Document::load()
         }
         places_[file.name] = file.path;
         const auto [known, added] = files_.try_emplace(file.path, File{.saved = file.text, .text = file.text});
+        if (added) {
+            known->second.on_disk = std::filesystem::exists(file.path);
+        }
         if (!added && known->second.text != file.text) {
             take_disk_text(file.path, known->second, file.text);
         }
@@ -126,8 +143,9 @@ bool Document::read_disk()
     bool replaced = false;
     for (auto& [path, file] : files_) {
         const auto text = read_file(path);
-        if (text && *text != file.saved) {
-            replaced = replaced || (file.unsaved() && file.text != *text);
+        if (text && (!file.on_disk || *text != file.saved)) {
+            replaced = replaced || (file.to_write() && file.text != *text);
+            file.on_disk = true;
             take_disk_text(path, file, *text);
         }
     }
@@ -151,7 +169,7 @@ void Document::take_disk_text(const std::filesystem::path& path, File& file, con
                         .after = text,
                     },
                 },
-            .label = fmt::format("{} changed on disk", path.filename().string()),
+            .label = fmt::format("{} changed on disk", sle::to_utf8(path.filename())),
             .before = {.path = selected_},
             .after = {.path = selected_},
         });
@@ -168,7 +186,7 @@ void Document::set_text(const std::filesystem::path& path, const std::string& te
 {
     File& file = files_.at(path);
     file.text = text;
-    const std::optional<std::string> unsaved = file.unsaved() ? std::optional(text) : std::nullopt;
+    const std::optional<std::string> unsaved = file.to_write() ? std::optional(text) : std::nullopt;
     if (path == data_file()) {
         host_.set_unsaved_data(unsaved);
     }
@@ -680,6 +698,27 @@ bool Document::check_place(const LayoutNode& target, const Place place, const st
 }
 
 // --------------------------------------------------------------------------
+std::optional<std::vector<TextChange>> Document::changes(const std::map<std::string, std::vector<TextEdit>>& edits)
+{
+    std::vector<TextChange> files;
+    for (const auto& [name, file_edits] : edits) {
+        const auto place = places_.find(name);
+        if (place == places_.end()) {
+            message_ = fmt::format("{} is not a file: it cannot be edited", name);
+            return std::nullopt;
+        }
+        const std::string& before = files_.at(place->second).text;
+        files.push_back({
+            .path = place->second,
+            .before = before,
+            .after = edited(before, file_edits),
+        });
+    }
+
+    return files;
+}
+
+// --------------------------------------------------------------------------
 bool Document::apply_structure(const StructureEdit& edit, const std::string& label, const std::string& after)
 {
     if (edit.edits.empty()) {
@@ -691,21 +730,11 @@ bool Document::apply_structure(const StructureEdit& edit, const std::string& lab
     for (const FileEdit& file_edit : edit.edits) {
         edits[file_edit.file].push_back(file_edit.edit);
     }
-    std::vector<TextChange> files;
-    for (const auto& [name, file_edits] : edits) {
-        const auto place = places_.find(name);
-        if (place == places_.end()) {
-            message_ = fmt::format("{} is not a file: it cannot be edited", name);
-            return false;
-        }
-        const std::string& before = files_.at(place->second).text;
-        files.push_back({
-            .path = place->second,
-            .before = before,
-            .after = edited(before, file_edits),
-        });
+    auto files = changes(edits);
+    if (!files) {
+        return false;
     }
-    if (std::ranges::all_of(files, [](const TextChange& file) { return file.before == file.after; })) {
+    if (std::ranges::all_of(*files, [](const TextChange& file) { return file.before == file.after; })) {
         return false;   // already there
     }
 
@@ -716,7 +745,7 @@ bool Document::apply_structure(const StructureEdit& edit, const std::string& lab
         .offset = edit.node,
     };
     history_.seal();
-    const std::string error = apply(std::move(files), label, target);
+    const std::string error = apply(std::move(*files), label, target);
     history_.seal();
     if (!error.empty()) {
         message_ = fmt::format("{}: {}", label, error);
@@ -878,6 +907,9 @@ std::string Document::set_data(const std::string& text, const std::string& label
     if (before.empty() || before == text) {
         return {};
     }
+    if (text.empty()) {
+        return "the data document is empty";
+    }
 
     std::vector<TextChange> files;
     files.push_back({
@@ -887,6 +919,70 @@ std::string Document::set_data(const std::string& text, const std::string& label
     });
 
     return apply(std::move(files), label, {.path = selected_});
+}
+
+// --------------------------------------------------------------------------
+std::string Document::rename_data(const DataValue& member, const std::string& key)
+{
+    const std::string before = data_text();
+    const auto root = parse_data(before);
+    if (!root || outdated_) {
+        return "the files are not correct";
+    }
+
+    // Edits of the data and of the layouts read by the last loading.
+    std::vector<ParsedSource> parsed_sources;
+    for (const SourceText& source : sources_) {
+        parsed_sources.push_back({
+            .text = &source,
+            .tree = &parsed(source),
+        });
+    }
+    const DataRename rename = editor::rename_data(parsed_sources, *root, member, key);
+    if (!rename.error.empty()) {
+        return rename.error;
+    }
+    auto files = changes(rename.layouts);
+    if (!files) {
+        return std::exchange(message_, {});
+    }
+    files->push_back({
+        .path = data_file(),
+        .before = before,
+        .after = edited(before, rename.data),
+    });
+
+    // Undone alone.
+    history_.seal();
+    std::string error = apply(std::move(*files), "rename " + member.path, {.path = selected_});
+    history_.seal();
+
+    return error;
+}
+
+// --------------------------------------------------------------------------
+std::string Document::create_data()
+{
+    if (!data_text().empty()) {
+        return {};
+    }
+
+    // Layouts read by the last loading.
+    std::vector<std::reference_wrapper<const sle::ast::Document>> documents;
+    for (const SourceText& source : sources_) {
+        documents.push_back(std::cref(parsed(source)));
+    }
+
+    // Known from now on, without a text yet.
+    files_.try_emplace(data_file(), File{.on_disk = false});
+    std::vector<TextChange> files;
+    files.push_back({
+        .path = data_file(),
+        .before = {},
+        .after = data_template(documents),
+    });
+
+    return apply(std::move(files), fmt::format("new {}", sle::to_utf8(data_file().filename())), {.path = selected_});
 }
 
 // --------------------------------------------------------------------------
@@ -940,26 +1036,94 @@ bool Document::unsaved(const SourceText& source) const
 }
 
 // --------------------------------------------------------------------------
-bool Document::save()
+bool Document::is_new() const
 {
-    // A file changed on disk since it was read is not overwritten.
+    const auto file = files_.find(main_);
+
+    return file != files_.end() && !file->second.on_disk;
+}
+
+// --------------------------------------------------------------------------
+// A file changed on disk since it was read is not overwritten.
+// --------------------------------------------------------------------------
+bool Document::prepare_save()
+{
     history_.seal();
     message_.clear();
     reload();
-    if (!message_.empty()) {
+
+    return message_.empty();
+}
+
+// --------------------------------------------------------------------------
+bool Document::write(const std::filesystem::path& path, File& file)
+{
+    // Creation undone: no file.
+    std::error_code error;
+    const bool removed = file.text.empty() && path == data_file();
+    if (removed) {
+        std::filesystem::remove(path, error);
+    }
+    if (error || (!removed && !write_file(path, file.text))) {
+        message_ = fmt::format("{} cannot be written", sle::to_utf8(path));
+        return false;
+    }
+    file.saved = file.text;
+    file.on_disk = !removed;
+    set_text(path, file.text);
+
+    return true;
+}
+
+// --------------------------------------------------------------------------
+bool Document::save()
+{
+    if (!prepare_save()) {
         return false;
     }
 
-    for (auto& [path, file] : files_) {
-        if (!file.unsaved()) {
-            continue;
-        }
-        if (!write_file(path, file.text)) {
-            message_ = fmt::format("{} cannot be written", path.string());
+    return std::ranges::all_of(files_, [this](auto& entry) { return !entry.second.to_write() || write(entry.first, entry.second); });
+}
+
+// --------------------------------------------------------------------------
+bool Document::save_as(const std::filesystem::path& path)
+{
+    const std::filesystem::path target = std::filesystem::weakly_canonical(path);
+    if (target == main_) {
+        return save();
+    }
+    if (!prepare_save()) {
+        return false;
+    }
+    const auto layout = files_.find(main_);
+    if (layout == files_.end()) {
+        message_ = "There is no layout to save";
+        return false;
+    }
+
+    // The data document next to the layout follows it, without replacing that of another layout.
+    const std::string data = options_.data.empty() ? data_text() : std::string();
+    std::filesystem::path target_data = target;
+    target_data.replace_extension(".json");
+    if (!data.empty() && std::filesystem::exists(target_data)) {
+        message_ = fmt::format("{} already exists: choose another name", sle::to_utf8(target_data.filename()));
+        return false;
+    }
+
+    // The other files first: nothing is written under the new name if one of them fails.
+    for (auto& [other, file] : files_) {
+        const bool follows = other == main_ || (options_.data.empty() && other == data_file());
+        if (!follows && file.to_write() && !write(other, file)) {
             return false;
         }
-        file.saved = file.text;
-        set_text(path, file.text);
+    }
+    if (!data.empty() && !write_file(target_data, data)) {
+        message_ = fmt::format("{} cannot be written", sle::to_utf8(target_data));
+        return false;
+    }
+    if (!write_file(target, layout->second.text)) {
+        message_ = fmt::format("{} cannot be written", sle::to_utf8(target));
+        return false;
     }
 
     return true;

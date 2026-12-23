@@ -33,7 +33,10 @@ one window each, in one loop. A host with its own window and loop gives it to
   selection, properties, states, styles, components and structure of the nodes and `.json` data
   edited with undo, files read again when they change. The text of the files is the reference: an
   edit changes a part of it (`property_edit.hpp`, `style_edit.hpp`, `structure_edit.hpp`,
-  `data_edit.hpp`), it is never written from the syntax tree. All but `main.cpp` is in the
+  `data_edit.hpp`), it is never written from the syntax tree. A missing `.json` is created with an
+  example of the variables that the layout reads (`data_template.hpp`), a key is renamed in both
+  (`data_rename.hpp`). New, Open and Save as replace
+  the opened layout (`workspace.hpp`). All but `main.cpp` is in the
   internal library `sle-lib-editor`, tested by `test_editor*.cpp`.
 - `sources/binaries/sle-examples/`: host examples, one executable per source, built as soon as a
   backend is, not installed. Layout of each one in `layouts/<name>.layout`, embedded at build

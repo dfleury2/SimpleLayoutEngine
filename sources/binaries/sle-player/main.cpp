@@ -6,6 +6,8 @@
 #include "demo_host.hpp"
 #include "interaction.hpp"
 
+#include <sle/internal/path_text.hpp>
+
 #include <CLI/CLI.hpp>
 #include <fmt/format.h>
 #include <imgui.h>
@@ -67,7 +69,7 @@ class Player
     int run(const sle::Vec2& size)
     {
         const sle::WindowOptions window{
-            .title = fmt::format("{} - SimpleLayout player ({})", opt_.host.input.filename().string(),
+            .title = fmt::format("{} - SimpleLayout player ({})", sle::to_utf8(opt_.host.input.filename()),
                                  opt_.backend == sle::Backend::SDL3 ? "SDL" : "GLFW"),
             .width = static_cast<int>(size.x),
             .height = static_cast<int>(size.y),
@@ -108,7 +110,7 @@ class Player
     void handle_keys()
     {
         if (ImGui::IsKeyPressed(ImGuiKey_F5, false)) {
-            std::printf("reloading %s\n", opt_.host.input.string().c_str());
+            std::printf("reloading %s\n", sle::to_utf8(opt_.host.input).c_str());
             if (host_.load()) {
                 announce_ = true;
             }
@@ -150,6 +152,7 @@ int main(int argc, char** argv)
     app.add_option("--action", opt.host.actions, "Additional action: name or name:types (bool, int, number, string)");
     app.add_flag_callback("--glfw", [&opt] { opt.backend = sle::Backend::GLFW; }, "GLFW backend");
 
+    argv = app.ensure_utf8(argv);   // paths with any character, on Windows too
     CLI11_PARSE(app, argc, argv);
 
     try {

@@ -265,9 +265,27 @@ class Converter
     }
 
   private:
+    // String whose expression is being read.
+    struct EnclosingString
+    {
+        std::string_view token;   // with its quotes
+        ast::Pos start;
+        std::size_t offset = 0;   // of the expression, in the text of the string
+    };
+
+    // ----------------------------------------------------------------------
+    // Position in the file, that of a tree read in a string included: a string is on a single line.
     // ----------------------------------------------------------------------
     [[nodiscard]] ast::Pos pos(const peg::Ast& tree) const
     {
+        if (enclosing_) {
+            const std::string_view token = enclosing_->token;
+            const std::size_t byte = 1 + escaped_offset(token.substr(1, token.size() - 2), enclosing_->offset + tree.position);
+            ast::Pos position = enclosing_->start;
+            position.column += static_cast<int>(peg::codepoint_count(token.data(), byte));
+            return position;
+        }
+
         return {
             .file = file_,
             .line = static_cast<int>(tree.line),
@@ -278,11 +296,12 @@ class Converter
     // ----------------------------------------------------------------------
     void error(const peg::Ast& tree, std::string message)
     {
+        ast::Pos position = pos(tree);
         diagnostics_.push_back({
             .severity = Diagnostic::Severity::Error,
-            .file = file_,
-            .line = static_cast<int>(tree.line),
-            .column = static_cast<int>(tree.column),
+            .file = std::move(position.file),
+            .line = position.line,
+            .column = position.column,
             .message = std::move(message),
         });
         ok_ = false;
@@ -469,7 +488,7 @@ class Converter
         ast::Interp interpolated;
         for (const StringPiece& piece : split.pieces) {
             if (piece.expression) {
-                interpolation(tree, piece.text, interpolated);
+                interpolation(tree, piece, interpolated);
             }
             else {
                 interpolated.parts.push_back(literal(tree, Value::String(piece.text)));
@@ -486,19 +505,24 @@ class Converter
     }
 
     // ----------------------------------------------------------------------
-    // Expression written in a string, placed at the string.
+    // Expression written in a string.
     // ----------------------------------------------------------------------
-    void interpolation(const peg::Ast& at, const std::string& source, ast::Interp& out)
+    void interpolation(const peg::Ast& at, const StringPiece& piece, ast::Interp& out)
     {
         std::shared_ptr<peg::Ast> tree;
-        if (!parsers().interpolation.parse(source, tree) || !tree) {
-            error(at, fmt::format("invalid expression in string: '{}'", source));
+        if (!parsers().interpolation.parse(piece.text, tree) || !tree) {
+            error(at, fmt::format("invalid expression in string: '{}'", piece.text));
             return;
         }
 
-        ast::Expr expression = expr(*tree->nodes.front());
-        expression.pos = pos(at);
-        out.parts.push_back(std::move(expression));
+        // The positions of its tree are those of its own text.
+        enclosing_ = EnclosingString{
+            .token = at.token,
+            .start = pos(at),
+            .offset = piece.offset,
+        };
+        out.parts.push_back(expr(*tree->nodes.front()));
+        enclosing_.reset();
     }
 
     // ----------------------------------------------------------------------
@@ -886,6 +910,7 @@ class Converter
     const std::string& file_;
     std::vector<Diagnostic>& diagnostics_;
     std::vector<std::shared_ptr<ast::ImageSource>> images_;   // of the document
+    std::optional<EnclosingString> enclosing_;                // none out of a string
     bool ok_ = true;
 };
 
@@ -953,6 +978,18 @@ std::string unescape(const std::string_view raw)
 }
 
 // --------------------------------------------------------------------------
+std::size_t escaped_offset(const std::string_view raw, const std::size_t offset)
+{
+    std::size_t index = 0;
+    for (std::size_t count = 0; count < offset && index < raw.size(); ++count) {
+        const bool escape = raw[index] == '\\' && index + 1 < raw.size();
+        index += escape ? 2 : 1;
+    }
+
+    return index;
+}
+
+// --------------------------------------------------------------------------
 SplitString split_interpolation(const std::string_view text)
 {
     SplitString split;
@@ -991,6 +1028,7 @@ SplitString split_interpolation(const std::string_view text)
         split.pieces.push_back({
             .text = std::string(text.substr(index + 1, end - index - 1)),
             .expression = true,
+            .offset = index + 1,
         });
         index = end;
     }

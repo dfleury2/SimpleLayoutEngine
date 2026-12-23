@@ -3,6 +3,7 @@
 #include "demo_host.hpp"
 
 #include <sle/engine.hpp>
+#include <sle/internal/path_text.hpp>
 #include <sle/painter_svg.hpp>
 
 #include <CLI/CLI.hpp>
@@ -67,7 +68,7 @@ bool write_svg(demo::Host& host, const Options& opt, sle::Vec2 size)
     }
     std::ofstream out(opt.output, std::ios::binary);
     if (!out) {
-        fmt::println(stderr, "error: cannot write: {}", opt.output.string());
+        fmt::println(stderr, "error: cannot write: {}", sle::to_utf8(opt.output));
         return false;
     }
     bool ok = true;
@@ -107,6 +108,7 @@ int main(int argc, char** argv)
     app.add_flag("--strict", opt.host.strict, "Also fail on drawing warnings");
     app.add_flag("--no-embed-fonts", opt.no_embed_fonts, "Small SVG, whose text is drawn with a sans-serif font of the reader");
     app.add_flag("--dump", opt.dump, "Print the computed rectangles");
+    argv = app.ensure_utf8(argv);   // paths with any character, on Windows too
     CLI11_PARSE(app, argc, argv);
 
     try {
@@ -121,7 +123,7 @@ int main(int argc, char** argv)
         if (!write_svg(host, opt, size)) {
             return 1;
         }
-        std::printf("%s\n", opt.output.string().c_str());
+        std::printf("%s\n", sle::to_utf8(opt.output).c_str());
         return 0;
     }
     catch (const std::exception& e) {

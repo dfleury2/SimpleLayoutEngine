@@ -5,7 +5,7 @@ simple_layout_add_test(test-simple-layout SOURCES test_simple_layout.cpp LIBS sl
 target_compile_definitions(test-simple-layout PRIVATE SIMPLE_LAYOUT_FONT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/fonts")
 
 # Unit tests of the internal headers (include/sle/internal/), one file per header
-foreach (name IN ITEMS ast value properties parser schema stylesheet program loader runtime_log widget call_action color_math utf8 svg_text import_source builder renderer interaction context_menu scroll
+foreach (name IN ITEMS ast value properties parser schema stylesheet program loader runtime_log widget call_action color_math utf8 svg_text import_source path_text builder renderer interaction context_menu scroll
         text_edit font_loader widget_type builtin_types image_layout background imgui_images debug_tools)
     simple_layout_add_test(test-${name} SOURCES test_${name}.cpp LIBS sle::sle)
 endforeach ()
@@ -49,9 +49,11 @@ endif ()
 
 # Editor (sources/binaries/sle-editor), without its window
 if (TARGET sle-lib-editor)
-    foreach (name IN ITEMS editor editor_canvas_drag editor_canvas_edit editor_data_edit editor_document editor_file_watcher editor_history editor_property_edit editor_source_edit editor_source_text editor_structure_edit editor_style_edit editor_layout_nodes)
+    foreach (name IN ITEMS editor editor_canvas_drag editor_canvas_edit editor_data_edit editor_data_rename editor_data_template editor_data_usage editor_document editor_file_watcher editor_history editor_property_edit editor_source_edit editor_source_text editor_structure_edit editor_style_edit editor_layout_nodes editor_workspace)
         simple_layout_add_test(test-${name} SOURCES test_${name}.cpp LIBS sle-lib-editor)
     endforeach ()
+    target_compile_definitions(test-editor_document PRIVATE SIMPLE_LAYOUT_EXAMPLES_DIR="${PROJECT_SOURCE_DIR}/examples")
+    target_compile_definitions(test-editor_data_template PRIVATE SIMPLE_LAYOUT_EXAMPLES_DIR="${PROJECT_SOURCE_DIR}/examples")
 endif ()
 
 # Host examples (sources/binaries/sle-examples): each one, run with --check, registers its actions, loads its layout
@@ -63,6 +65,13 @@ foreach (source IN LISTS SIMPLE_LAYOUT_HOST_EXAMPLES)
         add_test(NAME check-${name} COMMAND ${name} --check)
     endif ()
 endforeach ()
+
+# Names of font files in UTF-8 on the command line, whatever the code page of the system
+if (TARGET sle-example-fonts)
+    add_test(NAME example-fonts-utf8 COMMAND ${CMAKE_COMMAND} -DEXAMPLE=$<TARGET_FILE:sle-example-fonts>
+            -DFONT=${CMAKE_CURRENT_SOURCE_DIR}/data/fonts/Inter-Regular.ttf
+            -DDIRECTORY=${CMAKE_CURRENT_BINARY_DIR}/fonts-utf8 -P ${CMAKE_CURRENT_SOURCE_DIR}/example-fonts-utf8.cmake)
+endif ()
 
 # Applications of the tutorial (tutorial/), checked in the same way.
 foreach (name IN ITEMS tutorial-calculator tutorial-minesweeper tutorial-palette tutorial-tictactoe)
@@ -81,6 +90,10 @@ if (TARGET sle-viewer)
                 -o ${CMAKE_CURRENT_BINARY_DIR}/examples/${name}.svg)
     endforeach ()
     file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/examples)
+
+    # Names in UTF-8 on the command line and in the imports, whatever the code page of the system
+    add_test(NAME viewer-utf8 COMMAND ${CMAKE_COMMAND} -DVIEWER=$<TARGET_FILE:sle-viewer>
+            -DDIRECTORY=${CMAKE_CURRENT_BINARY_DIR}/utf8 -P ${CMAKE_CURRENT_SOURCE_DIR}/viewer-utf8.cmake)
 
     # Illustrations of the documentation, in the same way
     file(GLOB SIMPLE_LAYOUT_DOC_IMAGES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/docs/images/*.layout)

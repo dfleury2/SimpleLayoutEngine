@@ -1,7 +1,8 @@
-// sle-editor: opens a .layout file and shows its drawing, the tree of its nodes and its source, with a selection shared
+// sle-editor: opens a .layout file, or a new one, and shows its drawing, the tree of its nodes and its source, with a selection shared
 // by the three, and the properties of the selected node, edited in the text of its file. The files can be written in
 // another editor at the same time: they are read again when they change. Same demo host as the player (sle-lib-demo).
-#include "editor.hpp"
+#include "file_dialog.hpp"
+#include "workspace.hpp"
 
 #include <CLI/CLI.hpp>
 #include <fmt/format.h>
@@ -9,6 +10,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
+#include <memory>
 #include <stdexcept>
 
 #ifdef _WIN32
@@ -35,23 +37,23 @@ struct Options
 // --------------------------------------------------------------------------
 // Window of the editor, opened by an engine of its own: that of the layout may have nothing to draw yet.
 // --------------------------------------------------------------------------
-int run(const Options& options, demo::Host& host)
+int run(const Options& options, editor::Workspace& workspace)
 {
     sle::Engine window(demo::colors());
     if (!window.load_text("Row #window {}")) {
         throw std::logic_error("layout of the window rejected");
     }
-    editor::Editor editor(host, options.host);
     window.backend(options.backend, {
-                                        .title = fmt::format("{} - SimpleLayout editor", options.host.input.filename().string()),
+                                        .title = workspace.title(),
                                         .width = options.width,
                                         .height = options.height,
-                                        .can_close = [&editor] { return editor.can_close(); },
+                                        .can_close = [&workspace] { return workspace.can_close(); },
                                     });
 
     return window.run_loop([&](const float scale) {
-        editor.frame(scale);
-        if (editor.closed()) {
+        workspace.frame(scale);
+        window.set_window_title(workspace.title());
+        if (workspace.closed()) {
             window.quit();
         }
     });
@@ -68,7 +70,8 @@ int main(int argc, char** argv)
     Options options;
 
     CLI::App app{"SimpleLayout editor: drawing, tree and source of a .layout file, read again when it changes", "sle-editor"};
-    app.add_option("layout", options.host.input, ".layout file")->required()->check(CLI::ExistingFile);
+    app.add_option("layout", options.host.input, ".layout file, created by the first save if it does not exist (default: a new one)")
+        ->check(!CLI::ExistingDirectory);
     app.add_option("-d,--data", options.host.data, "JSON data document (default: <name>.json next to the .layout)")
         ->check(CLI::ExistingFile);
     app.add_option("-r,--root", options.host.root, "Identifier of the node to draw (default: root of the file)");
@@ -82,12 +85,14 @@ int main(int argc, char** argv)
     app.add_option("--action", options.host.actions, "Additional action: name or name:types (bool, int, number, string)");
     app.add_flag_callback("--glfw", [&options] { options.backend = sle::Backend::GLFW; }, "GLFW backend");
 
+    argv = app.ensure_utf8(argv);   // paths with any character, on Windows too
     CLI11_PARSE(app, argc, argv);
 
     try {
-        demo::Host host(options.host, demo::load_fonts(options.host, demo::executable_dir(argv[0])));
+        editor::Workspace workspace(options.host, demo::load_fonts(options.host, demo::executable_dir(argv[0])),
+                                    std::make_unique<editor::SystemFileDialog>());
 
-        return run(options, host);
+        return run(options, workspace);
     }
     catch (const std::exception& e) {
         fmt::println(stderr, "error: {}", e.what());

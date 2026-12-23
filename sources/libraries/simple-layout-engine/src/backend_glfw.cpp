@@ -129,6 +129,7 @@ class GlfwWindow final : public BackendWindow
     // ----------------------------------------------------------------------
     bool close_requested() const override { return glfwWindowShouldClose(window_.get()) != 0; }
     void refuse_close() override { glfwSetWindowShouldClose(window_.get(), GLFW_FALSE); }
+    void set_title(const std::string& title) override { glfwSetWindowTitle(window_.get(), title.c_str()); }
 
     // ----------------------------------------------------------------------
     bool minimized() const override { return glfwGetWindowAttrib(window_.get(), GLFW_ICONIFIED) != 0; }

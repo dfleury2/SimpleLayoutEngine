@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <span>
+#include <string>
 
 struct ImGuiContext;
 struct SDL_Window;
@@ -33,10 +34,11 @@ class BackendWindow
 
     [[nodiscard]] virtual bool close_requested() const = 0;   // by the user, read by poll_events()
     virtual void refuse_close() = 0;                          // the request is forgotten, the window stays open
-    [[nodiscard]] virtual bool minimized() const = 0;         // nothing to draw
-    [[nodiscard]] virtual float scale() const = 0;            // density: DrawOptions::scale
-    virtual void new_frame() = 0;                             // before ImGui::NewFrame(), in its context
-    virtual void render(const Color& background) = 0;         // after ImGui::Render(): clears, draws, presents
+    virtual void set_title(const std::string& title) = 0;
+    [[nodiscard]] virtual bool minimized() const = 0;   // nothing to draw
+    [[nodiscard]] virtual float scale() const = 0;      // density: DrawOptions::scale
+    virtual void new_frame() = 0;                       // before ImGui::NewFrame(), in its context
+    virtual void render(const Color& background) = 0;   // after ImGui::Render(): clears, draws, presents
 
   protected:
     Backend backend_ = Backend::SDL3;

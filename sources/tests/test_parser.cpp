@@ -250,6 +250,15 @@ Column #main { Row #top; }
         CHECK_EQ(as<ast::Var>(parts[1]).name, "n");
         CHECK_EQ(as<ast::Literal>(parts[2]).value.text(), " {y}");
 
+        // Expressions placed in the file, after an escape and an accent.
+        p = parse("Label #a {\n  text: \"\\\"\xC3\xA9\\\" { $song.title }\"; }");
+        REQUIRE(p.ok);
+        const auto& placed = as<ast::Interp>(first_value(p)).parts;
+        REQUIRE_EQ(placed.size(), 2);
+        CHECK_EQ(placed[1].pos.line, 2);
+        CHECK_EQ(placed[1].pos.column, 23);
+        CHECK_EQ(as<ast::Field>(placed[1]).base->pos.column, 18);
+
         CHECK_FALSE(parse(R"(Label #a { text: "x {"; })").ok);
         CHECK_FALSE(parse(R"(Label #a { text: "x }"; })").ok);
     }
@@ -533,6 +542,10 @@ Column #a {
         CHECK_EQ(unescape("say \\\"hi\\\""), "say \"hi\"");
         CHECK_EQ(unescape("back\\\\slash"), "back\\slash");
         CHECK_EQ(unescape("end\\"), "end\\");
+        CHECK_EQ(escaped_offset("a\\nb\\\"c", 1), 1);
+        CHECK_EQ(escaped_offset("a\\nb\\\"c", 2), 3);
+        CHECK_EQ(escaped_offset("a\\nb\\\"c", 4), 6);
+        CHECK_EQ(escaped_offset("ab", 5), 2);
     }
 
     // --------------------------------------------------------------------------
@@ -544,25 +557,26 @@ Column #a {
                 .expression = false,
             };
         };
-        const auto expression = [](const std::string& source) {
+        const auto expression = [](const std::string& source, const std::size_t offset) {
             return StringPiece{
                 .text = source,
                 .expression = true,
+                .offset = offset,
             };
         };
 
         const SplitString greeting = split_interpolation("Hello {$name}!");
         CHECK(greeting.error.empty());
-        CHECK_EQ(greeting.pieces, std::vector{text("Hello "), expression("$name"), text("!")});
+        CHECK_EQ(greeting.pieces, std::vector{text("Hello "), expression("$name", 7), text("!")});
 
         const SplitString braces = split_interpolation("{{x}} {$a}{$b}");
         CHECK(braces.error.empty());
-        CHECK_EQ(braces.pieces, std::vector{text("{x} "), expression("$a"), expression("$b")});
+        CHECK_EQ(braces.pieces, std::vector{text("{x} "), expression("$a", 7), expression("$b", 11)});
 
         // Errors: the pieces before them, the text in progress dropped.
         const SplitString lone = split_interpolation("{$a} b } c");
         CHECK_EQ(lone.error, "lone brace '}' in a string");
-        CHECK_EQ(lone.pieces, std::vector{expression("$a")});
+        CHECK_EQ(lone.pieces, std::vector{expression("$a", 1)});
         const SplitString unclosed = split_interpolation("a {$b");
         CHECK_EQ(unclosed.error, "unclosed brace '{' in a string");
         CHECK(unclosed.pieces.empty());

@@ -389,3 +389,121 @@ TEST_CASE("Document: no data document")
     CHECK(drawn.document.reload_if_changed());
     CHECK_EQ(drawn.document.data_text(), "{ \"a\": 1 }");
 }
+
+// --------------------------------------------------------------------------
+TEST_CASE("Document: data document created, undone, saved, then its file removed")
+{
+    Files files("sle-test-editor-document");
+    const auto layout = files.write("main.layout", "Column #main { Label { text: $title; } }\n");
+    const auto data = layout.parent_path() / "main.json";
+    Drawn drawn(layout);
+    Document& document = drawn.document;
+    CHECK_EQ(document.create_data(), "");
+    CHECK_EQ(document.data_text(), "{\n  \"title\": \"title\"\n}\n");
+    CHECK_EQ(drawn.host.data()["title"], "title");
+    CHECK(document.unsaved_data());
+    CHECK_FALSE(std::filesystem::exists(data));
+
+    // Undone before the saving: nothing is written.
+    document.undo();
+    CHECK(document.data_text().empty());
+    CHECK_FALSE(document.unsaved());
+    CHECK(document.save());
+    CHECK_FALSE(std::filesystem::exists(data));
+
+    // Edited, saved, then all undone: the layout is loaded without data, and the file goes at the next saving.
+    document.redo();
+    CHECK_EQ(document.set_data("{ \"title\": \"One\" }\n", "data title"), "");
+    CHECK_NE(document.set_data("", "typed"), "");
+    CHECK(document.save());
+    CHECK_EQ(files.read("main.json"), "{ \"title\": \"One\" }\n");
+    CHECK_FALSE(document.unsaved());
+    document.undo();
+    document.undo();
+    CHECK(document.data_text().empty());
+    CHECK_FALSE(document.outdated());
+    CHECK(document.unsaved());
+    CHECK(std::filesystem::exists(data));
+    CHECK(document.save());
+    CHECK_FALSE(std::filesystem::exists(data));
+    CHECK_FALSE(document.unsaved());
+    document.redo();
+    CHECK_FALSE(document.data_text().empty());
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("Document: data document created here, and by another program before the saving")
+{
+    Files files("sle-test-editor-document");
+    Drawn drawn(files.write("main.layout", "Column #main { Label { text: $title; } }\n"));
+    REQUIRE_EQ(drawn.document.create_data(), "");
+    files.write("main.json", "{ \"title\": \"Other\" }\n");
+    CHECK_FALSE(drawn.document.save());
+    CHECK_EQ(files.read("main.json"), "{ \"title\": \"Other\" }\n");
+    CHECK_EQ(drawn.document.data_text(), "{ \"title\": \"Other\" }\n");
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("Document: key renamed in the data and in the layouts, in one edit")
+{
+    Files files("sle-test-editor-document");
+    files.write("main.json", "{ \"title\": \"One\" }\n");
+    files.write("part.layout", "component Head() { Label { text: $title; } }\n");
+    Drawn drawn(files.write("main.layout", "import \"part.layout\";\nColumn #main { Head {} Label { text: \"{$title}\"; } }\n"));
+    Document& document = drawn.document;
+    const auto rename = [&](const std::string& key) {
+        return document.rename_data(editor::parse_data(document.data_text()).value().children.front(), key);
+    };
+    CHECK_EQ(rename("name"), "");
+    CHECK_EQ(drawn.host.data()["name"], "One");
+    CHECK_EQ(document.history().undo_label(), "rename title");
+    CHECK_FALSE(document.outdated());
+
+    // Undone at once, then written.
+    document.undo();
+    CHECK_EQ(drawn.host.data()["title"], "One");
+    CHECK_FALSE(document.unsaved());
+    document.redo();
+    CHECK(document.save());
+    CHECK_EQ(files.read("main.json"), "{ \"name\": \"One\" }\n");
+    CHECK_EQ(files.read("part.layout"), "component Head() { Label { text: $name; } }\n");
+    CHECK_EQ(files.read("main.layout"), "import \"part.layout\";\nColumn #main { Head {} Label { text: \"{$name}\"; } }\n");
+    CHECK_NE(rename("the name"), "");
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("Document: each key of the examples of the project renamed, the layout still loaded with its data")
+{
+    // Copy of the examples: nothing is saved, but the project is not at stake.
+    Files files("sle-test-editor-document");
+    const std::filesystem::path folder = files.write("copy.txt", "").parent_path();
+    std::filesystem::copy(SIMPLE_LAYOUT_EXAMPLES_DIR, folder, std::filesystem::copy_options::recursive);
+
+    int count = 0;
+    for (const auto& entry : std::filesystem::directory_iterator(folder)) {
+        if (entry.path().extension() != ".json") {
+            continue;
+        }
+        const std::string name = entry.path().stem().string();
+        CAPTURE(name);
+        Drawn drawn(folder / (name + ".layout"));
+        Document& document = drawn.document;
+        const std::string before = document.data_text();
+        std::vector<editor::DataValue> values{editor::parse_data(before).value()};
+        while (!values.empty()) {
+            const editor::DataValue value = std::move(values.back());
+            values.pop_back();
+            values.insert(values.end(), value.children.begin(), value.children.end());
+            if (value.key == editor::TextRange{}) {
+                continue;
+            }
+            CAPTURE(value.path);
+            CHECK_EQ(document.rename_data(value, "renamed_key"), "");
+            CHECK_NE(document.data_text(), before);
+            document.undo();
+            CHECK_EQ(document.data_text(), before);
+            ++count;
+        }
+    }
+    CHECK_GT(count, 50);
+}

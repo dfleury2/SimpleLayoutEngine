@@ -64,6 +64,9 @@ class SimpleLayoutEngineConan(ConanFile):
         if self.options.with_viewer or self.options.with_player or self.options.with_editor:
             self.requires("cli11/2.7.2", visible=False)
 
+        if self.options.with_editor:
+            self.requires("portable-file-dialogs/0.1.0", visible=False)
+
         if self.options.with_sdl3:
             self.requires("sdl/3.4.16")
 

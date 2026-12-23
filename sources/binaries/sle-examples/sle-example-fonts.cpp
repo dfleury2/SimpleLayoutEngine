@@ -11,6 +11,7 @@
 //
 // Layout: layouts/sle-example-fonts.layout, embedded at build time (simple_layout_embed, kLayout).
 #include <sle/engine.hpp>
+#include <sle/internal/path_text.hpp>
 
 #include <fmt/base.h>
 #include <nlohmann/json.hpp>
@@ -21,6 +22,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <iterator>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -34,6 +36,8 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>   // SetConsoleOutputCP
+// After windows.h, which it needs.
+#include <shellapi.h>   // CommandLineToArgvW
 #endif
 
 #include "check.hpp"
@@ -64,7 +68,7 @@ std::string face_label(const sle::FontFace& face, const fs::path& path)
     if (face.style == sle::FontStyle::Italic) {
         label += " italic";
     }
-    return label + " (" + path.filename().string() + ")";
+    return label + " (" + sle::to_utf8(path.filename()) + ")";
 }
 
 // --------------------------------------------------------------------------
@@ -74,13 +78,13 @@ FaceFile parse_face(const std::string& arg)
 {
     const auto eq = arg.find('=');
     if (eq == std::string::npos) {
-        const fs::path path(arg);
-        return {path, {.family = path.stem().string()}};
+        const fs::path path = sle::path_from_utf8(arg);
+        return {path, {.family = sle::to_utf8(path.stem())}};
     }
     const std::string name = arg.substr(0, eq);
     const auto colon = name.find(':');
     const std::string face = colon == std::string::npos ? "regular" : name.substr(colon + 1);
-    FaceFile out{fs::path(arg.substr(eq + 1)), {.family = name.substr(0, colon)}};
+    FaceFile out{sle::path_from_utf8(arg.substr(eq + 1)), {.family = name.substr(0, colon)}};
     if (face == "bold" || face == "bold-italic") {
         out.face.weight = sle::FontWeight::Bold;
     }
@@ -103,23 +107,23 @@ std::vector<FaceFile> dir_faces(const fs::path& dir)
     std::error_code ec;
     fs::directory_iterator it(dir, ec);
     if (ec) {
-        throw std::runtime_error("cannot read the folder '" + dir.string() + "': " + ec.message());
+        throw std::runtime_error("cannot read the folder '" + sle::to_utf8(dir) + "'");
     }
     std::vector<fs::path> paths;
     for (const fs::directory_entry& entry : it) {
-        std::string ext = entry.path().extension().string();
+        std::string ext = sle::to_utf8(entry.path().extension());
         std::ranges::transform(ext, ext.begin(), [](const unsigned char c) { return std::tolower(c); });
         if (ext == ".ttf" && entry.is_regular_file(ec)) {
             paths.push_back(entry.path());
         }
     }
     if (paths.empty()) {
-        throw std::runtime_error("no .ttf file in the folder '" + dir.string() + "'");
+        throw std::runtime_error("no .ttf file in the folder '" + sle::to_utf8(dir) + "'");
     }
     std::ranges::sort(paths);
     std::vector<FaceFile> out;
     for (const fs::path& path : paths) {
-        out.push_back({path, {.family = path.stem().string()}});
+        out.push_back({path, {.family = sle::to_utf8(path.stem())}});
     }
     return out;
 }
@@ -141,6 +145,26 @@ std::vector<FaceFile> default_faces()
     return out;
 }
 
+// --------------------------------------------------------------------------
+// Arguments of the command line in UTF-8, without the name of the program: on Windows, `argv` is in the code page of the
+// system, which does not have every character.
+// --------------------------------------------------------------------------
+std::vector<std::string> utf8_arguments([[maybe_unused]] const int argc, [[maybe_unused]] char** argv)
+{
+    std::vector<std::string> arguments;
+#ifdef _WIN32
+    int count = 0;
+    const std::unique_ptr<LPWSTR, decltype(&LocalFree)> wide(CommandLineToArgvW(GetCommandLineW(), &count), &LocalFree);
+    for (int index = 1; wide && index < count; ++index) {
+        arguments.push_back(sle::to_utf8(wide.get()[index]));
+    }
+#else
+    arguments.assign(argv + 1, argv + argc);
+#endif
+
+    return arguments;
+}
+
 }   // namespace
 
 // --------------------------------------------------------------------------
@@ -152,16 +176,17 @@ int main(int argc, char** argv)
     bool is_sdl = true;
     std::vector<FaceFile> faces;
     try {
-        for (int i = 1; i < argc; ++i) {
-            const std::string arg = argv[i];
+        const std::vector<std::string> arguments = utf8_arguments(argc, argv);
+        for (std::size_t index = 0; index < arguments.size(); ++index) {
+            const std::string& arg = arguments[index];
             if (arg == "--glfw" || arg == "--sdl") {
                 is_sdl = arg == "--sdl";
             }
             else if (arg == "--dir") {
-                if (i + 1 >= argc) {
+                if (index + 1 >= arguments.size()) {
                     throw std::runtime_error("--dir needs a folder");
                 }
-                std::ranges::move(dir_faces(argv[++i]), std::back_inserter(faces));
+                std::ranges::move(dir_faces(sle::path_from_utf8(arguments[++index])), std::back_inserter(faces));
             }
             else if (arg != "--check") {
                 faces.push_back(parse_face(arg));

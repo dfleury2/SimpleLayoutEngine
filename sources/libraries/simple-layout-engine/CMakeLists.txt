@@ -31,6 +31,7 @@ add_library(simple-layout-engine STATIC
         include/sle/internal/interaction.hpp
         include/sle/internal/loader.hpp
         include/sle/internal/parser.hpp
+        include/sle/internal/path_text.hpp
         include/sle/internal/program.hpp
         include/sle/internal/renderer.hpp
         include/sle/internal/runtime_log.hpp
@@ -68,6 +69,7 @@ add_library(simple-layout-engine STATIC
         src/painter_imgui.cpp
         src/painter_svg.cpp
         src/parser.cpp
+        src/path_text.cpp
         src/render.cpp
         src/resolve.cpp
         src/schema.cpp

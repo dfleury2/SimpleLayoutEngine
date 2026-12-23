@@ -25,13 +25,25 @@ struct ImDrawList;
 namespace editor {
 
 // --------------------------------------------------------------------------
+// What the window asks to its workspace, which opens the files; `then`: once the layout is saved under a name.
+// --------------------------------------------------------------------------
+enum class FileRequest { None, New, Open, SaveAs, Close };
+
+struct FileAction
+{
+    FileRequest request = FileRequest::None;
+    FileRequest then = FileRequest::None;
+};
+
+// --------------------------------------------------------------------------
 // Window of the editor, drawn with Dear ImGui: toolbar, tree and properties of the selected node, layout, source,
 // diagnostics.
 // --------------------------------------------------------------------------
 class Editor
 {
   public:
-    Editor(demo::Host& host, const demo::HostOptions& options);
+    // `untitled`: a new layout, whose name is asked by the first save.
+    Editor(demo::Host& host, const demo::HostOptions& options, bool untitled = false);
 
     // One frame, between ImGui::NewFrame() and ImGui::Render(); `scale`: density of the display.
     void frame(float scale);
@@ -41,7 +53,11 @@ class Editor
     // The user closes the window: true if nothing is to be saved, otherwise the next frame asks what to do.
     bool can_close();
     // The user then chose to close it.
-    [[nodiscard]] bool closed() const { return closed_; }
+    [[nodiscard]] bool closed() const { return file_action_.request == FileRequest::Close; }
+
+    // Something to do with the files, given once: the edits are saved, or the user gave them up.
+    [[nodiscard]] FileAction take_file_action() { return std::exchange(file_action_, {}); }
+    [[nodiscard]] bool untitled() const { return untitled_; }
 
     // The pointer selects the nodes; otherwise it goes to the layout, like in the player.
     void inspect(const bool enabled) { inspect_ = enabled; }
@@ -68,9 +84,11 @@ class Editor
 
     void ensure_fonts();
     void handle_keys();
+    void handle_file_keys();
     void apply_selection();
     void commit();   // what is being typed, in any panel
-    void save();
+    void save(FileRequest then = FileRequest::None);
+    void ask_file(FileRequest request);   // at once if nothing is to be saved, otherwise after a question
     void undo();
     void redo();
 
@@ -83,6 +101,7 @@ class Editor
     void paste(const std::string& path);
 
     void draw_toolbar();
+    void draw_file_buttons();
     void draw_tree();
     void draw_tree_node(std::size_t index);
     void drag_tree_node(const LayoutNode& node);
@@ -98,9 +117,10 @@ class Editor
     void draw_handles(ImDrawList& draw_list, float scale) const;
     void draw_drop(ImDrawList& draw_list) const;
     void draw_sources();
+    void draw_data();
     void draw_source(const SourceText& source);
     void draw_diagnostics();
-    void draw_close_question();
+    void draw_save_question();
 
     demo::Host& host_;
     Document document_;
@@ -122,9 +142,12 @@ class Editor
     bool open_menu_ = false;
     bool reveal_in_tree_ = false;        // the tree opens and scrolls to the selected node
     bool reveal_in_source_ = false;      // the source too
+    bool show_data_ = false;             // the tab of the data comes to the front
     std::optional<SourceLine> target_;   // to show in the source, on its next frame
-    bool ask_close_ = false;
-    bool closed_ = false;
+    bool untitled_ = false;
+    FileAction file_action_;
+    FileRequest question_ = FileRequest::None;   // waits for the answer on the files to save
+    bool open_question_ = false;
 };
 
 }   // namespace editor

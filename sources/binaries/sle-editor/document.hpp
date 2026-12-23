@@ -50,6 +50,7 @@ struct SourceLine
 class Document
 {
   public:
+    // A layout that is not on disk starts with an empty root, written by save().
     explicit Document(demo::Host& host, const demo::HostOptions& options);
 
     // Reads the files again, whether they changed or not. A file changed by another program replaces its text here, even
@@ -145,6 +146,12 @@ class Document
     [[nodiscard]] bool unsaved_data() const;
     // An edit with which the layout cannot be loaded is not kept: returns the error.
     std::string set_data(const std::string& text, const std::string& label);
+    // New data document, with an example of each variable that the layouts read (data_template.hpp); written by save(). An
+    // undo of a saved one removes its file at the next save. Returns the error.
+    std::string create_data();
+    // Another key for a member of an object of the data document, there and in the layouts that read it (data_rename.hpp).
+    // Returns the error.
+    std::string rename_data(const DataValue& member, const std::string& key);
 
     // Edits of the texts, undone and done again.
     [[nodiscard]] const History& history() const { return history_; }
@@ -155,24 +162,36 @@ class Document
     // Files whose text is not that of the disk.
     [[nodiscard]] bool unsaved() const;
     [[nodiscard]] bool unsaved(const SourceText& source) const;
+    // The layout was not written yet: it is only here.
+    [[nodiscard]] bool is_new() const;
     // Writes them; false, with a message, if one of them was not written.
     bool save();
+    // Writes the layout, with its data document if it has the same name, in another place; the other files changed are
+    // written in theirs. The document stays that of the first file, to be opened again from the new one.
+    bool save_as(const std::filesystem::path& path);
 
   private:
     struct File
     {
         std::string saved;   // on disk
         std::string text;    // here
+        bool on_disk = true;
 
         [[nodiscard]] bool unsaved() const { return saved != text; }
+        // An empty text is that of no file: a data document not created, or whose creation is undone.
+        [[nodiscard]] bool to_write() const { return unsaved() || (!on_disk && !text.empty()); }
     };
 
     void load();
+    bool prepare_save();   // false, with a message, if another program changed a file edited here
+    bool write(const std::filesystem::path& path, File& file);
     void set_text(const std::filesystem::path& path, const std::string& text);
     [[nodiscard]] std::string load_error() const;
 
     // Texts loaded, and kept in the history if they are correct; otherwise returns the error. `after`: node to select.
     std::string apply(std::vector<TextChange> files, const std::string& label, NodeTarget after);
+    // Changes of the sources, by their names; nothing, with a message, if one is not a file.
+    std::optional<std::vector<TextChange>> changes(const std::map<std::string, std::vector<TextEdit>>& edits);
     bool apply_structure(const StructureEdit& edit, const std::string& label, const std::string& after);
     void restore(const Change& change, bool undone);
     void select_target(const NodeTarget& target);
@@ -203,6 +222,7 @@ class Document
 
     demo::Host& host_;
     const demo::HostOptions& options_;
+    std::filesystem::path main_;   // layout opened, as in `files_`
     FileWatcher watcher_;
     History history_;
     std::map<std::filesystem::path, File> files_;                // layouts on disk, once read
