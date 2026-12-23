@@ -355,6 +355,9 @@ class Interaction
     // Scroll kept for this node, not yet clamped to the bounds of its content.
     [[nodiscard]] Vec2 scroll_position(const std::string& path) const;
 
+    // Scroll of this node changed by the engine, clamped to the bounds of its content by the next layout.
+    void scroll_to(const std::string& path, const Vec2 position) { scrolls_[path].place(position); }
+
     // Size chosen by a Splitter for this node on this axis, in output pixels, or nothing.
     [[nodiscard]] std::optional<float> split_size(const Widget& widget, Axis axis) const;
 

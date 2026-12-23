@@ -2,56 +2,7 @@
 # SIMPLE_LAYOUT_WITH_GLFW, not installed.
 #
 # The layout of each example is in layouts/<name>.layout, embedded in the executable at build time
-# (simple_layout_embed): kLayout of "embedded/<name>.layout.hpp".
-
-# simple_layout_embed(<target> <file> <symbol>): embeds the text file <file> (a .layout) in <target>, as the
-# std::string <symbol> of the generated header "embedded/<file name>.hpp" (generated/<target>/embedded/ of the build
-# folder: one header per target, a file embedded by several targets is generated for each one), rewritten by
-# simple-layout-embed.cmake when the file changes. The file is added to the sources of the target, to be seen in the
-# IDE.
-function(simple_layout_embed target file symbol)
-    get_filename_component(input "${file}" ABSOLUTE)
-    get_filename_component(name "${file}" NAME)
-    set(output "${CMAKE_CURRENT_BINARY_DIR}/generated/${target}/embedded/${name}.hpp")
-    add_custom_command(OUTPUT "${output}"
-                       COMMAND ${CMAKE_COMMAND} -DINPUT=${input} -DOUTPUT=${output} -DSYMBOL=${symbol}
-                               -P ${CMAKE_CURRENT_SOURCE_DIR}/simple-layout-embed.cmake
-                       DEPENDS "${input}" "${CMAKE_CURRENT_SOURCE_DIR}/simple-layout-embed.cmake"
-                       COMMENT "Embedding ${name}"
-                       VERBATIM)
-    target_sources(${target} PRIVATE "${output}" "${input}")
-    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated/${target}")
-    # Literals in UTF-8 (non-ASCII characters in the layouts).
-    target_compile_options(${target} PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
-endfunction()
-
-# simple_layout_embed_tree(<target> <root> <symbol> <file>...): embeds the text files <file> in <target> as a
-# memory tree for Engine::add_source: <symbol>, a std::vector of {path relative to the folder <root>, text}, in the
-# generated header "embedded/<target>.sources.hpp". The files are added to the sources of the target.
-function(simple_layout_embed_tree target root symbol)
-    get_filename_component(root "${root}" ABSOLUTE)
-    set(inputs "")
-    set(keys "")
-    foreach(file IN LISTS ARGN)
-        get_filename_component(input "${file}" ABSOLUTE)
-        file(RELATIVE_PATH key "${root}" "${input}")
-        list(APPEND inputs "${input}")
-        list(APPEND keys "${key}")
-    endforeach()
-    # Lists passed to the script with "|", a ";" would split the argument.
-    string(REPLACE ";" "|" inputs_arg "${inputs}")
-    string(REPLACE ";" "|" keys_arg "${keys}")
-    set(output "${CMAKE_CURRENT_BINARY_DIR}/generated/embedded/${target}.sources.hpp")
-    add_custom_command(OUTPUT "${output}"
-                       COMMAND ${CMAKE_COMMAND} "-DINPUTS=${inputs_arg}" "-DKEYS=${keys_arg}" -DOUTPUT=${output}
-                               -DSYMBOL=${symbol} -P ${CMAKE_CURRENT_SOURCE_DIR}/simple-layout-embed.cmake
-                       DEPENDS ${inputs} "${CMAKE_CURRENT_SOURCE_DIR}/simple-layout-embed.cmake"
-                       COMMENT "Embedding the memory tree of ${target}"
-                       VERBATIM)
-    target_sources(${target} PRIVATE "${output}" ${inputs})
-    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
-    target_compile_options(${target} PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
-endfunction()
+# (simple_layout_embed, sources/cmake/simple-layout.cmake): kLayout of "embedded/<name>.layout.hpp".
 
 find_package(fmt CONFIG REQUIRED)
 
@@ -87,6 +38,12 @@ target_link_libraries(sle-example-overlay PRIVATE sle::sle fmt::fmt)
 add_executable(sle-example-dialog sle-example-dialog.cpp)
 simple_layout_embed(sle-example-dialog layouts/sle-example-dialog.layout kLayout)
 target_link_libraries(sle-example-dialog PRIVATE sle::sle fmt::fmt)
+
+# sle-example-file-dialog: text editor whose files are chosen in the dialog of the engine (Engine::ask_open,
+# Engine::ask_save).
+add_executable(sle-example-file-dialog sle-example-file-dialog.cpp)
+simple_layout_embed(sle-example-file-dialog layouts/sle-example-file-dialog.layout kLayout)
+target_link_libraries(sle-example-file-dialog PRIVATE sle::sle fmt::fmt)
 
 # sle-example-pseudo-classes: `:hover` and `:pressed`, cases to be checked by hand.
 add_executable(sle-example-pseudo-classes sle-example-pseudo-classes.cpp)

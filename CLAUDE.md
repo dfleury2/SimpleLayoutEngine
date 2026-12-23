@@ -21,8 +21,9 @@ one window each, in one loop. A host with its own window and loop gives it to
 
 - `sources/libraries/simple-layout-engine/`: engine (`sle::sle`, namespace `sle`), with
   `Engine::frame()`, `ImGuiPainter` / `ImGuiFonts` (`painter_imgui.hpp`) and `SvgPainter`
-  (`painter_svg.hpp`). Internal headers in `include/sle/internal/`, classes described in
-  `docs/architecture.md`.
+  (`painter_svg.hpp`), and the file dialog of `Engine::ask_open()` / `ask_save()`, whose layout is
+  `layouts/file-dialog.layout`, embedded at build time. Internal headers in
+  `include/sle/internal/`, classes described in `docs/architecture.md`.
 - `sources/binaries/sle-viewer/`: `.layout` → SVG viewer, with a demo theme (CMake option
   `SIMPLE_LAYOUT_BUILD_VIEWER`, Conan `with_viewer`).
 - `sources/binaries/sle-player/`: interactive player on `Engine::run_loop()`, SDL3 backend by
@@ -54,6 +55,8 @@ one window each, in one loop. A host with its own window and loop gives it to
   `sle-example-stack.cpp`: uses of a `Stack` (badge,
   piano keys, card, veil). `sle-example-overlay.cpp`: two `Overlay`, one of them with a nested
   `Overlay`. `sle-example-dialog.cpp`: two movable `Dialog`, and a modal one in an `Overlay`.
+  `sle-example-file-dialog.cpp`: small text editor whose files are chosen by `Engine::ask_open()` and
+  `Engine::ask_save()` (`--light`: light colors).
   `sle-example-colors.cpp`: predefined colors of `sle::Colors`, in `Grid`.
   `sle-example-theme.cpp`: colors of the engine computed by `ThemeOptions::CreateTheme()`, one
   window dark, one light.
@@ -106,7 +109,8 @@ one window each, in one loop. A host with its own window and loop gives it to
   `build/profile/results/` (`--rows`, `--cum`, `--svg`, `--no-build`).
 - `sources/binaries/sle-lib-demo/`: demo host shared by the viewer, the player and the editor
   (theme, fonts, data); internal library, not installed.
-- `sources/cmake/simple-layout.cmake`: common CMake functions (prefix `simple_layout_`).
+- `sources/cmake/simple-layout.cmake`: common CMake functions (prefix `simple_layout_`), with
+  `simple_layout_embed` and `simple_layout_embed_tree`.
 - `sources/tests/`: doctest tests, data in `sources/tests/data/`; one unit test per internal header
   (`test_<header>.cpp`); `example-*` tests that render each example with the viewer;
   `check-sle-example-*` tests that run each host example with `--check`; `check-tutorial-*`, the same

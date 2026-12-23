@@ -13,6 +13,7 @@ add_library(simple-layout-engine STATIC
         include/sle/backend.hpp
         include/sle/color.hpp
         include/sle/engine.hpp
+        include/sle/file_dialog.hpp
         include/sle/font_metrics.hpp
         include/sle/geometry.hpp
         include/sle/image.hpp
@@ -24,6 +25,9 @@ add_library(simple-layout-engine STATIC
         include/sle/internal/color_math.hpp
         include/sle/internal/context_menu.hpp
         include/sle/internal/debug_tools.hpp
+        include/sle/internal/file_browser.hpp
+        include/sle/internal/file_dialog.hpp
+        include/sle/internal/file_places.hpp
         include/sle/internal/font_loader.hpp
         include/sle/internal/image_layout.hpp
         include/sle/internal/imgui_images.hpp
@@ -60,6 +64,9 @@ add_library(simple-layout-engine STATIC
         src/context_menu.cpp
         src/debug_tools.cpp
         src/engine.cpp
+        src/file_browser.cpp
+        src/file_dialog.cpp
+        src/file_places.cpp
         src/font_loader.cpp
         src/font_metrics.cpp
         src/image.cpp
@@ -99,6 +106,13 @@ target_include_directories(simple-layout-engine PUBLIC ${CMAKE_CURRENT_SOURCE_DI
 # imgui.h appears in painter_imgui.hpp: dependency visible to consumers.
 target_link_libraries(simple-layout-engine PUBLIC nlohmann_json::nlohmann_json imgui::imgui PRIVATE peglib stb::stb fmt::fmt Freetype::Freetype)
 target_compile_options(simple-layout-engine PUBLIC $<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+
+# Layout of the file dialog (Engine::ask_open, Engine::ask_save).
+simple_layout_embed(simple-layout-engine layouts/file-dialog.layout kFileDialogLayout)
+if (WIN32)
+    # Shares of the network drives, folders of the user; also in package_info() of conanfile.py.
+    target_link_libraries(simple-layout-engine PRIVATE mpr shell32 ole32)
+endif ()
 
 # Windows of Engine::run(). The ImGui backends missing from its library are compiled here from the sources of
 # the imgui package (res/bindings), whose path is given by conanfile.py; imgui_impl_sdl3 is already in

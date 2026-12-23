@@ -2,6 +2,7 @@
 
 #include <sle/action.hpp>
 #include <sle/backend.hpp>
+#include <sle/file_dialog.hpp>
 #include <sle/geometry.hpp>
 #include <sle/node_state.hpp>
 #include <sle/painter.hpp>
@@ -212,6 +213,18 @@ class Engine
     // (captures_keyboard), it tells ImGui: io.WantCaptureKeyboard and platform text input (SDL3: SDL_StartTextInput) on the next frame.
     std::size_t frame(const std::string& id = {}, const nlohmann::json& data = {}, const FrameOptions& options = {});
 
+    // Dialog box that asks the user for a file to open or to save, drawn by the interactive outputs (frame(), run(),
+    // render()) from their next frame on, over the layout, with its colors and its default font. Its texts are in English.
+    // To be called from an action or between two frames; it returns at once. As long as the dialog is open, the layout
+    // ignores the pointer and the keyboard, and captures_keyboard() is true.
+    // `on_chosen` receives the absolute path, after the actions of the frame in which the user chooses it; it is not called
+    // if the user cancels. A file to open exists; a file to save has the extension of the chosen filter if its name was typed
+    // without one, and the user has agreed to replace it if it exists. Asked again while it is open, the dialog is replaced.
+    void ask_open(const FileDialogOptions& options, std::function<void(const std::filesystem::path&)> on_chosen);
+    void ask_save(const FileDialogOptions& options, std::function<void(const std::filesystem::path&)> on_chosen);
+    // True from ask_open() or ask_save() until the user chooses a file or cancels.
+    [[nodiscard]] bool asking_file() const;
+
     // Debugging shortcut in the frames of the engine (frame(), run(), render()), disabled by default: F1 shows or hides
     // the ID Stack Tool of Dear ImGui, which gives the path of the node under the pointer. A host that draws its own
     // ImGui windows can do without it: the path is also given when it calls ImGui::ShowIDStackToolWindow() itself.
@@ -264,7 +277,7 @@ class Engine
     // like run(). Returns the number of actions called; 0, with an error in the diagnostics, without a window.
     std::size_t render(const nlohmann::json& data = {});
 
-    // True if a TextEdit has the focus, or a Combo list or an Overlay is open: the host does not interpret
+    // True if a TextEdit has the focus, or a Combo list, an Overlay or the dialog of ask_open() is open: the host does not interpret
     // its keyboard shortcuts (Escape…). With frame(), io.WantCaptureKeyboard of ImGui tells it too.
     [[nodiscard]] bool captures_keyboard() const;
 

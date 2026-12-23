@@ -198,6 +198,10 @@ void Editor::handle_keys()
 
     // Undo and redo: those of the text being typed first, if any.
     constexpr ImGuiInputFlags kGlobal = ImGuiInputFlags_RouteGlobal;
+    // Not under a question or the file dialog, whose text fields have the same keys.
+    if (ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) {
+        return;
+    }
     if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, kGlobal | ImGuiInputFlags_Repeat)) {
         undo();
     }

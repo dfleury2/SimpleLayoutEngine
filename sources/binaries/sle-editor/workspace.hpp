@@ -57,7 +57,6 @@ class Workspace
     void start(const FileAction& action);
     void finish(const std::filesystem::path& chosen);
     void save_as(std::filesystem::path path);
-    void draw_wait() const;
 
     std::vector<demo::LoadedFont> fonts_;
     std::unique_ptr<FileDialog> dialog_;

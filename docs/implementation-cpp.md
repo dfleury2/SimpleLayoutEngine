@@ -200,6 +200,7 @@ Files of the prototype (`src/`, private, except the public headers of `include/`
 | `image.hpp/.cpp` | `ImageFile`: PNG image, decoded by stb_image |
 | `background.cpp`, `image_layout.cpp` | layers of the backgrounds, place of the images |
 | `imgui_images.cpp` | textures of the images in an ImGui context |
+| `file_dialog.cpp`, `file_browser.cpp`, `file_places.cpp` | dialog of `ask_open()` and `ask_save()` (§ 5.7) |
 | `engine.cpp` | `Engine`: registrations, imports, loading as a whole, drawing |
 | `color.hpp/.cpp` | `Color`: RGBA color |
 | `engine.hpp`, `painter.hpp`, `layout_box.hpp`, `node_state.hpp`, `geometry.hpp`, `color.hpp`, `font_metrics.hpp` | public headers |
@@ -536,6 +537,29 @@ backend that is not compiled is an error at run time (`EXIT_FAILURE` and diagnos
 backend: a value of `Backend`, a class derived from `BackendWindow` and its `poll_*` function, a
 CMake and Conan option.
 
+### 5.7 File dialog
+
+`Engine::ask_open(options, on_chosen)` and `Engine::ask_save(options, on_chosen)` open the same
+dialog box, written in SimpleLayout (`layouts/file-dialog.layout`, embedded in the library). They
+return at once; `on_chosen` is called with the path at the end of a later frame, and not at all if
+the user cancels.
+
+- **An engine in the engine.** The dialog has its own `Engine`, with a copy of the colors, the fonts
+  and the icons of the host. `Engine::frame()` draws the layout of the host without input, then the
+  dialog over it with the same painter: it works with `run()`, `render()` and `frame()`, once per
+  ImGui frame. `on_chosen` is called once the dialog is closed: it may ask for another file.
+- **Long lists.** A node costs a few microseconds: only the rows around the visible ones are in the
+  data (`rows_around`), two `Spacer` stand for the others. The scroll position is that of the
+  `Interaction`, changed with `Interaction::scroll_to`.
+- **Double click.** The folder is shown when the button is released: otherwise the `click` of that
+  release would select an entry of the new list.
+- **Disk.** Directories are read in the frame, without a thread. The label of a volume is only asked
+  to a fixed disk, the share of a network drive comes from `WNetGetConnection`: a disconnected drive
+  does not block the opening of the dialog, but showing it may wait.
+- Texts in English, only the title is given by the host. Escape cancels, a click on the backdrop
+  does not. Without a text field being edited: Enter accepts, Backspace shows the parent folder, the
+  arrows change the selection.
+
 ## 6. Registered widgets
 
 A type of the host derives from `sle::WidgetType`, the class of the builtin types, and is added by
@@ -759,8 +783,9 @@ Edits (`Document`, `property_edit.hpp`, `PropertyPanel`):
   being an edit to save: a new layout left as it is closes without a question.
 - `Document::save_as()` refuses to replace the `.json` of another layout, and writes the imports
   that were edited in their own place.
-- Dialogs (`FileDialog`): portable-file-dialogs, whatever the backend, asked at each frame without
-  waiting. The tests replace them by a class that answers at once.
+- Dialogs (`FileDialog`): that of the engine (`EngineFileDialog`, § 5.7), drawn by an engine with an
+  empty layout in an ImGui popup over the whole display, since the panels are ImGui windows. The
+  tests of `Workspace` replace it by a class that answers at once.
 - The title of the window follows the file by `Engine::set_window_title()`.
 - `save()` reads the disk first: a file changed in the meantime is not overwritten.
 - `WindowOptions::can_close` keeps the window open to ask what to do with the files not saved.

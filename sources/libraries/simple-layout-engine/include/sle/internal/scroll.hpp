@@ -65,6 +65,9 @@ class ScrollState
   public:
     [[nodiscard]] Vec2 position() const { return position_; }
 
+    // Position not bounded yet: the next layout does it.
+    void place(const Vec2 position) { position_ = position; }
+
     // Move, bounded by `layout`.
     void move_to(const ScrollLayout& layout, Vec2 position) { position_ = layout.clamp(position); }
     void move_by(const ScrollLayout& layout, Vec2 delta);

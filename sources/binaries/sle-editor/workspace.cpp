@@ -52,7 +52,7 @@ void Workspace::frame(const float scale)
     }
 
     session_->editor.frame(scale);
-    draw_wait();
+    dialog_->frame(scale);
 }
 
 // --------------------------------------------------------------------------
@@ -91,7 +91,6 @@ void Workspace::open_new(const std::filesystem::path& directory)
 void Workspace::start(const FileAction& action)
 {
     const std::filesystem::path directory = std::filesystem::absolute(file()).parent_path();
-    bool shown = true;
     switch (action.request) {
         case FileRequest::None:
             return;
@@ -102,19 +101,14 @@ void Workspace::start(const FileAction& action)
             open_new(directory);
             return;
         case FileRequest::Open:
-            shown = dialog_->ask_open(directory);
+            dialog_->ask_open(directory);
             break;
         case FileRequest::SaveAs:
-            shown = dialog_->ask_save(std::filesystem::absolute(file()));
+            dialog_->ask_save(std::filesystem::absolute(file()));
             break;
     }
 
-    if (shown) {
-        asked_ = action;
-    }
-    else {
-        session_->editor.document().report("No file dialog here (zenity or kdialog): give the file on the command line");
-    }
+    asked_ = action;
 }
 
 // --------------------------------------------------------------------------
@@ -165,25 +159,6 @@ void Workspace::save_as(std::filesystem::path path)
     demo::HostOptions options = session_->options;
     options.input = path;
     open(options, false);
-}
-
-// --------------------------------------------------------------------------
-// While the dialog of the system is open, the editor takes neither the pointer nor the keys.
-// --------------------------------------------------------------------------
-void Workspace::draw_wait() const
-{
-    constexpr const char* kTitle = "Choose a file";
-    const bool waiting = asked_.request != FileRequest::None;
-    if (waiting && !ImGui::IsPopupOpen(kTitle)) {
-        ImGui::OpenPopup(kTitle);
-    }
-    if (ImGui::BeginPopupModal(kTitle, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-        ImGui::TextUnformatted("In the dialog that is open.");
-        if (!waiting) {
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndPopup();
-    }
 }
 
 }   // namespace editor

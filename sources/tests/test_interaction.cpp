@@ -1525,6 +1525,28 @@ TEST_SUITE("interaction")
     }
 
     // ----------------------------------------------------------------------
+    TEST_CASE("scroll_to: position asked for by the engine, bounded by the layout")
+    {
+        Widget root = make_scroll();
+        Interaction ia;
+        const FrameContext frame = {.assets = assets(), .options = kOptions, .log = scroll_log(), .interaction = &ia};
+        const auto first_row = [&] {
+            link_parents(root);
+            layout_tree(root, {0, 0, 100, 100}, frame);
+            return root.children[0].children[0].children[0].rect.y;
+        };
+        const float start = first_row();
+
+        ia.scroll_to("main/scroll", {0, 10});
+        CHECK_EQ(ia.scroll_position("main/scroll").y, 10);
+        CHECK_EQ(first_row(), start - 10);
+
+        // Beyond the end: the last row stays in the view.
+        ia.scroll_to("main/scroll", {0, 100000});
+        CHECK_GT(first_row(), -100000);
+    }
+
+    // ----------------------------------------------------------------------
     TEST_CASE("Scroll: the wheel goes to the deepest node that overflows")
     {
         Widget root = make_scroll();

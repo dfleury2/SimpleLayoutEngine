@@ -1,0 +1,19 @@
+// Layout of sle-example-file-dialog.
+
+Column #main {
+    padding: 16px;
+    gap: 12px;
+    Row {
+        gap: 8px;
+        align: center;
+        Button { text: "Open..."; on click: open(); }
+        Button { text: "Save as..."; on click: save(); }
+        Label { text: $file; flex: 1 1 0; color: muted; }
+    }
+    TextEdit {
+        flex: 1 1 0;
+        multiline: true;
+        value: $text;
+        on change: set_text($value);
+    }
+}

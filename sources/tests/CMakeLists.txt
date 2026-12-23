@@ -6,7 +6,7 @@ target_compile_definitions(test-simple-layout PRIVATE SIMPLE_LAYOUT_FONT_DIR="${
 
 # Unit tests of the internal headers (include/sle/internal/), one file per header
 foreach (name IN ITEMS ast value properties parser schema stylesheet program loader runtime_log widget call_action color_math utf8 svg_text import_source path_text builder renderer interaction context_menu scroll
-        text_edit font_loader widget_type builtin_types image_layout background imgui_images debug_tools)
+        text_edit font_loader widget_type builtin_types image_layout background imgui_images debug_tools file_browser file_dialog file_places)
     simple_layout_add_test(test-${name} SOURCES test_${name}.cpp LIBS sle::sle)
 endforeach ()
 foreach (name IN ITEMS program loader builder renderer interaction context_menu text_edit font_loader builtin_types imgui_images)
@@ -49,7 +49,7 @@ endif ()
 
 # Editor (sources/binaries/sle-editor), without its window
 if (TARGET sle-lib-editor)
-    foreach (name IN ITEMS editor editor_canvas_drag editor_canvas_edit editor_data_edit editor_data_rename editor_data_template editor_data_usage editor_document editor_file_watcher editor_history editor_property_edit editor_source_edit editor_source_text editor_structure_edit editor_style_edit editor_layout_nodes editor_workspace)
+    foreach (name IN ITEMS editor editor_canvas_drag editor_canvas_edit editor_data_edit editor_data_rename editor_data_template editor_data_usage editor_document editor_file_dialog editor_file_watcher editor_history editor_property_edit editor_source_edit editor_source_text editor_structure_edit editor_style_edit editor_layout_nodes editor_workspace)
         simple_layout_add_test(test-${name} SOURCES test_${name}.cpp LIBS sle-lib-editor)
     endforeach ()
     target_compile_definitions(test-editor_document PRIVATE SIMPLE_LAYOUT_EXAMPLES_DIR="${PROJECT_SOURCE_DIR}/examples")

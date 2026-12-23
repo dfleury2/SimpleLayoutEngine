@@ -20,6 +20,7 @@ classDiagram
             +backend(Backend, WindowOptions) run(data) run_loop(on_frame) quit() set_window_title(title)
             +set_window(window) release_window() process(event) render(data)
             +show(id) debug_tools(enabled)
+            +ask_open(options, on_chosen) ask_save(options, on_chosen) asking_file()
             +diagnostics() boxes() files()
         }
         class Painter {
@@ -379,6 +380,15 @@ flowchart TB
 - `internal/debug_tools.hpp`: `DebugTools`, `id_stack_tool_shown`, `hover_imgui_node` (`debug_tools.cpp`):
   F1 key (`Engine::debug_tools()`), and node given by `Interaction::node_at` to the ID Stack Tool of
   ImGui while it is shown.
+- `internal/file_browser.hpp`: `FileBrowser`, what the file dialog shows, without its drawing:
+  directory, history, sort, search, filter, selection, name, file to replace, file chosen;
+  `FileEntry`, `list_directory`, `compare_names`, `fold_case`, `matches_filter`, `path_steps`, texts
+  of the columns (`file_browser.cpp`).
+- `internal/file_places.hpp`: `FilePlace`, `user_places`, `computer_places`, `xdg_directory`,
+  `is_hidden_file`: the only part of the dialog that depends on the system (`file_places.cpp`).
+- `internal/file_dialog.hpp`: `FileDialog`, a `FileBrowser` shown by `layouts/file-dialog.layout` in
+  an `Engine` of its own: actions, data, tree of the drives, keys; `rows_around`, `reveal_row`,
+  `first_step_shown` (`file_dialog.cpp`).
 - `internal/font_loader.hpp`: `freetype_font_loader`, `GlyphContrast`, `glyph_coverage`,
   `filter_glyph`, `glyph_oversampling` (`font_loader.cpp`); FreeType glyphs of the fonts of
   `ImGuiFonts`.

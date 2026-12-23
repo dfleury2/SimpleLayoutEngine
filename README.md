@@ -260,6 +260,20 @@ const sle::EngineRun engines[] = {{controls, data}, {display, data}};
 return sle::run(engines);   // until both windows are closed
 ```
 
+A file is chosen in a dialog box drawn by the engine over the layout, with its colors and its font,
+the same on Windows and Linux: places, drives, history, search, sort, filters, new folder:
+
+```cpp
+engine.on("open", [&] {
+    engine.ask_open({.filters = {{"Images", {".png", ".jpg"}}, {"All files", {}}}},
+                    [&](const std::filesystem::path& path) { load(path); });
+});
+engine.on("save", [&] {   // asks before replacing a file
+    engine.ask_save({.file_name = "untitled.png"},
+                    [&](const std::filesystem::path& path) { save(path); });
+});
+```
+
 The backends are compiled in `sle::sle`: Conan options `with_sdl3` and `with_glfw` (enabled by
 default), CMake `SIMPLE_LAYOUT_WITH_SDL3` and `SIMPLE_LAYOUT_WITH_GLFW`. The engine uses by
 default the font embedded in ImGui, limited to Latin-1: for "œ", "…" or "♭", load a font with
@@ -291,6 +305,7 @@ stack of ImGui (`Engine::debug_tools()`): the path of the node under the pointer
 | `sle-example-stack` | uses of a `Stack` (badge, piano keys, card, veil) |
 | `sle-example-overlay` | modal overlays |
 | `sle-example-dialog` | movable dialog boxes |
+| `sle-example-file-dialog` | files opened and saved with `Engine::ask_open()` and `ask_save()` |
 | `sle-example-colors` | predefined colors |
 | `sle-example-theme` | colors of the engine computed from eight colors, dark and light |
 | `sle-example-slider` | `Slider` with and without `step` |
@@ -418,7 +433,7 @@ number is expected. The file is written by Save.
 New, Open and Save as (Ctrl+N, Ctrl+O, Ctrl+Shift+S) change the layout in the window, after a
 question if files are not saved; the undo history starts again. Save as copies the `.json` data
 document of the same name too, but not the imports and the images, which are searched next to the
-new file. The dialogs are those of the system; on Linux, they need `zenity` or `kdialog`.
+new file. The files are chosen in the dialog box of the engine (`Engine::ask_open()`).
 
 Ctrl+Z and Ctrl+Y undo and redo, Ctrl+S saves every modified file, imports and data included. The
 files can be modified in another editor at the same time (images and `.json` data too): they are

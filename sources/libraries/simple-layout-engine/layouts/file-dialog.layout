@@ -1,0 +1,290 @@
+// Dialog box of Engine::ask_open() and Engine::ask_save(). Its data and its actions: sle/internal/file_dialog.hpp.
+//
+// Only the rows around the visible ones are in the data: `$above` and `$below` are the heights, in px, of the others.
+
+$row_size = ($row_height * 1px);
+$modified_width = 130px;
+$type_width = 110px;
+$size_width = 80px;
+
+$folder_color = #e8b339;
+$error_color = #dc3545;
+
+style flat {
+    background: rgb(0, 0, 0, 0);
+    border: 0;
+    :hover { background: control; }
+}
+
+style tool {
+    use flat;
+    width: 28px;
+    padding: 0;
+}
+
+style accept {
+    background: primary;
+    border: 1dpx primary;
+    color: contrast(primary);
+    :hover { background: lighten(primary, 8%); }
+    :pressed { background: darken(primary, 8%); }
+}
+
+// Title of a column: a click sorts by it, a second one reverses the order.
+component Header($title, $column) {
+    Button {
+        use flat;
+        rounding: 0;
+        height: 26px;
+        content-align: left;
+        text: $title;
+        color: muted;
+        if $sort.column == $column {
+            icon: ($sort.descending ? "sle-down" : "sle-up");
+            color: foreground;
+        }
+        on click: sort($column);
+    }
+}
+
+// Folder of the tree, whose sub-folders are read when it is opened: until then, an empty item gives it its arrow.
+component Place($place) {
+    TreeItem {
+        text: $place.name;
+        icon: $place.icon;
+        tooltip: $place.path;
+        open: $place.open;
+        selected: $place.path == $directory;
+        on click: go_to($place.path);
+        on change: open_place($place.path, $value);
+        for $child in $place.children {
+            Place { place: $child; }
+        }
+        if !$place.loaded {
+            TreeItem { text: ""; }
+        }
+    }
+}
+
+component Entry($entry) {
+    Row {
+        height: $row_size;
+        padding: 0 8px;
+        gap: 8px;
+        align: center;
+        :hover { background: mix(control, background, 50%); }
+        if $entry.selected {
+            background: control;
+        }
+        on click: select($entry.index);
+        on double-click: open_entry($entry.index);
+        Icon {
+            icon: ($entry.directory ? "sle-folder" : "sle-file");
+            color: ($entry.directory ? $folder_color : muted);
+        }
+        Label { text: $entry.name; flex: 1 1 0; }
+        Label { text: $entry.modified; width: $modified_width; color: muted; }
+        Label { text: $entry.type; width: $type_width; color: muted; }
+        Label { text: $entry.size; width: $size_width; color: muted; text-align: right; }
+    }
+}
+
+Column #main {
+    Overlay #modal {
+        // Escape cancels; a click next to the box does not.
+        on close: dismiss();
+        padding: 12px;
+        Dialog #box {
+            title: $title;
+            width: 940px;
+            height: 600px;
+            padding: 0;
+            on close: cancel();
+            Column {
+                Row #navigation;
+                Row #tools;
+                Separator { }
+                Row #content;
+                Separator { }
+                Column #answer;
+            }
+        }
+    }
+    Overlay #replace {
+        visible: $replaced != "";
+        on close: replace(false);
+        Dialog {
+            title: "Replace the file";
+            on close: replace(false);
+            Column {
+                gap: 14px;
+                Label { text: "{$replaced} already exists.\nDo you want to replace it?"; }
+                Row {
+                    gap: 8px;
+                    justify: end;
+                    Button { text: "Replace"; on click: replace(true); }
+                    Button { text: "Cancel"; on click: replace(false); }
+                }
+            }
+        }
+    }
+}
+
+// History, path, search.
+Row #navigation {
+    padding: 8px 8px 4px 8px;
+    gap: 4px;
+    align: center;
+    Button { use tool; icon: "sle-back"; tooltip: "Back"; enabled: $can.back; on click: back(); }
+    Button { use tool; icon: "sle-forward"; tooltip: "Forward"; enabled: $can.forward; on click: forward(); }
+    Button { use tool; icon: "sle-parent"; tooltip: "Parent folder"; enabled: $can.up; on click: up(); }
+    Row {
+        flex: 1 1 0;
+        height: 28px;
+        margin-left: 4px;
+        padding: 0 4px;
+        align: center;
+        border: 1dpx border;
+        rounding: 3px;
+        for $step, $i in $steps {
+            if $i > 0 {
+                Icon { icon: "sle-next"; size: 12px; color: muted; }
+            }
+            Button {
+                use flat;
+                height: 22px;
+                padding: 0 6px;
+                flex-shrink: 1;
+                text: $step.name;
+                tooltip: $step.path;
+                on click: go_to($step.path);
+            }
+        }
+        Spacer { grow: 1; }
+        Button { use flat; width: 22px; height: 22px; padding: 0; icon: "sle-refresh"; tooltip: "Refresh"; on click: refresh(); }
+    }
+    Stack {
+        width: 210px;
+        height: 28px;
+        margin-left: 4px;
+        TextEdit #search {
+            width: 100%;
+            height: 100%;
+            padding: 3px 26px 3px 8px;
+            value: $search;
+            on change: search($value);
+        }
+        if $search == "" {
+            Label { anchor: left; x: 9px; width: 170px; color: muted; text: "Search in {$directory_name}"; }
+        }
+        Icon { anchor: right; x: -7px; icon: "sle-search"; size: 14px; color: muted; }
+    }
+}
+
+// New folder, hidden files.
+Row #tools {
+    height: 36px;
+    padding: 0 8px;
+    gap: 6px;
+    align: center;
+    if $new_folder.asked {
+        Label { text: "New folder:"; }
+        TextEdit #folder_name {
+            width: 220px;
+            value: $new_folder.name;
+            on change: name_folder($value);
+            on submit: create_folder();
+        }
+        Button { text: "Create"; height: 24px; on click: create_folder(); }
+        Button { use flat; text: "Cancel"; height: 24px; on click: ask_folder(false); }
+    } else {
+        Button { use flat; icon: "sle-new-folder"; text: "New folder"; on click: ask_folder(true); }
+    }
+    Spacer { grow: 1; }
+    Toggle { text: "Hidden files"; value: $hidden; on change: show_hidden($value); }
+}
+
+Row #content {
+    flex: 1 1 0;
+    Scroll {
+        width: 230px;
+        min-width: 120px;
+        max-width: 420px;
+        padding: 6px;
+        Column {
+            gap: 6px;
+            Tree {
+                gap: 4px;
+                for $place in $places {
+                    Place { place: $place; }
+                }
+            }
+            Separator { }
+            Tree {
+                gap: 4px;
+                for $place in $computer {
+                    Place { place: $place; }
+                }
+            }
+        }
+    }
+    Splitter { thickness: 5px; }
+    Column {
+        flex: 1 1 0;
+        min-width: 200px;
+        // Same columns as the rows, which leave room to the scroll bar.
+        Row {
+            padding-right: ($scrolled ? 12px : 0px);
+            Header { title: "Name"; column: "name"; flex: 1 1 0; }
+            Header { title: "Modified"; column: "modified"; width: ($modified_width + 8px); }
+            Header { title: "Type"; column: "type"; width: ($type_width + 8px); }
+            Header { title: "Size"; column: "size"; width: ($size_width + 16px); }
+        }
+        Separator { }
+        Stack {
+            flex: 1 1 0;
+            Scroll #list {
+                width: 100%;
+                height: 100%;
+                Column {
+                    Spacer { height: ($above * 1px); }
+                    for $entry in $entries {
+                        Entry { entry: $entry; }
+                    }
+                    Spacer { height: ($below * 1px); }
+                }
+            }
+            if $empty != "" {
+                Label { anchor: top; y: 24px; text: $empty; color: muted; }
+            }
+        }
+    }
+}
+
+// Name of the file, filter, and the buttons that end the dialog.
+Column #answer {
+    padding: 10px 12px;
+    gap: 8px;
+    if $message != "" {
+        Label { text: $message; color: $error_color; }
+    }
+    Row {
+        gap: 8px;
+        align: center;
+        Label { text: "File name:"; }
+        TextEdit #name {
+            flex: 1 1 0;
+            height: 26px;
+            value: $name;
+            on change: type_name($value);
+            on submit: accept();
+        }
+        Combo { width: 230px; height: 26px; items: $filters; value: $filter; on change: choose_filter($value); }
+    }
+    Row {
+        gap: 8px;
+        justify: end;
+        Button { use accept; text: $accept; min-width: 96px; enabled: $can.accept; on click: accept(); }
+        Button { text: "Cancel"; min-width: 96px; on click: cancel(); }
+    }
+}

@@ -3,7 +3,6 @@
 # Optional: SIMPLE_LAYOUT_BUILD_EDITOR (Conan option with_editor).
 find_package(CLI11 CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
-find_package(portable-file-dialogs CONFIG REQUIRED)
 
 # Everything but the command line, for the tests (test_editor_*.cpp). Internal library, not installed.
 add_library(sle-lib-editor STATIC
@@ -50,7 +49,7 @@ add_library(sle-lib-editor STATIC
         workspace.hpp
 )
 target_include_directories(sle-lib-editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(sle-lib-editor PUBLIC sle-lib-demo sle::sle PRIVATE fmt::fmt portable-file-dialogs::portable-file-dialogs)
+target_link_libraries(sle-lib-editor PUBLIC sle-lib-demo sle::sle PRIVATE fmt::fmt)
 
 add_executable(sle-editor main.cpp)
 target_link_libraries(sle-editor PRIVATE sle-lib-editor CLI11::CLI11 fmt::fmt)

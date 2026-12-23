@@ -12,6 +12,7 @@
 #include <exception>
 #include <memory>
 #include <stdexcept>
+#include <vector>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -89,8 +90,8 @@ int main(int argc, char** argv)
     CLI11_PARSE(app, argc, argv);
 
     try {
-        editor::Workspace workspace(options.host, demo::load_fonts(options.host, demo::executable_dir(argv[0])),
-                                    std::make_unique<editor::SystemFileDialog>());
+        const std::vector<demo::LoadedFont> fonts = demo::load_fonts(options.host, demo::executable_dir(argv[0]));
+        editor::Workspace workspace(options.host, fonts, std::make_unique<editor::EngineFileDialog>(fonts));
 
         return run(options, workspace);
     }

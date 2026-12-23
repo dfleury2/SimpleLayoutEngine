@@ -1,6 +1,7 @@
 #include <sle/internal/backend.hpp>
 #include <sle/internal/builder.hpp>
 #include <sle/internal/debug_tools.hpp>
+#include <sle/internal/file_dialog.hpp>
 #include <sle/internal/import_source.hpp>
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/parser.hpp>
@@ -22,6 +23,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <map>
 #include <optional>
@@ -143,6 +145,17 @@ struct Engine::Impl
     ImGuiContext* host_context = nullptr;
     std::unique_ptr<HostWindow> host_window;
     std::unordered_set<std::string> host_printed;
+
+    // Dialog of ask_open() and ask_save(), while it is open.
+    struct AskedFile
+    {
+        FileDialog dialog;
+        std::function<void(const std::filesystem::path&)> on_chosen;
+        FileDialog::Keys keys;   // of the last frame
+        bool held = true;        // the button held down at the opening is not a press in the dialog
+        int frame = -1;          // last ImGui frame in which it was drawn: once per frame, whatever the calls of frame()
+    };
+    std::unique_ptr<AskedFile> asked_file;
 
     // Window of run() and run_loop().
     std::optional<Backend> backend;
@@ -660,6 +673,103 @@ struct Engine::Impl
     }
 
     // ----------------------------------------------------------------------
+    // Dialog of ask_open() and ask_save() opened, with the colors, the fonts and the icons of this engine.
+    // ----------------------------------------------------------------------
+    void ask_file(const FileDialogMode mode, const FileDialogOptions& options, std::function<void(const std::filesystem::path&)> on_chosen)
+    {
+        const FileDialog::Places places = {
+            .user = user_places(),
+            .computer = computer_places(),
+        };
+        std::unique_ptr<AskedFile> asked(new AskedFile{
+            .dialog = FileDialog(mode, options, places, assets.colors),
+            .on_chosen = std::move(on_chosen),
+        });
+
+        // The layout of the dialog is written for the default size.
+        constexpr float kFontSize = 14;
+        Assets& dialog_assets = asked->dialog.engine().impl_->assets;
+        dialog_assets = assets;
+        dialog_assets.default_font(assets.default_family, kFontSize);
+        asked->dialog.load();
+
+        asked_file = std::move(asked);
+    }
+
+    // ----------------------------------------------------------------------
+    // Dialog drawn over the layout, with the painter of this engine, which has the same fonts.
+    // ----------------------------------------------------------------------
+    void draw_asked_file(const Rect& area, Painter& painter, const DrawOptions& options, Input input)
+    {
+        AskedFile& asked = *asked_file;
+        FileDialog& dialog = asked.dialog;
+        Impl& inner = *dialog.engine().impl_;
+
+        // Button held down since the opening: nothing is pressed until its release.
+        asked.held = asked.held && std::ranges::any_of(input.down, std::identity{});
+        if (asked.held) {
+            std::ranges::fill(input.down, false);
+        }
+
+        // Place of the list in the last frame, in px of the layout.
+        const auto list = std::ranges::find_if(inner.boxes, [](const LayoutBox& box) { return box.path.ends_with("/list"); });
+        const bool drawn = list != inner.boxes.end();
+        const std::string path = drawn ? list->path : std::string();
+        const float scale = drawn ? list->scale : 1.0f;
+        const float height = drawn ? list->rect.h / scale : area.h / options.scale;
+
+        // Rows around the visible ones, and scroll asked for by the dialog.
+        const nlohmann::json& data = dialog.data(inner.interaction.scroll_position(path).y / scale, height);
+        if (const auto scroll = dialog.take_scroll(); scroll && drawn) {
+            inner.interaction.scroll_to(path, {
+                                                  .x = 0,
+                                                  .y = *scroll * scale,
+                                              });
+        }
+
+        // Keys that no text field, list or question of the dialog takes.
+        asked.keys = {.button_down = input.down[Input::Left]};
+        if (!inner.interaction.captures_text()) {
+            asked.keys.accept = input.key && input.pressed[Input::KeyEnter];
+            asked.keys.up = input.key && input.pressed[Input::KeyBackspace];
+            asked.keys.move = int(input.pressed[Input::KeyDown]) - int(input.pressed[Input::KeyUp]);
+        }
+
+        dialog.set_escape(input.escape);
+        inner.draw({}, area, data, painter, options, &input);
+        pointed_node = inner.pointed_node;
+    }
+
+    // ----------------------------------------------------------------------
+    // Actions of the dialog after its drawing, and `on_chosen` if the user has chosen a file.
+    // ----------------------------------------------------------------------
+    void dispatch_asked_file()
+    {
+        AskedFile& asked = *asked_file;
+        FileDialog& dialog = asked.dialog;
+        Impl& inner = *dialog.engine().impl_;
+
+        const std::filesystem::path directory = dialog.browser().directory();
+        inner.dispatch();
+        dialog.update(asked.keys);
+        diagnostics.insert(diagnostics.end(), inner.diagnostics.begin(), inner.diagnostics.end());
+
+        // Another directory: a name being typed is over.
+        if (dialog.browser().directory() != directory) {
+            inner.interaction.cancel();
+        }
+
+        // Closed before the call: the host may ask for another file.
+        if (dialog.ended()) {
+            const std::unique_ptr<AskedFile> ended = std::move(asked_file);
+            const std::filesystem::path chosen = ended->dialog.chosen();
+            if (!chosen.empty() && ended->on_chosen) {
+                ended->on_chosen(chosen);
+            }
+        }
+    }
+
+    // ----------------------------------------------------------------------
     // Registered fonts in the atlas of the current ImGui context, added once per context, the default family first
     // (fallback for unknown families). False, with an error, if ImGui rejects them.
     // ----------------------------------------------------------------------
@@ -1143,17 +1253,55 @@ std::size_t Engine::frame(const std::string& id, const nlohmann::json& data, con
     }
     ImGuiPainter painter(*draw_list, *impl_->imgui_fonts);
 
-    // Drawing, requests given back to ImGui, then the actions of the events.
-    impl_->draw(id, area, data, painter, options.draw, &input);
+    // The dialog of ask_open() takes all the input, as long as it is open.
+    const bool asking = asking_file();
+    Input layout_input;
+    layout_input.time = input.time;
+    if (!asking) {
+        layout_input = input;
+    }
+
+    // Drawing, the dialog over the layout, once per frame of ImGui.
+    impl_->draw(id, area, data, painter, options.draw, &layout_input);
+    const bool draws_dialog = asking && std::exchange(impl_->asked_file->frame, ImGui::GetFrameCount()) != ImGui::GetFrameCount();
+    if (draws_dialog) {
+        impl_->draw_asked_file(area, painter, options.draw, std::move(input));
+    }
+
+    // Requests given back to ImGui.
     if (options.input) {
-        write_imgui_requests(impl_->interaction, options.in_window);
+        const Interaction& interaction = asking ? impl_->asked_file->dialog.engine().impl_->interaction : impl_->interaction;
+        write_imgui_requests(interaction, options.in_window);
     }
 
     // The layout has no ImGui item: the ID Stack Tool only sees the node declared here.
     hover_imgui_node(impl_->pointed_node);
     impl_->debug_tools.frame();
 
+    // Actions of the events, of the dialog first.
+    if (draws_dialog) {
+        impl_->dispatch_asked_file();
+    }
+
     return impl_->dispatch();
+}
+
+// --------------------------------------------------------------------------
+void Engine::ask_open(const FileDialogOptions& options, std::function<void(const std::filesystem::path&)> on_chosen)
+{
+    impl_->ask_file(FileDialogMode::Open, options, std::move(on_chosen));
+}
+
+// --------------------------------------------------------------------------
+void Engine::ask_save(const FileDialogOptions& options, std::function<void(const std::filesystem::path&)> on_chosen)
+{
+    impl_->ask_file(FileDialogMode::Save, options, std::move(on_chosen));
+}
+
+// --------------------------------------------------------------------------
+bool Engine::asking_file() const
+{
+    return impl_->asked_file != nullptr;
 }
 
 // --------------------------------------------------------------------------
@@ -1464,7 +1612,7 @@ int run(const std::span<const EngineRun> engines)
 // --------------------------------------------------------------------------
 bool Engine::captures_keyboard() const
 {
-    return impl_->interaction.captures_keyboard();
+    return asking_file() || impl_->interaction.captures_keyboard();
 }
 
 // --------------------------------------------------------------------------

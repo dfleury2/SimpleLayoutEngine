@@ -25,19 +25,13 @@ struct FakeDialog final : editor::FileDialog
 {
     std::optional<fs::path>& chosen;   // none: still open
     int& asked;
-    bool available = true;
 
     FakeDialog(std::optional<fs::path>& path, int& count) : chosen(path), asked(count) {}
 
-    bool ask_open(const fs::path& /*directory*/) override { return ask(); }
-    bool ask_save(const fs::path& /*proposed*/) override { return ask(); }
+    void ask_open(const fs::path& /*directory*/) override { ++asked; }
+    void ask_save(const fs::path& /*proposed*/) override { ++asked; }
+    void frame(float /*scale*/) override {}
     std::optional<fs::path> answer() override { return std::exchange(chosen, std::nullopt); }
-
-    bool ask()
-    {
-        ++asked;
-        return available;
-    }
 };
 
 // --------------------------------------------------------------------------
