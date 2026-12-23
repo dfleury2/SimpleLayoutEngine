@@ -119,10 +119,12 @@ struct Engine::Impl
     TypeRegistry types;   // before the program, which refers to it
     Program program;
     std::map<std::string, std::string> sources;       // memory tree of the imports, by memory_key
+    std::map<std::string, std::string> unsaved;       // texts in place of files on disk, by canonical path
     std::vector<std::filesystem::path> import_dirs;   // absolute
     std::string shown;                                // screen selected by show(), empty: root of the layout
 
     std::vector<Diagnostic> diagnostics;
+    std::vector<LoadedFile> files;      // read by the last loading
     std::size_t load_diagnostics = 0;   // loading diagnostics; those of the last draw follow
 
     std::vector<LayoutBox> boxes;
@@ -293,7 +295,20 @@ struct Engine::Impl
             return sources.at(found.path.generic_string());
         }
 
-        return read_text_file(found.path);
+        return disk_text(found.path);
+    }
+
+    // ----------------------------------------------------------------------
+    // Text of a file on disk, or the unsaved one that replaces it; none if it cannot be read.
+    // ----------------------------------------------------------------------
+    std::optional<std::string> disk_text(const std::filesystem::path& path) const
+    {
+        const auto replaced = unsaved.find(std::filesystem::weakly_canonical(path).generic_string());
+        if (replaced != unsaved.end()) {
+            return replaced->second;
+        }
+
+        return read_text_file(path);
     }
 
     // ----------------------------------------------------------------------
@@ -334,6 +349,11 @@ struct Engine::Impl
                     error(fmt::format("image cannot be read: {}", found.path.string()));
                     continue;
                 }
+                files.push_back({
+                    .kind = LoadedFile::Kind::Image,
+                    .name = source->path,
+                    .path = found.memory ? std::filesystem::path() : found.path,
+                });
                 try {
                     image = ImageFile::from_bytes({content->begin(), content->end()}, source->path);
                 }
@@ -353,6 +373,13 @@ struct Engine::Impl
     // ----------------------------------------------------------------------
     bool read(const SourceLocation& at, const std::string& source, const std::string& name, Reading& reading)
     {
+        files.push_back({
+            .kind = LoadedFile::Kind::Layout,
+            .name = name,
+            .path = at.memory ? std::filesystem::path() : at.path,
+            .text = source,
+        });
+
         ast::Document document;
         if (!parse_document(source, name, document, diagnostics)) {
             return false;
@@ -409,9 +436,15 @@ struct Engine::Impl
                 continue;
             }
 
-            // Read in turn, under its key in the memory tree or its file name.
+            // Read in turn, under its key in the memory tree or its file name; under its whole path if another file has
+            // this name.
             reading.stack.push_back(key);
-            const auto shown_name = found.memory ? found.path.generic_string() : found.path.filename().string();
+            auto shown_name = found.memory ? found.path.generic_string() : found.path.filename().string();
+            const bool name_taken = std::ranges::any_of(
+                files, [&](const LoadedFile& file) { return file.kind == LoadedFile::Kind::Layout && file.name == shown_name; });
+            if (name_taken) {
+                shown_name = key;
+            }
             ok = read(found, *text, shown_name, reading) && ok;
             reading.stack.pop_back();
         }
@@ -424,6 +457,7 @@ struct Engine::Impl
     {
         // The file, its imports and their images.
         diagnostics.clear();
+        files.clear();
         Reading reading;
         reading.done.insert(at.key());
         reading.stack.push_back(at.key());
@@ -479,7 +513,7 @@ struct Engine::Impl
     // ----------------------------------------------------------------------
     bool load_file(const std::filesystem::path& path, const StrictData& data)
     {
-        const auto text = read_text_file(path);
+        const auto text = disk_text(path);
         if (!text) {
             return loading_error(path.string(), "file not found");
         }
@@ -552,6 +586,23 @@ struct Engine::Impl
         Widget tree = build_tree(program, *root, data, log);
         link_parents(tree, *program.types);
 
+        // States of the pointer and of the focus: those of a preview, if any, instead of those of the interaction.
+        const StatePreview& preview = options.preview;
+        const bool previewed = preview.state != NodeState::None;
+        const std::vector<std::string> preview_chain = previewed_chain(preview);
+        if (previewed) {
+            preview_state(tree, preview);
+        }
+        const auto apply_current_states = [&] {
+            if (previewed) {
+                const std::string pressed = preview.state == NodeState::Pressed ? preview.path : std::string();
+                const std::string focused = preview.state == NodeState::Focus ? preview.path : std::string();
+                return apply_states(tree, preview_chain, pressed, focused);
+            }
+            return input ? apply_states(tree, interaction.hovered_chain(), interaction.pressed(), interaction.focused()) :
+                           apply_states(tree, {}, {});
+        };
+
         // Pointer tested on the layout with the states of the previous frame, the one on the screen. A static output
         // only has the states :disabled and :checked.
         Widget tooltip_style;   // built if a tooltip is shown
@@ -566,12 +617,7 @@ struct Engine::Impl
         static const std::unordered_map<std::string, bool> no_kept_items;
         choose_tabs(tree, input ? interaction.kept_tabs() : no_kept_tabs);
         open_tree_items(tree, input ? interaction.kept_tree_items() : no_kept_items);
-        if (input) {
-            apply_states(tree, interaction.hovered_chain(), interaction.pressed(), interaction.focused());
-        }
-        else {
-            apply_states(tree, {}, {});
-        }
+        apply_current_states();
         layout_tree(tree, area, frame);
 
         // Interaction: events and new states, laid out again if they change it; style of a shown tooltip.
@@ -579,7 +625,7 @@ struct Engine::Impl
             interaction.update(tree, *input, FontMetrics{assets.fonts}, events);
             choose_tabs(tree, interaction.kept_tabs());
             open_tree_items(tree, interaction.kept_tree_items());
-            const bool states_changed = apply_states(tree, interaction.hovered_chain(), interaction.pressed(), interaction.focused());
+            const bool states_changed = apply_current_states();
             if (states_changed || interaction.layout_changed()) {
                 layout_tree(tree, area, frame);
             }
@@ -1087,12 +1133,20 @@ std::size_t Engine::frame(const std::string& id, const nlohmann::json& data, con
 
     // Area and input read from ImGui.
     const auto [area, draw_list, hovered] = read_imgui_area(this, options.in_window);
-    const Input input = read_imgui_input(hovered, !impl_->interaction.focused().empty());
+    Input input;
+    if (options.input) {
+        input = read_imgui_input(hovered, !impl_->interaction.focused().empty());
+    }
+    else {
+        input.time = ImGui::GetTime();
+    }
     ImGuiPainter painter(*draw_list, *impl_->imgui_fonts);
 
     // Drawing, requests given back to ImGui, then the actions of the events.
     impl_->draw(id, area, data, painter, options.draw, &input);
-    write_imgui_requests(impl_->interaction, options.in_window);
+    if (options.input) {
+        write_imgui_requests(impl_->interaction, options.in_window);
+    }
 
     // The layout has no ImGui item: the ID Stack Tool only sees the node declared here.
     hover_imgui_node(impl_->pointed_node);
@@ -1316,7 +1370,13 @@ int Engine::loop(const std::span<Engine* const> engines, const std::function<voi
         bool drawn = false;
         for (std::size_t index = 0; index < windows.size(); ++index) {
             if (windows[index] && windows[index]->backend->close_requested()) {
-                windows[index].reset();
+                const auto& can_close = windows[index]->impl.window.can_close;
+                if (!can_close || can_close()) {
+                    windows[index].reset();
+                }
+                else {
+                    windows[index]->backend->refuse_close();
+                }
             }
             if (!windows[index] || windows[index]->backend->minimized()) {
                 continue;
@@ -1393,6 +1453,24 @@ int run(const std::span<const EngineRun> engines)
 bool Engine::captures_keyboard() const
 {
     return impl_->interaction.captures_keyboard();
+}
+
+// --------------------------------------------------------------------------
+void Engine::set_unsaved_text(const std::filesystem::path& path, std::optional<std::string> text)
+{
+    const std::string key = std::filesystem::weakly_canonical(path).generic_string();
+    if (text) {
+        impl_->unsaved.insert_or_assign(key, *std::move(text));
+    }
+    else {
+        impl_->unsaved.erase(key);
+    }
+}
+
+// --------------------------------------------------------------------------
+std::span<const LoadedFile> Engine::files() const
+{
+    return impl_->files;
 }
 
 // --------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <sle/internal/value.hpp>
+#include <sle/node_state.hpp>
 
 #include <concepts>
 #include <cstddef>
@@ -450,13 +451,9 @@ struct Use
 };
 
 // --------------------------------------------------------------------------
-// State of a node, from the weakest to the strictest: the properties of :pressed win over those of :hover.
-// Disabled excludes the other two: only its own properties are applied. Checked (the chosen Tab, the selected
-// TreeItem, the Toggle or the MenuItem whose value is true) goes with the others, and is applied before them; Focus
-// (the TextEdit being edited) is applied after Checked and before Hover, and is excluded by Disabled. A node is never
-// in these two states alone: they are flags of the Widget.
+// State of a state block. A node is never in the states Checked and Focus alone: they are flags of the Widget.
 // --------------------------------------------------------------------------
-enum class State { None, Hover, Pressed, Disabled, Checked, Focus };
+using State = NodeState;
 
 // --------------------------------------------------------------------------
 // :hover { … }, :pressed { … }, :disabled { … }, :checked { … }, :focus { … }

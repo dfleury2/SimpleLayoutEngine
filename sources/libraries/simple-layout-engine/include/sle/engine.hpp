@@ -3,6 +3,7 @@
 #include <sle/action.hpp>
 #include <sle/backend.hpp>
 #include <sle/geometry.hpp>
+#include <sle/node_state.hpp>
 #include <sle/painter.hpp>
 #include <sle/theme.hpp>
 
@@ -13,6 +14,7 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -46,6 +48,18 @@ struct Diagnostic
 };
 
 // --------------------------------------------------------------------------
+// File read by a loading: a layout, or an image named by a layout with `image("path")`.
+// --------------------------------------------------------------------------
+struct LoadedFile
+{
+    enum class Kind { Layout, Image };
+    Kind kind = Kind::Layout;
+    std::string name;             // of a layout: the `file` of the diagnostics and of LayoutBox::source, unique in a loading
+    std::filesystem::path path;   // on disk; empty for a file of the memory tree
+    std::string text;             // of a layout, as it was read; empty for an image
+};
+
+// --------------------------------------------------------------------------
 // Drawing settings provided by the host.
 // --------------------------------------------------------------------------
 struct DrawOptions
@@ -54,6 +68,7 @@ struct DrawOptions
     float font_scale = 1.0f;           // factor specific to fonts (kDefaultFontZoom of the ImGui UI)
     bool round_font_size = true;       // font size rounded to the pixel, like ImGui >= 1.90
     bool border_takes_space = false;   // false: border over the padding, taking no space; true: CSS
+    StatePreview preview;
 };
 
 // --------------------------------------------------------------------------
@@ -66,6 +81,9 @@ struct FrameOptions
     // which take the pointer when they are under it. True: the remaining space of the current ImGui window
     // (between ImGui::Begin and ImGui::End), reserved like an ImGui item.
     bool in_window = false;
+    // False: the layout ignores the pointer and the keyboard, and takes neither of them; it keeps its state (chosen
+    // tab, scroll positions, open list…). For an editor, whose clicks select the nodes instead of calling actions.
+    bool input = true;
 };
 
 // --------------------------------------------------------------------------
@@ -130,6 +148,10 @@ class Engine
     // Import folder on disk; a relative folder is made absolute now, from the current directory.
     void add_import_dir(const std::filesystem::path& dir);
 
+    // Text of a file on disk that its editor has not saved yet: the loadings read it in place of the file, imported or
+    // not; none, the file is read again. The file must exist.
+    void set_unsaved_text(const std::filesystem::path& path, std::optional<std::string> text);
+
     // Loading: succeeds or fails as a whole. Without data, a missing variable is only reported when
     // drawing.
     bool load_file(const std::filesystem::path& path);
@@ -165,6 +187,11 @@ class Engine
     // Diagnostics of the last load, followed by those of the last draw. The span points into the engine:
     // it is valid until the next load, show(), draw(), frame() or loop of run(); copy what must be kept.
     [[nodiscard]] std::span<const Diagnostic> diagnostics() const;
+
+    // Files read by the last loading, even failed: the loaded layout first, then its images and its imports; those that
+    // a failure left unread are missing. A layout file that cannot be opened leaves the list unchanged. The span points
+    // into the engine: it is valid until the next load.
+    [[nodiscard]] std::span<const LoadedFile> files() const;
 
     // Draws the node `id` (default root if empty) in `area`, static output: neither hover nor
     // events, the interaction state is left untouched.

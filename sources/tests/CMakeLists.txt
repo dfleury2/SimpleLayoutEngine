@@ -47,6 +47,13 @@ if (SIMPLE_LAYOUT_WITH_SDL3)
     target_compile_definitions(test-run PRIVATE SIMPLE_LAYOUT_TEST_SDL3)
 endif ()
 
+# Editor (sources/binaries/sle-editor), without its window
+if (TARGET sle-lib-editor)
+    foreach (name IN ITEMS editor editor_canvas_drag editor_canvas_edit editor_data_edit editor_document editor_file_watcher editor_history editor_property_edit editor_source_edit editor_source_text editor_structure_edit editor_style_edit editor_layout_nodes)
+        simple_layout_add_test(test-${name} SOURCES test_${name}.cpp LIBS sle-lib-editor)
+    endforeach ()
+endif ()
+
 # Host examples (sources/binaries/sle-examples): each one, run with --check, registers its actions, loads its layout
 # with its data and draws it once to SVG, without a window, without error or warning (check.hpp).
 file(GLOB SIMPLE_LAYOUT_HOST_EXAMPLES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/sources/binaries/sle-examples/sle-example-*.cpp)

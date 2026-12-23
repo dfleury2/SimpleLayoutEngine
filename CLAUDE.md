@@ -28,6 +28,13 @@ one window each, in one loop. A host with its own window and loop gives it to
 - `sources/binaries/sle-player/`: interactive player on `Engine::run_loop()`, SDL3 backend by
   default, GLFW with `--glfw`, actions written on the console (CMake option
   `SIMPLE_LAYOUT_BUILD_PLAYER`, Conan `with_player`, enabled by default for now).
+- `sources/binaries/sle-editor/`: editor of `.layout` files, panels in Dear ImGui (CMake option
+  `SIMPLE_LAYOUT_BUILD_EDITOR`, Conan `with_editor`): drawing, tree of the nodes, source, shared
+  selection, properties, states, styles, components and structure of the nodes and `.json` data
+  edited with undo, files read again when they change. The text of the files is the reference: an
+  edit changes a part of it (`property_edit.hpp`, `style_edit.hpp`, `structure_edit.hpp`,
+  `data_edit.hpp`), it is never written from the syntax tree. All but `main.cpp` is in the
+  internal library `sle-lib-editor`, tested by `test_editor*.cpp`.
 - `sources/binaries/sle-examples/`: host examples, one executable per source, built as soon as a
   backend is, not installed. Layout of each one in `layouts/<name>.layout`, embedded at build
   time by `simple_layout_embed` (`kLayout`, loaded by `load_text`). With `--check` (`check.hpp`),
@@ -94,8 +101,8 @@ one window each, in one loop. A host with its own window and loop gives it to
 - `scripts/profile.py`: CPU profile of `sle-bench` with gperftools (Linux), run by hand; builds
   its own `sle-bench` with symbols in `build/profile`, one profile per input in
   `build/profile/results/` (`--rows`, `--cum`, `--svg`, `--no-build`).
-- `sources/binaries/sle-lib-demo/`: demo host shared by the viewer and the player (theme, fonts,
-  data); internal library, not installed.
+- `sources/binaries/sle-lib-demo/`: demo host shared by the viewer, the player and the editor
+  (theme, fonts, data); internal library, not installed.
 - `sources/cmake/simple-layout.cmake`: common CMake functions (prefix `simple_layout_`).
 - `sources/tests/`: doctest tests, data in `sources/tests/data/`; one unit test per internal header
   (`test_<header>.cpp`); `example-*` tests that render each example with the viewer;

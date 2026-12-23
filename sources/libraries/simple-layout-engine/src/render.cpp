@@ -268,6 +268,7 @@ void Renderer::draw_menu()
             .type = "ContextMenu",
             .source = panel.container->pos.to_string(),
             .rect = panel.rect,
+            .scale = menu.box.k,
             .depth = kPopupDepth,
         });
         painter_.begin_node(box);
@@ -1748,6 +1749,7 @@ void Renderer::draw(const Widget& widget, const int depth)
         .type = widget.type,
         .source = widget.pos.to_string(),
         .rect = widget.rect,
+        .scale = widget.box.k,
         .depth = depth,
         .handlers = {widget.handlers.begin(), widget.handlers.end()},
     });

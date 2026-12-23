@@ -14,13 +14,13 @@ classDiagram
             +Engine(ThemeOptions)
             +colors() load_font_file() load_font_data() load_font() default_font() icon()
             +on(name, lambda) register_action(name, ActionSpec)
-            +load_file() load_text()
+            +load_file() load_text() set_unsaved_text()
             +draw(id, area, data, Painter, DrawOptions)
             +frame(id, data, FrameOptions)
             +backend(Backend, WindowOptions) run(data) run_loop(on_frame) quit()
             +set_window(window) release_window() process(event) render(data)
             +show(id) debug_tools(enabled)
-            +diagnostics() boxes()
+            +diagnostics() boxes() files()
         }
         class Painter {
             <<abstract>>

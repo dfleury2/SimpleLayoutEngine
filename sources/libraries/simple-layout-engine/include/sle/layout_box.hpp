@@ -37,6 +37,7 @@ struct LayoutBox
     std::string type;
     std::string source;
     Rect rect;
+    float scale = 1;   // output pixels of one px of the node: scale of the output and `zoom` of the node and of those around it
     int depth = 0;
     std::vector<EventHandler> handlers;
 };

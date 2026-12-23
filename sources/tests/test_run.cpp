@@ -338,6 +338,35 @@ TEST_CASE("Engine::run: show changes the screen from an action")
 }
 
 // --------------------------------------------------------------------------
+TEST_CASE("WindowOptions::can_close: the window stays open when it is refused")
+{
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    Engine engine;
+    REQUIRE(engine.load_text("Column #main { }"));
+    int asked = 0;
+    WindowOptions window;
+    window.can_close = [&asked] { return ++asked == 2; };
+    engine.backend(Backend::SDL3, window);
+
+    // Closed by the user at the frames 1 and 4; the second request is accepted.
+    int frames = 0;
+    CHECK_EQ(engine.run_loop([&](float) {
+        ++frames;
+        if (frames == 1 || frames == 4) {
+            SDL_Event event{};
+            event.type = SDL_EVENT_QUIT;
+            SDL_PushEvent(&event);
+        }
+        if (frames > 20) {
+            engine.quit();
+        }
+    }),
+             EXIT_SUCCESS);
+    CHECK_EQ(asked, 2);
+    CHECK_EQ(frames, 4);
+}
+
+// --------------------------------------------------------------------------
 TEST_CASE("Engine::run_loop: frames drawn by the host, function key, reload, quit")
 {
     const DummySdl sdl;

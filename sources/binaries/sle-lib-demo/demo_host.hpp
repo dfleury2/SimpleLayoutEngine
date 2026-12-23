@@ -8,9 +8,11 @@
 
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 // Demo host shared by the viewer and the player: fonts, data document, engine loaded with the demo theme.
@@ -33,6 +35,11 @@ struct HostOptions
 // Directory of the executable, to find the fonts installed next to it (bin/fonts).
 // --------------------------------------------------------------------------
 std::filesystem::path executable_dir(const char* argv0);
+
+// --------------------------------------------------------------------------
+// Data document of the layout: `data`, otherwise <file>.json next to the .layout, which may not exist.
+// --------------------------------------------------------------------------
+std::filesystem::path data_path(const HostOptions& opt);
 
 // --------------------------------------------------------------------------
 // Faces: `--font family[:face]=file` first (face: regular, bold, italic, bold-italic or fallback), then the
@@ -58,8 +65,9 @@ class Host
     bool draw(sle::Painter& painter, const sle::Rect& area, float scale);
 
     // Interactive Dear ImGui frame (Engine::frame: input, drawing, actions); returns false if a diagnostic
-    // must cause a failure.
-    bool frame(float scale, bool in_window);
+    // must cause a failure. Without `input`, the layout ignores the pointer and the keyboard. `preview`: node drawn in
+    // a state.
+    bool frame(float scale, bool in_window, bool input = true, const sle::StatePreview& preview = {});
 
     // Window and loop of the engine (Engine::backend, run_loop, quit).
     sle::Engine& engine() { return engine_; }
@@ -72,11 +80,15 @@ class Host
     const std::vector<LoadedFont>& fonts() const { return fonts_; }
     nlohmann::json& data() { return data_; }
 
+    // Text of the data document for the next loadings, instead of that of its file; none: that of the file.
+    void set_unsaved_data(std::optional<std::string> text) { unsaved_data_ = std::move(text); }
+
   private:
     const HostOptions& opt_;
     std::vector<LoadedFont> fonts_;
     sle::Engine engine_;
     nlohmann::json data_;
+    std::optional<std::string> unsaved_data_;
     std::unordered_set<std::string> printed_;   // diagnostics already displayed since the last load
 };
 

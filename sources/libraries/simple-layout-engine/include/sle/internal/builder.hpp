@@ -38,6 +38,17 @@ Widget build_tooltip_style(const Program& program, const nlohmann::json& data, R
 bool apply_states(Widget& root, std::span<const std::string> hovered, const std::string& pressed, const std::string& focused = {});
 
 // --------------------------------------------------------------------------
+// Gives a built tree what puts the node of the preview in its state, before choose_tabs(), open_tree_items() and
+// apply_states(): `enabled`, or the value that checks it. Nothing for the states of the pointer and of the focus.
+// --------------------------------------------------------------------------
+void preview_state(Widget& root, const StatePreview& preview);
+
+// --------------------------------------------------------------------------
+// Paths of the node of a preview and of those that contain it, from the root: hovered in the states of the pointer.
+// --------------------------------------------------------------------------
+std::vector<std::string> previewed_chain(const StatePreview& preview);
+
+// --------------------------------------------------------------------------
 // Marks `checked` the Tab shown by each Tabs of a built and linked tree (shown_tab), before apply_states():
 // `kept`, the index kept by the engine for the path of a Tabs, 0 if it is not there.
 // --------------------------------------------------------------------------

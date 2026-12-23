@@ -316,6 +316,60 @@ void set_property(Properties& properties, const std::string& name, const Value& 
 }
 
 // --------------------------------------------------------------------------
+void preview_state(Widget& root, const StatePreview& preview)
+{
+    if (root.path == preview.path && preview.state == NodeState::Disabled) {
+        set_property(root.props, Property::enabled, Value::Bool(false));
+    }
+
+    // Checked by its own value; a Tab, by that of its Tabs.
+    if (preview.state == NodeState::Checked) {
+        if (root.path == preview.path && root.type == "Toggle") {
+            set_property(root.props, Property::value, Value::Bool(true));
+        }
+        if (root.path == preview.path && root.type == "MenuItem") {
+            set_property(root.props, Property::checked, Value::Bool(true));
+        }
+        if (root.path == preview.path && root.type == "TreeItem") {
+            set_property(root.props, Property::selected, Value::Bool(true));
+        }
+        double index = 0;
+        for (const auto& child : root.children) {
+            if (child.type != "Tab") {
+                continue;
+            }
+            if (child.path == preview.path) {
+                set_property(root.props, Property::value, Value::Number(index));
+            }
+            ++index;
+        }
+    }
+
+    // Children and floating nodes.
+    for (auto& child : root.children) {
+        preview_state(child, preview);
+    }
+    for (auto& floating : root.floating) {
+        preview_state(floating, preview);
+    }
+}
+
+// --------------------------------------------------------------------------
+std::vector<std::string> previewed_chain(const StatePreview& preview)
+{
+    std::vector<std::string> chain;
+    if (preview.state != NodeState::Hover && preview.state != NodeState::Pressed) {
+        return chain;
+    }
+    for (auto end = preview.path.find('/'); end != std::string::npos; end = preview.path.find('/', end + 1)) {
+        chain.push_back(preview.path.substr(0, end));
+    }
+    chain.push_back(preview.path);
+
+    return chain;
+}
+
+// --------------------------------------------------------------------------
 void choose_tabs(Widget& root, const std::unordered_map<std::string, std::size_t>& kept)
 {
     // Tab shown by a Tabs, the others not checked.

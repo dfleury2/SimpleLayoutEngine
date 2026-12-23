@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <optional>
 #include <string>
 
@@ -18,6 +19,8 @@ enum class Backend {
 // Window to open; size in pixels at 96 dpi, multiplied by the display density. Position of the top-left corner
 // in screen coordinates of the backend; without it, the window is centered (SDL3) or placed by the system (GLFW).
 // `fullscreen`: borderless, over the whole primary screen in its current resolution; size and position are then ignored.
+// `can_close`: called between two frames when the user closes the window; false keeps it open, for a host that asks to
+// save first. Without it, the window closes.
 // --------------------------------------------------------------------------
 struct WindowOptions
 {
@@ -27,6 +30,7 @@ struct WindowOptions
     std::optional<int> x;
     std::optional<int> y;
     bool fullscreen = false;
+    std::function<bool()> can_close;
 };
 
 }   // namespace sle

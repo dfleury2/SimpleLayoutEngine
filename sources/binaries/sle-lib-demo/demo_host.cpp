@@ -30,21 +30,22 @@ namespace {
 // --------------------------------------------------------------------------
 // Data document: --data, otherwise <file>.json next to the .layout if it exists, otherwise nothing.
 // --------------------------------------------------------------------------
-std::optional<nlohmann::json> load_data(const HostOptions& opt)
+std::optional<nlohmann::json> load_data(const HostOptions& opt, const std::optional<std::string>& unsaved)
 {
-    fs::path path = opt.data;
-    if (path.empty()) {
-        fs::path side = opt.input;
-        side.replace_extension(".json");
-        if (fs::exists(side))
-            path = side;
-    }
-    if (path.empty())
+    const fs::path path = data_path(opt);
+    if (!unsaved && opt.data.empty() && !fs::exists(path)) {
         return std::nullopt;
-    std::ifstream in(path);
-    if (!in)
-        throw std::runtime_error(fmt::format("unreadable data: {}", path.string()));
-    nlohmann::json data = nlohmann::json::parse(in);
+    }
+    nlohmann::json data;
+    if (unsaved) {
+        data = nlohmann::json::parse(*unsaved);
+    }
+    else {
+        std::ifstream in(path);
+        if (!in)
+            throw std::runtime_error(fmt::format("unreadable data: {}", path.string()));
+        data = nlohmann::json::parse(in);
+    }
     if (!data.is_object())
         throw std::runtime_error(fmt::format("{}: the data document must be a JSON object", path.string()));
     return data;
@@ -83,6 +84,18 @@ fs::path executable_dir(const char* argv0)
     std::error_code ec;
     const fs::path p = fs::weakly_canonical(fs::path(argv0), ec);
     return ec ? fs::current_path() : p.parent_path();
+}
+
+// --------------------------------------------------------------------------
+fs::path data_path(const HostOptions& opt)
+{
+    if (!opt.data.empty()) {
+        return opt.data;
+    }
+    fs::path side = opt.input;
+    side.replace_extension(".json");
+
+    return side;
 }
 
 // --------------------------------------------------------------------------
@@ -172,7 +185,7 @@ Host::Host(const HostOptions& opt, std::vector<LoadedFont> fonts) : opt_(opt), f
 // --------------------------------------------------------------------------
 bool Host::load()
 {
-    std::optional<nlohmann::json> data = load_data(opt_);
+    std::optional<nlohmann::json> data = load_data(opt_, unsaved_data_);
     // With a document, strict mode: a missing variable or field is an error on loading.
     const bool ok = data ? engine_.load_file(opt_.input, *data) : engine_.load_file(opt_.input);
     printed_.clear();
@@ -194,12 +207,14 @@ bool Host::draw(sle::Painter& painter, const sle::Rect& area, float scale)
 }
 
 // --------------------------------------------------------------------------
-bool Host::frame(float scale, bool in_window)
+bool Host::frame(float scale, bool in_window, bool input, const sle::StatePreview& preview)
 {
     sle::FrameOptions options;
     options.draw.scale = scale;
     options.draw.font_scale = opt_.font_zoom;
+    options.draw.preview = preview;
     options.in_window = in_window;
+    options.input = input;
     engine_.frame(opt_.root, data_, options);
     return !report(engine_, opt_.strict, printed_);   // drawing, then arguments rejected on the call
 }

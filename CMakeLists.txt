@@ -12,13 +12,14 @@ option(SIMPLE_LAYOUT_BUILD_VIEWER "sle-viewer viewer (and tests of the examples)
 option(SIMPLE_LAYOUT_WITH_SDL3 "Backend SDL3 de Engine::run" OFF)
 option(SIMPLE_LAYOUT_WITH_GLFW "Backend GLFW de Engine::run" OFF)
 option(SIMPLE_LAYOUT_BUILD_PLAYER "Interactive sle-player player (SDL3 or GLFW + Dear ImGui)" OFF)
+option(SIMPLE_LAYOUT_BUILD_EDITOR "sle-editor editor (SDL3 or GLFW + Dear ImGui)" OFF)
 
 include(${PROJECT_SOURCE_DIR}/sources/cmake/simple-layout.cmake)
 
 add_subdirectory(sources/libraries/simple-layout-engine)
 
-# Demo host (theme, fonts, data) shared by the viewer and the player
-if (SIMPLE_LAYOUT_BUILD_VIEWER OR SIMPLE_LAYOUT_BUILD_PLAYER)
+# Demo host (theme, fonts, data) shared by the viewer, the player and the editor
+if (SIMPLE_LAYOUT_BUILD_VIEWER OR SIMPLE_LAYOUT_BUILD_PLAYER OR SIMPLE_LAYOUT_BUILD_EDITOR)
     add_subdirectory(sources/binaries/sle-lib-demo)
 endif ()
 
@@ -32,6 +33,13 @@ if (SIMPLE_LAYOUT_BUILD_PLAYER)
         message(FATAL_ERROR "SIMPLE_LAYOUT_BUILD_PLAYER requires SIMPLE_LAYOUT_WITH_SDL3 or SIMPLE_LAYOUT_WITH_GLFW")
     endif ()
     add_subdirectory(sources/binaries/sle-player)
+endif ()
+
+if (SIMPLE_LAYOUT_BUILD_EDITOR)
+    if (NOT SIMPLE_LAYOUT_WITH_SDL3 AND NOT SIMPLE_LAYOUT_WITH_GLFW)
+        message(FATAL_ERROR "SIMPLE_LAYOUT_BUILD_EDITOR requires SIMPLE_LAYOUT_WITH_SDL3 or SIMPLE_LAYOUT_WITH_GLFW")
+    endif ()
+    add_subdirectory(sources/binaries/sle-editor)
 endif ()
 
 # Examples of Engine::run hosts, backend chosen on the command line

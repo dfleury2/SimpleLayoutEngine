@@ -45,6 +45,7 @@ add_library(simple-layout-engine STATIC
         include/sle/internal/widget_type.hpp
         include/sle/internal/builtin_types.hpp
         include/sle/layout_box.hpp
+        include/sle/node_state.hpp
         include/sle/painter.hpp
         include/sle/painter_imgui.hpp
         include/sle/painter_svg.hpp

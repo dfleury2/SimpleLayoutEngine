@@ -126,6 +126,7 @@ class Sdl3Window final : public BackendWindow
 
     // ----------------------------------------------------------------------
     bool close_requested() const override { return close_requested_; }
+    void refuse_close() override { close_requested_ = false; }
 
     // ----------------------------------------------------------------------
     bool minimized() const override { return (SDL_GetWindowFlags(window_.get()) & SDL_WINDOW_MINIMIZED) != 0; }

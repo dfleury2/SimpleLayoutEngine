@@ -360,6 +360,66 @@ enough. Build the engine with the same profile (Release, Debug…) as the applic
 
 To go back to the package of the cache: `conan editable remove path/to/SimpleLayoutEngine`.
 
+## Editor
+
+`sle-editor` opens a `.layout` file and shows its drawing, the tree of its nodes, its source with
+its imports, and its diagnostics. A click on a node, in any of the three, selects it in the
+others.
+
+The properties of the selected node are listed under the tree, those that it writes first. A value
+is typed as in the file, dragged for a number, picked for a color or a keyword; an empty value
+removes the property. Only the property changes in the text, with its comments and its formatting.
+An edit that the engine rejects is not kept, and its error is shown.
+
+Above them, three lists choose what is edited:
+
+- `use`: the named styles of the node, ticked among those of the files. "New style..." moves
+  properties of the node to a new style.
+- `edit`: the node, or one of its styles, named or of its type; the change then applies to every
+  node that uses it.
+- `state`: `:hover`, `:pressed`, `:disabled`, `:checked` or `:focus`. The drawing shows the node in
+  this state, and the list has the properties of its state block. A star marks a state already
+  written.
+
+A right click on a node, in the tree or in the drawing, opens the menu of its structure: a type or
+a component added in it, before it or after it, the node wrapped in a `Row`, a `Column`, a `Stack`
+or a `Scroll`, and the actions below. "New component..." makes the node a component, used in its
+place: the local variables that it reads and the events that it triggers become parameters. In the
+tree, a node is also dragged onto another one: beside it at the edges of its line, in it in the
+middle. Its comments follow it, and a node written apart (`Row #bar;`) keeps its definition where
+it is.
+
+| Key | Action on the selected node |
+|---|---|
+| Ctrl+X, Ctrl+C, Ctrl+V | cut, copy, paste (in the node, or after it if it has no children); the clipboard holds the text of the node |
+| Ctrl+D | duplicate |
+| Alt+Up, Alt+Down | move among its siblings |
+| Del | remove, with the definitions of what it references |
+
+On the drawing, the left button acts directly on the nodes:
+
+- The handles of the selected node change its `width` and its `height` (`size` for an `Icon`).
+- A child of a `Stack`, or a `Dialog`, is placed by its `x` and `y`.
+- Any other node is moved in the structure: a line shows its place between the children of the
+  container under the pointer. At the border of a container, it goes beside it.
+- A drag that starts in the selected node moves that one, whatever is under the pointer. Escape
+  gives the drag up.
+
+The last tab of the sources is the `.json` data document, if there is one: its values are edited in
+place, a right click removes one or duplicates an item, `+` adds one.
+
+Ctrl+Z and Ctrl+Y undo and redo, Ctrl+S saves every modified file, imports and data included. The
+files can be modified in another editor at the same time (images and `.json` data too): they are
+read again as soon as they change, and an error keeps the last correct drawing on screen.
+
+```
+build/Release/sle-editor examples/08-controls.layout
+```
+
+F2 switches between Inspect (a click selects a node) and Interact (the layout reacts, for example to
+choose another tab before inspecting it), F5 reads the files again. The layout takes the size of its
+panel, or a fixed one, with a zoom. `-o "&:with_editor=False"` omits the editor.
+
 ## Editor support
 
 A plugin for CLion / IntelliJ ([sle-clion-plugin](sle-clion-plugin/README.md)) brings

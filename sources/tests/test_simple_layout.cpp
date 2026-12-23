@@ -304,6 +304,114 @@ Column #side { use panel; Section { title: "title"; } }
 }
 
 // --------------------------------------------------------------------------
+TEST_CASE("files: those read by the last loading, each layout with its own name")
+{
+    const TempDir dir("sle-test-files");
+    dir.write("shared/main.layout", "Row #foot {\n    Label { text: $missing; }\n}\n");
+    const auto main = dir.write("main.layout", "import \"shared/main.layout\";\nColumn #main { Row #foot; }\n");
+
+    Fixture f;
+    CHECK(f.engine.files().empty());
+    REQUIRE_MESSAGE(f.engine.load_file(main), f.errors());
+    REQUIRE_EQ(f.engine.files().size(), 2);
+    const LoadedFile first = f.engine.files()[0];
+    const LoadedFile imported = f.engine.files()[1];
+    CHECK_EQ(first.name, "main.layout");
+    CHECK(first.text.starts_with("import"));
+    CHECK(std::filesystem::equivalent(first.path, main));
+    CHECK_EQ(imported.name, imported.path.generic_string());   // its file name is taken
+
+    // The diagnostics use this name.
+    RecordingPainter painter;
+    f.engine.draw("main", {0, 0, 100, 20}, {}, painter);
+    CHECK_NE(f.errors().find("shared/main.layout:2:"), std::string::npos);
+
+    // Failed loading: what was read. File not found: list unchanged.
+    dir.write("shared/main.layout", "Row #foot {");
+    CHECK_FALSE(f.engine.load_file(main));
+    REQUIRE_EQ(f.engine.files().size(), 2);
+    CHECK_EQ(f.engine.files()[1].text, "Row #foot {");
+    CHECK_FALSE(f.engine.load_file("none.layout"));
+    CHECK_EQ(f.engine.files().size(), 2);
+
+    // Memory tree: no path.
+    f.engine.add_source("shared/doc.layout", "Row #doc {}\n");
+    REQUIRE_MESSAGE(f.engine.load_text("import \"shared/doc.layout\";\nColumn #main { Row #doc; }\n"), f.errors());
+    REQUIRE_EQ(f.engine.files().size(), 2);
+    CHECK_EQ(f.engine.files()[1].name, "shared/doc.layout");
+    CHECK(f.engine.files()[1].path.empty());
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("preview: a node drawn in a state, without interaction")
+{
+    Fixture f;
+    REQUIRE_MESSAGE(
+        f.engine.load_text("Column #main { width: 10px; :hover { padding: 1px; }\n"
+                           "Row #a { height: 10px; :hover { height: 20px; } :pressed { width: 30px; } :disabled { height: 40px; } }\n"
+                           "Toggle #t { text: \"t\"; value: false; height: 10px; :checked { height: 50px; } }\n"
+                           "TextEdit #e { value: \"\"; height: 10px; :focus { height: 60px; } }\n"
+                           "Tabs #tabs { Tab #one { title: \"1\"; Row {} } Tab #two { title: \"2\"; Row #shown {} } } }"),
+        f.errors());
+    const auto height = [&](const std::string& path, const NodeState state) {
+        RecordingPainter painter;
+        f.engine.draw("main", {0, 0, 300, 300}, {}, painter, {.preview = {.path = path, .state = state}});
+        return f.box(path).rect.h;
+    };
+    CHECK_EQ(height("main/a", NodeState::None), 10);
+    CHECK_EQ(height("main/a", NodeState::Hover), 20);
+    CHECK_EQ(f.box("main/a").rect.x, 1);   // the nodes that contain it are hovered too
+    CHECK_EQ(height("main/a", NodeState::Pressed), 20);
+    CHECK_EQ(f.box("main/a").rect.w, 30);
+    CHECK_EQ(height("main/a", NodeState::Disabled), 40);
+    CHECK_EQ(height("main/t", NodeState::Checked), 50);
+    CHECK_EQ(height("main/e", NodeState::Focus), 60);
+
+    // Its Tabs shows a checked Tab.
+    RecordingPainter painter;
+    f.engine.draw("main", {0, 0, 300, 300}, {}, painter, {.preview = {.path = "main/tabs/two", .state = NodeState::Checked}});
+    const auto shown = std::ranges::find(f.engine.boxes(), "main/tabs/two/shown", &LayoutBox::path);
+    CHECK(shown != f.engine.boxes().end());
+    CHECK_EQ(height("main/a", NodeState::None), 10);
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("boxes: scale of the output and zoom of the nodes around")
+{
+    Fixture f;
+    REQUIRE_MESSAGE(f.engine.load_text("Column #main { zoom: 2; Row { zoom: 1.5; width: 10px; } }"), f.errors());
+    RecordingPainter painter;
+    f.engine.draw("main", {0, 0, 300, 300}, {}, painter, {.scale = 2});
+    REQUIRE_EQ(f.engine.boxes().size(), 2);
+    CHECK_EQ(f.engine.boxes()[0].scale, 4);
+    CHECK_EQ(f.engine.boxes()[1].scale, 6);
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("set_unsaved_text: read in place of the file, imported or not")
+{
+    const TempDir dir("sle-test-unsaved");
+    const auto shared = dir.write("shared/foot.layout", "Row #foot {}\n");
+    const auto main = dir.write("main.layout", "import \"shared/foot.layout\";\nColumn #main { Row #foot; }\n");
+
+    Fixture f;
+    const std::string text = "Row #foot { gap: 1px; }\n";
+    f.engine.set_unsaved_text(shared, text);
+    f.engine.set_unsaved_text(main, "import \"shared/foot.layout\";\nRow #main { Row #foot; }\n");
+    REQUIRE_MESSAGE(f.engine.load_file(main), f.errors());
+    REQUIRE_EQ(f.engine.files().size(), 2);
+    CHECK_NE(f.engine.files()[0].text.find("Row #main"), std::string::npos);
+    CHECK_EQ(f.engine.files()[1].text, text);
+
+    // The files again.
+    f.engine.set_unsaved_text(shared, std::nullopt);
+    f.engine.set_unsaved_text(main, std::nullopt);
+    REQUIRE_MESSAGE(f.engine.load_file(main), f.errors());
+    CHECK_NE(f.engine.files()[0].text.find("Column #main"), std::string::npos);
+    CHECK_EQ(f.engine.files()[1].text, "Row #foot {}\n");
+}
+
+// --------------------------------------------------------------------------
 TEST_CASE("import: missing, circular or incorrect file")
 {
     const TempDir dir("sle-test-import-errors");

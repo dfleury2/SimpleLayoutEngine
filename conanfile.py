@@ -15,10 +15,13 @@ class SimpleLayoutEngineConan(ConanFile):
     settings = "os", "compiler", "build_type", "arch"
     # with_viewer: sle-viewer viewer (bin/) and tests of the examples; private CLI11 dependency.
     # with_player: interactive sle-player player (bin/); requires with_sdl3 or with_glfw.
+    # with_editor: sle-editor editor (bin/); requires with_sdl3 or with_glfw.
     # with_sdl3, with_glfw: backends of Engine::run() (sle::Backend), compiled in sle::sle.
     options = {"with_viewer": [True, False], "with_player": [True, False],
+               "with_editor": [True, False],
                "with_sdl3": [True, False], "with_glfw": [True, False]}
-    default_options = {"with_viewer": True, "with_player": True, "with_sdl3": True, "with_glfw": True}
+    default_options = {"with_viewer": True, "with_player": True, "with_editor": True,
+                       "with_sdl3": True, "with_glfw": True}
     generators = "CMakeConfigDeps"
 
     exports_sources = "LICENSE", "CMakeLists.txt", "sources/*", "examples/*", "tutorial/*"
@@ -32,6 +35,8 @@ class SimpleLayoutEngineConan(ConanFile):
     def validate(self):
         if self.options.with_player and not (self.options.with_sdl3 or self.options.with_glfw):
             raise ConanInvalidConfiguration("with_player=True requires with_sdl3=True or with_glfw=True")
+        if self.options.with_editor and not (self.options.with_sdl3 or self.options.with_glfw):
+            raise ConanInvalidConfiguration("with_editor=True requires with_sdl3=True or with_glfw=True")
 
     def layout(self):
         cmake_layout(self)
@@ -56,7 +61,7 @@ class SimpleLayoutEngineConan(ConanFile):
         self.requires("stb/cci.20261021")
         self.requires("cpp-peglib/1.9.1")
 
-        if self.options.with_viewer or self.options.with_player:
+        if self.options.with_viewer or self.options.with_player or self.options.with_editor:
             self.requires("cli11/2.7.2", visible=False)
 
         if self.options.with_sdl3:
@@ -75,6 +80,7 @@ class SimpleLayoutEngineConan(ConanFile):
         tc.variables["SIMPLE_LAYOUT_BUILD_TESTS"] = not self.conf.get("tools.build:skip_test", default=False)
         tc.variables["SIMPLE_LAYOUT_BUILD_VIEWER"] = bool(self.options.with_viewer)
         tc.variables["SIMPLE_LAYOUT_BUILD_PLAYER"] = bool(self.options.with_player)
+        tc.variables["SIMPLE_LAYOUT_BUILD_EDITOR"] = bool(self.options.with_editor)
         tc.variables["SIMPLE_LAYOUT_WITH_SDL3"] = bool(self.options.with_sdl3)
         tc.variables["SIMPLE_LAYOUT_WITH_GLFW"] = bool(self.options.with_glfw)
         if self.options.with_sdl3 or self.options.with_glfw:

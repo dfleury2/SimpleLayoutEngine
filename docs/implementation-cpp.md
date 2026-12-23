@@ -13,13 +13,15 @@ Status: prototype, with a static output (SVG) and an interactive output (ImGui).
 | `simple-layout-engine` | parsing, flex, `frame()`, `ImGuiPainter`, `SvgPainter` (§ 5.4) | yes | prototype |
 | `sle-viewer` | executable: `.layout` → SVG (§ 8.1) | no | prototype |
 | `sle-player` | executable: interactive `.layout` (§ 8.2) | yes | prototype |
+| `sle-editor` | executable: editor of `.layout` files (§ 8.3) | yes | layouts and their data |
 
 CMake target: `sle::sle`, the only target exported by the Conan package.
 
 SimpleLayoutEngine repository (Conan package `simple-layout-engine`, compatible with the editable
 mode): `sources/libraries/simple-layout-engine/`, `sources/binaries/sle-viewer/` (Conan option
 `with_viewer`, private dependency `cli11`), `sources/binaries/sle-player/` (Conan option
-`with_player`, which requires `with_sdl3` or `with_glfw`), `sources/binaries/sle-examples/`
+`with_player`, which requires `with_sdl3` or `with_glfw`), `sources/binaries/sle-editor/` (Conan
+option `with_editor`, same requirement), `sources/binaries/sle-examples/`
 (examples of `Engine::run()`: `sle-example-hello`, `sle-example-textedit`, `sle-example-state`,
 `sle-example-multiple-screens`, `sle-example-overlay`, `sle-example-dialog`,
 `sle-example-colors`, `sle-example-theme` and `sle-example-style`, `--sdl` or `--glfw`),
@@ -200,7 +202,7 @@ Files of the prototype (`src/`, private, except the public headers of `include/`
 | `imgui_images.cpp` | textures of the images in an ImGui context |
 | `engine.cpp` | `Engine`: registrations, imports, loading as a whole, drawing |
 | `color.hpp/.cpp` | `Color`: RGBA color |
-| `engine.hpp`, `painter.hpp`, `layout_box.hpp`, `geometry.hpp`, `color.hpp`, `font_metrics.hpp` | public headers |
+| `engine.hpp`, `painter.hpp`, `layout_box.hpp`, `node_state.hpp`, `geometry.hpp`, `color.hpp`, `font_metrics.hpp` | public headers |
 
 Still to be written: `input.hpp`, the event queue, registered widgets.
 
@@ -277,12 +279,14 @@ The prototype differs from the API above on these points:
 - `load_image_file(name, path)`, `load_image_data(name, png_bytes)`: PNG image that the layout uses
   by its name; false, with a diagnostic, if it cannot be read, the previous one being kept. The
   files written `image("logo.png")` in a layout are read with it, without the host;
-- `draw(id, area, data, painter, DrawOptions)` with `DrawOptions`: `scale`, `font_scale` (L § 7.1),
-  `round_font_size` and `border_takes_space` (false by default, L § 7.2; true: CSS model, kept for
-  comparison); the frames of the controls come from their `border` (2026-12-07), no longer from
-  the host;
-- `boxes()`: rectangle of each node computed by the last draw (debugging, tests), with its evaluated
-  properties (`properties`, JSON model) and its handlers (`handlers`);
+- `draw(id, area, data, painter, DrawOptions)` with `DrawOptions`: `scale`, `font_scale`
+  (L § 7.1), `round_font_size` and `border_takes_space` (false by default, L § 7.2; true: CSS model,
+  kept for comparison); the frames of the controls come from their `border` (2026-12-07), no
+  longer from the host; `preview` draws a node in a state that it does not have (`StatePreview`),
+  for an editor;
+- `boxes()`: rectangle and scale (output pixels of one `px`) of each node computed by the last
+  draw (debugging, tests), with its evaluated properties (`properties`, JSON model) and its
+  handlers (`handlers`);
 - `diagnostics()`: those of the last load, followed by those of the last draw only.
 
 Interaction (2026-11-29): `frame(id, data, FrameOptions)`, between `ImGui::NewFrame()` and
@@ -292,7 +296,9 @@ double click `MouseClickedCount`, pressed editing keys, Ctrl, typed text `InputQ
 converted to UTF-8); the engine deduces press and release from the previous frame.
 `FrameOptions::in_window`: false, the whole display in the background list, the pointer taken by the
 ImGui windows above it; true, the remaining space of the current window, with an `InvisibleButton`
-that takes the press. When the engine takes the keyboard, it tells ImGui for the next frame
+that takes the press. `FrameOptions::input` at false: an empty `Input`, and nothing asked back to
+ImGui; the state of the interaction is kept. When the engine takes the keyboard, it
+tells ImGui for the next frame
 (`SetNextFrameWantCaptureKeyboard`, `PlatformImeData.WantTextInput` of `imgui_internal.h`, which
 opens the text input of SDL3). The registered fonts are added to the atlas on the first frame (ImGui
 backend with `RendererHasTextures`), removed when the `Engine` is destroyed if its context is still
@@ -664,12 +670,84 @@ of the demo theme are typed (`examples/README.md`) and write their call on the s
 (`action select(2)`); the data does not change, so a value displayed by `value:` remains that of the
 document. `--action name:types` adds an action.
 
+### 8.3 `sle-editor` editor
+
+```
+sle-editor examples/08-controls.layout [--glfw] [--data d.json] [--root id]
+```
+
+Visual editor, written in steps: inspection, properties of a node, structure (nodes added, moved,
+removed), direct manipulation of the drawing, then styles, states, components and data. The text
+of the files is the reference: the syntax tree keeps neither the comments nor the formatting, it
+only tells where to edit.
+
+- Two engines: that of the window (`run_loop()`, an empty layout), and that of the demo host, drawn
+  by `frame()` in an ImGui window. The editor thus opens a file that does not load yet.
+- `Engine::files()` gives the texts read by the last loading, even failed, and the files to watch.
+  Their dates are read four times per second (`FileWatcher`), without a thread.
+- `FrameOptions::input` at false: the layout keeps its state (chosen tab, scroll positions) but
+  ignores the pointer, whose clicks select the nodes.
+- The nodes are those of `Engine::boxes()` (`LayoutNodes`): only what is drawn can be selected. The
+  position of a node gives its start; `SourceText::statement` finds its end, by its braces. The
+  root of a component is written where the component is used, its content in the component.
+- After a failed loading, the previous drawing stays, but its nodes are no longer linked to the
+  source, whose text has changed.
+
+Edits (`Document`, `property_edit.hpp`, `PropertyPanel`):
+
+- An edit replaces a value, inserts `name: value;` after the last property or `use` of the block, or
+  removes the property. What an `if` writes is not listed.
+- The new text is given to `Engine::set_unsaved_text()`, then everything is loaded again. If the
+  loading fails, the previous text comes back: an edit never leaves an incorrect file.
+- `History` keeps the whole texts before and after each change, of one file or more, and the
+  selected node. The changes of one drag are a single one. A file changed on disk by another
+  program is a change too: it replaces the text of the editor, even edited, and undo brings the
+  edits back.
+- Structure (`source_edit.hpp`, `structure_edit.hpp`): a statement is inserted, removed or moved
+  with its comments, on lines of its own with the indentation of its new place. A node written
+  apart is moved by its `NodeRef`, removed with its definition (it would become a root), and
+  copied in one piece, its references replaced by their definitions. A copy whose identifier is
+  already used gets another one.
+- An edit of the structure waits for a drawing whose nodes are up to date (`nodes_current()`): the
+  places in the text shift at each loading. The node to select is then found by its place, since its
+  path depends on its new rank.
+- `takes_children()` and `allows_child()` only filter the menus, and refuse what the engine would
+  ignore without an error; a test compares them with the engine, which has the last word.
+- Drawing (`canvas_edit.hpp`, `CanvasDrag`): the geometry and the state of a drag, without Dear
+  ImGui, in output pixels. A size is computed from the rectangle and the scale at the press
+  (`LayoutBox::scale`), written in whole `px`, whatever its unit was. A position starts from the
+  written `x` and `y`; if a style or an expression gave another one, the first drawing after the
+  edit tells the difference, which corrects the next ones.
+- During such a drag, each move reads the files again, and the history keeps a single change. A
+  move in the structure is only done by the release. `drop_at()` finds its place: the innermost
+  container that accepts the node, never through the limit of a component, whose content is
+  written elsewhere.
+- No handle on the root, whose size is that of the window, nor on a cell, whose size is that of its
+  `Grid`.
+- Edited block (`EditedBlock`, `block_at()`): the node, or a style that it uses, and one of their
+  states. A state block is added with its first property and removed with its last one. The
+  properties of a named style are those of the type of the selected node, since a style has no type;
+  the engine then refuses what another node that uses it does not accept.
+- The chosen state is drawn by `DrawOptions::preview`: the states of the pointer and of the focus
+  are replaced by those of the preview; for `:disabled` and `:checked`, the value that gives the
+  state is written in the built tree. The data and the interaction do not change.
+- New style (`style_edit.hpp`): a property that reads a local variable is not offered, a style only
+  sees the file-level ones.
+- New component (`Structure::extract`): the parameters are the variables read among `locals()`,
+  those of the blocks around the node, and the events of its `trigger`. Nodes written apart are
+  put back in it.
+- Data (`data_edit.hpp`, `DataPanel`): the JSON text is edited like the layouts, by ranges, which
+  keeps its order and its formatting. nlohmann::json checks it, but does not give the positions: a
+  small reader finds them. `demo::Host::set_unsaved_data()` gives the text to the next loadings.
+- `save()` reads the disk first: a file changed in the meantime is not overwritten.
+- `WindowOptions::can_close` keeps the window open to ask what to do with the files not saved.
+
 ## 9. Implementation decisions
 
 - Interfaces with virtual functions for `Painter` and `Input`; type erasure or command list to be
   reconsidered later.
 - No raw pointer; ownership by `std::unique_ptr`.
-- No hot reload for now.
+- No hot reload in the engine; `sle-editor` does it on top of `Engine::files()`.
 - Components instantiated when drawing (L § 5.4); `NodeRef` resolved on loading by copy.
 - Strict mode (L § 13.1): separate pass after the checks (`check_data.cpp`), which follows each
   expression to the values of the document it may refer to.
