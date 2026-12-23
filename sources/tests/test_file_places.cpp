@@ -1,4 +1,5 @@
 // Places of the file dialog (file_places.hpp).
+#include <sle/internal/file_browser.hpp>
 #include <sle/internal/file_places.hpp>
 
 #include <doctest/doctest.h>
@@ -34,4 +35,11 @@ TEST_CASE("places: directories of the user that exist, at least one drive")
     const auto computer = computer_places();
     REQUIRE_FALSE(computer.empty());
     CHECK(std::ranges::all_of(computer, [](const FilePlace& place) { return !place.name.empty() && place.path.is_absolute(); }));
+
+#ifndef _WIN32
+    // The file system, then the media by name.
+    CHECK_EQ(computer.front().path, std::filesystem::path("/"));
+    CHECK(std::is_sorted(computer.begin() + 1, computer.end(),
+                         [](const FilePlace& left, const FilePlace& right) { return compare_names(left.name, right.name) < 0; }));
+#endif
 }

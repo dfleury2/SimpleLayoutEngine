@@ -1,8 +1,10 @@
+#include <sle/internal/file_browser.hpp>
 #include <sle/internal/file_places.hpp>
 #include <sle/internal/path_text.hpp>
 
 #include <fmt/format.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
@@ -188,6 +190,10 @@ std::vector<FilePlace> computer_places()
                                   });
         }
     }
+
+    // By name, after the file system: a directory is read in any order.
+    std::sort(places.begin() + 1, places.end(),
+              [](const FilePlace& left, const FilePlace& right) { return compare_names(left.name, right.name) < 0; });
 #endif
 
     return places;

@@ -14,6 +14,12 @@ option(SIMPLE_LAYOUT_WITH_GLFW "Backend GLFW de Engine::run" OFF)
 option(SIMPLE_LAYOUT_BUILD_PLAYER "Interactive sle-player player (SDL3 or GLFW + Dear ImGui)" OFF)
 option(SIMPLE_LAYOUT_BUILD_EDITOR "sle-editor editor (SDL3 or GLFW + Dear ImGui)" OFF)
 
+# Target required by the Conan package xorg-proto (dependency of SDL3), but that the files generated for xorg-macros do
+# not declare: without it, the generation of CMake fails.
+if (LINUX AND NOT TARGET xorg-macros::xorg-macros)
+    add_library(xorg-macros::xorg-macros INTERFACE IMPORTED GLOBAL)
+endif ()
+
 include(${PROJECT_SOURCE_DIR}/sources/cmake/simple-layout.cmake)
 
 add_subdirectory(sources/libraries/simple-layout-engine)
