@@ -271,6 +271,66 @@ std::optional<std::string> slot_error(const Slot slot, const Quantity& quantity,
 }
 
 // --------------------------------------------------------------------------
+std::optional<std::string> type_error(const std::string& name, const PropSpec& spec, const Slot slot, const Value& value)
+{
+    if (value.is_null()) {
+        return std::nullopt;
+    }
+
+    // Value given, in the message: a string with its text, otherwise its type.
+    const bool is_name = value.is<Symbol>() || value.is<std::string>();
+    const std::string given = value.is<std::string>() ? fmt::format("'{}'", value.text()) : value.describe();
+
+    switch (spec.kind) {
+        case PropKind::Enum:
+            if (!is_name || std::ranges::find(spec.keywords, value.text()) == spec.keywords.end()) {
+                return fmt::format("invalid value (expected: {}), not {}", fmt::join(spec.keywords, ", "), given);
+            }
+            break;
+
+        // Numbers, `auto` for a length or a size.
+        case PropKind::Length:
+        case PropKind::Size:
+        case PropKind::Number:
+        case PropKind::FontSize:
+        case PropKind::Spacing:
+        case PropKind::Border:
+        case PropKind::Flex: {
+            const bool is_auto = is_name && value.text() == Keyword::auto_ && (slot == Slot::Length || slot == Slot::Size);
+            if (slot != Slot::None && !value.is_quantity() && !is_auto) {
+                return fmt::format("{} expected, not {}", slot == Slot::Number ? "number" : "length", given);
+            }
+            break;
+        }
+
+        // Boolean, or a number, true when it is not 0; `visible` and `enabled` take any value, like `if`.
+        case PropKind::Bool:
+            if (name != Property::visible && name != Property::enabled && !value.is<bool>() && !value.is_quantity()) {
+                return fmt::format("boolean expected, not {}", given);
+            }
+            break;
+
+        case PropKind::Text:
+            if (value.data()) {
+                return fmt::format("text expected, not {}", given);
+            }
+            break;
+
+        case PropKind::FontName:
+        case PropKind::Icon:
+            if (!is_name) {
+                return fmt::format("name expected, not {}", given);
+            }
+            break;
+
+        default:
+            break;
+    }
+
+    return std::nullopt;
+}
+
+// --------------------------------------------------------------------------
 FontPart font_part(const std::string& symbol)
 {
     if (symbol == Keyword::regular || symbol == Keyword::bold) {
@@ -535,6 +595,21 @@ bool check_literal(const ast::Property& property, const PropSpec& spec, const As
                 }
             });
         }
+    }
+
+    // Type of the written values. The units are checked apart; so are the symbols, except in the kinds below.
+    const bool symbols_too = spec.kind == PropKind::Spacing || spec.kind == PropKind::Flex || spec.kind == PropKind::Bool;
+    for (std::size_t index = 0; index < values.size(); ++index) {
+        const Slot slot = property_slot(spec.kind, index, values.size());
+        ast::for_each_choice(values[index], [&](const ast::Expr& choice) {
+            const auto written = written_value(choice);
+            if (!written || written->is<ImagePtr>() || (written->is<Symbol>() && !symbols_too)) {
+                return;
+            }
+            if (const auto message = type_error(property.name, spec, slot, *written)) {
+                error(choice.pos, fmt::format("{}: {}", property.name, *message));
+            }
+        });
     }
 
     // Values against the kind of the property.

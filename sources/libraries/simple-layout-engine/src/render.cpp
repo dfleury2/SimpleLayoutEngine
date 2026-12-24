@@ -641,6 +641,14 @@ void Renderer::resolve(Widget& widget, const Box& parent)
     }
     border(widget, box);
 
+    // Icon named by the data, which the host has not registered.
+    if (type.accepts(Property::icon)) {
+        const std::string& icon = sle::get(widget, Property::icon).text();
+        if (!icon.empty() && !assets_.find_icon(icon)) {
+            log_.warn(widget.pos, fmt::format("unknown icon: {}", icon));
+        }
+    }
+
     // Children and floating nodes.
     for (auto& child : widget.children) {
         resolve(child, box);

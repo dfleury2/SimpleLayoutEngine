@@ -107,12 +107,12 @@ class Builder : public std::enable_shared_from_this<Builder>
     Builder(const Program& program, const nlohmann::json& data, RuntimeLog& log) : program_(program), data_(data), log_(log) {}
 
     // ----------------------------------------------------------------------
-    // Tree of a root node, its units checked.
+    // Tree of a root node, its values checked.
     // ----------------------------------------------------------------------
     Widget build_root(const ast::Node& root);
 
     // ----------------------------------------------------------------------
-    // Node of type Tooltip with the properties of its type style, units checked.
+    // Node of type Tooltip with the properties of its type style, values checked.
     // ----------------------------------------------------------------------
     Widget build_tooltip_style();
 
@@ -124,14 +124,15 @@ class Builder : public std::enable_shared_from_this<Builder>
 
   private:
     // ----------------------------------------------------------------------
-    // Units of the properties that loading could not check: a rejected property is removed, the
-    // node keeps the value of its style or type.
+    // Types and units of the properties that loading could not check: a rejected property is removed, with a
+    // warning, and stands for the default of its type.
     // ----------------------------------------------------------------------
-    void check_units(Widget& widget);
+    void check_values(Widget& widget);
     void check_slider(Widget& widget);   // `step`, then `max - min` multiple of it; a wrong one is ignored
+    void check_combo(Widget& widget);    // `items`: an array of texts, then `value` in it
 
     // ----------------------------------------------------------------------
-    std::optional<std::string> unit_error(const std::string& type, const std::string& name, const Value& value) const;
+    std::optional<std::string> value_error(const std::string& type, const std::string& name, const Value& value) const;
 
     // ----------------------------------------------------------------------
     // Reading of a variable: inner scopes, layout (evaluated on demand), global.

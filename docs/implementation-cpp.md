@@ -802,6 +802,6 @@ Edits (`Document`, `property_edit.hpp`, `PropertyPanel`):
 - Strict mode (L § 13.1): separate pass after the checks (`check_data.cpp`), which follows each
   expression to the values of the document it may refer to.
 - Units (L § 7.1): loading types the values it can (literals, declared variables, computations) and
-  rejects a length without a unit or a computation mixing units; a value that depends on the global
-  scope, a parameter or a loop is checked when the frame is built, the rejected property being
-  removed with a warning.
+  rejects a length without a unit or a computation mixing units; the type and the unit of a value
+  that depends on the global scope, a parameter or a loop are checked when the frame is built
+  (`Builder::check_values`), the rejected property being removed with a warning.

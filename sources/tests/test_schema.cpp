@@ -162,6 +162,50 @@ TEST_SUITE("schema")
     }
 
     // ----------------------------------------------------------------------
+    TEST_CASE("type_error: rejected types and keywords")
+    {
+        const auto rejected = [](const PropKind kind, const Slot slot, const Value& value, const std::string& name = "test") {
+            return type_error(name, {.kind = kind, .keywords = {"left", "right"}}, slot, value).has_value();
+        };
+        const Value word = Value::String("abc");
+        const nlohmann::json object = {{"a", 1}};
+
+        // Keywords, written as a symbol or read from the data.
+        CHECK_FALSE(rejected(PropKind::Enum, Slot::None, Value::Symbol("left")));
+        CHECK_FALSE(rejected(PropKind::Enum, Slot::None, Value::String("right")));
+        CHECK(rejected(PropKind::Enum, Slot::None, word));
+        CHECK(rejected(PropKind::Enum, Slot::None, Value::Number(1)));
+
+        // Numbers, `auto` only for a length or a size.
+        CHECK_FALSE(rejected(PropKind::Number, Slot::Number, Value::Number(1)));
+        CHECK_FALSE(rejected(PropKind::Size, Slot::Size, Value::String("auto")));
+        CHECK(rejected(PropKind::Number, Slot::Number, Value::String("auto")));
+        CHECK(rejected(PropKind::FontSize, Slot::FontSize, Value::Symbol("auto")));
+        CHECK(rejected(PropKind::Length, Slot::Length, word));
+        CHECK(rejected(PropKind::Spacing, Slot::Length, Value::Bool(true)));
+
+        // The color of a border has no slot.
+        CHECK(rejected(PropKind::Border, Slot::Length, word));
+        CHECK_FALSE(rejected(PropKind::Border, Slot::None, word));
+
+        // Booleans, any value for `visible` and `enabled`.
+        CHECK_FALSE(rejected(PropKind::Bool, Slot::None, Value::Number(1)));
+        CHECK(rejected(PropKind::Bool, Slot::None, word));
+        CHECK_FALSE(rejected(PropKind::Bool, Slot::None, word, "visible"));
+
+        // Texts and names.
+        CHECK_FALSE(rejected(PropKind::Text, Slot::None, Value::Number(1)));
+        CHECK(rejected(PropKind::Text, Slot::None, Value::from_json(object)));
+        CHECK_FALSE(rejected(PropKind::Icon, Slot::None, word));
+        CHECK(rejected(PropKind::Icon, Slot::None, Value::Number(1)));
+
+        // null everywhere.
+        for (const PropKind kind : {PropKind::Enum, PropKind::Length, PropKind::Number, PropKind::Bool, PropKind::Text, PropKind::Icon}) {
+            CHECK_FALSE(rejected(kind, property_slot(kind, 0, 1), Value::Null()));
+        }
+    }
+
+    // ----------------------------------------------------------------------
     TEST_CASE("step_error and slider_range_error: rules of a Slider")
     {
         CHECK_FALSE(step_error(1));

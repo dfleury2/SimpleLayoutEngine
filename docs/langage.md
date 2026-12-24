@@ -235,7 +235,8 @@ Les noms d'actions et d'événements ne contiennent pas de `-` (vérifié après
 Dans une chaîne, `{` … `}` contient une expression (règle `Inner` du § 4.1, arithmétique
 permise) dont la valeur est insérée sous forme de texte ; `{{` et `}}` donnent des accolades
 littérales. Une accolade seule non fermée est une erreur de syntaxe. Le contenu de la chaîne est
-analysé après son découpage, avec les mêmes règles lexicales.
+analysé après son découpage, avec les mêmes règles lexicales. Un tableau ou un objet des données n'a
+pas de texte : rien n'est inséré, avec un avertissement.
 
 ## 4. Grammaire
 
@@ -1605,8 +1606,8 @@ En plus : `click`, `right-click`, `double-click`.
 fond `control`, bordure celle du `border-top` du `Combo`, élément survolé `border`, élément
 choisi `border` à 50 %.
 
-`value` est l'index de l'élément affiché, ramené dans les bornes de `items`. Le `padding` décale
-aussi les lignes de la liste ouverte, à l'horizontale.
+`value` est l'index de l'élément affiché, ramené dans les bornes de `items`, avec un
+avertissement. Le `padding` décale aussi les lignes de la liste ouverte, à l'horizontale.
 
 La liste reste dans la racine. Elle s'ouvre sous le `Combo`, ou au-dessus si toutes ses lignes ne
 tiennent pas en dessous et qu'il y a plus de place au-dessus. De ce côté, elle garde autant de
@@ -3240,6 +3241,11 @@ mauvais type ou de mauvaise unité aussi, ou un avertissement au dessin si elle 
 qu'alors ; la propriété est alors ignorée (§ 7.1). **Widgets** donne les types sur lesquels la
 propriété agit ; une propriété héritée est acceptée par tous. `Tooltip` n'y est pas compté : il
 n'accepte que les propriétés du § 8.24.
+
+`null` est accepté par toutes les propriétés. Une valeur lue dans les données peut donner un
+mot-clé, une couleur ou un nom sous forme de chaîne (`"center"`). Une propriété dont les valeurs
+sont des booléens accepte aussi un nombre, vrai s'il n'est pas 0 ; une chaîne n'est pas un booléen,
+sauf pour `visible` et `enabled`, qui lisent toute valeur comme un `if` (§ 5.5).
 
 Un nom d'icône est enregistré, une famille de polices et un nom d'image sont chargés par l'hôte
 avant le chargement (§ 13.2) ; les seuls noms de couleur sont les six couleurs du moteur
@@ -5569,7 +5575,7 @@ Row #main {
 
 ### 9.41 `text`
 
-- **Valeurs** : chaîne, ou toute valeur affichée en texte
+- **Valeurs** : chaîne, ou toute valeur affichée en texte, sauf un tableau ou un objet
 - **Widgets** : `Label`, `Button`, `Toggle`, `MenuItem`, `Menu`, `TreeItem`
 
 Texte affiché : une ligne par `\n` dans un `Label` (§ 8.9), une seule ligne dans un `Button`, un
@@ -6855,10 +6861,11 @@ d'aspect est accepté pour ces seuls widgets.
   dépendance circulaire entre variables ou entre styles ; longueur sans
   unité, unité refusée par la propriété, unités incompatibles dans un calcul, quand les unités sont
   connues au chargement (§ 7.1) ; fichier image introuvable ou incorrect (§ 11.3).
-- **Exécution** : variable introuvable, champ absent, argument du mauvais type, couleur
-  incorrecte, division par zéro, unité incorrecte d'une valeur venue du scope global, style
-  nommé par une variable inconnu, en boucle ou non applicable (§ 5.3), nom d'image lu dans les
-  données et non chargé (§ 11.3).
+- **Exécution** : variable introuvable, champ ou index absent, index qui n'est pas un nombre
+  entier, argument ou opérande du mauvais type, couleur incorrecte, division par zéro, type, mot-clé
+  ou unité incorrects d'une valeur venue du scope global, `value` d'un `Combo` hors de ses `items`,
+  style nommé par une variable inconnu, en boucle ou non applicable (§ 5.3), nom d'image ou d'icône
+  lu dans les données et non chargé (§ 11.3).
 
 Un diagnostic doit indiquer le fichier, la ligne et la colonne (comptées à partir de 1, colonnes
 en points de code), et un message : `main.layout:42:17: ';' expected`. Le moteur doit rapporter
@@ -6967,8 +6974,8 @@ Décidé :
 
 Ouvert, de la plus haute priorité à la plus basse :
 
-1. Erreurs au dessin : une valeur fausse ou absente est remplacée par un défaut, avec un
-   avertissement que personne ne lit ; trouver un signalement visible.
+1. Erreurs au dessin : chaque valeur fausse ou absente donne un avertissement, écrit sur la sortie
+   d'erreur par les applications complètes ; trouver un signalement visible dans la fenêtre.
 2. Widgets enregistrés (§ 13.5) : API provisoire, dans un en-tête interne
    (`sle/internal/widget_type.hpp`).
 3. Raccourcis clavier déclarés dans le fichier (`on key "Space": transport_play();`).

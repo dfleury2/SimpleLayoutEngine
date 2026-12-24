@@ -2,6 +2,7 @@
 #include <sle/internal/builder.hpp>
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/call_action.hpp>
+#include <sle/internal/interaction.hpp>
 #include <sle/internal/schema.hpp>
 #include <sle/internal/widget_type.hpp>
 #include <sle/theme.hpp>
@@ -262,7 +263,7 @@ void set_property(Properties& properties, const std::string& name, const Value& 
         return;
     }
 
-    // `background` and `background-position`; a wrong value is kept as it is, for Builder::check_units, which rejects it.
+    // `background` and `background-position`; a wrong value is kept as it is, for Builder::check_values, which rejects it.
     const bool background = name == Property::background;
     if (background || name == Property::background_position) {
         if (background_error(name, value)) {
@@ -434,7 +435,7 @@ Widget Builder::build_root(const ast::Node& root)
     const Scope empty;
     const std::string segment = root.id.empty() ? lowercase(root.type) : root.id;
     Widget widget = build_node(root, empty, "", segment);
-    check_units(widget);
+    check_values(widget);
 
     return widget;
 }
@@ -450,17 +451,17 @@ Widget Builder::build_tooltip_style()
     }
 
     merge(widget, {});
-    check_units(widget);
+    check_values(widget);
 
     return widget;
 }
 
 // --------------------------------------------------------------------------
-void Builder::check_units(Widget& widget)
+void Builder::check_values(Widget& widget)
 {
-    // Properties and state properties with a rejected unit removed.
+    // Properties and state properties with a rejected value removed.
     for (auto it = widget.props.begin(); it != widget.props.end();) {
-        const auto message = unit_error(widget.type, it->first, it->second);
+        const auto message = value_error(widget.type, it->first, it->second);
         if (message) {
             log_.warn(widget.pos, fmt::format("{}: {}", it->first, *message));
             it = widget.props.erase(it);
@@ -470,24 +471,27 @@ void Builder::check_units(Widget& widget)
         }
     }
     std::erase_if(widget.states, [&](const StateProp& state_property) {
-        const auto message = unit_error(widget.type, state_property.name, state_property.value);
+        const auto message = value_error(widget.type, state_property.name, state_property.value);
         if (message) {
             log_.warn(widget.pos, fmt::format("{}: {}", state_property.name, *message));
         }
         return message.has_value();
     });
 
-    // Rules of a Slider.
+    // Rules of a Slider and of a Combo.
     if (widget.type == "Slider") {
         check_slider(widget);
+    }
+    else if (widget.type == "Combo") {
+        check_combo(widget);
     }
 
     // Children and floating nodes.
     for (auto& child : widget.children) {
-        check_units(child);
+        check_values(child);
     }
     for (auto& floating : widget.floating) {
-        check_units(floating);
+        check_values(floating);
     }
 }
 
@@ -521,7 +525,39 @@ void Builder::check_slider(Widget& widget)
 }
 
 // --------------------------------------------------------------------------
-std::optional<std::string> Builder::unit_error(const std::string& type, const std::string& name, const Value& value) const
+void Builder::check_combo(Widget& widget)
+{
+    // `items`: an array of the data, or several values written in the layout.
+    if (const Value* items = widget.props.find(Property::items); items && !items->is_null()) {
+        const nlohmann::json* data = items->data();
+        const bool is_list = data ? data->is_array() : items->items().size() > 1;
+        if (!is_list) {
+            log_.warn(widget.pos, fmt::format("items: array expected, not {}", items->describe()));
+            widget.props.erase(Property::items);
+        }
+        else if (data) {
+            const auto structured = std::ranges::find_if(*data, [](const nlohmann::json& item) { return item.is_structured(); });
+            if (structured != data->end()) {
+                log_.warn(widget.pos, fmt::format("items: array of texts expected, not of {}s", structured->type_name()));
+            }
+        }
+    }
+
+    // `value`: the index of an item, unless there is nothing to choose or nothing chosen.
+    const std::size_t count = combo_items(widget).size();
+    const Value* value = widget.props.find(Property::value);
+    if (count == 0 || !value || !value->is_quantity()) {
+        return;
+    }
+    const double index = value->number();
+    const bool found = index >= 0 && index < double(count) && index == std::floor(index);
+    if (!found) {
+        log_.warn(widget.pos, fmt::format("value: no item at index {} ({} in all), the nearest one is shown", value->to_text(), count));
+    }
+}
+
+// --------------------------------------------------------------------------
+std::optional<std::string> Builder::value_error(const std::string& type, const std::string& name, const Value& value) const
 {
     const auto spec = property_spec(type, name, *program_.types);
     if (!spec) {
@@ -542,14 +578,17 @@ std::optional<std::string> Builder::unit_error(const std::string& type, const st
         return "image not allowed here";
     }
 
-    // First number whose unit its slot rejects.
+    // First value whose type or unit is rejected.
     const auto items = value.items();
     for (std::size_t index = 0; index < items.size(); ++index) {
+        const Slot slot = property_slot(spec->kind, index, items.size());
+        if (auto message = type_error(name, *spec, slot, items[index])) {
+            return message;
+        }
         const auto quantity = items[index].quantity();
         if (!quantity) {
             continue;
         }
-        const Slot slot = property_slot(spec->kind, index, items.size());
         if (auto message = slot_error(slot, *quantity, magnitude(*quantity) == 0)) {
             return message;
         }
@@ -665,7 +704,12 @@ Value Builder::eval(const ast::Expr& expression, const Scope& scope)
                           [&](const ast::Interp& interpolation) {
                               std::string text;
                               for (const auto& part : interpolation.parts) {
-                                  text += eval(part, scope).to_text();
+                                  const Value value = eval(part, scope);
+                                  if (value.data()) {
+                                      log_.warn(part.pos, fmt::format("text expected in a string, not {}", value.describe()));
+                                      continue;
+                                  }
+                                  text += value.to_text();
                               }
                               return Value::String(std::move(text));
                           },
@@ -699,6 +743,10 @@ Value Builder::index(const ast::Index& index, const ast::Pos& pos, const Scope& 
 {
     const Value base = eval(*index.base, scope);
     const Value key = eval(*index.index, scope);
+    if (key.is_quantity() && key.number() != std::floor(key.number())) {
+        log_.warn(pos, fmt::format("whole number expected as an index, not {}", key.to_text()));
+        return {};
+    }
     if (const auto* data = base.data()) {
         // Element of an array.
         const bool in_array = data->is_array() && key.is_quantity() && key.number() >= 0 && std::size_t(key.number()) < data->size();
@@ -714,7 +762,9 @@ Value Builder::index(const ast::Index& index, const ast::Pos& pos, const Scope& 
         }
     }
 
-    log_.warn(pos, fmt::format("missing index: [{}]", key.to_text()));
+    if (quiet_ == 0) {
+        log_.warn(pos, fmt::format("missing index: [{}]", key.to_text()));
+    }
 
     return {};
 }
@@ -722,9 +772,12 @@ Value Builder::index(const ast::Index& index, const ast::Pos& pos, const Scope& 
 // --------------------------------------------------------------------------
 Value Builder::negate(const ast::Negate& negate, const Scope& scope)
 {
-    if (const auto quantity = eval(*negate.operand, scope).quantity()) {
+    const Value operand = eval(*negate.operand, scope);
+    if (const auto quantity = operand.quantity()) {
         return Value::Quantity(*arithmetic(Multiply{}, -1.0, *quantity));
     }
+
+    log_.warn(negate.operand->pos, fmt::format("operation - on {}", operand.describe()));
 
     return Value::Number(0);
 }
@@ -735,7 +788,11 @@ Value Builder::rgb(const ast::Rgb& color, const ast::Pos& pos, const Scope& scop
     // Arguments in their order, opaque when the opacity is not written.
     double channels[RgbArgumentCount] = {0, 0, 0, 1};
     for (std::size_t index = 0; index < color.args.size() && index < RgbArgumentCount; ++index) {
-        channels[index] = eval(color.args[index], scope).number();
+        const Value channel = eval(color.args[index], scope);
+        if (!channel.is<double>()) {
+            log_.warn(pos, fmt::format("rgb(): number expected, not {}", channel.describe()));
+        }
+        channels[index] = channel.number();
     }
 
     bool clamped = false;

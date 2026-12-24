@@ -273,7 +273,8 @@ flowchart TB
   `split_interpolation` / `StringPiece`, `state_of`.
 - `internal/schema.hpp`: `PropKind`, `PropSpec` (`keywords` of an enumeration), `Slot`,
   `is_builtin_type`, `builtin_properties`, `builtin_keywords`,
-  `is_floating`, `property_spec`, `type_has_event`, `property_slot`, `slot_error`; `check_literal`,
+  `is_floating`, `property_spec`, `type_has_event`, `property_slot`, `slot_error`,
+  `type_error`; `check_literal`,
   literal values of a property against its kind, the colors of the engine, the fonts and the
   icons, for the nodes and the styles (`schema.cpp`); `FontPart`, `font_part`, `written_font_part`,
   parts of the shorthand `font` whose order it checks; `split_layers`, `written_value`, layers of a

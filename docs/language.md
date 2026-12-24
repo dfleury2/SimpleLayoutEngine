@@ -228,7 +228,8 @@ The names of actions and events do not contain `-` (checked after parsing).
 
 In a string, `{` … `}` contains an expression (rule `Inner` of § 4.1, arithmetic allowed) whose
 value is inserted as text; `{{` and `}}` give literal braces. A lone unclosed brace is a syntax
-error. The content of the string is parsed after it has been split, with the same lexical rules.
+error. The content of the string is parsed after it has been split, with the same lexical rules. An
+array or an object of the data has no text: nothing is inserted, with a warning.
 
 ## 4. Grammar
 
@@ -1570,8 +1571,8 @@ In addition: `click`, `right-click`, `double-click`.
 background `control`, border that of the `border-top` of the `Combo`, hovered item `border`, chosen
 item `border` at 50%.
 
-`value` is the index of the displayed item, brought back within the bounds of `items`. The `padding`
-also offsets the rows of the open list, horizontally.
+`value` is the index of the displayed item, brought back within the bounds of `items`, with a
+warning. The `padding` also offsets the rows of the open list, horizontally.
 
 The list stays in the root. It opens below the `Combo`, or above if all its rows do not fit below
 and there is more room above. On that side it keeps as many whole rows as fit, one at least, and
@@ -3197,6 +3198,11 @@ type or of the wrong unit is one too, or a warning when drawing if it is only kn
 property is then ignored (§ 7.1). **Widgets** gives the types on which the property acts; an
 inherited property is accepted by all of them. `Tooltip` is not counted in them: it only accepts the
 properties of § 8.24.
+
+`null` is accepted by all the properties. A value read from the data may give a keyword, a color or
+a name as a string (`"center"`). A property whose values are booleans also accepts a number, true
+when it is not 0; a string is not a boolean, except for `visible` and `enabled`, which read any
+value like an `if` (§ 5.5).
 
 An icon name is registered, a font family and an image name are loaded by the host before loading
 (§ 13.2); the only color names are the six colors of the engine (`border`, `primary`…, § 11.2).
@@ -5516,7 +5522,7 @@ Row #main {
 
 ### 9.41 `text`
 
-- **Values**: string, or any value shown as text
+- **Values**: string, or any value shown as text, except an array or an object
 - **Widgets**: `Label`, `Button`, `Toggle`, `MenuItem`, `Menu`, `TreeItem`
 
 Displayed text: one line per `\n` in a `Label` (§ 8.9), a single line in a `Button`, a `Toggle`, a
@@ -6791,10 +6797,11 @@ accepted for these widgets only.
   duplicate identifiers; invalid `NodeRef`; `Tooltip` written as a node; circular dependency between variables or between styles; length without a unit, unit
   rejected by the property, incompatible units in a computation, when the units are known on loading
   (§ 7.1); image file not found or invalid (§ 11.3).
-- **Runtime**: variable not found, missing field, argument of the wrong type, invalid color,
-  division by zero, invalid unit of a value that comes from the global scope, style named by a
-  variable that is unknown, in a loop or not applicable (§ 5.3), image name read from the data and
-  not loaded (§ 11.3).
+- **Runtime**: variable not found, missing field or index, index that is not a whole number,
+  argument or operand of the wrong type, invalid color, division by zero, invalid type, keyword or
+  unit of a value that comes from the global scope, `value` of a `Combo` out of its `items`, style
+  named by a variable that is unknown, in a loop or not applicable (§ 5.3), image or icon name read
+  from the data and not loaded (§ 11.3).
 
 A diagnostic must give the file, the line and the column (counted from 1, columns in code points),
 and a message: `main.layout:42:17: ';' expected`. The engine must report all the check errors it
@@ -6898,8 +6905,8 @@ Decided:
 
 Open, from the highest priority to the lowest:
 
-1. Errors when drawing: a wrong or missing value is replaced by a default with a warning that nobody
-   reads; find a visible report.
+1. Errors when drawing: each wrong or missing value gives a warning, written on the standard error
+   by the complete applications; find a visible report in the window.
 2. Registered widgets (§ 13.5): API provisional, in an internal header
    (`sle/internal/widget_type.hpp`).
 3. Keyboard shortcuts declared in the file (`on key "Space": transport_play();`).

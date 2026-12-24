@@ -4,6 +4,10 @@ find_package(doctest CONFIG REQUIRED)
 simple_layout_add_test(test-simple-layout SOURCES test_simple_layout.cpp LIBS sle::sle)
 target_compile_definitions(test-simple-layout PRIVATE SIMPLE_LAYOUT_FONT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/fonts")
 
+# Errors only known when drawing, one test per case: what is drawn, warnings
+simple_layout_add_test(test-drawing_errors SOURCES test_drawing_errors.cpp LIBS sle::sle)
+target_compile_definitions(test-drawing_errors PRIVATE SIMPLE_LAYOUT_FONT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/fonts")
+
 # Unit tests of the internal headers (include/sle/internal/), one file per header
 foreach (name IN ITEMS ast value properties parser schema stylesheet program loader runtime_log widget call_action color_math utf8 svg_text import_source path_text builder renderer interaction context_menu scroll
         text_edit font_loader widget_type builtin_types image_layout background imgui_images debug_tools file_browser file_dialog file_places)

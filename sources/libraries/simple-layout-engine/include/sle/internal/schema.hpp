@@ -115,6 +115,13 @@ Slot property_slot(PropKind kind, std::size_t index, std::size_t count);
 std::optional<std::string> slot_error(Slot slot, const Quantity& quantity, bool zero);
 
 // --------------------------------------------------------------------------
+// Rejection of the type of `value`, one of the values of the property `name`, or nothing if it is accepted: a string in
+// a number, a keyword that is not in the enumeration, an object in a text… `null` is always accepted. The units are
+// checked by slot_error, the colors, the images and the backgrounds apart.
+// --------------------------------------------------------------------------
+[[nodiscard]] std::optional<std::string> type_error(const std::string& name, const PropSpec& spec, Slot slot, const Value& value);
+
+// --------------------------------------------------------------------------
 // Parts of the shorthand `font`, in their order.
 // --------------------------------------------------------------------------
 enum class FontPart { Family, Weight, Style, Size };
