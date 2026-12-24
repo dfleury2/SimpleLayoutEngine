@@ -524,6 +524,13 @@ Parcourt un tableau ; `$i` (facultatif) est l'index à partir de 0. Une valeur q
 tableau ne produit aucune itération (avertissement). L'index de l'itération est ajouté au chemin
 des nodes produits : les widgets répétés restent distincts.
 
+L'état gardé par le moteur (texte en cours d'édition, appui, position de défilement, élément ouvert
+d'un `Tree`…) suit ce chemin, donc l'index et non l'élément. Un élément inséré ou retiré fait
+passer l'état des suivants à leurs voisins, et un texte en cours d'édition appelle alors l'action
+d'un autre élément. Comme un conteneur ne doit pas être modifié pendant son propre parcours, l'hôte
+n'insère, ne retire ni ne trie d'éléments pendant que l'utilisateur interagit avec la liste ; un
+ajout à la fin est sans risque.
+
 ### 5.7 Import
 
 `import "styles.layout";` rend visibles les variables, styles, composants et nodes de niveau
@@ -2715,8 +2722,8 @@ modifié ses données. `value` est ramenée dans les bornes des onglets. Si l'on
 visible, le premier visible est montré. Une sortie statique montre l'onglet de `value`, sinon le
 premier.
 
-L'onglet gardé par le moteur suit le chemin du `Tabs`, comme une position de défilement (§ 16,
-question ouverte 1) ; il est gardé quand le layout est rechargé, pas d'une exécution à l'autre. Un
+L'onglet gardé par le moteur suit le chemin du `Tabs`, comme une position de défilement (§ 5.6) ;
+il est gardé quand le layout est rechargé, pas d'une exécution à l'autre. Un
 hôte qui doit le garder, ou choisir lui-même l'onglet, écrit `value`.
 
 **Barre et page.** Les places des onglets se suivent depuis la gauche, séparées par `gap`, toutes
@@ -3136,7 +3143,7 @@ ligne est émis dans les deux cas.
 fermé par l'utilisateur, `change` le signalant à l'hôte. Avec `open`, l'hôte le garde, comme `value`
 pour un `Tabs` (§ 8.21) : un clic émet seulement `change`, et les sous-éléments sont montrés quand
 l'hôte a modifié ses données. L'état gardé par le moteur suit le chemin de l'élément, comme
-l'onglet d'un `Tabs` (§ 16, question ouverte 1) ; il est gardé quand le layout est rechargé, pas
+l'onglet d'un `Tabs` (§ 5.6) ; il est gardé quand le layout est rechargé, pas
 d'une exécution à l'autre. Une sortie statique montre les sous-éléments des éléments dont `open` est
 `true`.
 
@@ -6944,6 +6951,8 @@ Décidé :
 - Composant récursif : seulement dans le contenu de sa racine, arrêté par les données, au plus 100
   instances imbriquées (§ 5.4).
 - Pas de type tableau : un tableau s'écrit avec un `Grid` (§ 8.6).
+- Pas de clé pour les itérations de `for` : l'état gardé suit l'index, et l'hôte ne décale pas une
+  liste pendant que l'utilisateur interagit avec elle (§ 5.6). À revoir avec un cas réel.
 - `:checked` aussi pour un `Toggle` (sa `value`) et un `MenuItem` (son `checked`, qui dessine une
   coche à la place de l'icône, § 9.6) ; `:focus` pour un `TextEdit` en cours d'édition, appliqué
   après `:checked` et avant `:hover`, exclu par `:disabled` ; un bloc `:focus` qui écrit la bordure
@@ -6958,36 +6967,34 @@ Décidé :
 
 Ouvert, de la plus haute priorité à la plus basse :
 
-1. Clé d'une itération de `for` : son chemin contient l'index, donc une insertion ou un retrait fait
-   passer l'état gardé (appui, défilement, taille choisie, place d'un `Dialog`) à un autre élément.
-2. Erreurs au dessin : une valeur fausse ou absente est remplacée par un défaut, avec un
+1. Erreurs au dessin : une valeur fausse ou absente est remplacée par un défaut, avec un
    avertissement que personne ne lit ; trouver un signalement visible.
-3. Widgets enregistrés (§ 13.5) : API provisoire, dans un en-tête interne
+2. Widgets enregistrés (§ 13.5) : API provisoire, dans un en-tête interne
    (`sle/internal/widget_type.hpp`).
-4. Raccourcis clavier déclarés dans le fichier (`on key "Space": transport_play();`).
-5. Texte : annulation dans un `TextEdit`.
-6. Clavier : Tab d'un contrôle au suivant, contrôles autres que `TextEdit` utilisables au clavier ;
+3. Raccourcis clavier déclarés dans le fichier (`on key "Space": transport_play();`).
+4. Texte : annulation dans un `TextEdit`.
+5. Clavier : Tab d'un contrôle au suivant, contrôles autres que `TextEdit` utilisables au clavier ;
    flèches, Entrée, gauche et droite dans un menu contextuel (§ 7.9) ; flèches dans la barre d'un
    `Tabs` et dans un `Tree` ; `:focus` de ces contrôles.
-7. Rechargement à chaud (relire un fichier modifié en gardant l'arbre précédent en cas d'erreur).
-8. `Dialog` : taille changée par l'utilisateur, place gardée d'une exécution à l'autre.
-9. Plusieurs racines dans une frame avec une sortie interactive (§ 7.5) : l'état d'interaction est
+6. Rechargement à chaud (relire un fichier modifié en gardant l'arbre précédent en cas d'erreur).
+7. `Dialog` : taille changée par l'utilisateur, place gardée d'une exécution à l'autre.
+8. Plusieurs racines dans une frame avec une sortie interactive (§ 7.5) : l'état d'interaction est
     partagé, et les appuis n'atteignent que la première racine dessinée.
-10. État forcé d'une sortie statique, comme le survol d'un chemin (§ 14.3) : spécifié, pas
+9. État forcé d'une sortie statique, comme le survol d'un chemin (§ 14.3) : spécifié, pas
     implémenté. Aussi un menu contextuel ouvert, pour illustrer les § 8.4, § 8.10 et § 8.11.
-11. Infobulle au contenu riche : un node `Tooltip { … }` écrit dans le node, ou un composant (icône,
+10. Infobulle au contenu riche : un node `Tooltip { … }` écrit dans le node, ou un composant (icône,
     raccourci, plusieurs styles), à la place du texte de `tooltip` (§ 8.24).
-12. Poids de police autres que `regular` et `bold` (`300`…`900`, comme en CSS), gras ou
+11. Poids de police autres que `regular` et `bold` (`300`…`900`, comme en CSS), gras ou
     italique synthétique pour une face absente.
-13. `Tabs` : barre plus étroite que ses onglets (défilement, menu des onglets cachés), barre sur un
+12. `Tabs` : barre plus étroite que ses onglets (défilement, menu des onglets cachés), barre sur un
     autre côté, onglets fermés ou déplacés par l'utilisateur.
-14. `Tree` : les sous-éléments d'un élément fermé sont construits à chaque frame (coût d'un très
+13. `Tree` : les sous-éléments d'un élément fermé sont construits à chaque frame (coût d'un très
     grand arbre) ; éléments déplacés par l'utilisateur (glisser-déposer), renommés sur place ;
     traits entre les niveaux.
-15. Hôte avec sa propre boucle (`Engine::frame()` sur tout l'affichage) : le moteur ne dit pas si
+14. Hôte avec sa propre boucle (`Engine::frame()` sur tout l'affichage) : le moteur ne dit pas si
     le pointeur est sur l'un de ses nodes, donc un clic sur un `Button` atteint aussi l'hôte ; et
     le rectangle d'un node ne se trouve que par son chemin dans `Engine::boxes()`, pas par son id.
-16. Images : autres formats (JPEG, SVG), image découpée en neuf parties dont les coins gardent leur
+15. Images : autres formats (JPEG, SVG), image découpée en neuf parties dont les coins gardent leur
     taille, opacité d'une image de fond ou couleur comme couche (voile sur une photo), place de
     l'image dans une `Image` avec `cover`, image dans un `Button`, un `MenuItem` ou un `TreeItem` à
     la place de son icône.

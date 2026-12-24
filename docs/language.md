@@ -512,6 +512,12 @@ Traverses an array; `$i` (optional) is the index, starting at 0. A value that is
 produces no iteration (warning). The index of the iteration is added to the path of the produced
 nodes: repeated widgets remain distinct.
 
+The state kept by the engine (text being edited, press, scroll position, open item of a `Tree`…)
+follows this path, hence the index and not the element. An element inserted or removed moves the
+state of the following ones to their neighbors, and a text being edited then calls the action of
+another element. As a container must not be modified during its own traversal, the host does not
+insert, remove or sort elements while the user interacts with the list; adding at the end is safe.
+
 ### 5.7 Import
 
 `import "styles.layout";` makes visible the variables, styles, components and file-level nodes of
@@ -2676,9 +2682,9 @@ modified its data. `value` is brought back within the bounds of the tabs. If the
 visible, the first visible one is shown. A static output shows the tab of `value`, otherwise the
 first one.
 
-The tab kept by the engine follows the path of the `Tabs`, like a scroll position (§ 16, open
-question 1); it is kept when the layout is loaded again, not from one run to the next. A host that
-must keep it, or choose the tab itself, writes `value`.
+The tab kept by the engine follows the path of the `Tabs`, like a scroll position (§ 5.6);
+it is kept when the layout is loaded again, not from one run to the next. A host that must keep it,
+or choose the tab itself, writes `value`.
 
 **Bar and page.** The places of the tabs follow one another from the left, separated by `gap`, all
 with the height of the tallest one. A line of the color `border`, 1 dpx thick, crosses the bottom of
@@ -3095,8 +3101,8 @@ does a double click elsewhere on its row; the `click` of the row is emitted in b
 or closed by the user, `change` telling the host. With `open`, the host keeps it, as `value` for a
 `Tabs` (§ 8.21): a click only emits `change`, and the sub-items are shown when the host has
 modified its data. The state kept by the engine follows the path of the item, like the tab of a
-`Tabs` (§ 16, open question 1); it is kept when the layout is loaded again, not from one run to the
-next. A static output shows the sub-items of the items whose `open` is `true`.
+`Tabs` (§ 5.6); it is kept when the layout is loaded again, not from one run to the next. A static
+output shows the sub-items of the items whose `open` is `true`.
 
 **Selection.** The engine selects nothing: the host writes `selected` from its data, and changes it
 on `click`, for example. A selected item is in the state `:checked`; without a `:checked` block that
@@ -6876,6 +6882,8 @@ Decided:
 - Recursive component: only in the content of its root, stopped by the data, at most 100 nested
   instances (§ 5.4).
 - No table type: a table is written with a `Grid` (§ 8.6).
+- No key for the iterations of a `for`: the kept state follows the index, and the host does not
+  shift a list while the user interacts with it (§ 5.6). To be reconsidered with a real case.
 - `:checked` also for a `Toggle` (its `value`) and a `MenuItem` (its `checked`, which draws a check
   mark in place of the icon, § 9.6); `:focus` for a `TextEdit` being edited, applied after
   `:checked` and before `:hover`, excluded by `:disabled`; a `:focus` block that writes the border
@@ -6890,34 +6898,32 @@ Decided:
 
 Open, from the highest priority to the lowest:
 
-1. Key of an iteration of a `for`: its path contains the index, so an insertion or a removal moves
-   the kept state (press, scroll position, chosen size, place of a `Dialog`) to another item.
-2. Errors when drawing: a wrong or missing value is replaced by a default with a warning that nobody
+1. Errors when drawing: a wrong or missing value is replaced by a default with a warning that nobody
    reads; find a visible report.
-3. Registered widgets (§ 13.5): API provisional, in an internal header
+2. Registered widgets (§ 13.5): API provisional, in an internal header
    (`sle/internal/widget_type.hpp`).
-4. Keyboard shortcuts declared in the file (`on key "Space": transport_play();`).
-5. Text: undo in a `TextEdit`.
-6. Keyboard: Tab from one control to the next, controls other than `TextEdit` usable with it;
+3. Keyboard shortcuts declared in the file (`on key "Space": transport_play();`).
+4. Text: undo in a `TextEdit`.
+5. Keyboard: Tab from one control to the next, controls other than `TextEdit` usable with it;
    arrows, Enter, left and right in a context menu (§ 7.9); arrows in the bar of a `Tabs` and in a
    `Tree`; `:focus` of these controls.
-7. Hot reload (reading a modified file again while keeping the previous tree on error).
-8. `Dialog`: size changed by the user, place saved from one run to the next.
-9. Several roots in a frame with an interactive output (§ 7.5): the interaction state is shared,
+6. Hot reload (reading a modified file again while keeping the previous tree on error).
+7. `Dialog`: size changed by the user, place saved from one run to the next.
+8. Several roots in a frame with an interactive output (§ 7.5): the interaction state is shared,
     and the presses only reach the first root drawn.
-10. Forced state of a static output, like the hover of a path (§ 14.3): specified, not implemented.
+9. Forced state of a static output, like the hover of a path (§ 14.3): specified, not implemented.
     Also an open context menu, to illustrate § 8.4, § 8.10 and § 8.11.
-11. Tooltip with a rich content: a node `Tooltip { … }` written in the node, or a component (icon,
+10. Tooltip with a rich content: a node `Tooltip { … }` written in the node, or a component (icon,
     shortcut, several styles), instead of the text of `tooltip` (§ 8.24).
-12. Font weights other than `regular` and `bold` (`300`…`900`, as in CSS), synthetic bold or
+11. Font weights other than `regular` and `bold` (`300`…`900`, as in CSS), synthetic bold or
     italic for a missing face.
-13. `Tabs`: bar narrower than its tabs (scrolling, menu of the hidden tabs), bar on another side,
+12. `Tabs`: bar narrower than its tabs (scrolling, menu of the hidden tabs), bar on another side,
     tabs closed or moved by the user.
-14. `Tree`: the sub-items of a closed item are built at each frame (cost of a very large tree);
+13. `Tree`: the sub-items of a closed item are built at each frame (cost of a very large tree);
     items moved by the user (drag and drop), renamed in place; lines between the levels.
-15. Host with its own loop (`Engine::frame()` over the whole display): the engine does not tell
+14. Host with its own loop (`Engine::frame()` over the whole display): the engine does not tell
     whether the pointer is over one of its nodes, so a click on a `Button` also reaches the host;
     and the rectangle of a node is only found by its path in `Engine::boxes()`, not by its id.
-16. Images: other formats (JPEG, SVG), an image cut in nine parts whose corners keep their size,
+15. Images: other formats (JPEG, SVG), an image cut in nine parts whose corners keep their size,
     opacity of a background image or color as a layer (veil over a photo), place of the image in an
     `Image` with `cover`, image in a `Button`, a `MenuItem` or a `TreeItem` in place of its icon.

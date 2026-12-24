@@ -482,8 +482,8 @@ without output, shared by the tests of the stages (`program`, `loader`, `builder
 ## 5. Points to discuss
 
 - **The `Widget` is rebuilt on each `draw`** from the AST: no persistent tree. The interaction state
-  (`Interaction`) is kept apart in `Engine::Impl` and finds its nodes again by path; a path that
-  changes (item inserted in a `for`) loses the current press.
+  (`Interaction`) is kept apart in `Engine::Impl` and finds its nodes again by path; in a
+  `for`, the state follows the index, not the item (L § 5.6).
 - **Typed actions (2026-11-29)**: `Engine::on(name, lambda)` deduces the parameter types
   (`action.hpp`), checked on loading; `Engine::frame()` calls at the end of the frame the lambdas
   of the events of its interactive drawing (`call_action`). Done: all the events of L § 12 for the
