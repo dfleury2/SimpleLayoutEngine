@@ -8,7 +8,6 @@
 
 #include <fmt/base.h>
 
-#include <cstdio>
 #include <cstdlib>
 #include <string>
 
@@ -67,9 +66,6 @@ int main(int argc, char** argv)
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-pseudo-classes.layout")) {
-        for (const auto& d : engine.diagnostics()) {
-            fmt::println(stderr, "{}", d.to_string());
-        }
         return EXIT_FAILURE;
     }
 

@@ -607,7 +607,7 @@ std::string Document::load_error() const
     if (!data_error_.empty()) {
         return data_error_;
     }
-    const auto diagnostics = host_.engine().diagnostics();
+    const std::vector<sle::Diagnostic>& diagnostics = host_.diagnostics();
     const auto error = std::ranges::find(diagnostics, sle::Diagnostic::Severity::Error, &sle::Diagnostic::severity);
 
     return error != diagnostics.end() ? error->message : "rejected";

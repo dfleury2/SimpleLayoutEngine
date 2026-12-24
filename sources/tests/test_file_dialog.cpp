@@ -2,6 +2,7 @@
 // whole dialog with the pointer and the keyboard, in a Dear ImGui context without a window.
 #include <sle/internal/file_dialog.hpp>
 
+#include "recording_log.hpp"
 #include "temporary_directory.hpp"
 
 #include <sle/engine.hpp>
@@ -12,6 +13,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -42,7 +44,6 @@ struct Drawn
 {
     std::string svg;
     std::vector<LayoutBox> boxes;
-    std::vector<Diagnostic> diagnostics;
 };
 
 // --------------------------------------------------------------------------
@@ -57,7 +58,6 @@ Drawn draw(FileDialog& dialog)
     return {
         .svg = out.str(),
         .boxes = {engine.boxes().begin(), engine.boxes().end()},
-        .diagnostics = {engine.diagnostics().begin(), engine.diagnostics().end()},
     };
 }
 
@@ -95,7 +95,7 @@ class Gui
                     texture->SetStatus(ImTextureStatus_OK);
                 }
             }
-            CHECK(engine.diagnostics().empty());
+            CHECK_EQ(log->take_text(), "");   // of the engine and of its dialog
         }
     }
 
@@ -131,7 +131,8 @@ class Gui
         step(2);
     }
 
-    Engine engine;
+    std::shared_ptr<test::RecordingLog> log = std::make_shared<test::RecordingLog>();
+    Engine engine{{}, log};
     int clicks = 0;
     std::vector<std::filesystem::path> chosen;
 };
@@ -197,9 +198,11 @@ TEST_CASE("layout of the dialog: loaded and drawn without a diagnostic")
 
     for (const FileDialogMode mode : {FileDialogMode::Open, FileDialogMode::Save}) {
         FileDialog dialog(mode, options_in(directory), {.user = user_places(), .computer = computer_places()}, {});
+        const auto log = std::make_shared<test::RecordingLog>();
+        dialog.engine().log_reporter(log);
         dialog.load();
         const Drawn drawn = draw(dialog);
-        CHECK(drawn.diagnostics.empty());
+        CHECK_EQ(log->take_text(), "");
         CHECK_NE(drawn.svg.find("notes.txt"), std::string::npos);
         CHECK_NE(drawn.svg.find("TXT file"), std::string::npos);
         CHECK_NE(drawn.svg.find(mode == FileDialogMode::Open ? "Open" : "Save as"), std::string::npos);
@@ -209,7 +212,7 @@ TEST_CASE("layout of the dialog: loaded and drawn without a diagnostic")
             dialog.browser().type_name("notes.txt");
             dialog.browser().accept();
             const Drawn question = draw(dialog);
-            CHECK(question.diagnostics.empty());
+            CHECK_EQ(log->take_text(), "");
             CHECK_NE(question.svg.find("already exists"), std::string::npos);
         }
     }

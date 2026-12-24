@@ -81,9 +81,6 @@ int main()
     engine.on("hello", [](const std::string& name) { std::cout << "Hello " << name << std::endl; });
 
     if (!engine.load_text(kLayout)) {
-        for (const auto& diagnostic : engine.diagnostics()) {
-            std::cerr << diagnostic.to_string() << std::endl;
-        }
         return EXIT_FAILURE;
     }
 
@@ -203,13 +200,31 @@ sle::Engine engine;
 engine.backend(sle::Backend::SDL3, {.title = "Hello"});   // or sle::Backend::GLFW
 engine.on("hello", [](const std::string& name) { std::cout << "Hello " << name << std::endl; });
 if (!engine.load_text(source)) {
-    for (const auto& d : engine.diagnostics()) {
-        std::cerr << d.to_string() << std::endl;
-    }
-    return EXIT_FAILURE;
+    return EXIT_FAILURE;   // the errors are already written on the console
 }
 return engine.run(data);   // data: optional JSON, read again on every frame
 ```
+
+The errors and the warnings, with their file, line and column, are written on the standard output.
+To send them elsewhere (spdlog, a file, a database), derive from `sle::LogReporter` and give the
+object to the constructor:
+
+```cpp
+class SpdlogReport : public sle::LogReporter
+{
+  public:
+    void report(const sle::Diagnostic& diagnostic) override
+    {
+        const bool is_error = diagnostic.severity == sle::Diagnostic::Severity::Error;
+        spdlog::log(is_error ? spdlog::level::err : spdlog::level::warn, diagnostic.to_string());
+    }
+};
+
+sle::Engine engine({}, std::make_shared<SpdlogReport>());   // {}: default colors
+```
+
+Complete example, which shows them in the window:
+[sle-example-log.cpp](sources/binaries/sle-examples/sle-example-log.cpp).
 
 Several screens fit in a same layout, one per file-level node; an action goes from one to another
 with `show()`:
@@ -303,6 +318,7 @@ stack of ImGui (`Engine::debug_tools()`): the path of the node under the pointer
 | `sle-example-pseudo-classes` | `:hover` and `:pressed` |
 | `sle-example-disabled` | nodes disabled by `enabled`, `:disabled` |
 | `sle-example-stack` | uses of a `Stack` (badge, piano keys, card, veil) |
+| `sle-example-log` | errors and warnings received by a `LogReporter` of the host |
 | `sle-example-overlay` | modal overlays |
 | `sle-example-dialog` | movable dialog boxes |
 | `sle-example-file-dialog` | files opened and saved with `Engine::ask_open()` and `ask_save()` |

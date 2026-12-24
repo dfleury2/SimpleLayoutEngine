@@ -31,7 +31,7 @@ Then run `build/Release/tutorial-<name>`, for example `build/Release/tutorial-ca
 for the GLFW backend, SDL3 by default).
 
 Each application reads its `.layout` from this folder: change a color, a size or a caption, start
-the application again, no rebuild needed. A mistake in the layout is reported on the standard error
+the application again, no rebuild needed. A mistake in the layout is reported on the standard output
 with its line and column, and the application does not start.
 
 F1 shows the ID stack of ImGui (`Engine::debug_tools()`): the path in the layout of the node under

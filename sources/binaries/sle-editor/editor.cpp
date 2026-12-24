@@ -1114,7 +1114,7 @@ void Editor::draw_source(const SourceText& source)
     if (selected && selected->place && selected->place->file == source.name()) {
         selection = selected->place->range;
     }
-    const auto diagnostics = host_.engine().diagnostics();
+    const std::vector<sle::Diagnostic>& diagnostics = host_.diagnostics();
 
     // Visible lines only.
     ImDrawList& draw_list = *ImGui::GetWindowDrawList();
@@ -1182,7 +1182,7 @@ void Editor::draw_source(const SourceText& source)
 void Editor::draw_diagnostics()
 {
     const std::string& data_error = document_.data_error();
-    const auto diagnostics = host_.engine().diagnostics();
+    const std::vector<sle::Diagnostic>& diagnostics = host_.diagnostics();
     if (diagnostics.empty() && data_error.empty()) {
         ImGui::TextDisabled("No diagnostic");
         return;

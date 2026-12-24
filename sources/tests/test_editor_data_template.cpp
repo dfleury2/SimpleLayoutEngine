@@ -1,4 +1,6 @@
 // Example data of a layout (data_template.hpp): variables found, their values by their use, then the examples of the project.
+#include "recording_log.hpp"
+
 #include <data_template.hpp>
 
 #include <sle/engine.hpp>
@@ -8,6 +10,7 @@
 #include <nlohmann/json.hpp>
 
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -26,10 +29,11 @@ json template_of(const std::string& text)
     const std::vector<std::reference_wrapper<const sle::ast::Document>> documents{std::cref(document)};
     json data = json::parse(editor::data_template(documents));
 
-    sle::Engine engine;
+    const auto log = std::make_shared<sle::test::RecordingLog>();
+    sle::Engine engine({}, log);
     engine.on("select", [](int) {});
     const bool loaded = engine.load_text(text, data);
-    CHECK_MESSAGE(loaded, (engine.diagnostics().empty() ? std::string() : engine.diagnostics()[0].to_string()));
+    CHECK_MESSAGE(loaded, log->take_text());
 
     return data;
 }
@@ -90,7 +94,8 @@ TEST_CASE("data_template: examples of the project, accepted by the engine")
         const std::filesystem::path path = std::filesystem::path(SIMPLE_LAYOUT_EXAMPLES_DIR) / (name + ".layout");
 
         // Files read, whatever the diagnostics on the fonts, the icons and the actions of the demo.
-        sle::Engine engine;
+        const auto log = std::make_shared<sle::test::RecordingLog>();
+        sle::Engine engine({}, log);
         engine.load_file(path);
         std::vector<sle::ast::Document> trees;
         for (const auto& file : engine.files()) {
@@ -104,8 +109,9 @@ TEST_CASE("data_template: examples of the project, accepted by the engine")
         CHECK_FALSE(data.empty());
 
         // No variable nor field is missing in it, nor has another structure.
+        log->take();
         engine.load_file(path, data);
-        for (const sle::Diagnostic& diagnostic : engine.diagnostics()) {
+        for (const sle::Diagnostic& diagnostic : log->take()) {
             CHECK_MESSAGE(diagnostic.message.find("data") == std::string::npos, diagnostic.to_string());
         }
     }

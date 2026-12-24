@@ -1,10 +1,13 @@
 // Unit tests of action.hpp: lambda signatures, parameter types, converted call, and Engine::on with the
 // checks on loading.
+#include "recording_log.hpp"
+
 #include <sle/action.hpp>
 #include <sle/engine.hpp>
 
 #include <doctest/doctest.h>
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -23,15 +26,6 @@ struct Functor
     double* out;
     void operator()(double v) const { *out = v; }
 };
-
-// --------------------------------------------------------------------------
-std::string errors(const Engine& engine)
-{
-    std::string s;
-    for (const auto& d : engine.diagnostics())
-        s += d.to_string() + "\n";
-    return s;
-}
 
 }   // namespace
 
@@ -122,16 +116,17 @@ TEST_SUITE("action")
     // ----------------------------------------------------------------------
     TEST_CASE("Engine::on: count and types checked at load time")
     {
-        Engine engine;
+        const auto log = std::make_shared<test::RecordingLog>();
+        Engine engine({}, log);
         engine.on("select", [](int) {});
         engine.on("rename", [](const std::string&) {});
         CHECK_MESSAGE(engine.load_text(R"(Row #main { Button { on click: select(1); } Button { on click: rename("a"); } })", "ok.layout"),
-                      errors(engine));
+                      log->take_text());
 
         CHECK_FALSE(engine.load_text("Row #main { Button { on click: select(); } }", "arity.layout"));
-        CHECK_NE(errors(engine).find("action select: 1 argument(s) expected, 0 given"), std::string::npos);
+        CHECK_NE(log->take_text().find("action select: 1 argument(s) expected, 0 given"), std::string::npos);
 
         CHECK_FALSE(engine.load_text(R"(Row #main { Button { on click: select("x"); } })", "type.layout"));
-        CHECK_NE(errors(engine).find("action select: argument 1: expected integer, given string"), std::string::npos);
+        CHECK_NE(log->take_text().find("action select: argument 1: expected integer, given string"), std::string::npos);
     }
 }

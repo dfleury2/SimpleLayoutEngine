@@ -92,9 +92,6 @@ int main(int argc, char** argv)
     engine.on("set_text", [set](const std::string& path, const std::string& value) { set(path, value); });
 
     if (!engine.load_text(kLayout, data, "sle-example-state.layout")) {
-        for (const auto& d : engine.diagnostics()) {
-            fmt::println(stderr, "{}", d.to_string());
-        }
         return EXIT_FAILURE;
     }
 

@@ -8,7 +8,6 @@
 #include <sle/color.hpp>
 #include <sle/engine.hpp>
 
-#include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
 #include <array>
@@ -160,9 +159,6 @@ int main(int argc, char** argv)
     engine.on("set_level", [&](const double value) { set_level(data, static_cast<int>(std::lround(value))); });
 
     if (!engine.load_text(kLayout, data, "sle-example-colors.layout")) {
-        for (const auto& d : engine.diagnostics()) {
-            fmt::println(stderr, "{}", d.to_string());
-        }
         return EXIT_FAILURE;
     }
 

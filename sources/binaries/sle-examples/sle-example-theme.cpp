@@ -140,13 +140,7 @@ void register_actions(sle::Engine& engine, nlohmann::json& data, const std::stri
 // --------------------------------------------------------------------------
 bool load(sle::Engine& engine, const nlohmann::json& data)
 {
-    if (engine.load_text(kLayout, data, "sle-example-theme.layout")) {
-        return true;
-    }
-    for (const auto& d : engine.diagnostics()) {
-        fmt::println(stderr, "{}", d.to_string());
-    }
-    return false;
+    return engine.load_text(kLayout, data, "sle-example-theme.layout");
 }
 
 }   // namespace

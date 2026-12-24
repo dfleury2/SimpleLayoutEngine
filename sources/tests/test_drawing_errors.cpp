@@ -1,6 +1,8 @@
 // Errors only known when drawing: one test per case, with what is drawn and the warnings.
 //
-// A wrong value is replaced, with a warning in Engine::diagnostics(): no error is silent.
+// A wrong value is replaced, with a warning given to the LogReporter: no error is silent.
+#include "recording_log.hpp"
+
 #include <sle/internal/interaction.hpp>
 
 #include <sle/engine.hpp>
@@ -9,6 +11,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -68,13 +71,12 @@ struct Drawing
 // --------------------------------------------------------------------------
 Drawing draw(const std::string& source, const nlohmann::json& data = nlohmann::json::object())
 {
-    Engine engine;
+    const auto log = std::make_shared<test::RecordingLog>();
+    Engine engine({}, log);
     const std::string fonts = SIMPLE_LAYOUT_FONT_DIR;
     REQUIRE(engine.load_font_file(fonts + "/Inter-Regular.ttf", {.family = "ui"}));
     const bool loaded = engine.load_text(source, "t.layout");
-    for (const auto& diagnostic : engine.diagnostics()) {
-        FAIL_CHECK(diagnostic.to_string());
-    }
+    CHECK_EQ(log->take_text(), "");
     REQUIRE(loaded);
 
     TextPainter painter;
@@ -85,7 +87,7 @@ Drawing draw(const std::string& source, const nlohmann::json& data = nlohmann::j
     drawing.fonts = painter.fonts;
     drawing.colors = painter.colors;
     drawing.boxes.assign(engine.boxes().begin(), engine.boxes().end());
-    for (const auto& diagnostic : engine.diagnostics()) {
+    for (const Diagnostic& diagnostic : log->take()) {
         CHECK_EQ(diagnostic.severity, Diagnostic::Severity::Warning);
         drawing.warnings.push_back(diagnostic.message);
     }
@@ -209,10 +211,12 @@ TEST_SUITE("drawing errors: types and keywords")
     TEST_CASE("wrong value written in the layout: error on loading, also between quotes")
     {
         const auto load_error = [](const std::string& written) {
-            Engine engine;
+            const auto log = std::make_shared<test::RecordingLog>();
+            Engine engine({}, log);
             CHECK_FALSE(engine.load_text("Row #main { " + written + " }", "t.layout"));
-            REQUIRE_EQ(engine.diagnostics().size(), 1);
-            return engine.diagnostics()[0].message;
+            const std::vector<Diagnostic> diagnostics = log->take();
+            REQUIRE_EQ(diagnostics.size(), 1);
+            return diagnostics[0].message;
         };
         CHECK_EQ(load_error("align: \"middle\";"), "align: invalid value (expected: start, center, end, stretch), not 'middle'");
         CHECK_EQ(load_error("gap: \"wide\";"), "gap: length expected, not 'wide'");

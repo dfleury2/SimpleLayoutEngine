@@ -50,6 +50,7 @@ add_library(simple-layout-engine STATIC
         include/sle/internal/widget_type.hpp
         include/sle/internal/builtin_types.hpp
         include/sle/layout_box.hpp
+        include/sle/log_reporter.hpp
         include/sle/node_state.hpp
         include/sle/painter.hpp
         include/sle/painter_imgui.hpp
@@ -75,6 +76,7 @@ add_library(simple-layout-engine STATIC
         src/interaction.cpp
         src/painter_imgui.cpp
         src/painter_svg.cpp
+        src/log_reporter.cpp
         src/parser.cpp
         src/path_text.cpp
         src/render.cpp

@@ -11,7 +11,6 @@
 #include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
-#include <cstdio>
 #include <cstdlib>
 #include <string>
 
@@ -28,24 +27,6 @@
 #include "check.hpp"
 #include "embedded/sle-example-multiple-windows-controls.layout.hpp"
 #include "embedded/sle-example-multiple-windows-display.layout.hpp"
-
-namespace {
-
-// --------------------------------------------------------------------------
-// Loads `layout` in `engine`, diagnostics on the standard error on failure.
-// --------------------------------------------------------------------------
-bool load(sle::Engine& engine, const std::string& layout, const nlohmann::json& data, const std::string& name)
-{
-    if (engine.load_text(layout, data, name)) {
-        return true;
-    }
-    for (const auto& d : engine.diagnostics()) {
-        fmt::println(stderr, "{}", d.to_string());
-    }
-    return false;
-}
-
-}   // namespace
 
 // --------------------------------------------------------------------------
 int main(int argc, char** argv)
@@ -89,8 +70,8 @@ int main(int argc, char** argv)
     display.on("add", add);
     display.on("close", [&display] { display.quit(); });
 
-    if (!load(controls, kControlsLayout, data, "sle-example-multiple-windows-controls.layout") ||
-        !load(display, kDisplayLayout, data, "sle-example-multiple-windows-display.layout")) {
+    if (!controls.load_text(kControlsLayout, data, "sle-example-multiple-windows-controls.layout") ||
+        !display.load_text(kDisplayLayout, data, "sle-example-multiple-windows-display.layout")) {
         return EXIT_FAILURE;
     }
 

@@ -8,7 +8,6 @@
 
 #include <fmt/base.h>
 
-#include <cstdio>
 #include <cstdlib>
 #include <string>
 
@@ -41,9 +40,6 @@ int main(int argc, char** argv)
     engine.on("set_open", [&](const std::string& name, const bool open) { data["open"][name] = open; });
 
     if (!engine.load_text(kLayout, data, "sle-example-tooltip.layout")) {
-        for (const auto& d : engine.diagnostics()) {
-            fmt::println(stderr, "{}", d.to_string());
-        }
         return EXIT_FAILURE;
     }
 

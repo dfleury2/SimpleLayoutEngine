@@ -9,7 +9,6 @@
 #include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
-#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <string>
@@ -49,9 +48,6 @@ int main(int argc, char** argv)
     engine.on("play", [] { fmt::println("play"); });
 
     if (!engine.load_text(kLayout, "sle-example-image.layout")) {
-        for (const auto& diagnostic : engine.diagnostics()) {
-            fmt::println(stderr, "{}", diagnostic.to_string());
-        }
         return EXIT_FAILURE;
     }
 

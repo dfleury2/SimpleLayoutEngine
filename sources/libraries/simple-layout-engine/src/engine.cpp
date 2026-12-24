@@ -20,7 +20,6 @@
 
 #include <algorithm>
 #include <chrono>
-#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <functional>
@@ -99,23 +98,12 @@ std::string SourceLocation::key() const
 }
 
 // --------------------------------------------------------------------------
-std::string Diagnostic::to_string() const
-{
-    const char* level = severity == Severity::Error ? "error" : "warning";
-    if (file.empty()) {
-        return fmt::format("{}: {}", level, message);
-    }
-    if (line <= 0) {
-        return fmt::format("{}: {}: {}", file, level, message);
-    }
-
-    return fmt::format("{}:{}:{}: {}: {}", file, line, column, level, message);
-}
-
-// --------------------------------------------------------------------------
 struct Engine::Impl
 {
-    explicit Impl(const ThemeOptions& colors) : assets(Assets::engine_defaults(colors)), types(colors) {}
+    Impl(const ThemeOptions& colors, std::shared_ptr<LogReporter> log_reporter)
+        : assets(Assets::engine_defaults(colors)), types(colors), log(log_or_default(std::move(log_reporter)))
+    {
+    }
 
     Assets assets;   // colors given to the constructor, fonts and icons registered by the host
     Actions actions;
@@ -126,9 +114,9 @@ struct Engine::Impl
     std::vector<std::filesystem::path> import_dirs;   // absolute
     std::string shown;                                // screen selected by show(), empty: root of the layout
 
-    std::vector<Diagnostic> diagnostics;
-    std::vector<LoadedFile> files;      // read by the last loading
-    std::size_t load_diagnostics = 0;   // loading diagnostics; those of the last draw follow
+    std::shared_ptr<LogReporter> log;           // never null: log_or_default()
+    std::unordered_set<std::string> reported;   // by report_once() since the last loading
+    std::vector<LoadedFile> files;              // read by the last loading
 
     std::vector<LayoutBox> boxes;
 
@@ -141,10 +129,9 @@ struct Engine::Impl
     ImGuiContext* imgui_context = nullptr;
     std::unique_ptr<ImGuiFonts> imgui_fonts;
 
-    // Window of the host (set_window): its ImGui context, its ImGui backends, the diagnostics written by render().
+    // Window of the host (set_window): its ImGui context, its ImGui backends.
     ImGuiContext* host_context = nullptr;
     std::unique_ptr<HostWindow> host_window;
-    std::unordered_set<std::string> host_printed;
 
     // Dialog of ask_open() and ask_save(), while it is open.
     struct AskedFile
@@ -164,39 +151,53 @@ struct Engine::Impl
     bool reopen_requested = false;
 
     // ----------------------------------------------------------------------
-    // Error without a position in a file, in place of the diagnostics of the last draw.
+    // Log given by the host, or the one that writes on the standard output.
     // ----------------------------------------------------------------------
-    void set_error(std::string message)
+    static std::shared_ptr<LogReporter> log_or_default(std::shared_ptr<LogReporter> given)
     {
-        diagnostics.resize(load_diagnostics);
-        diagnostics.push_back({
+        return given ? std::move(given) : std::make_shared<LogReporter>();
+    }
+
+    // ----------------------------------------------------------------------
+    // Error of a call that fails; `file`: the one that cannot be loaded, if any.
+    // ----------------------------------------------------------------------
+    void report_error(std::string message, const std::string& file = {})
+    {
+        log->report({
+            .severity = Diagnostic::Severity::Error,
+            .file = file,
+            .message = std::move(message),
+        });
+    }
+
+    // ----------------------------------------------------------------------
+    // Diagnostic of a frame, which comes back on the next ones: only reported the first time since the last loading.
+    // ----------------------------------------------------------------------
+    void report_once(const Diagnostic& diagnostic)
+    {
+        if (reported.insert(diagnostic.to_string()).second) {
+            log->report(diagnostic);
+        }
+    }
+
+    // ----------------------------------------------------------------------
+    // Error of a frame, without a position in a file.
+    // ----------------------------------------------------------------------
+    void report_frame_error(std::string message)
+    {
+        report_once({
             .severity = Diagnostic::Severity::Error,
             .message = std::move(message),
         });
     }
 
     // ----------------------------------------------------------------------
-    // Error of a loading, in place of all the diagnostics: a layout file not found, a font that cannot be loaded.
+    // Warnings of a draw or of the calls of actions.
     // ----------------------------------------------------------------------
-    bool loading_error(const std::string& file, std::string message)
+    void report_warnings(RuntimeLog& warnings)
     {
-        diagnostics = {{
-            .severity = Diagnostic::Severity::Error,
-            .file = file,
-            .message = std::move(message),
-        }};
-        load_diagnostics = diagnostics.size();
-
-        return false;
-    }
-
-    // ----------------------------------------------------------------------
-    // Warnings of a draw or of the calls of actions, after the diagnostics.
-    // ----------------------------------------------------------------------
-    void take_warnings(RuntimeLog& log)
-    {
-        for (auto& diagnostic : log.take()) {
-            diagnostics.push_back(std::move(diagnostic));
+        for (const Diagnostic& diagnostic : warnings.take()) {
+            report_once(diagnostic);
         }
     }
 
@@ -206,7 +207,8 @@ struct Engine::Impl
     bool load_font(std::shared_ptr<const FontFile> file, const FontFace& face, const std::string& name)
     {
         if (std::string error = assets.load_font(std::move(file), face); !error.empty()) {
-            return loading_error(name, std::move(error));
+            report_error(std::move(error), name);
+            return false;
         }
         imgui_fonts.reset();
 
@@ -214,20 +216,19 @@ struct Engine::Impl
     }
 
     // ----------------------------------------------------------------------
-    // Image registered under `name`; `source`: file or name, for the diagnostics. The diagnostics of the loaded layout
-    // are kept: an image may be loaded at any time.
+    // Image registered under `name`; `source`: file or name, for the diagnostics.
     // ----------------------------------------------------------------------
     bool load_image(const std::string& name, std::vector<unsigned char> bytes, const std::string& source)
     {
         if (name.empty()) {
-            set_error(fmt::format("image without a name: {}", source));
+            report_error(fmt::format("image without a name: {}", source));
             return false;
         }
         try {
             assets.images[name] = ImageFile::from_bytes(std::move(bytes), source);
         }
         catch (const std::exception& exception) {
-            set_error(exception.what());
+            report_error(exception.what());
             return false;
         }
 
@@ -290,7 +291,7 @@ struct Engine::Impl
 
     // ----------------------------------------------------------------------
     // What a loading has read: files and their imports, `done` being their places, `stack` those being read, and the
-    // images named by the layouts, by their places.
+    // images named by the layouts, by their places. The diagnostics are reported together, at the end.
     // ----------------------------------------------------------------------
     struct Reading
     {
@@ -298,6 +299,7 @@ struct Engine::Impl
         std::set<std::string> done;
         std::vector<std::string> stack;
         std::map<std::string, ImagePtr> images;
+        std::vector<Diagnostic> diagnostics;
     };
 
     // ----------------------------------------------------------------------
@@ -328,12 +330,12 @@ struct Engine::Impl
     // ----------------------------------------------------------------------
     // Images named by `document`, a file at `at`: each file is searched like an import, and read once.
     // ----------------------------------------------------------------------
-    bool read_images(const ast::Document& document, const SourceLocation& at, std::map<std::string, ImagePtr>& images)
+    bool read_images(const ast::Document& document, const SourceLocation& at, Reading& reading)
     {
         bool ok = true;
         for (const auto& source : document.images) {
             const auto error = [&](std::string message) {
-                diagnostics.push_back({
+                reading.diagnostics.push_back({
                     .severity = Diagnostic::Severity::Error,
                     .file = source->pos.file,
                     .line = source->pos.line,
@@ -356,7 +358,7 @@ struct Engine::Impl
             }
 
             // Already read, or read and decoded now.
-            ImagePtr& image = images[found.key()];
+            ImagePtr& image = reading.images[found.key()];
             if (!image) {
                 const auto content = content_of(found);
                 if (!content) {
@@ -395,7 +397,7 @@ struct Engine::Impl
         });
 
         ast::Document document;
-        if (!parse_document(source, name, document, diagnostics)) {
+        if (!parse_document(source, name, document, reading.diagnostics)) {
             return false;
         }
 
@@ -406,12 +408,12 @@ struct Engine::Impl
                 imports.push_back(*import);
             }
         }
-        bool ok = read_images(document, at, reading.images);
+        bool ok = read_images(document, at, reading);
         reading.documents.push_back(std::move(document));
 
         for (const auto& import : imports) {
             const auto error = [&](std::string message) {
-                diagnostics.push_back({
+                reading.diagnostics.push_back({
                     .severity = Diagnostic::Severity::Error,
                     .file = import.pos.file,
                     .line = import.pos.line,
@@ -470,31 +472,34 @@ struct Engine::Impl
     bool load(const SourceLocation& at, const std::string& source, const std::string& name, const StrictData& data)
     {
         // The file, its imports and their images.
-        diagnostics.clear();
         files.clear();
         Reading reading;
         reading.done.insert(at.key());
         reading.stack.push_back(at.key());
-        if (!read(at, source, name, reading)) {
-            return false;
-        }
+        Program loaded;
+        const bool ok =
+            read(at, source, name, reading) && load_program(reading.documents, assets, actions, types, data, loaded, reading.diagnostics);
 
         // A failure does not replace the already loaded tree.
-        Program loaded;
-        if (!load_program(reading.documents, assets, actions, types, data, loaded, diagnostics)) {
+        if (ok) {
+            program = std::move(loaded);
+        }
+        for (const Diagnostic& diagnostic : reading.diagnostics) {
+            log->report(diagnostic);
+        }
+        if (!ok) {
             return false;
         }
-        program = std::move(loaded);
 
         // A screen that is no longer there: back to the default root.
         if (!shown.empty() && !program.nodes.contains(shown)) {
-            diagnostics.push_back({
+            const std::string missing = std::exchange(shown, {});
+            interaction.cancel();
+            log->report({
                 .severity = Diagnostic::Severity::Warning,
                 .file = name,
-                .message = fmt::format("node #{} shown before the reload not found: back to the default root", shown),
+                .message = fmt::format("node #{} shown before the reload not found: back to the default root", missing),
             });
-            shown.clear();
-            interaction.cancel();
         }
 
         return true;
@@ -505,6 +510,8 @@ struct Engine::Impl
     // ----------------------------------------------------------------------
     bool load_text(const std::string& source, const std::string& name, const std::filesystem::path& base_dir, const StrictData& data)
     {
+        reported.clear();
+
         SourceLocation at;
         if (const auto key = memory_key(path_from_utf8(name)); base_dir.empty() && key) {
             at = {
@@ -518,28 +525,27 @@ struct Engine::Impl
                 .path = std::filesystem::weakly_canonical(base_dir / path_from_utf8(name)),
             };
         }
-        const bool ok = load(at, source, name, data);
-        load_diagnostics = diagnostics.size();
 
-        return ok;
+        return load(at, source, name, data);
     }
 
     // ----------------------------------------------------------------------
     bool load_file(const std::filesystem::path& path, const StrictData& data)
     {
+        reported.clear();
+
         const auto text = disk_text(path);
         if (!text) {
-            return loading_error(to_utf8(path), "file not found");
+            report_error("file not found", to_utf8(path));
+            return false;
         }
 
         const SourceLocation at{
             .memory = false,
             .path = std::filesystem::weakly_canonical(path),
         };
-        const bool ok = load(at, *text, to_utf8(path.filename()), data);
-        load_diagnostics = diagnostics.size();
 
-        return ok;
+        return load(at, *text, to_utf8(path.filename()), data);
     }
 
     // ----------------------------------------------------------------------
@@ -549,10 +555,7 @@ struct Engine::Impl
     const ast::Node* drawn_root(const std::string& id)
     {
         const auto error = [&](std::string message) {
-            diagnostics.push_back({
-                .severity = Diagnostic::Severity::Error,
-                .message = std::move(message),
-            });
+            report_frame_error(std::move(message));
             return nullptr;
         };
 
@@ -583,12 +586,11 @@ struct Engine::Impl
     void draw(const std::string& id, const Rect& area, const nlohmann::json& data, Painter& painter, const DrawOptions& options,
               const Input* input)
     {
-        // A draw replaces the boxes, the events and the diagnostics of the previous one.
+        // A draw replaces the boxes and the events of the previous one.
         boxes.clear();
         if (input) {
             events.clear();
         }
-        diagnostics.resize(load_diagnostics);
 
         const ast::Node* root = drawn_root(id);
         if (!root) {
@@ -596,8 +598,8 @@ struct Engine::Impl
         }
 
         // Tree built and linked to its types.
-        RuntimeLog log;
-        Widget tree = build_tree(program, *root, data, log);
+        RuntimeLog warnings;
+        Widget tree = build_tree(program, *root, data, warnings);
         link_parents(tree, *program.types);
 
         // States of the pointer and of the focus: those of a preview, if any, instead of those of the interaction.
@@ -623,7 +625,7 @@ struct Engine::Impl
         const FrameContext frame{
             .assets = assets,
             .options = options,
-            .log = log,
+            .log = warnings,
             .interaction = input ? &interaction : nullptr,
             .tooltip = &tooltip_style,
         };
@@ -644,7 +646,7 @@ struct Engine::Impl
                 layout_tree(tree, area, frame);
             }
             if (interaction.tooltip()) {
-                tooltip_style = build_tooltip_style(program, data, log);
+                tooltip_style = build_tooltip_style(program, data, warnings);
             }
         }
 
@@ -655,7 +657,7 @@ struct Engine::Impl
         }
 
         draw_tree(tree, frame, painter, boxes);
-        take_warnings(log);
+        report_warnings(warnings);
     }
 
     // ----------------------------------------------------------------------
@@ -665,9 +667,9 @@ struct Engine::Impl
     {
         // An action may draw again or reload.
         const auto queued = std::exchange(events, {});
-        RuntimeLog log;
-        const std::size_t called = dispatch_events(queued, actions, log);
-        take_warnings(log);
+        RuntimeLog warnings;
+        const std::size_t called = dispatch_events(queued, actions, warnings);
+        report_warnings(warnings);
 
         return called;
     }
@@ -691,6 +693,7 @@ struct Engine::Impl
         Assets& dialog_assets = asked->dialog.engine().impl_->assets;
         dialog_assets = assets;
         dialog_assets.default_font(assets.default_family, kFontSize);
+        asked->dialog.engine().log_reporter(log);
         asked->dialog.load();
 
         asked_file = std::move(asked);
@@ -752,7 +755,6 @@ struct Engine::Impl
         const std::filesystem::path directory = dialog.browser().directory();
         inner.dispatch();
         dialog.update(asked.keys);
-        diagnostics.insert(diagnostics.end(), inner.diagnostics.begin(), inner.diagnostics.end());
 
         // Another directory: a name being typed is over.
         if (dialog.browser().directory() != directory) {
@@ -781,7 +783,7 @@ struct Engine::Impl
         imgui_fonts.reset();
 
         const auto fail = [&](const std::string& message) {
-            set_error(message);
+            report_frame_error(message);
             return false;
         };
         if (ImGui::GetIO().Fonts->Locked) {
@@ -846,11 +848,10 @@ struct Engine::Impl
         }
         catch (const std::runtime_error& exception) {
             ImGui::DestroyContext(context);
-            set_error(exception.what());
+            report_error(exception.what());
             return false;
         }
         host_context = context;
-        host_printed.clear();
 
         return true;
     }
@@ -1047,22 +1048,10 @@ void write_imgui_requests(const Interaction& interaction, const bool in_window)
     }
 }
 
-// --------------------------------------------------------------------------
-// Diagnostics on the standard error, once each (`printed`).
-// --------------------------------------------------------------------------
-void report(const std::span<const Diagnostic> diagnostics, std::unordered_set<std::string>& printed)
-{
-    for (const auto& diagnostic : diagnostics) {
-        if (const auto [text, added] = printed.insert(diagnostic.to_string()); added) {
-            fmt::println(stderr, "{}", *text);
-        }
-    }
-}
-
 }   // namespace
 
 // --------------------------------------------------------------------------
-Engine::Engine(const ThemeOptions& colors) : impl_(std::make_unique<Impl>(colors))
+Engine::Engine(const ThemeOptions& colors, std::shared_ptr<LogReporter> log) : impl_(std::make_unique<Impl>(colors, std::move(log)))
 {
 }
 
@@ -1079,11 +1068,19 @@ const ThemeOptions& Engine::colors() const
 }
 
 // --------------------------------------------------------------------------
+void Engine::log_reporter(std::shared_ptr<LogReporter> log)
+{
+    impl_->log = Impl::log_or_default(std::move(log));
+    impl_->reported.clear();
+}
+
+// --------------------------------------------------------------------------
 bool Engine::load_font_file(const std::filesystem::path& path, const FontFace& face)
 {
     std::ifstream in(path, std::ios::binary);
     if (!in) {
-        return impl_->loading_error(to_utf8(path), "font file not found");
+        impl_->report_error("font file not found", to_utf8(path));
+        return false;
     }
     std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 
@@ -1098,7 +1095,8 @@ bool Engine::load_font_data(std::vector<unsigned char> bytes, const FontFace& fa
         file = FontFile::from_bytes(std::move(bytes), to_utf8(path_from_utf8(name).filename()));
     }
     catch (const std::exception&) {
-        return impl_->loading_error(name, "not a TrueType font");
+        impl_->report_error("not a TrueType font", name);
+        return false;
     }
 
     return impl_->load_font(std::move(file), face, name);
@@ -1129,7 +1127,7 @@ bool Engine::load_image_file(const std::string& name, const std::filesystem::pat
 {
     const auto content = read_text_file(path);
     if (!content) {
-        impl_->set_error(fmt::format("image not found: {}", to_utf8(path)));
+        impl_->report_error(fmt::format("image not found: {}", to_utf8(path)));
         return false;
     }
 
@@ -1207,10 +1205,7 @@ bool Engine::show(const std::string& id)
         if (!floating.empty()) {
             message = fmt::format("show: node #{} is {}, it cannot be a screen", id, floating);
         }
-        impl_->diagnostics.push_back({
-            .severity = Diagnostic::Severity::Error,
-            .message = std::move(message),
-        });
+        impl_->report_error(std::move(message));
         return false;
     }
 
@@ -1221,12 +1216,6 @@ bool Engine::show(const std::string& id)
     }
 
     return true;
-}
-
-// --------------------------------------------------------------------------
-std::span<const Diagnostic> Engine::diagnostics() const
-{
-    return impl_->diagnostics;
 }
 
 // --------------------------------------------------------------------------
@@ -1371,8 +1360,7 @@ std::size_t Engine::render(const nlohmann::json& data)
 {
     Impl& impl = *impl_;
     if (!impl.host_window) {
-        impl.set_error("no window: call Engine::set_window() before Engine::render()");
-        report(impl.diagnostics, impl.host_printed);
+        impl.report_frame_error("no window: call Engine::set_window() before Engine::render()");
         return 0;
     }
 
@@ -1390,9 +1378,6 @@ std::size_t Engine::render(const nlohmann::json& data)
     const std::size_t called = frame({}, data, options);
     ImGui::Render();
     impl.host_window->render();
-
-    // Diagnostics written once each, like run().
-    report(impl.diagnostics, impl.host_printed);
 
     return called;
 }
@@ -1417,9 +1402,7 @@ int Engine::run_loop(const std::function<void(float scale)>& on_frame)
 int Engine::loop(const std::span<Engine* const> engines, const std::function<void(std::size_t index, float scale)>& on_frame)
 {
     const auto fail = [](Impl& impl, const std::string& message) {
-        impl.set_error(message);
-        std::unordered_set<std::string> printed;
-        report(impl.diagnostics, printed);
+        impl.report_error(message);
         return EXIT_FAILURE;
     };
 
@@ -1552,7 +1535,7 @@ int Engine::loop(const std::span<Engine* const> engines, const std::function<voi
         }
 
         // quit() and reopen() of an engine, from its own frame or from that of another one. A window that cannot
-        // be opened again leaves an error in the diagnostics of its engine, the others go on.
+        // be opened again is an error reported by its engine, the others go on.
         for (std::size_t index = 0; index < windows.size(); ++index) {
             Impl& impl = *engines[index]->impl_;
             if (impl.quit_requested) {
@@ -1583,12 +1566,9 @@ int Engine::loop(const std::span<Engine* const> engines, const std::function<voi
 // --------------------------------------------------------------------------
 int run(const std::span<const EngineRun> engines)
 {
-    // Diagnostics of the loading, before the first frame replaces those of a show().
     std::vector<Engine*> list;
-    std::vector<std::unordered_set<std::string>> printed(engines.size());
-    for (std::size_t index = 0; index < engines.size(); ++index) {
-        list.push_back(&engines[index].engine);
-        report(engines[index].engine.impl_->diagnostics, printed[index]);
+    for (const EngineRun& engine : engines) {
+        list.push_back(&engine.engine);
     }
 
     return Engine::loop(list, [&](const std::size_t index, const float scale) {
@@ -1605,7 +1585,6 @@ int run(const std::span<const EngineRun> engines)
         FrameOptions options;
         options.draw.scale = scale;
         engine.frame(root, engines[index].data, options);
-        report(impl.diagnostics, printed[index]);
     });
 }
 

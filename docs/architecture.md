@@ -11,7 +11,7 @@ classDiagram
 
     namespace Public {
         class Engine {
-            +Engine(ThemeOptions)
+            +Engine(ThemeOptions, LogReporter) log_reporter(LogReporter)
             +colors() load_font_file() load_font_data() load_font() default_font() icon()
             +on(name, lambda) register_action(name, ActionSpec)
             +load_file() load_text() set_unsaved_text()
@@ -21,7 +21,7 @@ classDiagram
             +set_window(window) release_window() process(event) render(data)
             +show(id) debug_tools(enabled)
             +ask_open(options, on_chosen) ask_save(options, on_chosen) asking_file()
-            +diagnostics() boxes() files()
+            +boxes() files()
         }
         class Painter {
             <<abstract>>
@@ -35,6 +35,9 @@ classDiagram
         class FontFile
         class LayoutBox
         class EventHandler
+        class LogReporter {
+            +report(Diagnostic)
+        }
         class Diagnostic
         class DrawOptions
         class FrameOptions
@@ -115,7 +118,8 @@ classDiagram
     Assets *-- ThemeOptions
     EngineImpl *-- "0..*" ActionSpec : actions
     EngineImpl *-- Program
-    EngineImpl *-- "0..*" Diagnostic
+    EngineImpl o-- LogReporter : shared_ptr
+    LogReporter ..> Diagnostic : receives
     EngineImpl *-- "0..*" LayoutBox
     EngineImpl *-- Interaction : state between frames
     EngineImpl *-- "0..*" QueuedEvent : queue for dispatch()
@@ -191,6 +195,7 @@ sequenceDiagram
     E->>P: source → ast::Document (imports read recursively)
     E->>L: documents + assets, actions, globals
     L-->>E: Program, diagnostics
+    E->>H: LogReporter::report(Diagnostic), for each one
     H->>E: frame(id, data) : Input read from ImGui, ImGuiPainter
     E->>B: Program, root node, data
     B-->>E: Widget (concrete tree of the frame)
@@ -348,7 +353,8 @@ flowchart TB
   (`Loader::StaticType`, in `Loader::Scopes`); `merge_branches`, types left by the two branches of
   an `if`. `may_write`: a style that may write a property, directly or through the styles it uses.
 - `internal/runtime_log.hpp`: `RuntimeLog`, warnings of the building, the drawing and the calls of
-  actions, once per cause (`build.cpp`).
+  actions, once per cause (`build.cpp`). `Engine::Impl::report_once` gives them to the
+  `LogReporter`, once each until the next loading.
 - `internal/widget.hpp`: tree of a frame: `Length`, `Box`, `align_offset`, `SplitInfo`,
   `DialogInfo`, `WidgetHandler`, `StateProp`, `Widget` (its properties in `Properties`, its parent
   linked by `link_parents` (`build.cpp`) after `build_tree`, then `children` and `floating`

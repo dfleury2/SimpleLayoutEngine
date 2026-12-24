@@ -1,4 +1,6 @@
 // SimpleLayout: parsing, checks on loading, flex, components, conditions and repetitions.
+#include "recording_log.hpp"
+
 #include <sle/engine.hpp>
 #include <sle/internal/path_text.hpp>
 #include <sle/internal/widget_type.hpp>
@@ -150,9 +152,10 @@ class TempDir
 // --------------------------------------------------------------------------
 struct Fixture
 {
+    std::shared_ptr<test::RecordingLog> log = std::make_shared<test::RecordingLog>();
     Engine engine;
 
-    explicit Fixture(const ThemeOptions& colors = {.control = {}, .border = {}}) : engine(colors)
+    explicit Fixture(const ThemeOptions& colors = {.control = {}, .border = {}}) : engine(colors, log)
     {
         engine.load_font_file(std::string(SIMPLE_LAYOUT_FONT_DIR) + "/Inter-Regular.ttf", {.family = "ui"});
         engine.default_font("ui", 12);
@@ -163,13 +166,9 @@ struct Fixture
     }
 
     // ----------------------------------------------------------------------
-    std::string errors() const
-    {
-        std::string s;
-        for (const auto& d : engine.diagnostics())
-            s += d.to_string() + "\n";
-        return s;
-    }
+    // Diagnostics since the previous call, one per line.
+    // ----------------------------------------------------------------------
+    std::string errors() const { return log->take_text(); }
 
     // ----------------------------------------------------------------------
     const LayoutBox& box(const std::string& path) const
@@ -190,9 +189,10 @@ TEST_CASE("parsing: syntax error with line and column")
 {
     Fixture f;
     CHECK_FALSE(f.engine.load_text("Row #main {\n    gap: 4\n}\n", "bad.layout"));
-    REQUIRE(!f.engine.diagnostics().empty());
-    CHECK_EQ(f.engine.diagnostics()[0].file, "bad.layout");
-    CHECK_EQ(f.engine.diagnostics()[0].line, 3);
+    const std::vector<Diagnostic> diagnostics = f.log->take();
+    REQUIRE_FALSE(diagnostics.empty());
+    CHECK_EQ(diagnostics[0].file, "bad.layout");
+    CHECK_EQ(diagnostics[0].line, 3);
 }
 
 // --------------------------------------------------------------------------
@@ -253,6 +253,7 @@ TEST_CASE("strict loading: load_text and load_file with data")
 
     CHECK_FALSE(f.engine.load_text(src, {{"tmepo", "fast"}}));
     CHECK_FALSE(f.engine.load_text(src, nlohmann::json::object()));
+    CHECK_EQ(f.log->take().size(), 2);
     CHECK_FALSE(f.engine.load_text(src, other, "a.layout"));
     CHECK_EQ(f.errors(), "a.layout:1:27: error: unknown variable $tempo (neither declared nor in the data)\n");
 
@@ -300,7 +301,7 @@ Column #side { use panel; Section { title: "title"; } }
     REQUIRE_MESSAGE(f.engine.load_file(main), f.errors());
     RecordingPainter painter;
     f.engine.draw("", Rect{0, 0, 200, 100}, nlohmann::json::object(), painter, {});
-    CHECK_MESSAGE(f.engine.diagnostics().empty(), f.errors());
+    CHECK_EQ(f.errors(), "");
     CHECK_EQ(painter.texts, (std::vector<std::string>{"title", "foot"}));
 }
 
@@ -492,17 +493,19 @@ TEST_CASE("load_file, import: names in UTF-8, on disk and in the memory tree")
     // The file imports itself: found on disk, then rejected.
     Fixture f;
     CHECK_FALSE(f.engine.load_file(main));
-    CHECK_MESSAGE(f.errors().find("circular import: " + accents) != std::string::npos, f.errors());
+    const std::vector<Diagnostic> circular = f.log->take();
+    REQUIRE_EQ(circular.size(), 1);
+    CHECK_EQ(circular[0].file, accents);
+    CHECK_NE(circular[0].message.find("circular import: " + accents), std::string::npos);
     REQUIRE_EQ(f.engine.files().size(), 2);
     CHECK_EQ(f.engine.files()[0].name, accents);
     CHECK_EQ(f.engine.files()[1].name, kanji);
-    CHECK_EQ(f.engine.diagnostics()[0].file, accents);
 
     // Missing files, named in the diagnostics.
     CHECK_FALSE(f.engine.load_text("import \"" + kanji + "\";\nRow #main {}\n"));
-    CHECK_MESSAGE(f.errors().find("searched: memory:" + kanji) != std::string::npos, f.errors());
+    CHECK_NE(f.errors().find("searched: memory:" + kanji), std::string::npos);
     CHECK_FALSE(f.engine.load_file(path_from_utf8(kanji)));
-    CHECK_MESSAGE(f.errors().find(kanji) != std::string::npos, f.errors());
+    CHECK_NE(f.errors().find(kanji), std::string::npos);
 
     // Memory tree.
     f.engine.add_source("shared/" + kanji, labelled("foot", "memory"));
@@ -758,7 +761,7 @@ TEST_CASE("Button: a border side replaces that side of the default border, the o
     const auto draw = [&](RecordingPainter& p, const std::string& props) {
         REQUIRE_MESSAGE(f.engine.load_text("Column #main { Button { height: 20px; " + props + " } }", "button.layout"), f.errors());
         f.engine.draw("main", {0, 0, 100, 20}, {}, p);
-        CHECK(f.errors().empty());
+        CHECK_EQ(f.errors(), "");
     };
 
     // Top, right, bottom, left.
@@ -800,7 +803,7 @@ TEST_CASE("color read from the data: hexadecimal or name of a color of the engin
     CHECK_EQ(valid.fills[0].color, Color::rgb(0x123456));
     CHECK_EQ(valid.fills[1].color, Color::rgb(0x123456, 0x78));
     CHECK_EQ(valid.fills[2].color, ThemeOptions{}.primary);
-    CHECK_MESSAGE(f.errors().empty(), f.errors());
+    CHECK_EQ(f.errors(), "");
 
     for (const std::string text : {"#zzzzzz", "#12345g", "#12345", "magenta"}) {
         RecordingPainter p;
@@ -829,7 +832,7 @@ Column #main {
     REQUIRE_MESSAGE(f.engine.load_text(src, "functions.layout"), f.errors());
     RecordingPainter p;
     f.engine.draw("main", {0, 0, 10, 5}, {{"c", "#ff0000"}, {"k", 0}}, p);
-    CHECK_MESSAGE(f.errors().find("darken(): amount in % expected: 0") != std::string::npos, f.errors());   // the last Row
+    CHECK_NE(f.errors().find("darken(): amount in % expected: 0"), std::string::npos);   // the last Row
     REQUIRE_EQ(p.fills.size(), 6);
     CHECK_EQ(p.fills[0].color, Color::rgb(0x4C8DF6).lighten(0.2f));
     CHECK_EQ(p.fills[1].color, control.darken(0.2f));
@@ -875,7 +878,7 @@ TEST_CASE("color read from the data: rgb(r, g, b) and rgb(r, g, b, a), clamped w
     REQUIRE_EQ(valid.fills.size(), 2);
     CHECK_EQ(valid.fills[0].color, Color::rgb(242, 165, 65));
     CHECK_EQ(valid.fills[1].color, Color::rgb(242, 165, 65, 128));
-    CHECK_MESSAGE(f.errors().empty(), f.errors());
+    CHECK_EQ(f.errors(), "");
 
     RecordingPainter clamped;
     draw(clamped, "rgb(300, -5, 65)");
@@ -914,7 +917,7 @@ Column #main {
     CHECK_EQ(p.fills[1].color, amber);
     CHECK_EQ(p.fills[2].color, button);
     CHECK_EQ(p.colors, (std::vector<Color>{foreground, text, foreground}));   // the Label inherits the color of its Button
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 
     CHECK_FALSE(f.engine.load_text("Column #main { Button { tone: primary; } }", "tone.layout"));
     CHECK_FALSE(f.engine.load_text("Column #main { Button { background-hover: #f2a541; } }", "hover.layout"));
@@ -956,7 +959,7 @@ Column #main {
     CHECK_GT(p.paths[1][0].p.x, p.paths[1][1].p.x);
     CHECK_GT(p.paths[1][1].p.x, right);
     CHECK_EQ(p.paths[0][0].p.x, doctest::Approx(200 - p.paths[1][0].p.x));
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -1027,7 +1030,7 @@ TEST_CASE("padding: Toggle, Combo, Slider and TextEdit")
         f.engine.draw("main", {0, 0, 400, 200}, {{"items", {"50"}}}, p);
         REQUIRE_EQ(p.texts, std::vector<std::string>{"50"});   // never truncated at auto size
         REQUIRE_EQ(f.engine.boxes().size(), 2);
-        CHECK(f.errors().empty());
+        CHECK_EQ(f.errors(), "");
         return Result{f.engine.boxes()[1].rect, p.positions[0]};
     };
     for (const auto& [type, props, vertical] : std::vector<std::tuple<std::string, std::string, float>>{
@@ -1076,7 +1079,7 @@ Column #main {
     REQUIRE_MESSAGE(f.engine.load_text(src, "toggle.layout"), f.errors());
     RecordingPainter p;
     f.engine.draw("main", {0, 0, 200, 200}, {{"on", true}, {"off", false}}, p);
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
     REQUIRE_EQ(p.rects.size(), 5);   // one box per Toggle, no frame
     CHECK(p.fills[0].color.visible());
     CHECK_FALSE(p.fills[1].color.visible());
@@ -1172,7 +1175,7 @@ Column #main {
     CHECK_EQ(font("if").size, 38);
     CHECK_EQ(font("box").size, 42);   // font of the instance, over the root of the component
     CHECK_EQ(font("device").size, 10);
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -1220,7 +1223,7 @@ Column #main {
                     f.errors());
     RecordingPainter p;
     f.engine.draw("", {0, 0, 400, 400}, {}, p);
-    CHECK_MESSAGE(f.errors().empty(), f.errors());
+    CHECK_EQ(f.errors(), "");
 
     // Width of the longest line, height of two lines (font of 12 px).
     const Rect two = f.box("main/two").rect;
@@ -1323,7 +1326,7 @@ Column #main {
     CHECK_EQ(font("variable").size, 9);
     CHECK_EQ(face("after"), std::pair(FontWeight::Regular, FontStyle::Normal));   // the shorthand written after it wins
     CHECK_EQ(face("before"), std::pair(FontWeight::Regular, FontStyle::Italic));
-    CHECK_MESSAGE(f.errors().empty(), f.errors());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -1421,10 +1424,12 @@ Column #main {
 TEST_CASE("Engine: faces loaded from a file, from memory or from a FontFile; refusals")
 {
     const std::string dir = SIMPLE_LAYOUT_FONT_DIR;
-    Engine engine;
+    const auto log = std::make_shared<test::RecordingLog>();
+    Engine engine({}, log);
     const auto last_error = [&] {
-        REQUIRE_FALSE(engine.diagnostics().empty());
-        return engine.diagnostics().back().to_string();
+        const std::vector<Diagnostic> diagnostics = log->take();
+        REQUIRE_EQ(diagnostics.size(), 1);
+        return diagnostics[0].to_string();
     };
     CHECK_FALSE(engine.load_font_file(dir + "/missing.ttf", {.family = "x"}));
     CHECK_NE(last_error().find("font file not found"), std::string::npos);
@@ -1441,7 +1446,7 @@ TEST_CASE("Engine: faces loaded from a file, from memory or from a FontFile; ref
     CHECK(engine.load_font_data(std::move(bytes), {.family = "mono"}, "JetBrainsMono-Regular.ttf"));
     CHECK(engine.load_font(FontFile::load(dir + "/JetBrainsMono-Bold.ttf"), {.family = "mono", .weight = FontWeight::Bold}));
     CHECK(engine.load_font_file(dir + "/Inter-Regular.ttf", {.family = "mono", .fallback = true}));
-    CHECK_MESSAGE(engine.load_text(R"L(Label #main { text: "x"; font: mono bold 12px; })L", "t.layout"), engine.diagnostics().size());
+    CHECK_MESSAGE(engine.load_text(R"L(Label #main { text: "x"; font: mono bold 12px; })L", "t.layout"), log->take_text());
 }
 
 // --------------------------------------------------------------------------
@@ -1483,7 +1488,7 @@ Column #main {
     CHECK_EQ(size("inherited"), 60);
     CHECK_EQ(size("zoomed parent"), 120);
     CHECK_EQ(size("device"), 15);   // inherited dpx: neither scale nor zoom
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 
     // Root: default size of the theme.
     REQUIRE_MESSAGE(f.engine.load_text(R"L(Label #main { text: "x"; font-size: 2em; })L", "root.layout"), f.errors());
@@ -1618,7 +1623,7 @@ Column #main {
     CHECK_EQ(called, 1);
     frame(50, 50, false);
     CHECK_EQ(calls, (std::vector<std::string>{"change 25", "release 25", "half 25 12"}));
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -1671,7 +1676,7 @@ Column #main {
     CHECK(keyboard);
     CHECK(text_input);
     CHECK_EQ(calls, (std::vector<std::string>{"select 1", "rename xyé"}));
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -1709,7 +1714,7 @@ TEST_CASE("ImGui frame: wheel taken from the ImGui window that holds the layout"
     frame(50, 30, -1);
     frame(50, 30, 0);
     CHECK_EQ(window_scroll, 0);   // the wheel scrolled the text
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
     frame(50, 150, 0);   // elsewhere in the window: the wheel is for it
     frame(50, 150, 0);
     frame(50, 150, -1);
@@ -1751,7 +1756,7 @@ Column #main {
     check(child("h"), {3, 53, 300, 32});
     check(child("b"), {0, 100, 300, 80});
     check(child("small"), {0, 150, 100, 50});
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -1790,7 +1795,7 @@ Column #main {
 
     RecordingPainter hidden;
     f.engine.draw("main", {0, 0, 400, 300}, {{"show", false}}, hidden);
-    CHECK_MESSAGE(f.errors().empty(), f.errors());
+    CHECK_EQ(f.errors(), "");
     CHECK_EQ(hidden.texts, (std::vector<std::string>{"a", "c"}));
     check("main/grid", {0, 0, 400, 30});
     check("main/grid/a", {0, 0, 195, 30});
@@ -1844,7 +1849,7 @@ Column #main {
 
     RecordingPainter p;
     f.engine.draw("main", {0, 0, 400, 300}, {}, p);
-    CHECK_MESSAGE(f.errors().empty(), f.errors());
+    CHECK_EQ(f.errors(), "");
     check("main/grid", {0, 0, 400, 30});
     check("main/grid/a", {8, 4, 179, 22});
     check("main/grid/b", {225, 0, 175, 30});
@@ -1873,7 +1878,7 @@ Row #main {
     REQUIRE_MESSAGE(f.engine.load_text(src, "stack-flex.layout"), f.errors());
     RecordingPainter p;
     f.engine.draw("main", {0, 0, 400, 100}, {}, p);
-    CHECK_MESSAGE(f.errors().empty(), f.errors());
+    CHECK_EQ(f.errors(), "");
     const Rect& s = f.box("main/stack").rect;
     CHECK_EQ(s.x, doctest::Approx(100));
     CHECK_EQ(s.w, doctest::Approx(300));
@@ -1909,7 +1914,7 @@ Column #main {
     REQUIRE_MESSAGE(f.engine.load_text(src, "enabled.layout"), f.errors());
     RecordingPainter p;
     f.engine.draw("main", {0, 0, 400, 300}, {{"off", false}}, p);
-    CHECK_MESSAGE(f.errors().empty(), f.errors());
+    CHECK_EQ(f.errors(), "");
     REQUIRE_EQ(p.texts, (std::vector<std::string>{"a", "b", "c", "d", "e"}));
     CHECK_EQ(p.colors[0], Color::rgb(0xff0000));
     CHECK_EQ(p.colors[1], Color::rgb(0xff0000, 128));
@@ -1943,7 +1948,7 @@ Column #main {
     REQUIRE_MESSAGE(f.engine.load_text(src, "overlay.layout"), f.errors());
     const auto draw = [&](bool open, bool big, RecordingPainter& p) {
         f.engine.draw("main", {0, 0, 400, 200}, {{"open", open}, {"big", big}}, p);
-        CHECK_MESSAGE(f.errors().empty(), f.errors());
+        CHECK_EQ(f.errors(), "");
     };
     const auto check = [&](const std::string& path, const Rect& r) {
         CAPTURE(path);
@@ -2028,7 +2033,7 @@ Column #main {
         step(false);
     }
     CHECK_EQ(data["open"], true);
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -2050,7 +2055,7 @@ Column #main {
     REQUIRE_MESSAGE(f.engine.load_text(src, "dialog.layout"), f.errors());
     const auto draw = [&](bool open, bool big, RecordingPainter& p) {
         f.engine.draw("main", {0, 0, 400, 200}, {{"open", open}, {"big", big}}, p);
-        CHECK_MESSAGE(f.errors().empty(), f.errors());
+        CHECK_EQ(f.errors(), "");
     };
     const auto check = [&](const std::string& path, const Rect& r) {
         CAPTURE(path);
@@ -2129,7 +2134,7 @@ Column #main {
     data["open"] = true;   // reopened where it was
     step(5, 5, false);
     check(30, 20);
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -2224,7 +2229,7 @@ Row #main {
     ImGui::GetIO().DisplaySize = {400, 100};
     f.step(10, 50, false);
     CHECK_EQ(f.width("main/a"), 332);
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -2334,7 +2339,7 @@ TEST_CASE("Splitter: warning without two neighbours in a Row or Column, static o
     CHECK_NE(f.errors().find("Splitter: expected between"), std::string::npos);
     REQUIRE(f.engine.load_text("Row #main { Spacer { width: 10px; } Splitter { color: #f2a541; } Spacer { grow: 1; } }", "ok.layout"));
     f.engine.draw("", {0, 0, 100, 20}, {}, p);
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -2388,7 +2393,7 @@ TEST_CASE("ImGui frame: TextEdit shortcuts and clipboard")
     CHECK_EQ(text, "1");
     chord(ImGuiMod_Shift, ImGuiKey_Insert);
     CHECK_EQ(text, "1\n2");
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -2422,7 +2427,7 @@ TEST_CASE("ImGui frame: layout in the remaining space of the current ImGui windo
     frame(110, 110, false);
     CHECK_EQ(calls, std::vector<std::string>{"select 7"});
     CHECK_EQ(f.box("main").rect.x, 100);
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -2491,6 +2496,7 @@ TEST_CASE("host type: checked, measured, drawn and clicked like a builtin type")
     CHECK_FALSE(f.engine.load_text("Column #main { Tick { size: 3px; } }", "unknown.layout"));
     CHECK_NE(f.errors().find("unknown property for Tick: size"), std::string::npos);
     CHECK_FALSE(f.engine.load_text("Column #main { Tick { on release: play(); } }", "event.layout"));
+    CHECK_NE(f.errors().find("unknown event for Tick: release"), std::string::npos);
 
     bool state = true;
     f.engine.on("toggle", [&](const bool lit) { state = lit; });
@@ -2518,7 +2524,7 @@ Column #main {
     frame(10, 5, true);
     frame(10, 5, false);
     CHECK_FALSE(state);
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -2553,7 +2559,7 @@ Column #main {
     // Without value: the first tab; the bar 12px high, the hidden tab without place nor size.
     RecordingPainter first;
     f.engine.draw("main", {0, 0, 400, 300}, {{"tab", nullptr}}, first);
-    CHECK_MESSAGE(f.errors().empty(), f.errors());
+    CHECK_EQ(f.errors(), "");
     CHECK_EQ(first.texts, (std::vector<std::string>{"A", "B"}));
     check("main/tabs/a", {0, 0, 50, 12});
     check("main/tabs/b", {54, 0, 50, 12});
@@ -2573,7 +2579,7 @@ Column #main {
     RecordingPainter out_of_bounds;
     f.engine.draw("main", {0, 0, 400, 300}, {{"tab", 9}}, out_of_bounds);
     CHECK(has_box("main/tabs/a/pa"));
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -2638,7 +2644,7 @@ Column #main {
     data["tab"] = 1;
     frame(75, 46, false);
     CHECK(has_box("main/held/b/pb"));
-    CHECK(f.errors().empty());
+    CHECK_EQ(f.errors(), "");
 }
 
 // --------------------------------------------------------------------------

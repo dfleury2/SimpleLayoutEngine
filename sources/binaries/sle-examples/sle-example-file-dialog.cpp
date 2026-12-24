@@ -10,7 +10,6 @@
 #include <fmt/base.h>
 
 #include <algorithm>
-#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -91,9 +90,6 @@ int main(int argc, char** argv)
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-file-dialog.layout")) {
-        for (const auto& diagnostic : engine.diagnostics()) {
-            fmt::println(stderr, "{}", diagnostic.to_string());
-        }
         return EXIT_FAILURE;
     }
 

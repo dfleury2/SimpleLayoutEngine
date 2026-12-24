@@ -6639,8 +6639,8 @@ This section describes what the engine exchanges with the host, without imposing
 
 - **Loading**: from a file or a source text, with a name for diagnostics. A source text given with
   a base directory is in that folder, otherwise at the root of the memory tree. Loading succeeds or
-  fails as a whole; on failure, it returns the list of diagnostics (§ 15) and does not replace an
-  already loaded tree.
+  fails as a whole; on failure, it reports its diagnostics (§ 15) and does not replace an already
+  loaded tree.
 - **Imports** (§ 5.7) and image files (§ 11.3): before loading, the host may give a memory tree,
   contents by relative path (layouts and images embedded in the executable, for example), and import
   folders on disk, in an order.
@@ -6808,6 +6808,9 @@ and a message: `main.layout:42:17: ';' expected`. The engine must report all the
 finds, not only the first one. It may stop at the first syntax error of a file: that file is then
 not checked, and the loading fails.
 
+The engine gives each diagnostic to the host, which chooses where to write it; without a choice, it
+is written on the standard output. A runtime diagnostic is given again after a new loading.
+
 ## 16. Decisions and open questions
 
 Decided:
@@ -6905,8 +6908,8 @@ Decided:
 
 Open, from the highest priority to the lowest:
 
-1. Errors when drawing: each wrong or missing value gives a warning, written on the standard error
-   by the complete applications; find a visible report in the window.
+1. Errors when drawing: each wrong or missing value gives a warning, written on the standard output
+   or where the host chooses (§ 15); find a visible report in the window.
 2. Registered widgets (§ 13.5): API provisional, in an internal header
    (`sle/internal/widget_type.hpp`).
 3. Keyboard shortcuts declared in the file (`on key "Space": transport_play();`).

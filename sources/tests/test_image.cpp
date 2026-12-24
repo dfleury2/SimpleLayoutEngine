@@ -1,11 +1,13 @@
 // Unit tests of image.hpp, and of the images loaded by an Engine: by the host, or named by a layout.
 #include "image_file.hpp"
+#include "recording_log.hpp"
 
 #include <sle/engine.hpp>
 #include <sle/painter.hpp>
 
 #include <doctest/doctest.h>
 
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -30,17 +32,6 @@ class RecordingPainter final : public Painter
 
     std::vector<std::pair<const ImageFile*, ImageFill>> images;
 };
-
-// --------------------------------------------------------------------------
-std::string errors(const Engine& engine)
-{
-    std::string text;
-    for (const Diagnostic& diagnostic : engine.diagnostics()) {
-        text += diagnostic.to_string() + "\n";
-    }
-
-    return text;
-}
 
 // --------------------------------------------------------------------------
 bool contains(const std::string& text, const std::string& part)
@@ -93,22 +84,24 @@ TEST_SUITE("image")
     // ----------------------------------------------------------------------
     TEST_CASE("Engine: images loaded by the host, from a file and from bytes")
     {
-        Engine engine;
-        CHECK_MESSAGE(engine.load_image_file("logo", test::image_path()), errors(engine));
+        const auto log = std::make_shared<test::RecordingLog>();
+        Engine engine({}, log);
+        CHECK_MESSAGE(engine.load_image_file("logo", test::image_path()), log->take_text());
         CHECK(engine.load_image_data("cover", test::image_bytes()));
         CHECK(engine.load_text("Row #main { Image { image: logo; } Image { image: \"cover\"; } }"));
-        CHECK_MESSAGE(errors(engine).empty(), errors(engine));
+        CHECK_EQ(log->take_text(), "");
 
         // Failures, with a diagnostic; the image already loaded is kept.
         CHECK_FALSE(engine.load_image_file("logo", "missing.png"));
-        CHECK(contains(errors(engine), "image not found: missing.png"));
+        CHECK(contains(log->take_text(), "image not found: missing.png"));
         CHECK_FALSE(engine.load_image_data("cover", {'n', 'o'}));
-        CHECK(contains(errors(engine), "not a PNG image"));
+        CHECK(contains(log->take_text(), "not a PNG image"));
         CHECK_FALSE(engine.load_image_data("", test::image_bytes()));
+        CHECK(contains(log->take_text(), "image without a name"));
         RecordingPainter painter;
         engine.draw("main", {0, 0, 100, 100}, {}, painter);
         CHECK_EQ(painter.images.size(), 2);
-        CHECK_MESSAGE(errors(engine).empty(), errors(engine));
+        CHECK_EQ(log->take_text(), "");
     }
 
     // ----------------------------------------------------------------------
@@ -129,11 +122,12 @@ TEST_SUITE("image")
     // ----------------------------------------------------------------------
     TEST_CASE("Engine: a name written in the layout must be loaded, a name of the data may come later")
     {
-        Engine engine;
+        const auto log = std::make_shared<test::RecordingLog>();
+        Engine engine({}, log);
         CHECK_FALSE(engine.load_text("Row #main { Image { image: logo; } }"));
-        CHECK(contains(errors(engine), "no image loaded under the name 'logo'"));
+        CHECK(contains(log->take_text(), "no image loaded under the name 'logo'"));
         CHECK_FALSE(engine.load_text("Row #main { Image { image: \"logo.png\"; } }"));
-        CHECK(contains(errors(engine), "write image(\"logo.png\")"));
+        CHECK(contains(log->take_text(), "write image(\"logo.png\")"));
 
         // From the data: a warning and nothing drawn, then the image.
         const nlohmann::json data = {{"cover", "one"}};
@@ -141,24 +135,25 @@ TEST_SUITE("image")
         RecordingPainter unknown;
         engine.draw("main", {0, 0, 100, 100}, data, unknown);
         CHECK(unknown.images.empty());
-        CHECK(contains(errors(engine), "no image loaded under the name 'one'"));
+        CHECK(contains(log->take_text(), "no image loaded under the name 'one'"));
         REQUIRE(engine.load_image_data("one", test::image_bytes()));
         RecordingPainter known;
         engine.draw("main", {0, 0, 100, 100}, data, known);
         CHECK_EQ(known.images.size(), 1);
-        CHECK_MESSAGE(errors(engine).empty(), errors(engine));
+        CHECK_EQ(log->take_text(), "");
 
         // null: nothing, without a warning.
         RecordingPainter none;
         engine.draw("main", {0, 0, 100, 100}, {{"cover", nullptr}}, none);
         CHECK(none.images.empty());
-        CHECK_MESSAGE(errors(engine).empty(), errors(engine));
+        CHECK_EQ(log->take_text(), "");
     }
 
     // ----------------------------------------------------------------------
     TEST_CASE("image(): file relative to the file that contains it, read once, carried by a variable and a parameter")
     {
-        Engine engine;
+        const auto log = std::make_shared<test::RecordingLog>();
+        Engine engine({}, log);
         engine.add_source("shared/logo.png", source_text());
         engine.add_source("shared/theme.layout", "$logo = image(\"logo.png\");");
         const bool ok = engine.load_text(R"L(
@@ -174,10 +169,10 @@ Row #main {
     Cover { picture: $logo; }
 }
 )L");
-        REQUIRE_MESSAGE(ok, errors(engine));
+        REQUIRE_MESSAGE(ok, log->take_text());
         RecordingPainter painter;
         engine.draw("main", {0, 0, 100, 100}, {}, painter);
-        CHECK_MESSAGE(errors(engine).empty(), errors(engine));
+        CHECK_EQ(log->take_text(), "");
         REQUIRE_EQ(painter.images.size(), 3);
         CHECK_EQ(painter.images[0].first, painter.images[1].first);
         CHECK_EQ(painter.images[1].first, painter.images[2].first);
@@ -186,15 +181,16 @@ Row #main {
     // ----------------------------------------------------------------------
     TEST_CASE("image(): a file found nowhere, an absolute path and an invalid file are errors on loading")
     {
-        Engine engine;
+        const auto log = std::make_shared<test::RecordingLog>();
+        Engine engine({}, log);
         engine.add_source("text.png", "not an image");
         CHECK_FALSE(engine.load_text("Row #main { Image { image: image(\"missing.png\"); } }", "a.layout"));
-        CHECK(contains(errors(engine), "a.layout:1:28: error: image not found: missing.png (searched: memory:missing.png)"));
+        CHECK(contains(log->take_text(), "a.layout:1:28: error: image not found: missing.png (searched: memory:missing.png)"));
         CHECK_FALSE(engine.load_text("Row #main { Image { image: image(\"text.png\"); } }"));
-        CHECK(contains(errors(engine), "not a PNG image"));
+        CHECK(contains(log->take_text(), "not a PNG image"));
         CHECK_FALSE(engine.load_text("Row #main { Image { image: image(\"/logo.png\"); } }"));
-        CHECK(contains(errors(engine), "absolute path of an image"));
+        CHECK(contains(log->take_text(), "absolute path of an image"));
         CHECK_FALSE(engine.load_text("Row #main { Image { image: image(\"{$name}.png\"); } }"));
-        CHECK(contains(errors(engine), "string without interpolation expected"));
+        CHECK(contains(log->take_text(), "string without interpolation expected"));
     }
 }

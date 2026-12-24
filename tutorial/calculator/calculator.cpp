@@ -16,7 +16,6 @@
 #include <nlohmann/json.hpp>
 
 #include <cmath>
-#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <initializer_list>
@@ -362,9 +361,6 @@ int main(int argc, char** argv)
     const bool fonts_loaded = engine.load_font_file(fonts / "Inter-Regular.ttf", {.family = "ui"}) &&
                               engine.load_font_file(fonts / "Inter-Bold.ttf", {.family = "ui", .weight = sle::FontWeight::Bold});
     if (!fonts_loaded) {
-        for (const auto& diagnostic : engine.diagnostics()) {
-            fmt::println(stderr, "{}", diagnostic.to_string());
-        }
         return EXIT_FAILURE;
     }
 
@@ -386,9 +382,6 @@ int main(int argc, char** argv)
 
     // Loading in strict mode: `data` shows the names that the layout may read.
     if (!engine.load_file(CALCULATOR_LAYOUT, data)) {
-        for (const auto& diagnostic : engine.diagnostics()) {
-            fmt::println(stderr, "{}", diagnostic.to_string());
-        }
         return EXIT_FAILURE;
     }
 

@@ -11,19 +11,16 @@
 // Backend chosen by --sdl (default) or --glfw.
 #include <sle/engine.hpp>
 
-#include <fmt/format.h>
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <array>
 #include <chrono>
-#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <initializer_list>
 #include <optional>
 #include <random>
-#include <set>
 #include <string>
 #include <vector>
 
@@ -433,9 +430,6 @@ int main(int argc, char** argv)
     const bool fonts_loaded = engine.load_font_file(fonts / "Inter-Regular.ttf", {.family = "ui"}) &&
                               engine.load_font_file(fonts / "Inter-Bold.ttf", {.family = "ui", .weight = sle::FontWeight::Bold});
     if (!fonts_loaded) {
-        for (const auto& diagnostic : engine.diagnostics()) {
-            fmt::println(stderr, "{}", diagnostic.to_string());
-        }
         return EXIT_FAILURE;
     }
 
@@ -472,9 +466,6 @@ int main(int argc, char** argv)
 
     // Loading in strict mode: `data` shows the names and the fields that the layout may read.
     if (!engine.load_file(MINESWEEPER_LAYOUT, data)) {
-        for (const auto& diagnostic : engine.diagnostics()) {
-            fmt::println(stderr, "{}", diagnostic.to_string());
-        }
         return EXIT_FAILURE;
     }
 
@@ -484,17 +475,8 @@ int main(int argc, char** argv)
     }
 
     // Loop of the window: the time is updated, then the layout is drawn, with the actions of the frame.
-    std::set<std::string> printed;
     return engine.run_loop([&](const float scale) {
         data["time"] = game.elapsed_seconds();
         engine.frame({}, data, {.draw = {.scale = scale}});
-
-        // Diagnostics of the frame on the standard error, once each.
-        for (const auto& diagnostic : engine.diagnostics()) {
-            const std::string text = diagnostic.to_string();
-            if (printed.insert(text).second) {
-                fmt::println(stderr, "{}", text);
-            }
-        }
     });
 }

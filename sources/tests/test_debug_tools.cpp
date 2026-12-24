@@ -1,4 +1,6 @@
 // Debugging tools (debug_tools.hpp): ID Stack Tool of Dear ImGui shown by F1, path of the node under the pointer.
+#include "recording_log.hpp"
+
 #include <sle/internal/debug_tools.hpp>
 
 #include <sle/engine.hpp>
@@ -7,6 +9,7 @@
 #include <imgui.h>
 #include <imgui_internal.h>   // DebugItemPathQuery: result of the ID Stack Tool
 
+#include <memory>
 #include <string>
 
 using namespace sle;
@@ -105,7 +108,8 @@ TEST_CASE("hover_imgui_node: one level per segment, stack restored")
 TEST_CASE("ID Stack Tool: shown by F1 or by the host, path of the node under the pointer, the layout stays interactive")
 {
     Gui gui;
-    Engine engine;
+    const auto log = std::make_shared<test::RecordingLog>();
+    Engine engine({}, log);
     int clicks = 0;
     engine.on("click", [&clicks] { ++clicks; });
     REQUIRE(engine.load_text("Column #main { Row { Button { width: 100px; height: 40px; on click: click(); } Label #name { text: \"abc\"; "
@@ -183,5 +187,5 @@ TEST_CASE("ID Stack Tool: shown by F1 or by the host, path of the node under the
         gui.press_f1(body);
         CHECK_EQ(tool_shown(), host_tool);
     }
-    CHECK(engine.diagnostics().empty());
+    CHECK_EQ(log->take_text(), "");
 }

@@ -4,6 +4,7 @@
 #include <sle/backend.hpp>
 #include <sle/file_dialog.hpp>
 #include <sle/geometry.hpp>
+#include <sle/log_reporter.hpp>
 #include <sle/node_state.hpp>
 #include <sle/painter.hpp>
 #include <sle/theme.hpp>
@@ -34,28 +35,13 @@ class WidgetType;
 struct EngineRun;
 
 // --------------------------------------------------------------------------
-// Diagnostic: "file:line:column: message".
-// --------------------------------------------------------------------------
-struct Diagnostic
-{
-    enum class Severity { Error, Warning };
-    Severity severity = Severity::Error;
-    std::string file;
-    int line = 0;
-    int column = 0;
-    std::string message;
-
-    [[nodiscard]] std::string to_string() const;
-};
-
-// --------------------------------------------------------------------------
 // File read by a loading: a layout, or an image named by a layout with `image("path")`.
 // --------------------------------------------------------------------------
 struct LoadedFile
 {
     enum class Kind { Layout, Image };
     Kind kind = Kind::Layout;
-    std::string name;             // of a layout: the `file` of the diagnostics and of LayoutBox::source, unique in a loading
+    std::string name;             // of a layout: the `file` of its diagnostics and of LayoutBox::source, unique in a loading
     std::filesystem::path path;   // on disk; empty for a file of the memory tree
     std::string text;             // of a layout, as it was read; empty for an image
 };
@@ -92,7 +78,10 @@ class Engine
 {
   public:
     // `colors`: the six colors of the engine (language § 11.2), fixed for its lifetime; by default those of Dear ImGui.
-    explicit Engine(const ThemeOptions& colors = {});
+    // `log`: receives the errors and the warnings of the engine and of its dialog boxes; by default, or if null, a
+    // LogReporter writes them on the standard output. The errors of a call that fails are reported on each call. Those
+    // of a drawing, which come back on every frame, are reported once each, until the next loading.
+    explicit Engine(const ThemeOptions& colors = {}, std::shared_ptr<LogReporter> log = std::make_shared<LogReporter>());
     ~Engine();
     Engine(const Engine&) = delete;
     Engine& operator=(const Engine&) = delete;
@@ -100,11 +89,14 @@ class Engine
     // Colors given to the constructor.
     [[nodiscard]] const ThemeOptions& colors() const;
 
+    // Replaces the `log` of the constructor; the errors of the drawing are reported again to the new one.
+    void log_reporter(std::shared_ptr<LogReporter> log);
+
     // Registrations, before loading.
     // Face of a font family (language § 11.3), one per call: regular, bold, italic or bold italic, or fallback font
     // of the family for the characters missing from its faces. A face loaded again replaces the previous one. A
     // new engine has the family `ui` at 14 px by default, whose regular face is the vector font embedded in ImGui.
-    // False, with an error in the diagnostics, if the file cannot be read, is not a TrueType font, or if the family
+    // False, with an error reported, if the file cannot be read, is not a TrueType font, or if the family
     // is empty or reserved (`regular`, `bold`, `normal`, `italic`). From a file, from bytes in memory (`name`
     // for the diagnostics), or from a FontFile already loaded, shared by several engines.
     bool load_font_file(const std::filesystem::path& path, const FontFace& face);
@@ -117,7 +109,7 @@ class Engine
     void icon(std::string name, IconDef icon);
     // Image `name`, a PNG file or its bytes in memory. A name written in a layout must be loaded before it; a name read
     // from the data may be loaded at any time. An image loaded again under the same name replaces the previous one,
-    // from the next draw on. False, with an error in the diagnostics, if it cannot be read or decoded; an image already
+    // from the next draw on. False, with an error reported, if it cannot be read or decoded; an image already
     // loaded under this name is then kept.
     bool load_image_file(const std::string& name, const std::filesystem::path& path);
     bool load_image_data(const std::string& name, std::vector<unsigned char> png_bytes);
@@ -182,13 +174,9 @@ class Engine
     // frame() and draw() from the next draw on; if empty, the default root is again that of the layout. To be
     // called after loading, from an action or between two frames. Changing the screen drops the press, the
     // open list and the text being edited, but keeps the scroll positions and the chosen sizes. An unknown
-    // identifier is rejected: false, error in the diagnostics, screen unchanged. If that node no longer
+    // identifier is rejected: false, error reported, screen unchanged. If that node no longer
     // exists after a reload, the screen is again the root of the layout, with a warning.
     bool show(const std::string& id);
-
-    // Diagnostics of the last load, followed by those of the last draw. The span points into the engine:
-    // it is valid until the next load, show(), draw(), frame() or loop of run(); copy what must be kept.
-    [[nodiscard]] std::span<const Diagnostic> diagnostics() const;
 
     // Files read by the last loading, even failed: the loaded layout first, then its images and its imports; those that
     // a failure left unread are missing. A layout file that cannot be opened leaves the list unchanged. The span points
@@ -206,7 +194,7 @@ class Engine
     // of TextEdit. The press, the drag of a Slider, the open list of a Combo, the text being edited in a
     // TextEdit, the tab chosen in a Tabs without value and the open state of a TreeItem without open are kept
     // from frame to frame, found again by node path. An argument of the wrong type
-    // skips the call, with a warning added to the drawing diagnostics. An action may modify the data or reload the files, but not register
+    // skips the call, with a warning. An action may modify the data or reload the files, but not register
     // actions again. Returns the number of actions called. The loaded fonts are added to the atlas of the current ImGui context on the
     // first frame: an ImGui backend that handles textures is required (ImGuiBackendFlags_RendererHasTextures, ImGui >= 1.92); they are
     // removed from it when the Engine is destroyed if that context is still the current one. When the engine takes the keyboard
@@ -236,15 +224,14 @@ class Engine
     // run_loop(); for several windows, sle::run().
     // run() draws the screen selected by show(), otherwise the first root of the layout, in the whole window,
     // over the color `background` of the engine; `data` is read again on every frame, an action may modify it.
-    // Diagnostics are written to the standard error, once each. Returns EXIT_SUCCESS, or EXIT_FAILURE, with
-    // an error in the diagnostics, without a backend, without a loaded layout or if the window cannot be
-    // opened.
+    // Returns EXIT_SUCCESS, or EXIT_FAILURE, with an error reported, without a backend, without a loaded layout
+    // or if the window cannot be opened.
     void backend(Backend backend, WindowOptions window = {});
     int run(const nlohmann::json& data = {});
     // Same window and same loop, with the content of the frame left to the host: `on_frame` is called between
     // ImGui::NewFrame() and ImGui::Render() with the display density (DrawOptions::scale). It calls frame()
     // and whatever it wants from ImGui: keys (ImGui::IsKeyPressed, whatever the backend), windows. Opening
-    // errors are those of run(); the diagnostics of the frames are for the host to write.
+    // errors are those of run().
     int run_loop(const std::function<void(float scale)>& on_frame);
     // Title of the window: that of the open one, from an action or on_frame, or of the next one.
     void set_window_title(const std::string& title);
@@ -262,7 +249,7 @@ class Engine
     // ImGui installs its callbacks after those of the host and calls them in turn), then calls render() after its
     // own drawing, before presenting. The window is not owned: release_window() closes the ImGui backends and the
     // context, before the host destroys its window; the destructor of the engine does it too, if the window still
-    // exists then. set_window() releases the previous window. Returns false, with an error in the diagnostics, if the
+    // exists then. set_window() releases the previous window. Returns false, with an error reported, if the
     // backend is not compiled (Conan options with_sdl3, with_glfw) or if ImGui cannot be initialized on the window.
     // Not from an action. The ImGui context current before each call is current again after it.
     bool set_window(SDL_Window& window, SDL_Renderer& renderer);
@@ -273,8 +260,8 @@ class Engine
     bool process(const SDL_Event& event);
     // ImGui frame over the drawing of the host: the screen selected by show(), otherwise the first root of the
     // layout, in the whole window, without background, at the display density, then the actions of its events (as
-    // frame()). Draws without clearing nor presenting. Diagnostics are written to the standard error, once each,
-    // like run(). Returns the number of actions called; 0, with an error in the diagnostics, without a window.
+    // frame()). Draws without clearing nor presenting. Returns the number of actions called; 0, with an error
+    // reported, without a window.
     std::size_t render(const nlohmann::json& data = {});
 
     // True if a TextEdit has the focus, or a Combo list, an Overlay or the dialog of ask_open() is open: the host does not interpret
@@ -315,7 +302,7 @@ struct EngineRun
 // whose engine calls quit(), is closed alone, and can be opened again by reopen(); the loop ends when no window
 // is left. Checks of Engine::run(), for every engine
 // before any window is opened; an engine given twice is an error. Returns EXIT_SUCCESS, or EXIT_FAILURE, with
-// the error in the diagnostics of the engine concerned.
+// the error reported by the engine concerned.
 // --------------------------------------------------------------------------
 int run(std::span<const EngineRun> engines);
 

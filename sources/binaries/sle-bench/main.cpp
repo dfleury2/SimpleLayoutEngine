@@ -23,6 +23,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <memory>
 #include <optional>
 #include <set>
 #include <sstream>
@@ -142,16 +143,13 @@ std::size_t count_nodes(const sle::Widget& w)
 bool measure_engine(const fs::path& path, const std::optional<nlohmann::json>& data, const std::vector<demo::LoadedFont>& fonts,
                     const Options& opt, Result& r)
 {
-    sle::Engine engine(demo::colors());
+    sle::Engine engine(demo::colors(), std::make_shared<demo::DemoLog>());   // the standard output is for the results
     demo::register_theme(engine, fonts);
     constexpr int loads = 5;
     const auto t0 = Clock::now();
     for (int i = 0; i < loads; ++i) {
         const bool ok = data ? engine.load_file(path, *data) : engine.load_file(path);
         if (!ok) {
-            for (const auto& d : engine.diagnostics()) {
-                fmt::println(stderr, "{}", d.to_string());
-            }
             return false;
         }
     }

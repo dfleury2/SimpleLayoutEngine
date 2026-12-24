@@ -21,9 +21,11 @@ one window each, in one loop. A host with its own window and loop gives it to
 
 - `sources/libraries/simple-layout-engine/`: engine (`sle::sle`, namespace `sle`), with
   `Engine::frame()`, `ImGuiPainter` / `ImGuiFonts` (`painter_imgui.hpp`) and `SvgPainter`
-  (`painter_svg.hpp`), and the file dialog of `Engine::ask_open()` / `ask_save()`, whose layout is
-  `layouts/file-dialog.layout`, embedded at build time. Internal headers in
-  `include/sle/internal/`, classes described in `docs/architecture.md`.
+  (`painter_svg.hpp`), `LogReporter` (`log_reporter.hpp`), which receives the errors and warnings
+  and that a host derives from (`std::cout` by default), and the file dialog of
+  `Engine::ask_open()` / `ask_save()`, whose layout is `layouts/file-dialog.layout`, embedded at
+  build time. Internal headers in `include/sle/internal/`, classes described in
+  `docs/architecture.md`.
 - `sources/binaries/sle-viewer/`: `.layout` → SVG viewer, with a demo theme (CMake option
   `SIMPLE_LAYOUT_BUILD_VIEWER`, Conan `with_viewer`).
 - `sources/binaries/sle-player/`: interactive player on `Engine::run_loop()`, SDL3 backend by
@@ -71,6 +73,8 @@ one window each, in one loop. A host with its own window and loop gives it to
   the bottom of the window; a list taller than the room scrolls.
   `sle-example-custom.cpp`: type of the host `Rating` (`Engine::add_type`), stars measured, drawn
   and clicked by the type.
+  `sle-example-log.cpp`: class of the host derived from `LogReporter`, diagnostics on the console
+  and in a panel of the window, buttons that cause some.
   `sle-example-tooltip.cpp`: tooltips of a toolbar, of labels, under a zoom, at the edges of the
   window, in a `Dialog` and in an `Overlay`, with the type style `Tooltip`.
   `sle-example-context-menu.cpp`: `ContextMenu` on rows of a list (selected by `on right-click`),

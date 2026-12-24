@@ -65,7 +65,7 @@ struct FileEntry
 [[nodiscard]] std::vector<std::filesystem::path> path_steps(const std::filesystem::path& directory);
 
 // --------------------------------------------------------------------------
-// Entries of a directory, in the order of the disk; `error` is empty if it can be read.
+// Entries of a directory, in the order of the disk; `error` is empty if all of them are read.
 // --------------------------------------------------------------------------
 struct FileListing
 {

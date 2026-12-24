@@ -222,6 +222,7 @@ Sources (`src/`). The public headers are in `include/sle/`, the internal ones in
 | `debug_tools.cpp` | F1 shortcut of `Engine::debug_tools()` (§ 5.6) |
 | `file_dialog.cpp`, `file_browser.cpp`, `file_places.cpp` | file dialog (§ 5.7) |
 | `path_text.cpp` | paths in UTF-8 (§ 9) |
+| `log_reporter.cpp` | `Diagnostic`; `LogReporter`, which writes them on the standard output |
 | `engine.cpp` | `Engine`: registrations, imports, loading as a whole, `frame()` |
 
 ### 4.2 API
@@ -235,7 +236,9 @@ namespace sle {
 class Engine
 {
   public:
-    explicit Engine(const ThemeOptions& colors = {});
+    explicit Engine(const ThemeOptions& colors = {},
+                    std::shared_ptr<LogReporter> log = std::make_shared<LogReporter>());
+    void log_reporter(std::shared_ptr<LogReporter> log);
 
     // Registrations, before loading (L § 13.2).
     bool load_font_file(const std::filesystem::path& path, const FontFace& face);
@@ -252,7 +255,6 @@ class Engine
     // `data`, which is not kept.
     bool load_file(const std::filesystem::path& path);
     bool load_file(const std::filesystem::path& path, const nlohmann::json& data);
-    std::span<const Diagnostic> diagnostics() const;
 
     // Screen: default root of the outputs below (L § 7.5).
     bool show(const std::string& id);
@@ -293,7 +295,12 @@ class Engine
   editor.
 - `boxes()`: rectangle and scale (output pixels of one `px`) of each node computed by the last draw
   (debugging, tests), with its handlers (`handlers`).
-- `diagnostics()`: those of the last load, followed by those of the last draw only.
+- `LogReporter` (`log_reporter.hpp`): receives each `Diagnostic` by its virtual function `report()`;
+  the engine keeps none of them. The class itself writes on `std::cout`; the host derives from it to
+  write elsewhere. It is given to the constructor, or replaced by `log_reporter()`, and also
+  receives the diagnostics of the file dialog. Those of a loading are given together at its end, in
+  the order of the source; the error of a call that fails (`show()`, `load_image_file()`…), on each
+  call; those of a frame, which come back on every frame, once each until the next loading.
 
 Interaction: `frame(id, data, FrameOptions)`, between `ImGui::NewFrame()` and
 `ImGui::Render()`, draws an interactive output then calls the actions. `Input` (internal) is the raw
@@ -361,9 +368,7 @@ engine.on("transport_play", [&] { state.playing = !state.playing; });
 engine.on("chord_picker_open", [&](int bar) { open_chord_picker(state, bar); });
 
 if (!engine.load_file("ui/main.layout")) {
-    for (const auto& diagnostic : engine.diagnostics()) {
-        log_error(diagnostic.to_string());   // "main.layout:42:17: ';' expected"
-    }
+    return EXIT_FAILURE;   // already reported: "main.layout:42:17: error: ';' expected"
 }
 
 // On each frame, between ImGui::NewFrame() and ImGui::Render(): input, drawing, actions.
@@ -471,7 +476,7 @@ action or between two frames; `show("")` goes back to that of the layout. It cal
 again the root of the layout, with a warning.
 
 `Engine::run_loop(on_frame)` has the same window and the same loop, but the host does the
-frame (root, scale, ImGui windows, diagnostics). Apart from `debug_tools()` (§ 5.6), the engine has
+frame (root, scale, ImGui windows). Apart from `debug_tools()` (§ 5.6), the engine has
 no shortcut: both backends pass the keyboard to ImGui, so `on_frame` reads F5, Escape… with
 `ImGui::IsKeyPressed` and ends the loop with `quit()`. It may reload the layout in the same
 `Engine`; the `Engine` of the loop must not be destroyed.
@@ -492,8 +497,8 @@ an ImGui context and opens on the window the ImGui backends compiled in `sle::sl
 to ImGui and returns true if the layout takes it (key or text while the engine has the keyboard,
 pointer over an ImGui window); with GLFW, the callbacks installed by ImGui call those of the host,
 installed before `set_window()`. `render(data)` draws an ImGui frame after the drawing of the host,
-without clearing nor presenting: `frame()` on the screen of `show()`, at the display density, then
-the diagnostics written once each, like `run()`. `release_window()` closes the backends and the
+without clearing nor presenting: `frame()` on the screen of `show()`, at the display density.
+`release_window()` closes the backends and the
 context before the host destroys its window (the destructor of the engine does it too, if the
 window still exists then). Each call makes the ImGui context of the host current again. Examples:
 `sle-example-host-loop-sdl3`, `sle-example-host-loop-glfw`.
@@ -515,7 +520,7 @@ destruction. The event queue is common to all the windows of a backend:
 | `GLFW` | `imgui_impl_glfw` | `imgui_impl_opengl3` | `backend_glfw.cpp` |
 
 GLFW has no 2D rendering: the drawing goes through OpenGL 3, whose functions ImGui loads itself. A
-backend that is not compiled is an error at run time (`EXIT_FAILURE` and diagnostic). Adding a
+backend that is not compiled is an error at run time (`EXIT_FAILURE` and error reported). Adding a
 backend: a value of `Backend`, a class derived from `BackendWindow` and its `poll_*` function, a
 CMake and Conan option.
 

@@ -213,9 +213,6 @@ int main(int argc, char** argv)
     // Interface in Inter; the faces given afterwards may replace those of `ui`.
     const fs::path inter = fs::path(SIMPLE_LAYOUT_EXAMPLE_FONT_DIR) / "Inter-Regular.ttf";
     if (!engine.load_font_file(inter, {.family = "ui"})) {
-        for (const auto& d : engine.diagnostics()) {
-            fmt::println(stderr, "{}", d.to_string());
-        }
         return EXIT_FAILURE;
     }
     engine.default_font("ui", 14);
@@ -227,11 +224,7 @@ int main(int argc, char** argv)
     };
     for (const FaceFile& f : faces) {
         if (!engine.load_font_file(f.path, f.face)) {
-            // A face that cannot be loaded is left out of the list, with a warning; the diagnostics are cleared by
-            // load_text.
-            for (const auto& d : engine.diagnostics()) {
-                fmt::println(stderr, "warning: {}: {}, face skipped", d.file, d.message);
-            }
+            // A face that cannot be loaded is left out of the list; the engine reports the error.
             continue;
         }
         if (f.face.fallback) {
@@ -249,9 +242,6 @@ int main(int argc, char** argv)
     engine.on("resize", [&data](const double size) { data["size"] = size; });
 
     if (!engine.load_text(kLayout, data, "sle-example-fonts.layout")) {
-        for (const auto& d : engine.diagnostics()) {
-            fmt::println(stderr, "{}", d.to_string());
-        }
         return EXIT_FAILURE;
     }
 

@@ -10,7 +10,6 @@
 #include <iterator>
 #include <optional>
 #include <stdexcept>
-#include <unordered_set>
 #include <utility>
 
 #ifdef _WIN32
@@ -56,24 +55,25 @@ std::optional<nlohmann::json> load_data(const HostOptions& opt, const std::optio
     return data;
 }
 
+}   // namespace
+
 // --------------------------------------------------------------------------
-// Diagnostics on the standard error, only once each (`printed`); returns true if the program must fail
-// (error, or warning in strict mode).
-// --------------------------------------------------------------------------
-bool report(const sle::Engine& engine, bool strict, std::unordered_set<std::string>& printed)
+void DemoLog::report(const sle::Diagnostic& diagnostic)
 {
-    bool fail = false;
-    for (const auto& d : engine.diagnostics()) {
-        const std::string text = d.to_string();
-        if (printed.insert(text).second) {
-            fmt::println(stderr, "{}", text);
-        }
-        fail = fail || d.severity == sle::Diagnostic::Severity::Error || strict;
-    }
-    return fail;
+    fmt::println(stderr, "{}", diagnostic.to_string());
+    diagnostics_.push_back(diagnostic);
 }
 
-}   // namespace
+// --------------------------------------------------------------------------
+bool DemoLog::failed(const bool strict) const
+{
+    if (strict) {
+        return !diagnostics_.empty();
+    }
+
+    return std::ranges::any_of(diagnostics_,
+                               [](const sle::Diagnostic& diagnostic) { return diagnostic.severity == sle::Diagnostic::Severity::Error; });
+}
 
 // --------------------------------------------------------------------------
 fs::path executable_dir(const char* argv0)
@@ -179,7 +179,7 @@ std::vector<LoadedFont> load_fonts(const HostOptions& opt, const fs::path& exe_d
 }
 
 // --------------------------------------------------------------------------
-Host::Host(const HostOptions& opt, std::vector<LoadedFont> fonts) : opt_(opt), fonts_(std::move(fonts)), engine_(colors())
+Host::Host(const HostOptions& opt, std::vector<LoadedFont> fonts) : opt_(opt), fonts_(std::move(fonts)), engine_(colors(), log_)
 {
     register_theme(engine_, fonts_);
     for (const auto& a : opt_.actions) {
@@ -191,10 +191,11 @@ Host::Host(const HostOptions& opt, std::vector<LoadedFont> fonts) : opt_(opt), f
 bool Host::load()
 {
     std::optional<nlohmann::json> data = load_data(opt_, unsaved_data_);
+    log_->clear();
+
     // With a document, strict mode: a missing variable or field is an error on loading.
     const bool ok = data ? engine_.load_file(opt_.input, *data) : engine_.load_file(opt_.input);
-    printed_.clear();
-    if (report(engine_, false, printed_) || !ok) {
+    if (!ok) {
         return false;
     }
     data_ = data ? std::move(*data) : nlohmann::json::object();
@@ -208,7 +209,8 @@ bool Host::draw(sle::Painter& painter, const sle::Rect& area, float scale)
     options.scale = scale;
     options.font_scale = opt_.font_zoom;
     engine_.draw(opt_.root, area, data_, painter, options);
-    return !report(engine_, opt_.strict, printed_);
+
+    return !log_->failed(opt_.strict);
 }
 
 // --------------------------------------------------------------------------
@@ -221,7 +223,8 @@ bool Host::frame(float scale, bool in_window, bool input, const sle::StatePrevie
     options.in_window = in_window;
     options.input = input;
     engine_.frame(opt_.root, data_, options);
-    return !report(engine_, opt_.strict, printed_);   // drawing, then arguments rejected on the call
+
+    return !log_->failed(opt_.strict);   // drawing, and arguments rejected on the call
 }
 
 // --------------------------------------------------------------------------

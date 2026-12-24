@@ -1,0 +1,47 @@
+// Layout of sle-example-log.
+//
+// Buttons that cause errors and warnings, and the lines kept by the reporter of the host ($log).
+
+style Button { width: auto; }
+
+Column #main {
+    padding: 16px;
+    gap: 12px;
+
+    Label { text: "Calls that fail: reported on each click"; color: muted; }
+    Row {
+        gap: 8px;
+        Button { text: "Unknown screen"; on click: show_unknown(); }
+        Button { text: "Missing image"; on click: load_missing(); }
+        Button { text: "Wrong layout"; on click: load_wrong(); }
+    }
+
+    Label { text: "Wrong value in the data: reported once, until the next loading"; color: muted; }
+    Row {
+        gap: 8px;
+        align: center;
+        Row { width: 24px; height: 24px; rounding: 4px; background: $tint; }
+        Button { text: "Wrong color"; on click: set_tint("magenta-ish"); }
+        Button { text: "Right color"; on click: set_tint("#4c8df6"); }
+        Button { text: "Reload"; on click: reload(); }
+    }
+
+    Row {
+        justify: space-between;
+        align: center;
+        Label { text: "Received by the host"; color: muted; }
+        Button { text: "Clear"; on click: clear(); }
+    }
+    Scroll {
+        grow: 1;
+        border: 1dpx border;
+        rounding: 4px;
+        Column {
+            padding: 8px;
+            gap: 4px;
+            for $line in $log {
+                Label { text: $line.text; color: ($line.is_error ? #dc3545 : #ffc107); }
+            }
+        }
+    }
+}

@@ -1,5 +1,7 @@
 // Engine::run and sle::run: errors before the window is opened, then complete loop with the SDL3 backend and the
 // "dummy" video driver of SDL (screenless): injected click, action, modified data, quit(), two windows.
+#include "recording_log.hpp"
+
 #include <sle/engine.hpp>
 #include <sle/painter_svg.hpp>
 
@@ -11,6 +13,7 @@
 #endif
 
 #include <cstdlib>
+#include <memory>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -21,35 +24,34 @@ using namespace sle;
 // --------------------------------------------------------------------------
 TEST_CASE("Engine::run: no backend, then no layout")
 {
-    Engine engine;
+    const auto log = std::make_shared<test::RecordingLog>();
+    Engine engine({}, log);
     CHECK_EQ(engine.run(), EXIT_FAILURE);
-    REQUIRE_EQ(engine.diagnostics().size(), 1);
-    CHECK_NE(engine.diagnostics()[0].message.find("no backend"), std::string::npos);
+    CHECK_EQ(log->take_text(), "error: no backend: call Engine::backend() before Engine::run()\n");
 
     engine.backend(Backend::SDL3);
     CHECK_EQ(engine.run(), EXIT_FAILURE);
-    REQUIRE_EQ(engine.diagnostics().size(), 1);
-    CHECK_NE(engine.diagnostics()[0].message.find("no layout"), std::string::npos);
+    CHECK_NE(log->take_text().find("error: no layout loaded"), std::string::npos);
     CHECK_EQ(ImGui::GetCurrentContext(), nullptr);
 }
 
 // --------------------------------------------------------------------------
 TEST_CASE("sle::run: checks of every engine before any window, engine given twice")
 {
-    Engine a;
-    Engine b;
+    const auto log_a = std::make_shared<test::RecordingLog>();
+    const auto log_b = std::make_shared<test::RecordingLog>();
+    Engine a({}, log_a);
+    Engine b({}, log_b);
     a.backend(Backend::SDL3);
     REQUIRE(a.load_text("Column #main { }"));
     const EngineRun none[] = {{a, {}}, {b, {}}};
     CHECK_EQ(run(none), EXIT_FAILURE);
-    CHECK(a.diagnostics().empty());
-    REQUIRE_EQ(b.diagnostics().size(), 1);
-    CHECK_NE(b.diagnostics()[0].message.find("no backend"), std::string::npos);
+    CHECK_EQ(log_a->take_text(), "");
+    CHECK_NE(log_b->take_text().find("no backend"), std::string::npos);
 
     const EngineRun twice[] = {{a, {}}, {a, {}}};
     CHECK_EQ(run(twice), EXIT_FAILURE);
-    REQUIRE_EQ(a.diagnostics().size(), 1);
-    CHECK_NE(a.diagnostics()[0].message.find("twice"), std::string::npos);
+    CHECK_NE(log_a->take_text().find("twice"), std::string::npos);
     CHECK_EQ(ImGui::GetCurrentContext(), nullptr);
 }
 
@@ -62,31 +64,31 @@ TEST_CASE("Engine::show: default root of draw, unknown node, reload")
         engine.draw({}, {0, 0, 100, 100}, {}, painter);
         return engine.boxes().empty() ? std::string() : engine.boxes().front().path;
     };
-    Engine engine;
+    const auto log = std::make_shared<test::RecordingLog>();
+    Engine engine({}, log);
     CHECK_FALSE(engine.show("main"));   // nothing loaded
 
     REQUIRE(engine.load_text("Column #main { }\nColumn #other { }"));
     CHECK(root(engine).empty());   // two possible roots
+    log->take();
     CHECK(engine.show("other"));
     CHECK_NE(root(engine).find("other"), std::string::npos);
-    CHECK(engine.diagnostics().empty());
+    CHECK_EQ(log->take_text(), "");
 
     // Unknown node: error, screen unchanged.
     CHECK_FALSE(engine.show("nowhere"));
-    REQUIRE_EQ(engine.diagnostics().size(), 1);
-    CHECK_EQ(engine.diagnostics()[0].severity, Diagnostic::Severity::Error);
-    CHECK_NE(engine.diagnostics()[0].message.find("#nowhere"), std::string::npos);
+    CHECK_EQ(log->take_text(), "error: show: node #nowhere not found\n");
     CHECK_NE(root(engine).find("other"), std::string::npos);
 
     // Reload: screen kept if it still exists, even after a failure, otherwise root of the layout.
     CHECK_FALSE(engine.load_text("Column #main {"));
+    CHECK_NE(log->take_text(), "");
     CHECK_NE(root(engine).find("other"), std::string::npos);
     REQUIRE(engine.load_text("Column #main { }\nColumn #other { }"));
-    CHECK(engine.diagnostics().empty());
+    CHECK_EQ(log->take_text(), "");
     CHECK_NE(root(engine).find("other"), std::string::npos);
     REQUIRE(engine.load_text("Column #main { }"));
-    REQUIRE_EQ(engine.diagnostics().size(), 1);
-    CHECK_EQ(engine.diagnostics()[0].severity, Diagnostic::Severity::Warning);
+    CHECK_EQ(log->take_text(), "text: warning: node #other shown before the reload not found: back to the default root\n");
     CHECK_NE(root(engine).find("main"), std::string::npos);
 
     // Referenced node, then back to the root of the layout.
@@ -190,7 +192,8 @@ struct DummySdl
 TEST_CASE("Engine::run: SDL3 window, click, data changed by the action, quit, twice")
 {
     const DummySdl sdl;
-    Engine engine;
+    const auto log = std::make_shared<test::RecordingLog>();
+    Engine engine({}, log);
     engine.backend(Backend::SDL3, {.title = "test", .width = 200, .height = 100});
 
     // Two possible roots: run() draws the first one.
@@ -210,7 +213,7 @@ TEST_CASE("Engine::run: SDL3 window, click, data changed by the action, quit, tw
         SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
         CHECK_EQ(data["count"], 2 * i);
         CHECK_NE(engine.boxes().front().path.find("main"), std::string::npos);
-        CHECK(engine.diagnostics().empty());
+        CHECK_EQ(log->take_text(), "");
         CHECK_EQ(ImGui::GetCurrentContext(), nullptr);
     }
 }
@@ -247,8 +250,9 @@ TEST_CASE("sle::run: two engines in two SDL3 windows, shared data, quit of the o
 {
     const DummySdl sdl;
     nlohmann::json data{{"count", 0}};
-    Engine a;
-    Engine b;
+    const auto log = std::make_shared<test::RecordingLog>();   // shared by the two engines
+    Engine a({}, log);
+    Engine b({}, log);
     a.backend(Backend::SDL3, {.title = "a", .width = 200, .height = 100});
     b.backend(Backend::SDL3, {.title = "b", .width = 200, .height = 100, .x = 300, .y = 0});
     a.on("add", [&](int n) {
@@ -272,8 +276,7 @@ TEST_CASE("sle::run: two engines in two SDL3 windows, shared data, quit of the o
     CHECK_GE(script.step, 20);
     REQUIRE_FALSE(a.boxes().empty());
     REQUIRE_FALSE(b.boxes().empty());
-    CHECK(a.diagnostics().empty());
-    CHECK(b.diagnostics().empty());
+    CHECK_EQ(log->take_text(), "");
     CHECK_EQ(ImGui::GetCurrentContext(), nullptr);
 }
 
@@ -281,8 +284,9 @@ TEST_CASE("sle::run: two engines in two SDL3 windows, shared data, quit of the o
 TEST_CASE("sle::run: reopen opens again the window closed by quit, in the same frame or later")
 {
     const DummySdl sdl;
-    Engine a;
-    Engine b;
+    const auto log = std::make_shared<test::RecordingLog>();   // shared by the two engines
+    Engine a({}, log);
+    Engine b({}, log);
     a.backend(Backend::SDL3, {.title = "a", .width = 200, .height = 100});
     b.backend(Backend::SDL3, {.title = "b", .width = 200, .height = 100, .x = 300, .y = 0});
     int clicks = 0;
@@ -306,8 +310,7 @@ TEST_CASE("sle::run: reopen opens again the window closed by quit, in the same f
     SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
     CHECK_EQ(clicks, 1);
     CHECK_EQ(script.seen.size(), 2);
-    CHECK(a.diagnostics().empty());
-    CHECK(b.diagnostics().empty());
+    CHECK_EQ(log->take_text(), "");
     CHECK_EQ(ImGui::GetCurrentContext(), nullptr);
 }
 
@@ -315,11 +318,13 @@ TEST_CASE("sle::run: reopen opens again the window closed by quit, in the same f
 TEST_CASE("Engine::run: show changes the screen from an action")
 {
     const DummySdl sdl;
-    Engine engine;
+    const auto log = std::make_shared<test::RecordingLog>();
+    Engine engine({}, log);
     engine.backend(Backend::SDL3, {.title = "test", .width = 200, .height = 100});
     bool unknown = true;
     engine.on("go", [&] {
         unknown = engine.show("nowhere");   // rejected, no effect on the screen
+        CHECK_EQ(log->take_text(), "error: show: node #nowhere not found\n");
         engine.show("other");
     });
     REQUIRE(engine.load_text("Column #main { Button { grow: 1; text: \"a\"; on click: go(); } }\n"
@@ -334,7 +339,7 @@ TEST_CASE("Engine::run: show changes the screen from an action")
     CHECK_FALSE(unknown);
     REQUIRE_FALSE(engine.boxes().empty());
     CHECK_NE(engine.boxes().front().path.find("other"), std::string::npos);
-    CHECK(engine.diagnostics().empty());
+    CHECK_EQ(log->take_text(), "");
 }
 
 // --------------------------------------------------------------------------
@@ -370,7 +375,8 @@ TEST_CASE("WindowOptions::can_close: the window stays open when it is refused")
 TEST_CASE("Engine::run_loop: frames drawn by the host, function key, reload, quit")
 {
     const DummySdl sdl;
-    Engine engine;
+    const auto log = std::make_shared<test::RecordingLog>();
+    Engine engine({}, log);
     int frames = 0;
     int reloads = 0;
     const auto on_frame = [&](float scale) {
@@ -394,6 +400,7 @@ TEST_CASE("Engine::run_loop: frames drawn by the host, function key, reload, qui
     engine.backend(Backend::SDL3, {.title = "test", .width = 200, .height = 100});
     CHECK_EQ(engine.run_loop(on_frame), EXIT_FAILURE);   // no layout
     CHECK_EQ(frames, 0);
+    CHECK_EQ(log->take().size(), 2);
 
     REQUIRE(engine.load_text("Column #main { Label { text: \"a\"; } }\nColumn #other { Label { text: \"b\"; } }"));
     CHECK_EQ(engine.run_loop(on_frame), EXIT_SUCCESS);
@@ -401,7 +408,7 @@ TEST_CASE("Engine::run_loop: frames drawn by the host, function key, reload, qui
     CHECK_EQ(reloads, 1);
     CHECK_NE(engine.boxes().front().path.find("other"), std::string::npos);
     CHECK_EQ(engine.boxes().back().type, "Button");   // Label before the reload
-    CHECK(engine.diagnostics().empty());
+    CHECK_EQ(log->take_text(), "");
     CHECK_EQ(ImGui::GetCurrentContext(), nullptr);
 }
 

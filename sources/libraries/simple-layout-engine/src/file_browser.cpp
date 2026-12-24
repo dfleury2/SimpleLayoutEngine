@@ -250,6 +250,11 @@ FileListing list_directory(const std::filesystem::path& directory)
         listing.entries.push_back(std::move(entry));
     }
 
+    // Reading stopped before the last entry: the list is not complete.
+    if (error) {
+        listing.error = fmt::format("{} cannot be read entirely", to_utf8(directory));
+    }
+
     return listing;
 }
 

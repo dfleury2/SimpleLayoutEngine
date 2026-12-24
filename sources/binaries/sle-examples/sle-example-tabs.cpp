@@ -10,7 +10,6 @@
 #include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
-#include <cstdio>
 #include <cstdlib>
 #include <string>
 
@@ -73,9 +72,6 @@ int main(int argc, char** argv)
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-tabs.layout")) {
-        for (const auto& diagnostic : engine.diagnostics()) {
-            fmt::println(stderr, "{}", diagnostic.to_string());
-        }
         return EXIT_FAILURE;
     }
 

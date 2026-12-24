@@ -9,7 +9,6 @@
 #include <fmt/base.h>
 #include <nlohmann/json.hpp>
 
-#include <cstdio>
 #include <cstdlib>
 #include <string>
 
@@ -69,9 +68,6 @@ int main(int argc, char** argv)
     });
 
     if (!engine.load_text(kLayout, data, "sle-example-combo.layout")) {
-        for (const auto& d : engine.diagnostics()) {
-            fmt::println(stderr, "{}", d.to_string());
-        }
         return EXIT_FAILURE;
     }
 

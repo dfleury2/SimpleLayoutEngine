@@ -6699,8 +6699,8 @@ Cette section décrit ce que le moteur échange avec l'hôte, sans imposer de fo
 
 - **Chargement** : à partir d'un fichier ou d'un texte source, avec un nom pour les diagnostics.
   Un texte source donné avec un répertoire de base est dans ce dossier, sinon à la racine de
-  l'arborescence mémoire. Le chargement réussit ou échoue en bloc ; en cas d'échec, il rend la
-  liste des diagnostics (§ 15) et ne remplace pas un arbre déjà chargé.
+  l'arborescence mémoire. Le chargement réussit ou échoue en bloc ; en cas d'échec, il signale
+  ses diagnostics (§ 15) et ne remplace pas un arbre déjà chargé.
 - **Imports** (§ 5.7) et fichiers image (§ 11.3) : avant le chargement, l'hôte peut donner une
   arborescence mémoire, des contenus par chemin relatif (layouts et images embarqués dans
   l'exécutable, par exemple), et des dossiers d'import sur disque, dans un ordre.
@@ -6873,6 +6873,9 @@ toutes les erreurs de vérification qu'il trouve, pas seulement la première. Il
 première erreur de syntaxe d'un fichier : ce fichier n'est alors pas vérifié, et le chargement
 échoue.
 
+Le moteur donne chaque diagnostic à l'hôte, qui choisit où l'écrire ; sans choix, il est écrit sur
+la sortie standard. Un diagnostic d'exécution est donné à nouveau après un nouveau chargement.
+
 ## 16. Décisions et questions ouvertes
 
 Décidé :
@@ -6975,7 +6978,7 @@ Décidé :
 Ouvert, de la plus haute priorité à la plus basse :
 
 1. Erreurs au dessin : chaque valeur fausse ou absente donne un avertissement, écrit sur la sortie
-   d'erreur par les applications complètes ; trouver un signalement visible dans la fenêtre.
+   standard ou là où l'hôte le choisit (§ 15) ; trouver un signalement visible dans la fenêtre.
 2. Widgets enregistrés (§ 13.5) : API provisoire, dans un en-tête interne
    (`sle/internal/widget_type.hpp`).
 3. Raccourcis clavier déclarés dans le fichier (`on key "Space": transport_play();`).

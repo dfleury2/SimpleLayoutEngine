@@ -195,11 +195,7 @@ void FileDialog::load()
 {
     add_icons(engine_);
     if (!engine_.load_text(kFileDialogLayout, data(0, 0), "file-dialog.layout")) {
-        std::string message = "layout of the file dialog rejected";
-        for (const Diagnostic& diagnostic : engine_.diagnostics()) {
-            message += "\n" + diagnostic.to_string();
-        }
-        throw std::logic_error(message);
+        throw std::logic_error("layout of the file dialog rejected");
     }
 }
 

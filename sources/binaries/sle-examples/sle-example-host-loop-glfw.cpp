@@ -159,9 +159,6 @@ int main(int argc, char** argv)
     sle::Engine engine;
     engine.on("reset", [&game] { game.reset(); });
     if (!engine.load_text(kLayout, {{"score", game.score}}, "sle-example-host-loop.layout")) {
-        for (const auto& diagnostic : engine.diagnostics()) {
-            fmt::println(stderr, "{}", diagnostic.to_string());
-        }
         return EXIT_FAILURE;
     }
     if (sle_example::check_requested(argc, argv)) {

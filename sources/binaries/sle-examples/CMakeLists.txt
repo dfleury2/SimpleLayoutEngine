@@ -29,6 +29,12 @@ add_executable(sle-example-multiple-screens sle-example-multiple-screens.cpp)
 simple_layout_embed(sle-example-multiple-screens layouts/sle-example-multiple-screens.layout kLayout)
 target_link_libraries(sle-example-multiple-screens PRIVATE sle::sle fmt::fmt)
 
+# sle-example-log: errors and warnings of the engine received by a class of the host derived from sle::LogReporter, on the
+# console and in a panel of the window; buttons that cause some.
+add_executable(sle-example-log sle-example-log.cpp)
+simple_layout_embed(sle-example-log layouts/sle-example-log.layout kLayout)
+target_link_libraries(sle-example-log PRIVATE sle::sle fmt::fmt)
+
 # sle-example-overlay: two modal Overlay nodes, one of them with a nested Overlay.
 add_executable(sle-example-overlay sle-example-overlay.cpp)
 simple_layout_embed(sle-example-overlay layouts/sle-example-overlay.layout kLayout)
