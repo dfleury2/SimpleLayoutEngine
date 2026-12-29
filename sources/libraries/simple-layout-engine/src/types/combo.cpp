@@ -1,6 +1,7 @@
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/properties.hpp>
+#include <sle/internal/rich_text.hpp>
 
 #include <algorithm>
 
@@ -11,15 +12,21 @@ Vec2 ComboType::measure(const Widget& widget, const MeasureContext& context) con
 {
     const Box& box = widget.box;
 
-    // The widest item, then the chevron and its gap.
-    float widest = 0;
+    // The widest item and the highest one: the size does not depend on the choice.
+    Vec2 largest{
+        .x = 0,
+        .y = box.font.size,
+    };
     for (const std::string& item : combo_items(widget)) {
-        widest = std::max(widest, context.metrics().width(box.font, item));
+        const Vec2 size = text_line_size(widget, item, context.metrics());
+        largest.x = std::max(largest.x, size.x);
+        largest.y = std::max(largest.y, size.y);
     }
 
+    // Then the chevron and its gap.
     return {
-        .x = widest + kChevronSpace * box.k,
-        .y = box.font.size,
+        .x = largest.x + kChevronSpace * box.k,
+        .y = largest.y,
     };
 }
 
@@ -65,7 +72,7 @@ void ComboType::draw(const Widget& widget, DrawContext& context) const
             .w = std::max(0.0f, content.w - chevron - kChevronGap * k),
             .h = content.h,
         };
-        context.text(widget.box.font, appearance.items[appearance.index], text_rect, appearance.color, appearance.align, true);
+        draw_text_line(context, widget, appearance.items[appearance.index], text_rect, appearance.align);
     }
 
     // Chevron at the right of the content, centered vertically.
@@ -114,7 +121,7 @@ void ComboType::draw_list(const Widget& combo, const Rect& area, DrawContext& co
             .w = std::max(0.0f, row.w - box.padding[Box::Right] - box.padding[Box::Left]),
             .h = row.h,
         };
-        context.text(box.font, appearance.items[index], text_rect, appearance.color, appearance.align, true);
+        draw_text_line(context, combo, appearance.items[index], text_rect, appearance.align);
     }
     painter.pop_clip();
 

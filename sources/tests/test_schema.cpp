@@ -1,5 +1,6 @@
 // Unit tests of internal/schema.hpp: builtin types, properties, events, units per slot.
 #include <sle/internal/schema.hpp>
+#include <sle/internal/widget_type.hpp>
 
 #include <doctest/doctest.h>
 
@@ -120,6 +121,36 @@ TEST_SUITE("schema")
         CHECK_FALSE(type_has_event("Splitter", "release"));
         CHECK_FALSE(type_has_event("Toggle", "submit"));
         CHECK_FALSE(type_has_event("Button", "hover"));
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("count_error: number of values of a property")
+    {
+        CHECK_FALSE(count_error(PropKind::Spacing, 1));
+        CHECK_FALSE(count_error(PropKind::Spacing, 2));
+        CHECK_FALSE(count_error(PropKind::Spacing, 4));
+        CHECK_EQ(count_error(PropKind::Spacing, 3), "1, 2 or 4 values expected");
+        CHECK_FALSE(count_error(PropKind::FontSize, 1));
+        CHECK_EQ(count_error(PropKind::FontSize, 2), "one value expected");
+        CHECK_EQ(count_error(PropKind::FontName, 0), "one value expected");
+        CHECK_FALSE(count_error(PropKind::Border, 2));
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("markup tag: properties of a run, no states, not a type of node")
+    {
+        const std::string& tag = markup_tag_type().name();
+        for (const char* name : {"font", "font-size", "color", "letter-spacing", "opacity", "text-decoration", "background",
+                                 "background-color", "border", "border-left", "rounding", "padding", "padding-top"}) {
+            CAPTURE(name);
+            CHECK(property_spec(tag, name));
+        }
+        for (const char* name : {"gap", "width", "margin", "text", "background-image", "background-size", "zoom", "text-align"}) {
+            CAPTURE(name);
+            CHECK_FALSE(property_spec(tag, name));
+        }
+        CHECK(has_no_states(tag));
+        CHECK_FALSE(is_builtin_type(tag));
     }
 
     // ----------------------------------------------------------------------

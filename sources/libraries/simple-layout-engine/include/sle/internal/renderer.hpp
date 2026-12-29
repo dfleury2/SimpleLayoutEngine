@@ -261,8 +261,8 @@ class Renderer : public DrawContext
     void draw_menu_row(const Widget& row, const Rect& rect, const MenuPanel& panel, bool highlighted);
 
     // ----------------------------------------------------------------------
-    // Tooltip shown by the interaction, in front of everything: a node Tooltip with one Label per line, laid out
-    // and drawn alone, under the pointer and in the root.
+    // Tooltip shown by the interaction, in front of everything: a node Tooltip with one Label, laid out and
+    // drawn alone, under the pointer and in the root.
     // ----------------------------------------------------------------------
     void draw_tooltip(const Widget& root);
 
@@ -323,6 +323,12 @@ class Renderer : public DrawContext
     // otherwise those of the parent.
     // ----------------------------------------------------------------------
     void resolve_font(Widget& widget, const Box& parent);
+
+    // ----------------------------------------------------------------------
+    // Tags of the text, or of the items, of a resolved node, if they are read. `around`: Box of the text that contains the tag.
+    // ----------------------------------------------------------------------
+    void resolve_markup(Widget& widget);
+    void resolve_tag(Widget& tag, const Box& around);
 
     // ======================================================================
     // Measurement

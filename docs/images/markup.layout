@@ -1,0 +1,78 @@
+// 640x200: markup
+import "shared/doc.layout";
+
+style key {
+    font: mono 12px;
+    background: control;
+    border: 1dpx border;
+    rounding: 3px;
+    padding: 0 4px;
+}
+style big {
+    font-size: 24px;
+    color: $amber;
+}
+
+Column #main {
+    use page;
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "<b>, <i>, <u>, <s>"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "<b>bold</b> <i>italic</i> <u>under</u> <s>struck</s>"; markup: true; font-size: 14px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "<key>, <big>"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "Press <key>Ctrl+R</key>, <big>take 3</big>"; markup: true; font-size: 14px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "<style …>"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "Level <style color: #e5534b; font-size: 20px;>-3 dB</style>"; markup: true; font-size: 14px; }
+            }
+        }
+    }
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "two lines, text-align: center;"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "<big>Title</big>\n<i>on two lines</i>"; markup: true; text-align: center; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "text too long"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "The frame is closed: <key>record the take</key>"; markup: true; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "markup: false;"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "<b>bold</b>"; }
+            }
+        }
+    }
+}

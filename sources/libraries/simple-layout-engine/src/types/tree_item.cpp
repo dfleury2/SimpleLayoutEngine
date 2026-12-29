@@ -2,6 +2,7 @@
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/properties.hpp>
+#include <sle/internal/rich_text.hpp>
 
 #include <algorithm>
 
@@ -70,7 +71,7 @@ bool tree_item_open(const Widget& item, const std::unordered_map<std::string, bo
 }
 
 // --------------------------------------------------------------------------
-float TreeItemRow::width(const Font& font, const FontMetrics& metrics) const
+float TreeItemRow::width(const float text_width) const
 {
     float width = indent() + arrow;
 
@@ -79,7 +80,7 @@ float TreeItemRow::width(const Font& font, const FontMetrics& metrics) const
         width += gap + icon_size;
     }
     if (!text.empty()) {
-        width += gap + metrics.width(font, text);
+        width += gap + text_width;
     }
 
     return width;
@@ -121,11 +122,11 @@ TreeItemRow TreeItemType::row(const Widget& widget) const
 Vec2 TreeItemType::measure(const Widget& widget, const MeasureContext& context) const
 {
     const TreeItemRow own = row(widget);
-    const Font& font = widget.box.font;
+    const Vec2 text_size = text_line_size(widget, context.metrics());
 
     return {
-        .x = own.width(font, context.metrics()),
-        .y = std::max(font.size, own.icon_size),
+        .x = own.width(text_size.x),
+        .y = std::max(text_size.y, own.icon_size),
     };
 }
 
@@ -200,7 +201,7 @@ void TreeItemType::draw(const Widget& widget, DrawContext& context) const
     // Text, up to the children of the row, or to the end of the content without them; cut with an ellipsis.
     if (!own.text.empty()) {
         x += own.gap;
-        const float text_width = context.metrics().width(box.font, own.text);
+        const float text_width = text_line_size(widget, context.metrics()).x;
         const bool has_row_children =
             std::ranges::any_of(widget.children, [](const Widget& child) { return child.type != "TreeItem" && child.box.visible; });
         const float right = has_row_children ? std::min(content.right(), x + text_width) : content.right();
@@ -210,7 +211,7 @@ void TreeItemType::draw(const Widget& widget, DrawContext& context) const
             .w = std::max(0.0f, right - x),
             .h = content.h,
         };
-        context.text(box.font, own.text, text_rect, appearance.color, Box::TextAlign::Left, true);
+        draw_text_line(context, widget, text_rect, Box::TextAlign::Left);
     }
 }
 

@@ -2,6 +2,7 @@
 
 #include <sle/engine.hpp>
 #include <sle/internal/ast.hpp>
+#include <sle/internal/markup.hpp>
 #include <sle/internal/properties.hpp>
 #include <sle/internal/scroll.hpp>
 #include <sle/internal/value.hpp>
@@ -19,6 +20,7 @@ namespace sle {
 
 class WidgetType;
 class TypeRegistry;
+struct Widget;
 
 // --------------------------------------------------------------------------
 // Resolved length: automatic, output pixels or percentage of the inner size of the parent.
@@ -134,6 +136,18 @@ struct StateProp
 };
 
 // --------------------------------------------------------------------------
+// Text of a node with its tags (`markup`), read by the Builder. Each tag is a Widget of type markup_tag_type() that has
+// no place in the tree: its properties are those of its style, its Box the font, the color and the frame of its runs.
+// --------------------------------------------------------------------------
+struct MarkupText
+{
+    std::string source;                                // value of `text`, of `tooltip`, or one of the `items`
+    std::vector<Widget> tags;                          // in the order of their opening
+    std::vector<std::optional<std::size_t>> parents;   // of each tag: the tag that contains it, before it; none: the node
+    std::vector<MarkupRun> runs;                       // MarkupRun::tag: index in `tags`
+};
+
+// --------------------------------------------------------------------------
 // Widget evaluated for a frame: properties after styles and conditions, concrete children.
 // The parent is linked by link_parents(), after build_tree(): from then on, the vectors `children` and `floating`
 // no longer change during the frame, since a reallocation would leave the parents of the children dangling. A copy
@@ -162,6 +176,10 @@ struct Widget
     bool focused_applied = false;
     std::optional<Properties> base_props;
 
+    // Texts read with their tags, `text`, `tooltip` and `items`: those of `props` and of the state blocks; empty without
+    // `markup`.
+    std::vector<MarkupText> markups;
+
     // TreeItem: its sub-items are shown (open_tree_items).
     bool open = false;
 
@@ -182,6 +200,9 @@ struct Widget
     [[nodiscard]] const WidgetType& widget_type() const;
 
   private:
+    // Links the tags of its texts to one another and to it.
+    void link_markups();
+
     const Widget* parent_ = nullptr;
     const WidgetType* type_ = nullptr;
 

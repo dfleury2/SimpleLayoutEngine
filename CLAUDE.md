@@ -76,7 +76,8 @@ one window each, in one loop. A host with its own window and loop gives it to
   `sle-example-log.cpp`: class of the host derived from `LogReporter`, diagnostics on the console
   and in a panel of the window, buttons that cause some.
   `sle-example-tooltip.cpp`: tooltips of a toolbar, of labels, under a zoom, at the edges of the
-  window, in a `Dialog` and in an `Overlay`, with the type style `Tooltip`.
+  window, in a `Dialog` and in an `Overlay`, with the type style `Tooltip`, tags in
+  those of the toolbar.
   `sle-example-context-menu.cpp`: `ContextMenu` on rows of a list (selected by `on right-click`),
   a `Button` with a checked item, a `Toggle` whose menu follows the data, a `TextEdit`, a "⋮" button
   (`open-on: click`), a menu kept open by the host (`open`), a zoomed row, a canvas with submenus
@@ -97,6 +98,10 @@ one window each, in one loop. A host with its own window and loop gives it to
   `sle-example-fonts.cpp`: a typed text in several font faces, size chosen by a slider; by default
   the faces of `sources/tests/data/fonts` (Inter, JetBrains Mono), otherwise the files given on the
   command line (`file.ttf`, `family[:face]=file.ttf`, or `--dir folder` for all its `.ttf`).
+  `sle-example-richtext.cpp`: tags in the texts (`markup`) and `text-decoration`: basic cases, each
+  text shown as it is written then with its tags; advanced ones: typed text, name escaped by the
+  host, color of a run computed from the data, search marked by the host, `Button`, `Toggle`,
+  `Combo`, `TreeItem` and context menu.
 - `tutorial/`: small applications that show how easy a host is, built as soon as a backend is,
   not installed (`tutorial/README.md`): `tutorial-calculator` (calculator like the standard mode of
   Windows, one action, `Engine::run()`), `tutorial-minesweeper` (board from the data in a `Grid`,

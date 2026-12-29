@@ -36,6 +36,7 @@ class FontFile
     float ascent_units() const;
     float descent_units() const;   // negative
     float units_per_em() const;
+    float x_height_units() const;   // height of the lowercase letters, that of `x`
 
   private:
     FontFile(std::vector<unsigned char> bytes, std::string name);
@@ -98,6 +99,11 @@ struct FontFamily
 using FontFamilies = std::unordered_map<std::string, FontFamily>;
 
 // --------------------------------------------------------------------------
+// Tolerance of the width given to FontMetrics::truncate: float rounding must not truncate.
+// --------------------------------------------------------------------------
+inline constexpr float kTruncateTolerance = 0.01f;
+
+// --------------------------------------------------------------------------
 // Text measurement, independent of the output. ImGui size convention: the size of a font is its
 // line height (ascent − descent), widths rounded up to the pixel.
 // View of font families (FontFamilies), without copy: to be built when needed, valid as long as the families
@@ -118,11 +124,15 @@ class FontMetrics
     // Font of the face used for this weight and this style (the regular face if the family does not have it).
     Font font(const std::string& family, float size, FontWeight weight = FontWeight::Regular, FontStyle style = FontStyle::Normal) const;
     float width(const Font& font, std::string_view text) const;
-    float ascent(const Font& font) const;   // from the baseline to the top of the line, rounded up
+    float ascent(const Font& font) const;     // from the baseline to the top of the line, rounded up
+    float x_height(const Font& font) const;   // height of the lowercase letters
     float line_height(const Font& font) const { return font.size; }
 
     // Text truncated with "…" ("..." if the font lacks it) to fit in `max_width`.
     std::string truncate(const Font& font, std::string_view text, float max_width) const;
+
+    // Same, for a text followed by another one that does not fit: always ends with "…", alone if nothing else fits.
+    std::string ellipsize(const Font& font, std::string_view text, float max_width) const;
 
   private:
     const FontFamily& family(const std::string& name) const;

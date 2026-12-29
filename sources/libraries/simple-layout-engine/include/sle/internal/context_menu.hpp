@@ -79,6 +79,7 @@ struct MenuPanel
     const Widget* container = nullptr;   // ContextMenu or Menu
     Rect rect;
     ScrollLayout scroll;
+    std::vector<float> heights;   // of each row, before they are placed
     std::vector<MenuRow> rows;
     float icon = 0, shortcut = 0, chevron = 0;
     float rows_height = 0;   // of all the rows, visible or not
@@ -89,9 +90,9 @@ struct MenuPanel
 
 // --------------------------------------------------------------------------
 // Height of a row: `thickness` of a Separator and the space around its line, otherwise the `height` of the item,
-// or its text and its padding for a height that is not a length.
+// or its line of text and its padding for a height that is not a length.
 // --------------------------------------------------------------------------
-[[nodiscard]] float menu_row_height(const Widget& row);
+[[nodiscard]] float menu_row_height(const Widget& row, const FontMetrics& metrics);
 
 // --------------------------------------------------------------------------
 // Menu of the rows of `container`, with the frame `frame` of the ContextMenu, sized in `area` at its top-left

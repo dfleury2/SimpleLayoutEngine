@@ -63,6 +63,7 @@ struct Property
     static inline const std::string margin_left = "margin-left";
     static inline const std::string margin_right = "margin-right";
     static inline const std::string margin_top = "margin-top";
+    static inline const std::string markup = "markup";
     static inline const std::string max = "max";
     static inline const std::string max_height = "max-height";
     static inline const std::string max_width = "max-width";
@@ -88,6 +89,7 @@ struct Property
     static inline const std::string stroke = "stroke";
     static inline const std::string text = "text";
     static inline const std::string text_align = "text-align";
+    static inline const std::string text_decoration = "text-decoration";
     static inline const std::string thickness = "thickness";
     static inline const std::string title = "title";
     static inline const std::string title_background = "title-background";
@@ -130,8 +132,11 @@ struct Keyword
     static inline const std::string horizontal = "horizontal";
     static inline const std::string italic = "italic";
     static inline const std::string left = "left";
+    static inline const std::string line_through = "line-through";
     static inline const std::string no_repeat = "no-repeat";
+    static inline const std::string none = "none";
     static inline const std::string normal = "normal";
+    static inline const std::string overline = "overline";
     static inline const std::string padding_box = "padding-box";
     static inline const std::string regular = "regular";
     static inline const std::string repeat = "repeat";
@@ -145,6 +150,7 @@ struct Keyword
     static inline const std::string top = "top";
     static inline const std::string top_left = "top-left";
     static inline const std::string top_right = "top-right";
+    static inline const std::string underline = "underline";
     static inline const std::string vertical = "vertical";
 };
 

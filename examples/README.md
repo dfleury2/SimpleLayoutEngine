@@ -16,6 +16,7 @@
 | `09-import.layout` | `import`, `NodeRef` (`Type #id;`), free order at file level | <img src="images/09-import.svg" width="240" alt="09-import"> |
 | `10-player.layout` | complete screen: `zoom` set by the host, `Scroll`, repeated mixer | <img src="images/10-player.svg" width="240" alt="10-player"> |
 | `11-scroll.layout` | `Scroll` vertical, horizontal and in both directions, `Splitter` | <img src="images/11-scroll.svg" width="240" alt="11-scroll"> |
+| `12-markup.layout` | `markup`: tags in a text (`<b>`, named styles, `<style …>`), frames, baseline, lines, cut; `text-decoration` | <img src="images/12-markup.svg" width="240" alt="12-markup"> |
 
 `shared/common.layout` is imported by `09-import` and `10-player`, and `shared/buttons.layout`
 (appearances of a `Button`: `soft`, `accent`, `primary`, `teal`, `danger`, `ghost`) by it, by

@@ -6,8 +6,22 @@ style Tooltip {
     max-width: 320px;
 }
 
+// Tags of the tooltips of the nodes with `markup: true;`.
+style key {
+    background: control;
+    border: 1dpx border;
+    rounding: 3px;
+    padding: 0 4px;
+}
+
+style note {
+    font-style: italic;
+    opacity: 0.6;
+}
+
 style tool {
     width: 40px;
+    markup: true;
 }
 
 style corner {
@@ -24,10 +38,10 @@ Column #main {
     // Toolbar: from one button to the next, the tooltip changes at once.
     Row {
         gap: 4px;
-        Button { use tool; text: "|<"; tooltip: "Rewind (Home)"; on click: act("rewind"); }
-        Button { use tool; text: ">"; tooltip: "Play (Space)"; on click: act("play"); }
+        Button { use tool; text: "|<"; tooltip: "Rewind <key>Home</key>"; on click: act("rewind"); }
+        Button { use tool; text: ">"; tooltip: "Play <key>Space</key>"; on click: act("play"); }
         Button { use tool; text: "[]"; tooltip: "Stop"; on click: act("stop"); }
-        Button { use tool; text: "o"; tooltip: "Record\nArm the selected tracks first"; on click: act("record"); }
+        Button { use tool; text: "o"; tooltip: "Record <key>R</key>\n<note>Arm the selected tracks first</note>"; on click: act("record"); }
     }
 
     // Labels without handler; the text comes from the data; an empty text shows none; the deepest node wins.

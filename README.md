@@ -332,6 +332,7 @@ stack of ImGui (`Engine::debug_tools()`): the path of the node under the pointer
 | `sle-example-multiple-windows` | two engines, two windows, shared data |
 | `sle-example-import` | imports from a memory tree |
 | `sle-example-fonts` | a text in several font faces |
+| `sle-example-richtext` | tags in the texts (`markup`), basic and advanced cases |
 
 ## Viewer
 

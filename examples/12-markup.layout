@@ -1,0 +1,136 @@
+// Markup: parts of a text with their own appearance (markup), and lines on a text (text-decoration). The styles say how
+// the words look, the texts, some of them read from the data, say which ones.
+
+import "shared/colors.layout";
+
+// A style is a tag of the same name in the texts with `markup: true;`.
+style key {
+    font: mono 14px;
+    background: control;
+    border: 1dpx border;
+    rounding: 3px;
+    padding: 1px 5px;
+}
+style code {
+    font-name: mono;
+    color: $teal;
+}
+style big {
+    font-size: 1.8em;       // factor of the size of the text around
+    font-weight: bold;
+}
+style added {
+    color: $green;
+    background: #57c27a30;
+    rounding: 3px;
+    padding: 0 3px;
+}
+style removed {
+    color: $red;
+    background: #e5534b30;
+    text-decoration: line-through;
+    rounding: 3px;
+    padding: 0 3px;
+}
+style badge {
+    font: bold 13px;
+    color: $black;
+    background: $amber;
+    rounding: 7px;
+    padding: 1px 6px;
+}
+style note {
+    opacity: 0.55;
+    font-style: italic;
+}
+style mark {
+    background: $amber_bg;
+    border-bottom: 2px $amber;
+}
+style link {
+    color: $blue;
+    text-decoration: underline;
+}
+
+// Name of the case, then its text.
+style caption {
+    width: 120px;
+    color: muted;
+    font: ui 14px;
+}
+component Case($caption, $text) {
+    Row {
+        gap: 12px;
+        align: center;
+        Label { use caption; text: $caption; }
+        Label { text: $text; markup: true; flex: 1 1 0; }
+    }
+}
+
+Column #main {
+    padding: 16px 20px;
+    gap: 9px;
+    font: ui 16px;
+
+    Case { caption: "predefined tags"; text: "<b>bold</b>, <i>italic</i>, <b><i>both</i></b>, <u>underlined</u>, <s>struck</s>"; }
+    Case { caption: "named styles"; text: $texts.keys; }
+    Case { caption: "size, baseline"; text: "Level <big>-3.5</big> dB, peak <big><style color: #e5534b;>+0.2</style></big> dB"; }
+    Case { caption: "font"; text: $texts.code; }
+    Case { caption: "frames"; text: $texts.diff; }
+    Case { caption: "nested"; text: "<mark>Take 3 <badge>NEW</badge> of <b>Autumn Leaves</b></mark>, <note>yesterday, <b>4:12</b></note>"; }
+    Case { caption: "style in the tag"; text: $texts.colors; }
+    Case { caption: "decorations"; text: "<u>under <style color: #f2a541; text-decoration: overline;>and over</style></u>, <link>a link</link>"; }
+    Case { caption: "characters"; text: "a tag shown as it is: &lt;b>; 1 < 2, R&amp;B"; }
+
+    Separator { }
+
+    // Lines end at \n: each one has the height of its largest font, and is aligned on its own.
+    Row {
+        gap: 12px;
+        Column {
+            flex: 1 1 0;
+            padding: 10px;
+            background: $panel;
+            rounding: 6px;
+            Label { text: $texts.lines; markup: true; text-align: center; }
+        }
+
+        // Too long: cut in the run that reaches the edge.
+        Column {
+            flex: 1 1 0;
+            padding: 10px;
+            gap: 6px;
+            background: $panel;
+            rounding: 6px;
+            Label { text: "Cut in a run: <b>this one is much too long to fit in the panel</b>"; markup: true; }
+            Label { text: "Frame closed: <added>this one is much too long to fit in the panel</added>"; markup: true; }
+            Label { text: "overflow: clip: <added>this one is much too long to fit in the panel</added>"; markup: true; overflow: clip; }
+        }
+    }
+
+    // Without markup, the tags are ordinary characters; the decorations apply to the whole text. At the end, a Combo: the
+    // tags of its items.
+    Row {
+        gap: 24px;
+        align: center;
+        Label { text: "<b>no markup</b>"; }
+        Label { text: "underline"; text-decoration: underline; }
+        Label { text: "line-through"; text-decoration: line-through; color: muted; }
+        Label { text: "both"; text-decoration: underline overline; color: $violet; }
+        Combo { items: $keys; markup: true; value: 1; }
+    }
+
+    // The other types with a text: on a single line.
+    Row {
+        gap: 16px;
+        align: center;
+        Button { text: "Save <key>Ctrl+S</key>"; markup: true; }
+        Button { text: "<b>Delete</b> <note>3 files</note>"; markup: true; color: $red; }
+        Toggle { text: "Record <badge>LIVE</badge>"; markup: true; value: true; }
+        Toggle { text: "Old option"; text-decoration: line-through; }
+        Tree {
+            TreeItem { text: "Drums <note>4 clips</note>"; markup: true; }
+            TreeItem { text: "<mark>Bass</mark>"; markup: true; }
+        }
+    }
+}

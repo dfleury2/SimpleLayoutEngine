@@ -1,0 +1,183 @@
+// Layout of sle-example-richtext.
+//
+// Left: the basic cases, each text shown as it is written, then with its tags. Right: the advanced ones, tags that come
+// from the host or that are typed, and the other types that have a text.
+
+// A style is a tag of the same name in the texts with `markup: true;`.
+style key {
+    font: mono 18px;
+    background: #101318;
+    border: 1dpx border;
+    rounding: 3px;
+    padding: 1px 5px;
+}
+
+style code {
+    font-name: mono;
+    color: #4ec9b0;
+}
+
+style big {
+    font-size: 1.8em;       // factor of the size of the text around
+    font-weight: bold;
+}
+
+style badge {
+    font: bold 12px;
+    color: #1b1d21;
+    background: #f2a541;
+    rounding: 7px;
+    padding: 1px 6px;
+}
+
+style note {
+    opacity: 0.55;
+    font-style: italic;
+}
+
+style match {
+    background: #f2a54150;
+    border-bottom: 2px #f2a541;
+}
+
+style link {
+    color: #4c8df6;
+    text-decoration: underline;
+}
+
+// Styles of the nodes.
+style panel {
+    flex: 1 1 0;
+    padding: 12px;
+    gap: 8px;
+    background: #222222;
+    border: 1dpx border;
+    rounding: 6px;
+}
+
+style caption {
+    color: muted;
+}
+
+style line {
+    gap: 10px;
+    align: center;
+}
+
+// A text as it is written, then with its tags.
+component Case($text) {
+    Column {
+        gap: 2px;
+        Label { text: $text; font: mono 14px; color: muted; }
+        Label { text: $text; markup: true; }
+    }
+}
+
+Row #main {
+    font-size: 16px;
+    padding: 16px;
+    gap: 16px;
+
+    // ---- Basic cases ----
+    Column {
+        use panel;
+        Label { text: "<big>Basic</big>"; markup: true; }
+
+        Label { use caption; text: "Predefined tags, nested or not"; }
+        Case { text: "<b>bold</b> <i>italic</i> <u>under</u> <s>struck</s> <b>very <i>important</i></b>"; }
+
+        Label { use caption; text: "Tags named after the styles of the layout"; }
+        Case { text: "Press <key>Ctrl</key> + <key>R</key>, or call <code>record()</code>"; }
+        Case { text: "Take <big>3</big> <badge>NEW</badge> <note>yesterday</note>"; }
+
+        Label { use caption; text: "Properties written in the tag"; }
+        Case { text: "<style color: #e5534b;>red</style>, <style border: 1px primary; padding: 0 4px;>box</style>"; }
+
+        Label { use caption; text: "Characters: a tag shown as it is"; }
+        Case { text: "&lt;b> is a tag, 1 < 2, R&amp;B"; }
+
+        Label { use caption; text: "Without markup: lines on the whole text"; }
+        Row {
+            use line;
+            Label { text: "underline"; text-decoration: underline; }
+            Label { text: "overline"; text-decoration: overline; }
+            Label { text: "line-through"; text-decoration: line-through; }
+            Label { text: "both"; text-decoration: underline overline; }
+        }
+
+        Label { use caption; text: "Several lines, each one aligned on its own"; }
+        Label {
+            text: "<big>Autumn Leaves</big>\nJ. Kosma, <i>1945</i>\n<match>a run over\ntwo lines</match>";
+            markup: true;
+            text-align: center;
+        }
+    }
+
+    // ---- Advanced cases ----
+    Column {
+        use panel;
+        Label { text: "<big>Advanced</big>"; markup: true; }
+
+        // An unknown tag, or one that is not closed yet, is shown as it is, with a warning on the console.
+        Label { use caption; text: "Text typed with its tags"; }
+        TextEdit { multiline: true; height: 52px; value: $source; on change: set_text("source", $value); }
+        Label { text: $source; markup: true; }
+
+        // The host escapes the typed name: its `<` and its `&` are not read as tags.
+        Label { use caption; text: "Typed name escaped by the host"; }
+        Row {
+            use line;
+            TextEdit { width: 140px; value: $name; on change: set_text("name", $value); }
+            Label { text: "Hello <b>{$escaped_name}</b>, welcome"; markup: true; flex: 1 1 0; }
+        }
+
+        // The data choose the color of a run.
+        Label { use caption; text: "Color of a run computed from the data"; }
+        Row {
+            use line;
+            Slider { width: 140px; value: $level; on change: set_level($value); }
+            Label { text: "Level <style color: {$level_color}; font-size: 1.4em;>{$level}</style> %"; markup: true; }
+        }
+
+        // The host puts the tag <match> around what is searched.
+        Label { use caption; text: "Search marked by the host in a Tree"; }
+        TextEdit { value: $query; on change: search($value); }
+        Tree {
+            for $track in $tracks {
+                TreeItem { text: "{$track.title} <note>{$track.length}</note>"; markup: true; }
+            }
+        }
+
+        Label { use caption; text: "Button (tooltip, context menu on a right click), Toggle, Combo"; }
+        Row {
+            use line;
+            Button {
+                text: "Save <key>Ctrl+S</key>";
+                markup: true;
+                tooltip: "Save the <b>current</b> song\n<note>in the format of its file</note>";
+                on click: log("save");
+                :hover { color: #57c27a; }
+
+                ContextMenu {
+                    MenuItem { text: "Save <b>as</b>…"; markup: true; on click: log("save as"); }
+                    MenuItem { text: "Old format"; text-decoration: line-through; on click: log("old format"); }
+                    Menu {
+                        text: "Export <badge>NEW</badge>";
+                        markup: true;
+                        MenuItem { text: "To <code>.svg</code>"; markup: true; on click: log("export"); }
+                    }
+                }
+            }
+            Toggle {
+                text: "Record <badge>LIVE</badge>";
+                markup: true;
+                value: $is_recording;
+                on change: set_recording($value);
+            }
+            Combo { items: $keys; markup: true; value: $key; on change: set_key($value); }
+        }
+
+        Label { use caption; text: "Too long: cut in a run, its frame closed"; }
+        Label { text: "The end is cut: <match>this run is much too long to fit in the width of the panel, <b>so that it ends with an ellipsis</b>, always in its frame</match>"; markup: true; }
+    }
+}

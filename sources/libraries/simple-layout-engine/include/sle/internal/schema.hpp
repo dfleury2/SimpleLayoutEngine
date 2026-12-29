@@ -24,7 +24,7 @@ const TypeRegistry& builtin_registry();
 bool is_floating(const std::string& type, const TypeRegistry& types = builtin_registry());
 
 // --------------------------------------------------------------------------
-// Types without state blocks: Overlay, Dialog, and Tooltip, written only as a type style.
+// Types without state blocks: Overlay, Dialog, Tooltip, written only as a type style, and the tags of a text.
 // --------------------------------------------------------------------------
 bool has_no_states(const std::string& type, const TypeRegistry& types = builtin_registry());
 
@@ -113,6 +113,11 @@ Slot property_slot(PropKind kind, std::size_t index, std::size_t count);
 // without unit, accepted as a length.
 // --------------------------------------------------------------------------
 std::optional<std::string> slot_error(Slot slot, const Quantity& quantity, bool zero);
+
+// --------------------------------------------------------------------------
+// Rejection of the number of values of a property of kind `kind`, or nothing if it is accepted.
+// --------------------------------------------------------------------------
+[[nodiscard]] std::optional<std::string> count_error(PropKind kind, std::size_t count);
 
 // --------------------------------------------------------------------------
 // Rejection of the type of `value`, one of the values of the property `name`, or nothing if it is accepted: a string in

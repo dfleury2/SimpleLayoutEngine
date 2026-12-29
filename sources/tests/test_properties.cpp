@@ -65,6 +65,7 @@ TEST_SUITE("properties")
             std::cref(Property::margin_left),
             std::cref(Property::margin_right),
             std::cref(Property::margin_top),
+            std::cref(Property::markup),
             std::cref(Property::max),
             std::cref(Property::max_height),
             std::cref(Property::max_width),
@@ -90,6 +91,7 @@ TEST_SUITE("properties")
             std::cref(Property::stroke),
             std::cref(Property::text),
             std::cref(Property::text_align),
+            std::cref(Property::text_decoration),
             std::cref(Property::thickness),
             std::cref(Property::title),
             std::cref(Property::title_background),
@@ -128,7 +130,8 @@ TEST_SUITE("properties")
             std::cref(Keyword::right_click), std::cref(Keyword::contain),       std::cref(Keyword::content_box),
             std::cref(Keyword::cover),       std::cref(Keyword::fill),          std::cref(Keyword::no_repeat),
             std::cref(Keyword::padding_box), std::cref(Keyword::repeat),        std::cref(Keyword::repeat_x),
-            std::cref(Keyword::repeat_y),
+            std::cref(Keyword::repeat_y),    std::cref(Keyword::none),          std::cref(Keyword::underline),
+            std::cref(Keyword::overline),    std::cref(Keyword::line_through),
         };
         std::vector<std::string> atlas(names.begin(), names.end());
         std::ranges::sort(atlas);

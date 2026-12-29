@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="12-markup.layout:70:1">
+    <g data-path="main/case0" data-type="Row" data-source="12-markup.layout:75:5">
+      <g data-path="main/case0/label0" data-type="Label" data-source="12-markup.layout:65:9">
+        <text x="20" y="29" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#9ba1ab">predefined tags</text>
+      </g>
+      <g data-path="main/case0/label1" data-type="Label" data-source="12-markup.layout:66:9">
+        <rect x="265" y="30" width="67" height="1" fill="#e8e9ec"/>
+        <text x="152" y="29" font-family="'sl-ui', sans-serif" font-size="13.22" font-weight="bold" fill="#e8e9ec">bold</text>
+        <text x="181" y="29" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, </text>
+        <text x="189" y="29" font-family="'sl-ui', sans-serif" font-size="13.22" font-style="italic" fill="#e8e9ec">italic</text>
+        <text x="219" y="29" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, </text>
+        <text x="227" y="29" font-family="'sl-ui', sans-serif" font-size="13.22" font-weight="bold" font-style="italic" fill="#e8e9ec">both</text>
+        <text x="257" y="29" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, </text>
+        <text x="265" y="29" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">underlined</text>
+        <text x="332" y="29" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, </text>
+        <text x="340" y="29" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">struck</text>
+        <rect x="340" y="25" width="39" height="1" fill="#e8e9ec"/>
+      </g>
+    </g>
+    <g data-path="main/case1" data-type="Row" data-source="12-markup.layout:76:5">
+      <g data-path="main/case1/label0" data-type="Label" data-source="12-markup.layout:65:9">
+        <text x="20" y="54" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#9ba1ab">named styles</text>
+      </g>
+      <g data-path="main/case1/label1" data-type="Label" data-source="12-markup.layout:66:9">
+        <rect x="191" y="42" width="36" height="16" rx="3" fill="#1d2127"/>
+        <rect x="191.5" y="42.5" width="35" height="15" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <rect x="244" y="42" width="17" height="16" rx="3" fill="#1d2127"/>
+        <rect x="244.5" y="42.5" width="16" height="15" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <rect x="330" y="42" width="30" height="16" rx="3" fill="#1d2127"/>
+        <rect x="330.5" y="42.5" width="29" height="15" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <text x="152" y="54" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Press </text>
+        <text x="196" y="54" font-family="'sl-mono', sans-serif" font-size="10.61" fill="#e8e9ec">Ctrl</text>
+        <text x="227" y="54" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec"> + </text>
+        <text x="249" y="54" font-family="'sl-mono', sans-serif" font-size="10.61" fill="#e8e9ec">R</text>
+        <text x="261" y="54" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec"> to record, </text>
+        <text x="335" y="54" font-family="'sl-mono', sans-serif" font-size="10.61" fill="#e8e9ec">Esc</text>
+        <text x="360" y="54" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec"> to </text>
+        <text x="380" y="54" font-family="'sl-ui', sans-serif" font-size="13.22" font-weight="bold" fill="#e8e9ec">stop </text>
+        <text x="412" y="54" font-family="'sl-ui', sans-serif" font-size="13.22" font-weight="bold" font-style="italic" fill="#e8e9ec">éàç</text>
+      </g>
+    </g>
+    <g data-path="main/case2" data-type="Row" data-source="12-markup.layout:77:5">
+      <g data-path="main/case2/label0" data-type="Label" data-source="12-markup.layout:65:9">
+        <text x="20" y="85.5" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#9ba1ab">size, baseline</text>
+      </g>
+      <g data-path="main/case2/label1" data-type="Label" data-source="12-markup.layout:66:9">
+        <text x="152" y="90" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Level </text>
+        <text x="190" y="90" font-family="'sl-ui', sans-serif" font-size="23.97" font-weight="bold" fill="#e8e9ec">-3.5</text>
+        <text x="240" y="90" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec"> dB, peak </text>
+        <text x="303" y="90" font-family="'sl-ui', sans-serif" font-size="23.97" font-weight="bold" fill="#e5534b">+0.2</text>
+        <text x="359" y="90" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec"> dB</text>
+      </g>
+    </g>
+    <g data-path="main/case3" data-type="Row" data-source="12-markup.layout:78:5">
+      <g data-path="main/case3/label0" data-type="Label" data-source="12-markup.layout:65:9">
+        <text x="20" y="117" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#9ba1ab">font</text>
+      </g>
+      <g data-path="main/case3/label1" data-type="Label" data-source="12-markup.layout:66:9">
+        <text x="152" y="117" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Call </text>
+        <text x="180" y="117" font-family="'sl-mono', sans-serif" font-size="12.12" fill="#3cc6b4">play()</text>
+        <text x="224" y="117" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, then </text>
+        <text x="263" y="117" font-family="'sl-mono', sans-serif" font-size="12.12" font-weight="bold" fill="#3cc6b4">stop()</text>
+        <text x="307" y="117" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec"> </text>
+        <text x="311" y="117" font-family="'sl-ui', sans-serif" font-size="13.22" font-style="italic" fill="rgba(232,233,236,0.55)">(twice is harmless)</text>
+      </g>
+    </g>
+    <g data-path="main/case4" data-type="Row" data-source="12-markup.layout:79:5">
+      <g data-path="main/case4/label0" data-type="Label" data-source="12-markup.layout:65:9">
+        <text x="20" y="142" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#9ba1ab">frames</text>
+      </g>
+      <g data-path="main/case4/label1" data-type="Label" data-source="12-markup.layout:66:9">
+        <rect x="200" y="129" width="28" height="16" rx="3" fill="rgba(229,83,75,0.19)"/>
+        <rect x="232" y="129" width="28" height="16" rx="3" fill="rgba(87,194,122,0.19)"/>
+        <rect x="297" y="130" width="19" height="15" rx="7" fill="#f2a541"/>
+        <text x="152" y="142" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">tempo: </text>
+        <text x="203" y="142" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e5534b">120</text>
+        <text x="228" y="142" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec"> </text>
+        <text x="235" y="142" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#57c27a">132</text>
+        <text x="260" y="142" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec"> BPM </text>
+        <text x="303" y="142" font-family="'sl-ui', sans-serif" font-size="10.74" font-weight="bold" fill="#000000">3</text>
+        <rect x="203" y="138" width="22" height="1" fill="#e5534b"/>
+      </g>
+    </g>
+    <g data-path="main/case5" data-type="Row" data-source="12-markup.layout:80:5">
+      <g data-path="main/case5/label0" data-type="Label" data-source="12-markup.layout:65:9">
+        <text x="20" y="167" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#9ba1ab">nested</text>
+      </g>
+      <g data-path="main/case5/label1" data-type="Label" data-source="12-markup.layout:66:9">
+        <rect x="152" y="154" width="207" height="16" fill="#3a2c17"/>
+        <rect x="152" y="168" width="207" height="2" fill="#f2a541"/>
+        <rect x="199" y="155" width="38" height="15" rx="7" fill="#f2a541"/>
+        <text x="152" y="167" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Take 3 </text>
+        <text x="205" y="167" font-family="'sl-ui', sans-serif" font-size="10.74" font-weight="bold" fill="#000000">NEW</text>
+        <text x="237" y="167" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec"> of </text>
+        <text x="258" y="167" font-family="'sl-ui', sans-serif" font-size="13.22" font-weight="bold" fill="#e8e9ec">Autumn Leaves</text>
+        <text x="359" y="167" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, </text>
+        <text x="367" y="167" font-family="'sl-ui', sans-serif" font-size="13.22" font-style="italic" fill="rgba(232,233,236,0.55)">yesterday, </text>
+        <text x="438" y="167" font-family="'sl-ui', sans-serif" font-size="13.22" font-weight="bold" font-style="italic" fill="rgba(232,233,236,0.55)">4:12</text>
+      </g>
+    </g>
+    <g data-path="main/case6" data-type="Row" data-source="12-markup.layout:81:5">
+      <g data-path="main/case6/label0" data-type="Label" data-source="12-markup.layout:65:9">
+        <text x="20" y="192" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#9ba1ab">style in the tag</text>
+      </g>
+      <g data-path="main/case6/label1" data-type="Label" data-source="12-markup.layout:66:9">
+        <rect x="227" y="179" width="34" height="16" rx="8" fill="#4c8df6"/>
+        <rect x="269.5" y="179.5" width="31" height="15" fill="none" stroke="#a178f0" stroke-width="1"/>
+        <text x="152" y="192" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e5534b">red</text>
+        <text x="173" y="192" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, </text>
+        <text x="181" y="192" font-family="'sl-ui', sans-serif" font-size="13.22" font-weight="bold" fill="#57c27a">green</text>
+        <text x="219" y="192" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, </text>
+        <text x="235" y="192" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#ffffff">pill</text>
+        <text x="261" y="192" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, </text>
+        <text x="273" y="192" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">box</text>
+        <text x="301" y="192" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, </text>
+        <text x="309" y="192" font-family="'sl-ui', sans-serif" font-size="13.22" letter-spacing="4.8" fill="#e8e9ec">SPACED</text>
+      </g>
+    </g>
+    <g data-path="main/case7" data-type="Row" data-source="12-markup.layout:82:5">
+      <g data-path="main/case7/label0" data-type="Label" data-source="12-markup.layout:65:9">
+        <text x="20" y="217" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#9ba1ab">decorations</text>
+      </g>
+      <g data-path="main/case7/label1" data-type="Label" data-source="12-markup.layout:66:9">
+        <rect x="152" y="218" width="97" height="1" fill="#e8e9ec"/>
+        <rect x="193" y="204" width="56" height="1" fill="#f2a541"/>
+        <rect x="257" y="218" width="33" height="1" fill="#4c8df6"/>
+        <text x="152" y="217" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">under </text>
+        <text x="193" y="217" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#f2a541">and over</text>
+        <text x="249" y="217" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">, </text>
+        <text x="257" y="217" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#4c8df6">a link</text>
+      </g>
+    </g>
+    <g data-path="main/case8" data-type="Row" data-source="12-markup.layout:83:5">
+      <g data-path="main/case8/label0" data-type="Label" data-source="12-markup.layout:65:9">
+        <text x="20" y="242" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#9ba1ab">characters</text>
+      </g>
+      <g data-path="main/case8/label1" data-type="Label" data-source="12-markup.layout:66:9">
+        <text x="152" y="242" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">a tag shown as it is: &lt;b&gt;; 1 &lt; 2, R&amp;B</text>
+      </g>
+    </g>
+    <g data-path="main/separator0" data-type="Separator" data-source="12-markup.layout:85:5">
+      <rect x="20" y="254" width="600" height="1" fill="#2a2e35"/>
+    </g>
+    <g data-path="main/row0" data-type="Row" data-source="12-markup.layout:88:5">
+      <g data-path="main/row0/column0" data-type="Column" data-source="12-markup.layout:90:9">
+        <rect x="20" y="264" width="294" height="97" rx="6" fill="#1b1e23"/>
+        <g data-path="main/row0/column0/label0" data-type="Label" data-source="12-markup.layout:95:13">
+          <text x="75.5" y="298" font-family="'sl-ui', sans-serif" font-size="23.97" font-weight="bold" fill="#e8e9ec">Autumn Leaves</text>
+          <text x="119" y="316" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">J. Kosma, </text>
+          <text x="185" y="316" font-family="'sl-ui', sans-serif" font-size="13.22" font-style="italic" fill="#e8e9ec">1945</text>
+          <rect x="135" y="319" width="64" height="16" fill="#3a2c17"/>
+          <rect x="135" y="333" width="64" height="2" fill="#f2a541"/>
+          <text x="135" y="332" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">a run over</text>
+          <rect x="139" y="335" width="56" height="16" fill="#3a2c17"/>
+          <rect x="139" y="349" width="56" height="2" fill="#f2a541"/>
+          <text x="139" y="348" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">two lines</text>
+        </g>
+      </g>
+      <g data-path="main/row0/column1" data-type="Column" data-source="12-markup.layout:99:9">
+        <rect x="326" y="264" width="294" height="97" rx="6" fill="#1b1e23"/>
+        <g data-path="main/row0/column1/label0" data-type="Label" data-source="12-markup.layout:105:13">
+          <text x="336" y="287" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Cut in a run: </text>
+          <text x="416" y="287" font-family="'sl-ui', sans-serif" font-size="13.22" font-weight="bold" fill="#e8e9ec">this one is much too long to …</text>
+        </g>
+        <g data-path="main/row0/column1/label1" data-type="Label" data-source="12-markup.layout:106:13">
+          <rect x="429" y="296" width="178" height="16" rx="3" fill="rgba(87,194,122,0.19)"/>
+          <text x="336" y="309" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Frame closed: </text>
+          <text x="432" y="309" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#57c27a">this one is much too long …</text>
+        </g>
+        <g data-path="main/row0/column1/label2" data-type="Label" data-source="12-markup.layout:107:13">
+          <clipPath id="clip1"><rect x="336" y="318" width="274" height="16"/></clipPath>
+          <g clip-path="url(#clip1)">
+            <rect x="429" y="318" width="271" height="16" rx="3" fill="rgba(87,194,122,0.19)"/>
+            <text x="336" y="331" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">overflow: clip: </text>
+            <text x="432" y="331" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#57c27a">this one is much too long to fit in the panel</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row1" data-type="Row" data-source="12-markup.layout:113:5">
+      <g data-path="main/row1/label0" data-type="Label" data-source="12-markup.layout:116:9">
+        <text x="20" y="386" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">&lt;b&gt;no markup&lt;/b&gt;</text>
+      </g>
+      <g data-path="main/row1/label1" data-type="Label" data-source="12-markup.layout:117:9">
+        <rect x="167" y="387" width="59" height="1" fill="#e8e9ec"/>
+        <text x="167" y="386" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">underline</text>
+      </g>
+      <g data-path="main/row1/label2" data-type="Label" data-source="12-markup.layout:118:9">
+        <text x="250" y="386" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#9ba1ab">line-through</text>
+        <rect x="250" y="382" width="77" height="1" fill="#9ba1ab"/>
+      </g>
+      <g data-path="main/row1/label3" data-type="Label" data-source="12-markup.layout:119:9">
+        <rect x="351" y="387" width="29" height="1" fill="#a178f0"/>
+        <rect x="351" y="373" width="29" height="1" fill="#a178f0"/>
+        <text x="351" y="386" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#a178f0">both</text>
+      </g>
+      <g data-path="main/row1/combo0" data-type="Combo" data-source="12-markup.layout:120:9">
+        <rect x="404" y="370" width="114" height="22" rx="6" fill="#1d2127"/>
+        <rect x="404.5" y="370.5" width="113" height="21" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <text x="409" y="385.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">G major </text>
+        <text x="452" y="385.5" font-family="'sl-ui', sans-serif" font-size="10.74" font-style="italic" fill="rgba(232,233,236,0.55)">1 sharp</text>
+        <path d="M505.5 379.75 L508 382.25 L510.5 379.75" fill="none" stroke="#9ba1ab" stroke-width="1"/>
+      </g>
+    </g>
+    <g data-path="main/row2" data-type="Row" data-source="12-markup.layout:124:5">
+      <g data-path="main/row2/button0" data-type="Button" data-source="12-markup.layout:127:9">
+        <rect x="20" y="407" width="94" height="28" rx="6" fill="#1d2127"/>
+        <rect x="20.5" y="407.5" width="93" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <rect x="57" y="413" width="49" height="16" rx="3" fill="#1d2127"/>
+        <rect x="57.5" y="413.5" width="48" height="15" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <text x="28" y="425" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Save </text>
+        <text x="62" y="425" font-family="'sl-mono', sans-serif" font-size="10.61" fill="#e8e9ec">Ctrl+S</text>
+      </g>
+      <g data-path="main/row2/button1" data-type="Button" data-source="12-markup.layout:128:9">
+        <rect x="130" y="407" width="85" height="28" rx="6" fill="#1d2127"/>
+        <rect x="130.5" y="407.5" width="84" height="27" rx="5.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <text x="138" y="425.5" font-family="'sl-ui', sans-serif" font-size="10.74" font-weight="bold" fill="#e5534b">Delete</text>
+        <text x="172" y="425.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e5534b"> </text>
+        <text x="176" y="425.5" font-family="'sl-ui', sans-serif" font-size="10.74" font-style="italic" fill="rgba(229,83,75,0.55)">3 files</text>
+      </g>
+      <g data-path="main/row2/toggle0" data-type="Toggle" data-source="12-markup.layout:129:9">
+        <rect x="236" y="414.5" width="13" height="13" rx="3" fill="#4c8df6"/>
+        <rect x="294" y="413.5" width="36" height="15" rx="7" fill="#f2a541"/>
+        <text x="254" y="425.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Record </text>
+        <text x="300" y="425.5" font-family="'sl-ui', sans-serif" font-size="10.74" font-weight="bold" fill="#000000">LIVE</text>
+      </g>
+      <g data-path="main/row2/toggle1" data-type="Toggle" data-source="12-markup.layout:130:9">
+        <rect x="356.5" y="415" width="12" height="12" rx="2.5" fill="none" stroke="rgba(232,233,236,0.4)" stroke-width="1"/>
+        <text x="374" y="425.5" font-family="'sl-ui', sans-serif" font-size="10.74" fill="#e8e9ec">Old option</text>
+        <rect x="374" y="422" width="53" height="1" fill="#e8e9ec"/>
+      </g>
+      <g data-path="main/row2/tree0" data-type="Tree" data-source="12-markup.layout:131:9">
+        <g data-path="main/row2/tree0/treeitem0" data-type="TreeItem" data-source="12-markup.layout:132:13">
+          <text x="472" y="416" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Drums </text>
+          <text x="517" y="416" font-family="'sl-ui', sans-serif" font-size="13.22" font-style="italic" fill="rgba(232,233,236,0.55)">4 clips</text>
+        </g>
+        <g data-path="main/row2/tree0/treeitem1" data-type="TreeItem" data-source="12-markup.layout:133:13">
+          <rect x="472" y="423" width="31" height="16" fill="#3a2c17"/>
+          <rect x="472" y="437" width="31" height="2" fill="#f2a541"/>
+          <text x="472" y="436" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Bass</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

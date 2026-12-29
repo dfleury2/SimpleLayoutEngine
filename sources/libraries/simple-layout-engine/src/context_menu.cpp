@@ -1,6 +1,7 @@
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/context_menu.hpp>
 #include <sle/internal/properties.hpp>
+#include <sle/internal/rich_text.hpp>
 #include <sle/internal/widget_type.hpp>
 
 #include <algorithm>
@@ -8,7 +9,7 @@
 namespace sle {
 
 // --------------------------------------------------------------------------
-float menu_row_height(const Widget& row)
+float menu_row_height(const Widget& row, const FontMetrics& metrics)
 {
     const Box& box = row.box;
 
@@ -22,7 +23,7 @@ float menu_row_height(const Widget& row)
         return box.height.value;
     }
 
-    return box.font.size + box.padding[Box::Top] + box.padding[Box::Bottom];
+    return text_line_size(row, metrics).y + box.padding[Box::Top] + box.padding[Box::Bottom];
 }
 
 // --------------------------------------------------------------------------
@@ -39,15 +40,14 @@ MenuPanel size_menu_panel(const Widget& container, const Box& frame, const Rect&
     float icon_width = 0;
     float row_padding = 0;
     bool has_submenu = false;
-    std::vector<float> heights;
     for (const Widget* row : menu_rows(container)) {
-        heights.push_back(menu_row_height(*row));
+        panel.heights.push_back(menu_row_height(*row, metrics));
         if (row->type == "Separator") {
             continue;
         }
 
         const Box& box = row->box;
-        text_width = std::max(text_width, metrics.width(box.font, menu_text(*row, Property::text)));
+        text_width = std::max(text_width, text_line_size(*row, metrics).x);
         if (const std::string shortcut = menu_text(*row, Property::shortcut); !shortcut.empty()) {
             shortcut_width = std::max(shortcut_width, metrics.width(box.font, shortcut));
         }
@@ -66,7 +66,7 @@ MenuPanel size_menu_panel(const Widget& container, const Box& frame, const Rect&
     // Visible height: the whole rows that fit in the area, one at least.
     const float room = area.h - padding[Box::Top] - padding[Box::Bottom];
     float visible_height = 0;
-    for (const float height : heights) {
+    for (const float height : panel.heights) {
         panel.rows_height += height;
         if (visible_height == 0 || panel.rows_height <= room) {
             visible_height = panel.rows_height;
@@ -117,7 +117,7 @@ void place_menu_panel(MenuPanel& panel, const Box& frame, const Vec2 place, cons
     const Rect& view = panel.scroll.view;
     float top = view.y - panel.scroll.position.y;
     for (const Widget* row : menu_rows(*panel.container)) {
-        const float height = menu_row_height(*row);
+        const float height = panel.heights[panel.rows.size()];
         panel.rows.push_back({
             .node = row,
             .rect = {.x = view.x, .y = top, .w = view.w, .h = height},

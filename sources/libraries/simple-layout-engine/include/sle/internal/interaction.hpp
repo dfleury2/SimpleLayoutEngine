@@ -186,6 +186,11 @@ struct ShownTooltip
 std::vector<std::string> combo_items(const Widget& combo);
 
 // --------------------------------------------------------------------------
+// Texts of a value of `items`: an array of the data, or values written in the layout.
+// --------------------------------------------------------------------------
+std::vector<std::string> item_texts(const Value& items);
+
+// --------------------------------------------------------------------------
 // Open list of a Combo: one row per item, as high as the control, at least as wide. Below the control, or above if
 // there is not enough room in `area` and there is more above. When all the rows do not fit on that side, the list
 // keeps as many whole rows as fit there (one at least) and scrolls vertically, with a bar: `scroll` is its scroll,

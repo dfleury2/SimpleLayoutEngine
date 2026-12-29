@@ -459,6 +459,166 @@ Widget Builder::build_tooltip_style()
 // --------------------------------------------------------------------------
 void Builder::check_values(Widget& widget)
 {
+    check_properties(widget);
+
+    // Rules of a Slider and of a Combo.
+    if (widget.type == "Slider") {
+        check_slider(widget);
+    }
+    else if (widget.type == "Combo") {
+        check_combo(widget);
+    }
+
+    // Tags of the texts whose values are kept.
+    read_markups(widget);
+
+    // Children and floating nodes.
+    for (auto& child : widget.children) {
+        check_values(child);
+    }
+    for (auto& floating : widget.floating) {
+        check_values(floating);
+    }
+}
+
+// --------------------------------------------------------------------------
+void Builder::read_markups(Widget& widget)
+{
+    // Values of a property: that of the node, then those of its state blocks.
+    const auto values = [&](const std::string& name) {
+        std::vector<Value> found;
+        if (const Value* written = widget.props.find(name)) {
+            found.push_back(*written);
+        }
+        for (const StateProp& state_property : widget.states) {
+            if (state_property.name == name) {
+                found.push_back(state_property.value);
+            }
+        }
+        return found;
+    };
+
+    // Each text that the node may show, once, if its tags are read in one state at least.
+    const std::vector<Value> switches = values(Property::markup);
+    if (std::ranges::none_of(switches, &Value::truthy)) {
+        return;
+    }
+    const auto read = [&](std::string source) {
+        if (std::ranges::find(widget.markups, source, &MarkupText::source) == widget.markups.end()) {
+            widget.markups.push_back(read_markup(std::move(source), widget.pos));
+        }
+    };
+    for (const std::string* property : {&Property::text, &Property::tooltip}) {
+        for (const Value& text : values(*property)) {
+            read(text.to_text());
+        }
+    }
+
+    // Items of a Combo. A long list often has few tags: an item without any is shown as it is, nothing is kept for it.
+    for (const Value& items : values(Property::items)) {
+        for (std::string& item : item_texts(items)) {
+            if (item.find_first_of("<&") != std::string::npos) {
+                read(std::move(item));
+            }
+        }
+    }
+}
+
+// --------------------------------------------------------------------------
+MarkupText Builder::read_markup(std::string source, const ast::Pos& pos)
+{
+    // Structure of the text.
+    Markup markup = parse_markup(source, program_.styles);
+    for (const std::string& warning : markup.warnings) {
+        log_.warn(pos, warning);
+    }
+
+    // Style of each tag.
+    MarkupText text{
+        .source = std::move(source),
+        .tags = {},
+        .parents = {},
+        .runs = std::move(markup.runs),
+    };
+    for (const MarkupTag& tag : markup.tags) {
+        text.tags.push_back(build_tag(tag, pos));
+        text.parents.push_back(tag.parent);
+    }
+
+    return text;
+}
+
+// --------------------------------------------------------------------------
+Widget Builder::build_tag(const MarkupTag& tag, const ast::Pos& pos)
+{
+    Widget widget;
+    widget.type = markup_tag_type().name();
+    widget.pos = pos;
+
+    // Properties of the named style, otherwise those of a predefined tag or of `<style …>`. Nothing was checked on
+    // loading: a style does not know that a text uses it.
+    Assignments assignments;
+    if (program_.styles.find(tag.name)) {
+        const UseOrigin origin{
+            .pos = pos,
+            .unchecked = true,
+        };
+        use_value(Value::Symbol(tag.name), pos, widget.type, origin, assignments, ast::State::None);
+    }
+    else if (is_predefined_tag(tag.name)) {
+        assignments.push_back(predefined_tag_property(tag.name));
+    }
+    for (const ast::Property& property : tag.properties) {
+        const auto spec = property_spec(widget.type, property.name);
+        if (!spec) {
+            log_.warn(pos, fmt::format("markup: property {} not applicable to a tag", property.name));
+            continue;
+        }
+        if (const auto message = count_error(spec->kind, property.values.size())) {
+            log_.warn(pos, fmt::format("markup: {}: {}", property.name, *message));
+            continue;
+        }
+        assignments.push_back({
+            .name = property.name,
+            .value = eval_property(property, Scope{}),
+        });
+    }
+    assign(widget, assignments);
+    check_properties(widget);
+
+    // The background is a color only: its other parts, written by the shorthand, are removed.
+    if (const Value* image = widget.props.find(Property::background_image)) {
+        const Value::LayerList layers = background_layers(*image);
+        if (std::ranges::any_of(layers, [](const Value::Layer& layer) { return !layer.values.front().is_null(); })) {
+            log_.warn(pos, fmt::format("markup: background image of the tag '{}' ignored", tag.name));
+        }
+    }
+    for (auto it = widget.props.begin(); it != widget.props.end();) {
+        it = markup_tag_type().accepts(it->first) ? std::next(it) : widget.props.erase(it);
+    }
+
+    return widget;
+}
+
+// --------------------------------------------------------------------------
+Builder::Assignment Builder::predefined_tag_property(const std::string& tag)
+{
+    if (tag == "b") {
+        return {.name = Property::font_weight, .value = Value::Symbol(Keyword::bold)};
+    }
+    if (tag == "i") {
+        return {.name = Property::font_style, .value = Value::Symbol(Keyword::italic)};
+    }
+    if (tag == "u") {
+        return {.name = Property::text_decoration, .value = Value::Symbol(Keyword::underline)};
+    }
+
+    return {.name = Property::text_decoration, .value = Value::Symbol(Keyword::line_through)};
+}
+
+// --------------------------------------------------------------------------
+void Builder::check_properties(Widget& widget)
+{
     // Properties and state properties with a rejected value removed.
     for (auto it = widget.props.begin(); it != widget.props.end();) {
         const auto message = value_error(widget.type, it->first, it->second);
@@ -477,22 +637,6 @@ void Builder::check_values(Widget& widget)
         }
         return message.has_value();
     });
-
-    // Rules of a Slider and of a Combo.
-    if (widget.type == "Slider") {
-        check_slider(widget);
-    }
-    else if (widget.type == "Combo") {
-        check_combo(widget);
-    }
-
-    // Children and floating nodes.
-    for (auto& child : widget.children) {
-        check_values(child);
-    }
-    for (auto& floating : widget.floating) {
-        check_values(floating);
-    }
 }
 
 // --------------------------------------------------------------------------
@@ -1446,10 +1590,24 @@ Widget build_tooltip_style(const Program& program, const nlohmann::json& data, R
 }
 
 // --------------------------------------------------------------------------
+void Widget::link_markups()
+{
+    for (MarkupText& markup : markups) {
+        for (std::size_t index = 0; index < markup.tags.size(); ++index) {
+            const auto parent = markup.parents[index];
+            Widget& tag = markup.tags[index];
+            tag.parent_ = parent ? &markup.tags[*parent] : this;
+            tag.type_ = &markup_tag_type();
+        }
+    }
+}
+
+// --------------------------------------------------------------------------
 void link_parents(Widget& root, const TypeRegistry& types)
 {
     root.parent_ = nullptr;
     root.type_ = types.find(root.type);
+    root.link_markups();
     for (auto* list : {&root.children, &root.floating}) {
         for (auto& child : *list) {
             link_parents(child, types);
@@ -1468,6 +1626,7 @@ void link_parents(Widget& root)
 void relink_parents(Widget& root)
 {
     root.parent_ = nullptr;
+    root.link_markups();
     for (auto* list : {&root.children, &root.floating}) {
         for (auto& child : *list) {
             relink_parents(child);

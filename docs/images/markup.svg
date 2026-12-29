@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Column" data-source="markup.layout:16:1">
+    <g data-path="main/row0" data-type="Row" data-source="markup.layout:18:5">
+      <g data-path="main/row0/column0" data-type="Column" data-source="markup.layout:20:9">
+        <g data-path="main/row0/column0/label0" data-type="Label" data-source="markup.layout:22:13">
+          <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">&lt;b&gt;, &lt;i&gt;, &lt;u&gt;, &lt;s&gt;</text>
+        </g>
+        <g data-path="main/row0/column0/column0" data-type="Column" data-source="markup.layout:23:13">
+          <rect x="16" y="33" width="192" height="59" rx="4" fill="#1b1e23"/>
+          <rect x="16.5" y="33.5" width="191" height="58" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row0/column0/column0/label0" data-type="Label" data-source="markup.layout:26:17">
+            <rect x="83" y="69" width="32" height="1" fill="#e8e9ec"/>
+            <text x="24" y="67.5" font-family="'sl-ui', sans-serif" font-size="11.57" font-weight="bold" fill="#e8e9ec">bold</text>
+            <text x="49" y="67.5" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec"> </text>
+            <text x="53" y="67.5" font-family="'sl-ui', sans-serif" font-size="11.57" font-style="italic" fill="#e8e9ec">italic</text>
+            <text x="79" y="67.5" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec"> </text>
+            <text x="83" y="67.5" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">under</text>
+            <text x="115" y="67.5" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec"> </text>
+            <text x="119" y="67.5" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">struck</text>
+            <rect x="119" y="64" width="35" height="1" fill="#e8e9ec"/>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/column1" data-type="Column" data-source="markup.layout:29:9">
+        <g data-path="main/row0/column1/label0" data-type="Label" data-source="markup.layout:31:13">
+          <text x="224" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">&lt;key&gt;, &lt;big&gt;</text>
+        </g>
+        <g data-path="main/row0/column1/column0" data-type="Column" data-source="markup.layout:32:13">
+          <rect x="224" y="33" width="192" height="59" rx="4" fill="#1b1e23"/>
+          <rect x="224.5" y="33.5" width="191" height="58" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row0/column1/column0/label0" data-type="Label" data-source="markup.layout:35:17">
+            <rect x="266" y="60.5" width="41" height="12" rx="3" fill="#1d2127"/>
+            <rect x="266.5" y="61" width="40" height="11" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+            <text x="232" y="70.5" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Press </text>
+            <text x="270" y="70.5" font-family="'sl-mono', sans-serif" font-size="9.09" fill="#e8e9ec">Ctrl+R</text>
+            <text x="307" y="70.5" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">, </text>
+            <text x="314" y="70.5" font-family="'sl-ui', sans-serif" font-size="19.84" fill="#f2a541">take 3</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row0/column2" data-type="Column" data-source="markup.layout:38:9">
+        <g data-path="main/row0/column2/label0" data-type="Label" data-source="markup.layout:40:13">
+          <text x="432" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">&lt;style …&gt;</text>
+        </g>
+        <g data-path="main/row0/column2/column0" data-type="Column" data-source="markup.layout:41:13">
+          <rect x="432" y="33" width="192" height="59" rx="4" fill="#1b1e23"/>
+          <rect x="432.5" y="33.5" width="191" height="58" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row0/column2/column0/label0" data-type="Label" data-source="markup.layout:44:17">
+            <text x="440" y="69.5" font-family="'sl-ui', sans-serif" font-size="11.57" fill="#e8e9ec">Level </text>
+            <text x="473" y="69.5" font-family="'sl-ui', sans-serif" font-size="16.53" fill="#e5534b">-3 dB</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/row1" data-type="Row" data-source="markup.layout:48:5">
+      <g data-path="main/row1/column0" data-type="Column" data-source="markup.layout:50:9">
+        <g data-path="main/row1/column0/label0" data-type="Label" data-source="markup.layout:52:13">
+          <text x="16" y="117" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">two lines, text-align: center;</text>
+        </g>
+        <g data-path="main/row1/column0/column0" data-type="Column" data-source="markup.layout:53:13">
+          <rect x="16" y="125" width="192" height="59" rx="4" fill="#1b1e23"/>
+          <rect x="16.5" y="125.5" width="191" height="58" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row1/column0/column0/label0" data-type="Label" data-source="markup.layout:56:17">
+            <text x="91.5" y="156.5" font-family="'sl-ui', sans-serif" font-size="19.84" fill="#f2a541">Title</text>
+            <text x="83.5" y="170.5" font-family="'sl-ui', sans-serif" font-size="9.92" font-style="italic" fill="#e8e9ec">on two lines</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row1/column1" data-type="Column" data-source="markup.layout:59:9">
+        <g data-path="main/row1/column1/label0" data-type="Label" data-source="markup.layout:61:13">
+          <text x="224" y="117" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">text too long</text>
+        </g>
+        <g data-path="main/row1/column1/column0" data-type="Column" data-source="markup.layout:62:13">
+          <rect x="224" y="125" width="192" height="59" rx="4" fill="#1b1e23"/>
+          <rect x="224.5" y="125.5" width="191" height="58" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row1/column1/column0/label0" data-type="Label" data-source="markup.layout:65:17">
+            <rect x="331" y="148.5" width="74" height="12" rx="3" fill="#1d2127"/>
+            <rect x="331.5" y="149" width="73" height="11" rx="2.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+            <text x="232" y="158.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">The frame is closed: </text>
+            <text x="335" y="158.5" font-family="'sl-mono', sans-serif" font-size="9.09" fill="#e8e9ec">record the …</text>
+          </g>
+        </g>
+      </g>
+      <g data-path="main/row1/column2" data-type="Column" data-source="markup.layout:68:9">
+        <g data-path="main/row1/column2/label0" data-type="Label" data-source="markup.layout:70:13">
+          <text x="432" y="117" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">markup: false;</text>
+        </g>
+        <g data-path="main/row1/column2/column0" data-type="Column" data-source="markup.layout:71:13">
+          <rect x="432" y="125" width="192" height="59" rx="4" fill="#1b1e23"/>
+          <rect x="432.5" y="125.5" width="191" height="58" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+          <g data-path="main/row1/column2/column0/label0" data-type="Label" data-source="markup.layout:74:17">
+            <text x="440" y="158.5" font-family="'sl-ui', sans-serif" font-size="9.92" fill="#e8e9ec">&lt;b&gt;bold&lt;/b&gt;</text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

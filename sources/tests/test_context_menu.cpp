@@ -106,11 +106,11 @@ TEST_SUITE("context_menu")
     TEST_CASE("menu_row_height: text and padding of an item, line and its space for a Separator")
     {
         const Fixture f;
-        const float item = menu_row_height(f.row(0));
+        const float item = menu_row_height(f.row(0), f.metrics);
         CHECK_EQ(item, doctest::Approx(24));   // text and padding of the item
-        CHECK_EQ(menu_row_height(f.row(2)), doctest::Approx(item));
+        CHECK_EQ(menu_row_height(f.row(2), f.metrics), doctest::Approx(item));
 
-        const float separator = menu_row_height(f.row(1));
+        const float separator = menu_row_height(f.row(1), f.metrics);
         CHECK_GT(separator, kMenuSeparatorSpace);
         CHECK_LT(separator, item);
     }
@@ -122,7 +122,7 @@ TEST_SUITE("context_menu")
         const float pad = 4;   // padding of the ContextMenu
         float rows_height = 0;
         for (const Widget* row : menu_rows(f.menu())) {
-            rows_height += menu_row_height(*row);
+            rows_height += menu_row_height(*row, f.metrics);
         }
 
         // All the rows fit: as tall as them and the padding, without rows placed yet.
@@ -135,7 +135,7 @@ TEST_SUITE("context_menu")
 
         // Short area: the item and the separator only, the bar added to the width.
         const MenuPanel short_panel = size_menu_panel(f.menu(), f.menu().box, {0, 0, 400, 60}, f.metrics);
-        const float visible = menu_row_height(f.row(0)) + menu_row_height(f.row(1));
+        const float visible = menu_row_height(f.row(0), f.metrics) + menu_row_height(f.row(1), f.metrics);
         CHECK_EQ(short_panel.rect.h, doctest::Approx(visible + 2 * pad));
         CHECK_EQ(short_panel.rows_height, doctest::Approx(rows_height));
         CHECK_GT(short_panel.rect.w, panel.rect.w);

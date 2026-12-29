@@ -74,10 +74,14 @@ std::optional<std::string> written_name(const ast::Expr& expression)
 }
 
 // --------------------------------------------------------------------------
-// Type of `types`, otherwise that of the common properties, a Spacer.
+// Type of `types`, or that of the tags of a text, otherwise that of the common properties, a Spacer.
 // --------------------------------------------------------------------------
 const WidgetType& type_or_spacer(const std::string& type, const TypeRegistry& types)
 {
+    if (type == markup_tag_type().name()) {
+        return markup_tag_type();
+    }
+
     const WidgetType* found = types.find(type);
 
     return found ? *found : builtin_type("Spacer");
@@ -116,7 +120,7 @@ bool is_floating(const std::string& type, const TypeRegistry& types)
 // --------------------------------------------------------------------------
 bool has_no_states(const std::string& type, const TypeRegistry& types)
 {
-    return type == "Tooltip" || is_floating(type, types);
+    return type == "Tooltip" || type == markup_tag_type().name() || is_floating(type, types);
 }
 
 // --------------------------------------------------------------------------
@@ -261,6 +265,29 @@ std::optional<std::string> slot_error(const Slot slot, const Quantity& quantity,
             }
             if (percent) {
                 return std::string("% not allowed here (px, dpx or em expected)");
+            }
+            break;
+        default:
+            break;
+    }
+
+    return std::nullopt;
+}
+
+// --------------------------------------------------------------------------
+std::optional<std::string> count_error(const PropKind kind, const std::size_t count)
+{
+    switch (kind) {
+        case PropKind::Image:
+        case PropKind::FontName:
+        case PropKind::FontSize:
+            if (count != 1) {
+                return "one value expected";
+            }
+            break;
+        case PropKind::Spacing:
+            if (count != 1 && count != 2 && count != 4) {
+                return "1, 2 or 4 values expected";
             }
             break;
         default:
@@ -613,11 +640,11 @@ bool check_literal(const ast::Property& property, const PropSpec& spec, const As
     }
 
     // Values against the kind of the property.
+    if (const auto message = count_error(spec.kind, values.size())) {
+        error(property.pos, fmt::format("{}: {}", property.name, *message));
+    }
     switch (spec.kind) {
         case PropKind::Image:
-            if (values.size() != 1) {
-                error(property.pos, fmt::format("{}: one value expected", property.name));
-            }
             for (const auto& value : values) {
                 ast::for_each_choice(value, [&](const ast::Expr& choice) {
                     const auto written = written_value(choice);
@@ -683,17 +710,11 @@ bool check_literal(const ast::Property& property, const PropSpec& spec, const As
         }
 
         case PropKind::FontName:
-            if (values.size() != 1) {
-                error(property.pos, fmt::format("{}: one value expected", property.name));
-            }
             for (const auto& value : values) {
                 check_family(value);
             }
             break;
         case PropKind::FontSize:
-            if (values.size() != 1) {
-                error(property.pos, fmt::format("{}: one value expected", property.name));
-            }
             for (const auto& value : values) {
                 check_symbols(value, "invalid font size", any);
             }
@@ -732,12 +753,6 @@ bool check_literal(const ast::Property& property, const PropSpec& spec, const As
                         error(choice.pos, fmt::format("{}: {}", property.name, *message));
                     }
                 });
-            }
-            break;
-
-        case PropKind::Spacing:
-            if (values.size() != 1 && values.size() != 2 && values.size() != 4) {
-                error(property.pos, fmt::format("{}: 1, 2 or 4 values expected", property.name));
             }
             break;
 

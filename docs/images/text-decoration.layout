@@ -1,0 +1,23 @@
+// 640x100: text-decoration
+import "shared/doc.layout";
+
+component Case($decoration) {
+    Column {
+        use cell;
+        Label { use caption; text: $decoration; }
+        Column {
+            use frame;
+            align: center;
+            justify: center;
+            Label { text: "Example text"; text-decoration: $decoration; font-size: 16px; }
+        }
+    }
+}
+
+Row #main {
+    use page;
+    Case { decoration: none; }
+    Case { decoration: underline; }
+    Case { decoration: overline; }
+    Case { decoration: line-through; }
+}

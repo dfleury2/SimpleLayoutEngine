@@ -467,16 +467,16 @@ TEST_SUITE("builtin_types")
         const float text_width = metrics.width(font, "Play");
 
         const ButtonLook icon_only{.icon = "play", .icon_size = 20, .gap = 5};
-        CHECK_EQ(icon_only.content_width(font, metrics), 20);
+        CHECK_EQ(icon_only.content_width(0), 20);
 
         const ButtonLook text_only{.text = "Play", .gap = 5};
-        CHECK_EQ(text_only.content_width(font, metrics), doctest::Approx(text_width));
+        CHECK_EQ(text_only.content_width(text_width), doctest::Approx(text_width));
 
         const ButtonLook icon_and_text{.text = "Play", .icon = "play", .icon_size = 20, .gap = 5};
-        CHECK_EQ(icon_and_text.content_width(font, metrics), doctest::Approx(20 + 5 + text_width));
+        CHECK_EQ(icon_and_text.content_width(text_width), doctest::Approx(20 + 5 + text_width));
 
         const ButtonLook empty{.gap = 5};
-        CHECK_EQ(empty.content_width(font, metrics), 0);
+        CHECK_EQ(empty.content_width(0), 0);
     }
 
     // ----------------------------------------------------------------------

@@ -12,11 +12,11 @@ target_compile_definitions(test-drawing_errors PRIVATE SIMPLE_LAYOUT_FONT_DIR="$
 simple_layout_add_test(test-log_reporter SOURCES test_log_reporter.cpp LIBS sle::sle)
 
 # Unit tests of the internal headers (include/sle/internal/), one file per header
-foreach (name IN ITEMS ast value properties parser schema stylesheet program loader runtime_log widget call_action color_math utf8 svg_text import_source path_text builder renderer interaction context_menu scroll
+foreach (name IN ITEMS ast value properties parser schema stylesheet program loader runtime_log widget call_action color_math markup rich_text utf8 svg_text import_source path_text builder renderer interaction context_menu scroll
         text_edit font_loader widget_type builtin_types image_layout background imgui_images debug_tools file_browser file_dialog file_places)
     simple_layout_add_test(test-${name} SOURCES test_${name}.cpp LIBS sle::sle)
 endforeach ()
-foreach (name IN ITEMS program loader builder renderer interaction context_menu text_edit font_loader builtin_types imgui_images)
+foreach (name IN ITEMS program loader builder renderer interaction context_menu text_edit font_loader builtin_types imgui_images rich_text)
     target_compile_definitions(test-${name} PRIVATE SIMPLE_LAYOUT_FONT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/fonts")
 endforeach ()
 target_compile_definitions(test-widget_type PRIVATE SIMPLE_LAYOUT_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")

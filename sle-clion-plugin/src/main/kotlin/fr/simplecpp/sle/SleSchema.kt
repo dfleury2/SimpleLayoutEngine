@@ -148,6 +148,7 @@ object SleSchema {
         "margin-right" to "space on the right of the node",
         "margin-bottom" to "space below the node",
         "margin-left" to "space on the left of the node",
+        "markup" to "tags of the text, of the items and of the tooltip read: <b>, <i>, <u>, <s>, names of styles, <style …>",
         "max" to "upper bound of a Slider",
         "max-height" to "maximum height",
         "max-width" to "maximum width",
@@ -173,6 +174,7 @@ object SleSchema {
         "stroke" to "thickness of the strokes of an Icon",
         "text" to "text shown",
         "text-align" to "alignment of the text",
+        "text-decoration" to "lines under, over or through the text",
         "thickness" to "thickness of a Separator or of a Splitter",
         "title" to "text of the title bar of a Dialog, or of a Tab",
         "title-background" to "background of the title bar of a Dialog",
@@ -197,6 +199,10 @@ object SleSchema {
     )
 
     // --- Groups of properties, as in widget_type.cpp ---------------------------------------------
+
+    /** Lines on a text: one or more keywords. */
+    private val textDecoration =
+        PropertyDef("text-decoration", PropertyKind.ENUM, listOf("none", "underline", "overline", "line-through"))
 
     private val anchorKeywords = listOf(
         "top-left", "top", "top-right", "left", "center", "right", "bottom-left", "bottom", "bottom-right",
@@ -236,6 +242,7 @@ object SleSchema {
         PropertyDef("x", PropertyKind.LENGTH),
         PropertyDef("y", PropertyKind.LENGTH),
         PropertyDef("tooltip", PropertyKind.TEXT),
+        PropertyDef("markup", PropertyKind.BOOL),
     )
 
     /** Decoration of the containers, of Button and of Dialog. */
@@ -317,6 +324,7 @@ object SleSchema {
             "text",
             common + listOf(
                 PropertyDef("text", PropertyKind.TEXT),
+                textDecoration,
                 PropertyDef("letter-spacing", PropertyKind.NUMBER),
                 PropertyDef("overflow", PropertyKind.ENUM, listOf("ellipsis", "clip")),
                 PropertyDef("opacity", PropertyKind.NUMBER),
@@ -364,6 +372,7 @@ object SleSchema {
             "button, with text, icon or children",
             common + decor + listOf(
                 PropertyDef("text", PropertyKind.TEXT),
+                textDecoration,
                 PropertyDef("icon", PropertyKind.ICON),
                 PropertyDef("icon-size", PropertyKind.LENGTH),
                 PropertyDef("gap", PropertyKind.LENGTH),
@@ -377,6 +386,7 @@ object SleSchema {
             "check box",
             common + controlPadding + listOf(
                 PropertyDef("text", PropertyKind.TEXT),
+                textDecoration,
                 PropertyDef("value", PropertyKind.BOOL),
             ),
             change,
@@ -436,7 +446,8 @@ object SleSchema {
             "tab of a Tabs: its title and its page",
             listOf(PropertyDef("title", PropertyKind.TEXT)) +
                 commonOnly {
-                    isTextProperty(it) || it == "visible" || it == "enabled" || it == "tooltip" || it == "min-width" || it == "max-width"
+                    isTextProperty(it) || it == "visible" || it == "enabled" || it == "tooltip" || it == "markup" ||
+                        it == "min-width" || it == "max-width"
                 } + decor,
             pointer,
             pointerStates + CHECKED,
@@ -453,6 +464,8 @@ object SleSchema {
             "item of a Tree: its row and its sub-items",
             listOf(
                 PropertyDef("text", PropertyKind.TEXT),
+                PropertyDef("markup", PropertyKind.BOOL),
+                textDecoration,
                 PropertyDef("icon", PropertyKind.ICON),
                 PropertyDef("icon-size", PropertyKind.LENGTH),
                 PropertyDef("gap", PropertyKind.LENGTH),
@@ -478,7 +491,7 @@ object SleSchema {
             listOf(
                 PropertyDef("title", PropertyKind.TEXT),
                 PropertyDef("title-background", PropertyKind.COLOR),
-            ) + commonOnly { !it.startsWith("flex") && it != "grow" && !it.startsWith("margin") && it != "tooltip" } + decor,
+            ) + commonOnly { !it.startsWith("flex") && it != "grow" && !it.startsWith("margin") && it != "tooltip" && it != "markup" } + decor,
             listOf("close"),
             noStates,
         ),
@@ -497,6 +510,8 @@ object SleSchema {
             "item of a menu that opens a submenu",
             listOf(
                 PropertyDef("text", PropertyKind.TEXT),
+                PropertyDef("markup", PropertyKind.BOOL),
+                textDecoration,
                 PropertyDef("icon", PropertyKind.ICON),
             ) + menuRow,
             emptyList(),
@@ -507,6 +522,8 @@ object SleSchema {
             "choice of a menu",
             listOf(
                 PropertyDef("text", PropertyKind.TEXT),
+                PropertyDef("markup", PropertyKind.BOOL),
+                textDecoration,
                 PropertyDef("icon", PropertyKind.ICON),
                 PropertyDef("shortcut", PropertyKind.TEXT),
                 PropertyDef("checked", PropertyKind.BOOL),

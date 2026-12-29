@@ -150,6 +150,20 @@ TEST_SUITE("image")
     }
 
     // ----------------------------------------------------------------------
+    TEST_CASE("markup: the background image of the style of a tag is ignored, with a warning")
+    {
+        const auto log = std::make_shared<test::RecordingLog>();
+        Engine engine({}, log);
+        engine.add_source("logo.png", source_text());
+        REQUIRE(engine.load_text("style key { background: image(\"logo.png\") #ff0000; }"
+                                 "Row #main { Label { text: \"<key>a</key>\"; markup: true; } }"));
+        RecordingPainter painter;
+        engine.draw("main", {0, 0, 100, 100}, {}, painter);
+        CHECK(painter.images.empty());
+        CHECK(contains(log->take_text(), "markup: background image of the tag 'key' ignored"));
+    }
+
+    // ----------------------------------------------------------------------
     TEST_CASE("image(): file relative to the file that contains it, read once, carried by a variable and a parameter")
     {
         const auto log = std::make_shared<test::RecordingLog>();

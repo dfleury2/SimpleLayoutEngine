@@ -401,6 +401,23 @@ flowchart TB
   `ImGuiFonts`.
 - `internal/utf8.hpp`: walk through UTF-8 text: `is_utf8_continuation`, `utf8_sequence_length`,
   `utf8_next`, `utf8_previous`; `append_utf8`, a code point encoded (`font_metrics.cpp`).
+- `internal/markup.hpp`: tags in a text with `markup: true;`: `parse_markup` gives a `Markup`, its
+  tags (`MarkupTag`, each one with the tag that contains it) and its runs (`MarkupRun`, characters
+  and their innermost tag), with warnings; `split_markup`, `read_tag`, `unescape_markup`,
+  `parse_tag_properties` (`<style …>`, each property read by `parse_document`), `is_predefined_tag`
+  (`markup.cpp`). `TagPropertiesMemory` keeps the properties already read, since the tree is built
+  again at each frame.
+- `internal/rich_text.hpp`: text whose parts have their own appearance, for all the types with a
+  `text` and for the tooltips: `rich_text` gives the `RichText` of a resolved node, its elements
+  (`RichElement`: font, color, decoration and frame of the node, then of each tag) and its runs;
+  `layout_rich_text` places them in lines (`RichLine`: pieces, and spans covered by the elements),
+  `truncate_rich_line` cuts a line with "…", `draw_rich_line` draws it: frames, underlines and
+  overlines, text, then lines through (`rich_text.cpp`). Outside a `Label`, `text_line_size` and
+  `draw_text_line` measure and draw the text, or one of the `items` of a `Combo`, on a single line,
+  with or without tags. The tags are read by the `Builder` (`Widget::markups`, one `MarkupText` per
+  text that the node may show, state blocks included): each one is a `Widget` of type
+  `markup_tag_type()`, out of the tree, whose parent is the tag that contains it or the node. The
+  `Renderer` thus resolves its font, its color and its frame as those of a node, after the states.
 - `internal/path_text.hpp`: paths from and to UTF-8: `to_utf8`, `to_generic_utf8`, `path_from_utf8`
   (`path_text.cpp`).
 - `internal/import_source.hpp`: places of the loaded files: `memory_key`, key of a file of the

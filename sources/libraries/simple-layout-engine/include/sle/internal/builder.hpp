@@ -128,8 +128,17 @@ class Builder : public std::enable_shared_from_this<Builder>
     // warning, and stands for the default of its type.
     // ----------------------------------------------------------------------
     void check_values(Widget& widget);
-    void check_slider(Widget& widget);   // `step`, then `max - min` multiple of it; a wrong one is ignored
-    void check_combo(Widget& widget);    // `items`: an array of texts, then `value` in it
+    void check_properties(Widget& widget);   // those of the widget itself
+    void check_slider(Widget& widget);       // `step`, then `max - min` multiple of it; a wrong one is ignored
+    void check_combo(Widget& widget);        // `items`: an array of texts, then `value` in it
+
+    // ----------------------------------------------------------------------
+    // Tags of the texts that the node may show, with `markup` (Widget::markups), values checked. `pos`: that of the
+    // node, for the warnings.
+    // ----------------------------------------------------------------------
+    void read_markups(Widget& widget);
+    MarkupText read_markup(std::string source, const ast::Pos& pos);
+    Widget build_tag(const MarkupTag& tag, const ast::Pos& pos);
 
     // ----------------------------------------------------------------------
     std::optional<std::string> value_error(const std::string& type, const std::string& name, const Value& value) const;
@@ -254,6 +263,11 @@ class Builder : public std::enable_shared_from_this<Builder>
         ast::State state = ast::State::None;   // of the state block that contains it
     };
     using Assignments = std::vector<Assignment>;
+
+    // ----------------------------------------------------------------------
+    // Property that a predefined tag stands for (is_predefined_tag).
+    // ----------------------------------------------------------------------
+    static Assignment predefined_tag_property(const std::string& tag);
 
     // ----------------------------------------------------------------------
     // Traversal of a block, from top to bottom: variables created in `scope`, properties and styles

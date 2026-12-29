@@ -30,6 +30,9 @@ constexpr std::size_t kTableEntrySize = 16;
 // Units per em when the font does not give them.
 constexpr int kDefaultUnitsPerEm = 1000;
 
+// Height of the lowercase letters of a font without `x`, in em.
+constexpr float kDefaultXHeight = 0.5f;
+
 // Character that replaces an invalid UTF-8 sequence.
 constexpr char32_t kReplacementCharacter = U'\uFFFD';
 
@@ -52,6 +55,7 @@ struct FontFile::Impl
     stbtt_fontinfo info{};
     int ascent = 0, descent = 0, line_gap = 0;
     int units_per_em = kDefaultUnitsPerEm;
+    float x_height = 0;
     std::array<int, cached> glyphs{};       // 0: missing
     std::array<float, cached> advances{};   // advance of the glyph, that of glyph 0 if missing
 };
@@ -75,6 +79,14 @@ FontFile::FontFile(std::vector<unsigned char> bytes, std::string name)
     stbtt_GetFontVMetrics(&impl_->info, &impl_->ascent, &impl_->descent, &impl_->line_gap);
     const float scale_em = stbtt_ScaleForMappingEmToPixels(&impl_->info, 1.0f);
     impl_->units_per_em = scale_em > 0 ? int(std::lround(1.0f / scale_em)) : kDefaultUnitsPerEm;
+
+    // Height of the lowercase letters: top of the box of `x`.
+    int left = 0;
+    int bottom = 0;
+    int right = 0;
+    int top = 0;
+    const bool has_box = stbtt_GetCodepointBox(&impl_->info, 'x', &left, &bottom, &right, &top) != 0;
+    impl_->x_height = has_box && top > 0 ? float(top) : float(impl_->units_per_em) * kDefaultXHeight;
 
     // Glyphs and advances of the ASCII characters.
     for (char32_t character = 0; character < Impl::cached; ++character) {
@@ -143,6 +155,12 @@ float FontFile::descent_units() const
 float FontFile::units_per_em() const
 {
     return static_cast<float>(impl_->units_per_em);
+}
+
+// --------------------------------------------------------------------------
+float FontFile::x_height_units() const
+{
+    return impl_->x_height;
 }
 
 // --------------------------------------------------------------------------
@@ -401,12 +419,27 @@ float FontMetrics::ascent(const Font& font) const
 }
 
 // --------------------------------------------------------------------------
+float FontMetrics::x_height(const Font& font) const
+{
+    const FontFile& file = family(font.family).face(font.weight, font.style);
+    const float line_units = file.ascent_units() - file.descent_units();
+
+    return file.x_height_units() * font.size / line_units;
+}
+
+// --------------------------------------------------------------------------
 std::string FontMetrics::truncate(const Font& font, const std::string_view text, const float max_width) const
 {
     if (width(font, text) <= max_width) {
         return std::string(text);
     }
 
+    return ellipsize(font, text, max_width);
+}
+
+// --------------------------------------------------------------------------
+std::string FontMetrics::ellipsize(const Font& font, const std::string_view text, const float max_width) const
+{
     // Mark: "…", or three dots in a font without it (that of ImGui).
     const FontFamily& font_family = family(font.family);
     const FontFile& face = font_family.face(font.weight, font.style);
@@ -415,13 +448,12 @@ std::string FontMetrics::truncate(const Font& font, const std::string_view text,
     const float mark_width = width(font, mark);
 
     // Characters removed from the end until the rest, the spacing before the mark and the mark fit.
+    const auto fits = [&](const std::size_t end) {
+        return width(font, text.substr(0, end)) + font.letter_spacing + mark_width <= max_width;
+    };
     std::size_t end = text.size();
-    while (end > 0) {
+    while (end > 0 && !fits(end)) {
         end = utf8_previous(text, end);
-        const float spacing = end > 0 ? font.letter_spacing : 0;
-        if (width(font, text.substr(0, end)) + spacing + mark_width <= max_width) {
-            break;
-        }
     }
 
     return std::string(text.substr(0, end)) + mark;

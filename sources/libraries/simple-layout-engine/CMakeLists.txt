@@ -34,10 +34,12 @@ add_library(simple-layout-engine STATIC
         include/sle/internal/import_source.hpp
         include/sle/internal/interaction.hpp
         include/sle/internal/loader.hpp
+        include/sle/internal/markup.hpp
         include/sle/internal/parser.hpp
         include/sle/internal/path_text.hpp
         include/sle/internal/program.hpp
         include/sle/internal/renderer.hpp
+        include/sle/internal/rich_text.hpp
         include/sle/internal/runtime_log.hpp
         include/sle/internal/schema.hpp
         include/sle/internal/scroll.hpp
@@ -77,10 +79,12 @@ add_library(simple-layout-engine STATIC
         src/painter_imgui.cpp
         src/painter_svg.cpp
         src/log_reporter.cpp
+        src/markup.cpp
         src/parser.cpp
         src/path_text.cpp
         src/render.cpp
         src/resolve.cpp
+        src/rich_text.cpp
         src/schema.cpp
         src/scroll.cpp
         src/stylesheet.cpp

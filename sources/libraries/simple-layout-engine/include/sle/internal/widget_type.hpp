@@ -8,6 +8,7 @@
 #include <sle/painter.hpp>
 #include <sle/theme.hpp>
 
+#include <array>
 #include <cstddef>
 #include <functional>
 #include <memory>
@@ -245,6 +246,27 @@ const WidgetType& builtin_type(const std::string& name);
 // color...): the base of a type of the host.
 // --------------------------------------------------------------------------
 const std::vector<PropertyDef>& common_properties();
+
+// --------------------------------------------------------------------------
+// Type of the tags of a text (Widget::markups): the properties of a run and of its frame. Not a type of node: it is in no
+// TypeRegistry, and only property_spec() knows its name.
+// --------------------------------------------------------------------------
+const WidgetType& markup_tag_type();
+
+// --------------------------------------------------------------------------
+// Border drawn inside a rectangle; width and color of each side, indexed by Box::Side, in output pixels.
+// --------------------------------------------------------------------------
+struct FrameBorder
+{
+    std::array<float, 4> widths = {};
+    std::array<Color, 4> colors = {};
+    float rounding = 0;
+};
+
+// --------------------------------------------------------------------------
+// Draws a border: rounded when its four sides are the same, otherwise side by side, without rounding.
+// --------------------------------------------------------------------------
+void stroke_border(Painter& painter, const Rect& rect, const FrameBorder& border);
 
 // --------------------------------------------------------------------------
 // Types known to an Engine: the builtin types, then those added by the host (Engine::add_type). Both are added the

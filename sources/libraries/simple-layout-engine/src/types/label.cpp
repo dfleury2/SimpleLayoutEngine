@@ -1,5 +1,6 @@
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/properties.hpp>
+#include <sle/internal/rich_text.hpp>
 
 #include <algorithm>
 #include <string_view>
@@ -27,6 +28,11 @@ std::vector<std::string_view> text_lines(const std::string_view text)
 // --------------------------------------------------------------------------
 Vec2 LabelType::measure(const Widget& widget, const MeasureContext& context) const
 {
+    // Text with tags or decorations.
+    if (is_rich_text(widget)) {
+        return rich_text_size(layout_rich_text(rich_text(widget), context.metrics()));
+    }
+
     const LabelLook appearance = look(widget);
     const std::vector<std::string_view> lines = text_lines(appearance.text);
 
@@ -67,6 +73,25 @@ void LabelType::draw(const Widget& widget, DrawContext& context) const
 {
     const LabelLook appearance = look(widget);
     const Rect& rect = widget.rect;
+
+    // Text with tags or decorations: same block, its lines having each their own height.
+    if (is_rich_text(widget)) {
+        const RichText text = rich_text(widget);
+        const std::vector<RichLine> rich_lines = layout_rich_text(text, context.metrics());
+        float line_top = rect.y + (rect.h - rich_text_size(rich_lines).y) / 2;
+        for (const RichLine& line : rich_lines) {
+            const Rect line_rect{
+                .x = rect.x,
+                .y = line_top,
+                .w = rect.w,
+                .h = line.height,
+            };
+            draw_rich_line(context, text, line, line_rect, appearance.align, appearance.ellipsis);
+            line_top += line.height;
+        }
+        return;
+    }
+
     const float line_height = appearance.font.size;
 
     // Block of the lines centered vertically.

@@ -213,6 +213,30 @@ TEST_CASE("FontMetrics: letter spacing between the letters, in the width and the
 }
 
 // --------------------------------------------------------------------------
+TEST_CASE("FontMetrics: ellipsize always ends with the mark, truncate only a text that is too long")
+{
+    const Assets assets = Assets::engine_defaults({});
+    const FontMetrics metrics(assets.fonts);
+    const Font font = metrics.font("ui", 13);
+    CHECK_EQ(metrics.truncate(font, "Click", 1000), "Click");
+    CHECK_EQ(metrics.ellipsize(font, "Click", 1000), "Click...");
+    CHECK_EQ(metrics.ellipsize(font, "Click", metrics.width(font, "Cli...")), "Cli...");
+    CHECK_EQ(metrics.ellipsize(font, "Click", 0), "...");
+    CHECK_EQ(metrics.ellipsize(font, "", 1000), "...");
+}
+
+// --------------------------------------------------------------------------
+TEST_CASE("FontMetrics: x_height, height of the lowercase letters, in proportion to the size")
+{
+    const Assets assets = Assets::engine_defaults({});
+    const FontMetrics metrics(assets.fonts);
+    const float height = metrics.x_height(metrics.font("ui", 13));
+    CHECK_GT(height, 0);
+    CHECK_LT(height, metrics.ascent(metrics.font("ui", 13)));
+    CHECK_EQ(metrics.x_height(metrics.font("ui", 26)), doctest::Approx(2 * height));
+}
+
+// --------------------------------------------------------------------------
 TEST_CASE("Engine: fonts and default font, checked at load and measured")
 {
     Assets a;

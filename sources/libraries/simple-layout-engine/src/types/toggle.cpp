@@ -1,6 +1,7 @@
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/properties.hpp>
+#include <sle/internal/rich_text.hpp>
 
 #include <algorithm>
 
@@ -12,16 +13,17 @@ Vec2 ToggleType::measure(const Widget& widget, const MeasureContext& context) co
     const Box& box = widget.box;
     const std::string text = get(widget, Property::text).to_text();
     const float box_size = kBox * box.k;
+    const Vec2 text_size = text_line_size(widget, context.metrics());
 
     // The box, then the gap and the text when there is one.
     float width = box_size;
     if (!text.empty()) {
-        width += kGap * box.k + context.metrics().width(box.font, text);
+        width += kGap * box.k + text_size.x;
     }
 
     return {
         .x = width,
-        .y = std::max(box_size, box.font.size),
+        .y = std::max(box_size, text_size.y),
     };
 }
 
@@ -83,7 +85,7 @@ void ToggleType::draw(const Widget& widget, DrawContext& context) const
         .w = std::max(0.0f, content.w - text_left),
         .h = content.h,
     };
-    context.text(widget.box.font, appearance.text, text_rect, appearance.color, appearance.align, true);
+    draw_text_line(context, widget, text_rect, appearance.align);
 }
 
 // --------------------------------------------------------------------------

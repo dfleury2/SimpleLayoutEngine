@@ -414,6 +414,7 @@ Button #play {
   property that is not applicable and styles that use each other in a loop are errors, as is a
   written value that is neither a name nor `null`. A name that comes from a variable is checked when
   drawing: the style or property at fault is ignored, with a warning.
+- A named style is also applied to a part of a text by a tag of the same name (§ 9.27).
 
 ### 5.4 Components
 
@@ -698,7 +699,7 @@ parameter of a component, no handler, no node and no other state block.
 - **`:disabled`**: the node is not `enabled`, or is in such a node (§ 9.11). It excludes the other
   two: a disabled node is neither hovered nor pressed for its state blocks.
 - **`:checked`**: the `Tab` is the chosen one of its `Tabs` (§ 8.21), the `TreeItem` is selected
-  (§ 9.36), the `value` of the `Toggle` is `true` (§ 8.23), the `checked` of the `MenuItem` is
+  (§ 9.37), the `value` of the `Toggle` is `true` (§ 8.23), the `checked` of the `MenuItem` is
   `true` (§ 9.6); only these four types have this state. It goes with the other three.
 - **`:focus`**: the `TextEdit` has the focus: it is being edited (§ 8.22); only a `TextEdit` has
   this state. `:disabled` excludes it.
@@ -1091,7 +1092,7 @@ otherwise.
 
 **Opening.** The click goes up from the node under the pointer to the first one that consumes it
 (§ 12.3): a node with a `ContextMenu` consumes the click that opens it, the right one by default, the
-left one with `open-on: click` (§ 9.31), and its menu opens on the release of the button. A `Button`
+left one with `open-on: click` (§ 9.32), and its menu opens on the release of the button. A `Button`
 or a control consumes all the clicks: the menu of a node that contains it does not open over it, it
 is written in the `Button` itself. A `Button` whose `ContextMenu` has `open-on: click` is a "⋮"
 button: its `click`, then its menu.
@@ -1109,7 +1110,7 @@ Button {
 
 **Open state.** Without `open`, or with `null`, the engine keeps the open state: it opens the menu
 after the click, closes it, and signals each change with `change`, `$value` `true` at the opening
-and `false` at the closing. With `open` (§ 9.31), the host keeps it, as for a `TreeItem`: the click
+and `false` at the closing. With `open` (§ 9.32), the host keeps it, as for a `TreeItem`: the click
 only emits `change` (`true`), a choice, Escape or a press outside only emit `change` (`false`), and
 the menu opens when `open` becomes `true`, closes when it becomes `false`. The host can thus open it
 from anything: a shortcut, another button, an action.
@@ -1217,25 +1218,25 @@ when nothing writes them, are in § 10. Many properties are common: they are gat
 
 | Group | Properties | § |
 |---|---|---|
-| layout | `width`, `height` | [§ 9.49](#949-width-height) |
-| | `min-*`, `max-*` | [§ 9.28](#928-min--max-) |
+| layout | `width`, `height` | [§ 9.51](#951-width-height) |
+| | `min-*`, `max-*` | [§ 9.29](#929-min--max-) |
 | | `flex` | [§ 9.13](#913-flex) |
 | | `grow`, `flex-grow` | [§ 9.18](#918-grow-flex-grow) |
 | | `flex-shrink` | [§ 9.15](#915-flex-shrink) |
 | | `flex-basis` | [§ 9.14](#914-flex-basis) |
 | | `margin`, `margin-*` | [§ 9.26](#926-margin-margin-) |
-| | `visible` | [§ 9.48](#948-visible) |
+| | `visible` | [§ 9.50](#950-visible) |
 | | `enabled` | [§ 9.11](#911-enabled) |
-| | `zoom` | [§ 9.51](#951-zoom) |
+| | `zoom` | [§ 9.53](#953-zoom) |
 | | `anchor` | [§ 9.2](#92-anchor) |
-| | `x`, `y` | [§ 9.50](#950-x-y) |
+| | `x`, `y` | [§ 9.52](#952-x-y) |
 | text | `font`, `font-name`, `font-size`, `font-style`, `font-weight` | [§ 9.16](#916-font-font-name-font-size-font-style-font-weight) |
 | | `color` | [§ 9.7](#97-color) |
-| | `text-align` | [§ 9.42](#942-text-align) |
-| decoration | `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
+| | `text-align` | [§ 9.43](#943-text-align) |
+| decoration | `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
 | | `background`, `background-*` | [§ 9.3](#93-background-background-) |
 | | `border`, `border-*` | [§ 9.4](#94-border-border-) |
-| | `rounding` | [§ 9.35](#935-rounding) |
+| | `rounding` | [§ 9.36](#936-rounding) |
 
 `padding-*` stands for the four sides (`padding-top`, `padding-right`, `padding-bottom`,
 `padding-left`), as do `margin-*` and `border-*`; `min-*` and `max-*` stand for `min-width`,
@@ -1246,8 +1247,8 @@ All the types, except `Overlay`, `Dialog`, `ContextMenu`, `Menu`, `MenuItem` and
 have the events `click`, `right-click` and `double-click`, without a value (§ 12). The column "C++
 parameter" gives the type of the parameter of a C++ action that receives `$value` (§ 12.2).
 
-The same types also accept `tooltip` (§ 9.46), a text shown when the pointer stays over the
-node (§ 8.24).
+The same types also accept `tooltip` (§ 9.48), a text shown when the pointer stays over the node
+(§ 8.24). With `markup` (§ 9.27), its tags are read, as those of a `text`.
 
 The **state blocks** (§ 5.11), or pseudo-classes, change the properties of a node according to the
 pointer. Each section recalls those that its type supports:
@@ -1412,14 +1413,16 @@ Row #main {
 
 | Property | § |
 |---|---|
-| `text` | [§ 9.41](#941-text) |
+| `text` | [§ 9.42](#942-text) |
+| `markup` | [§ 9.27](#927-markup) |
+| `text-decoration` | [§ 9.44](#944-text-decoration) |
 | `icon` | [§ 9.19](#919-icon) |
 | `icon-size` | [§ 9.20](#920-icon-size) |
 | `gap` | [§ 9.17](#917-gap) |
 | `content-align` | [§ 9.9](#99-content-align) |
-| `height` | [§ 9.49](#949-width-height) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
-| `rounding` | [§ 9.35](#935-rounding) |
+| `height` | [§ 9.51](#951-width-height) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
+| `rounding` | [§ 9.36](#936-rounding) |
 | `background`, `background-*` | [§ 9.3](#93-background-background-) |
 | `border`, `border-*` | [§ 9.4](#94-border-border-) |
 
@@ -1551,11 +1554,12 @@ Row #main {
 | Property | § |
 |---|---|
 | `items` | [§ 9.22](#922-items) |
-| `value` | [§ 9.47](#947-value) |
-| `height` | [§ 9.49](#949-width-height) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
+| `markup` | [§ 9.27](#927-markup) |
+| `value` | [§ 9.49](#949-value) |
+| `height` | [§ 9.51](#951-width-height) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
 | `border`, `border-*` | [§ 9.4](#94-border-border-) |
-| `rounding` | [§ 9.35](#935-rounding) |
+| `rounding` | [§ 9.36](#936-rounding) |
 
 **Groups**: layout, text.
 
@@ -1602,13 +1606,13 @@ Row {
 
 | Property | § |
 |---|---|
-| `open-on` | [§ 9.31](#931-open-open-on) |
-| `open` | [§ 9.31](#931-open-open-on) |
-| `min-width`, `max-width` | [§ 9.28](#928-min--max-) |
+| `open-on` | [§ 9.32](#932-open-open-on) |
+| `open` | [§ 9.32](#932-open-open-on) |
+| `min-width`, `max-width` | [§ 9.29](#929-min--max-) |
 | `background`, `background-*` | [§ 9.3](#93-background-background-) |
 | `border`, `border-*` | [§ 9.4](#94-border-border-) |
-| `rounding` | [§ 9.35](#935-rounding) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
+| `rounding` | [§ 9.36](#936-rounding) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
 
 **Groups**: text (inherited by the items). The other properties of the layout group are errors on
 loading.
@@ -1670,19 +1674,19 @@ Column #main {
 
 | Property | § |
 |---|---|
-| `title` | [§ 9.44](#944-title) |
-| `title-background` | [§ 9.45](#945-title-background) |
+| `title` | [§ 9.46](#946-title) |
+| `title-background` | [§ 9.47](#947-title-background) |
 | `anchor` | [§ 9.2](#92-anchor) |
-| `x`, `y` | [§ 9.50](#950-x-y) |
-| `width`, `height` | [§ 9.49](#949-width-height) |
-| `min-*`, `max-*` | [§ 9.28](#928-min--max-) |
-| `visible` | [§ 9.48](#948-visible) |
+| `x`, `y` | [§ 9.52](#952-x-y) |
+| `width`, `height` | [§ 9.51](#951-width-height) |
+| `min-*`, `max-*` | [§ 9.29](#929-min--max-) |
+| `visible` | [§ 9.50](#950-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `zoom` | [§ 9.51](#951-zoom) |
+| `zoom` | [§ 9.53](#953-zoom) |
 | `background`, `background-*` | [§ 9.3](#93-background-background-) |
 | `border`, `border-*` | [§ 9.4](#94-border-border-) |
-| `rounding` | [§ 9.35](#935-rounding) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
+| `rounding` | [§ 9.36](#936-rounding) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
 
 **Groups**: text (inherited by the child). `padding` is that of the content. `flex`, `grow`,
 `margin` and their variants, which would have no effect, are errors on loading.
@@ -1795,9 +1799,9 @@ Row #main {
 | Property | § |
 |---|---|
 | `icon` | [§ 9.19](#919-icon) |
-| `size` | [§ 9.38](#938-size) |
-| `stroke` | [§ 9.40](#940-stroke) |
-| `opacity` | [§ 9.30](#930-opacity) |
+| `size` | [§ 9.39](#939-size) |
+| `stroke` | [§ 9.41](#941-stroke) |
+| `opacity` | [§ 9.31](#931-opacity) |
 
 **Groups**: layout; of the text, only `color`.
 
@@ -1874,8 +1878,8 @@ Image { image: $track.cover; width: 48px; height: 48px; }   // name read from th
 |---|---|
 | `image` | [§ 9.21](#921-image) |
 | `fit` | [§ 9.12](#912-fit) |
-| `rounding` | [§ 9.35](#935-rounding) |
-| `opacity` | [§ 9.30](#930-opacity) |
+| `rounding` | [§ 9.36](#936-rounding) |
+| `opacity` | [§ 9.31](#931-opacity) |
 
 - **Natural size**: one pixel of the image is `1px`, multiplied by the scale and the `zoom`.
 - **`auto` size**: the natural size when `width` and `height` are both `auto`. When only one of them
@@ -1900,7 +1904,8 @@ An `Image` has no children, background or border: a `Row` around it gives them.
 
 Text on one or several lines, one per `\n`, without automatic wrapping. Its `auto` size is that of
 its longest line by the number of lines; the block of lines is centered vertically in its
-rectangle, and each line is aligned by `text-align` and cut by `overflow` on its own.
+rectangle, and each line is aligned by `text-align` and cut by `overflow` on its own. With `markup`,
+tags in the text change the font, the color or the frame of a part of it (§ 9.27).
 
 ![Label](images/widget-label.svg)
 
@@ -1947,10 +1952,12 @@ Row #main {
 
 | Property | § |
 |---|---|
-| `text` | [§ 9.41](#941-text) |
-| `overflow` | [§ 9.33](#933-overflow) |
+| `text` | [§ 9.42](#942-text) |
+| `markup` | [§ 9.27](#927-markup) |
+| `overflow` | [§ 9.34](#934-overflow) |
 | `letter-spacing` | [§ 9.25](#925-letter-spacing) |
-| `opacity` | [§ 9.30](#930-opacity) |
+| `opacity` | [§ 9.31](#931-opacity) |
+| `text-decoration` | [§ 9.44](#944-text-decoration) |
 
 **Groups**: layout, text.
 
@@ -1976,13 +1983,15 @@ Menu {
 
 | Property | § |
 |---|---|
-| `text` | [§ 9.41](#941-text) |
+| `text` | [§ 9.42](#942-text) |
+| `markup` | [§ 9.27](#927-markup) |
+| `text-decoration` | [§ 9.44](#944-text-decoration) |
 | `icon` | [§ 9.19](#919-icon) |
-| `height` | [§ 9.49](#949-width-height) |
-| `visible` | [§ 9.48](#948-visible) |
+| `height` | [§ 9.51](#951-width-height) |
+| `visible` | [§ 9.50](#950-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
-| `rounding` | [§ 9.35](#935-rounding) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
+| `rounding` | [§ 9.36](#936-rounding) |
 | `background`, `background-*` | [§ 9.3](#93-background-background-) |
 
 **Groups**: text (inherited by its children).
@@ -2011,15 +2020,17 @@ MenuItem { text: "Save"; icon: save; shortcut: "Ctrl+S"; on click: save(); }
 
 | Property | § |
 |---|---|
-| `text` | [§ 9.41](#941-text) |
+| `text` | [§ 9.42](#942-text) |
+| `markup` | [§ 9.27](#927-markup) |
+| `text-decoration` | [§ 9.44](#944-text-decoration) |
 | `icon` | [§ 9.19](#919-icon) |
-| `shortcut` | [§ 9.37](#937-shortcut) |
+| `shortcut` | [§ 9.38](#938-shortcut) |
 | `checked` | [§ 9.6](#96-checked) |
-| `height` | [§ 9.49](#949-width-height) |
-| `visible` | [§ 9.48](#948-visible) |
+| `height` | [§ 9.51](#951-width-height) |
+| `visible` | [§ 9.50](#950-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
-| `rounding` | [§ 9.35](#935-rounding) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
+| `rounding` | [§ 9.36](#936-rounding) |
 | `background`, `background-*` | [§ 9.3](#93-background-background-) |
 
 **Groups**: text.
@@ -2090,11 +2101,11 @@ Column #main {
 
 | Property | § |
 |---|---|
-| `visible` | [§ 9.48](#948-visible) |
+| `visible` | [§ 9.50](#950-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `zoom` | [§ 9.51](#951-zoom) |
+| `zoom` | [§ 9.53](#953-zoom) |
 | `background`, `background-*` | [§ 9.3](#93-background-background-) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
 
 **Groups**: text (inherited by the child). The other properties, which would have no effect, are
 errors on loading: they are written on the child.
@@ -2271,8 +2282,8 @@ Row #main {
 
 | Property | § |
 |---|---|
-| `orientation` | [§ 9.32](#932-orientation) |
-| `thickness` | [§ 9.43](#943-thickness) |
+| `orientation` | [§ 9.33](#933-orientation) |
+| `thickness` | [§ 9.45](#945-thickness) |
 | `length` | [§ 9.24](#924-length) |
 | `color` | [§ 9.7](#97-color) |
 
@@ -2327,12 +2338,12 @@ Row #main {
 
 | Property | § |
 |---|---|
-| `min`, `max` | [§ 9.27](#927-min-max) |
-| `step` | [§ 9.39](#939-step) |
-| `value` | [§ 9.47](#947-value) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
+| `min`, `max` | [§ 9.28](#928-min-max) |
+| `step` | [§ 9.40](#940-step) |
+| `value` | [§ 9.49](#949-value) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
 | `border`, `border-*` | [§ 9.4](#94-border-border-) |
-| `rounding` | [§ 9.35](#935-rounding) |
+| `rounding` | [§ 9.36](#936-rounding) |
 
 **Groups**: layout, text.
 
@@ -2444,7 +2455,7 @@ Row #main {
 
 | Property | § |
 |---|---|
-| `thickness` | [§ 9.43](#943-thickness) |
+| `thickness` | [§ 9.45](#945-thickness) |
 | `color` | [§ 9.7](#97-color) |
 
 **Groups**: layout. `color` is that of the line: it is not inherited, and `muted` replaces it under
@@ -2561,14 +2572,14 @@ Row #main {
 
 | Property | § |
 |---|---|
-| `title` | [§ 9.44](#944-title) |
-| `min-width`, `max-width` | [§ 9.28](#928-min--max-) |
-| `visible` | [§ 9.48](#948-visible) |
+| `title` | [§ 9.46](#946-title) |
+| `min-width`, `max-width` | [§ 9.29](#929-min--max-) |
+| `visible` | [§ 9.50](#950-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
 | `background`, `background-*` | [§ 9.3](#93-background-background-) |
 | `border`, `border-*` | [§ 9.4](#94-border-border-) |
-| `rounding` | [§ 9.35](#935-rounding) |
+| `rounding` | [§ 9.36](#936-rounding) |
 
 **Groups**: text (inherited by the page).
 
@@ -2657,7 +2668,7 @@ Row #main {
 
 | Property | § |
 |---|---|
-| `value` | [§ 9.47](#947-value) |
+| `value` | [§ 9.49](#949-value) |
 | `gap` | [§ 9.17](#917-gap) |
 
 **Groups**: layout, text (inherited by the tabs), decoration.
@@ -2678,7 +2689,7 @@ outside a `Tabs`. A tab is designated by its index among the `Tab` nodes, from 0
 
 **Chosen tab.** Without `value` (or with `null`), the engine keeps it: the first tab at first, then
 the one chosen by a click, which `change` signals to the host. With `value`, the host keeps it, as
-for a `Combo` (§ 9.47): a click only emits `change`, and the page changes when the host has
+for a `Combo` (§ 9.49): a click only emits `change`, and the page changes when the host has
 modified its data. `value` is brought back within the bounds of the tabs. If the chosen tab is not
 visible, the first visible one is shown. A static output shows the tab of `value`, otherwise the
 first one.
@@ -2738,11 +2749,11 @@ Row #main {
 
 | Property | § |
 |---|---|
-| `value` | [§ 9.47](#947-value) |
-| `multiline` | [§ 9.29](#929-multiline) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
+| `value` | [§ 9.49](#949-value) |
+| `multiline` | [§ 9.30](#930-multiline) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
 | `border`, `border-*` | [§ 9.4](#94-border-border-) |
-| `rounding` | [§ 9.35](#935-rounding) |
+| `rounding` | [§ 9.36](#936-rounding) |
 
 **Groups**: layout, text.
 
@@ -2812,9 +2823,11 @@ Row #main {
 
 | Property | § |
 |---|---|
-| `text` | [§ 9.41](#941-text) |
-| `value` | [§ 9.47](#947-value) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
+| `text` | [§ 9.42](#942-text) |
+| `markup` | [§ 9.27](#927-markup) |
+| `text-decoration` | [§ 9.44](#944-text-decoration) |
+| `value` | [§ 9.49](#949-value) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
 
 **Groups**: layout, text.
 
@@ -2831,7 +2844,7 @@ the same way in every state.
 
 ### 8.24 `Tooltip`
 
-Text box shown near the pointer when it stays over a node that has a `tooltip` (§ 9.46). `Tooltip`
+Text box shown near the pointer when it stays over a node that has a `tooltip` (§ 9.48). `Tooltip`
 is only written as a type style, which gives the appearance of all the tooltips; written as a node,
 it is an error on loading.
 
@@ -2870,7 +2883,8 @@ does not follow the pointer.
 
 **Content.** The text of `tooltip`, one line per `\n`, inside the `padding`. No automatic wrapping:
 a line wider than `max-width`, or than the root, is truncated with "…". The `px` and the font
-follow the `zoom` of the node.
+follow the `zoom` of the node. With `markup` on the node, its tags change the appearance of its
+words (§ 9.27).
 
 **Drawing.** In front of everything: root, `Dialog`, `Overlay`, list of a `Combo` and context menu
 (it does not appear when one of the last two is open). It does not take the pointer: the hover and
@@ -2880,7 +2894,7 @@ A static output draws no tooltip (§ 14.3).
 
 | Property | § |
 |---|---|
-| `min-*`, `max-*` | [§ 9.28](#928-min--max-) |
+| `min-*`, `max-*` | [§ 9.29](#929-min--max-) |
 | `letter-spacing` | [§ 9.25](#925-letter-spacing) |
 
 **Groups**: text, decoration.
@@ -3052,21 +3066,23 @@ Row #main {
 
 | Property | § |
 |---|---|
-| `text` | [§ 9.41](#941-text) |
+| `text` | [§ 9.42](#942-text) |
+| `markup` | [§ 9.27](#927-markup) |
+| `text-decoration` | [§ 9.44](#944-text-decoration) |
 | `icon` | [§ 9.19](#919-icon) |
 | `icon-size` | [§ 9.20](#920-icon-size) |
 | `gap` | [§ 9.17](#917-gap) |
-| `open` | [§ 9.31](#931-open-open-on) |
-| `selected` | [§ 9.36](#936-selected) |
-| `height` | [§ 9.49](#949-width-height) |
-| `min-height`, `max-height` | [§ 9.28](#928-min--max-) |
-| `visible` | [§ 9.48](#948-visible) |
+| `open` | [§ 9.32](#932-open-open-on) |
+| `selected` | [§ 9.37](#937-selected) |
+| `height` | [§ 9.51](#951-width-height) |
+| `min-height`, `max-height` | [§ 9.29](#929-min--max-) |
+| `visible` | [§ 9.50](#950-visible) |
 | `enabled` | [§ 9.11](#911-enabled) |
-| `tooltip` | [§ 9.46](#946-tooltip) |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) |
+| `tooltip` | [§ 9.48](#948-tooltip) |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) |
 | `background`, `background-*` | [§ 9.3](#93-background-background-) |
 | `border`, `border-*` | [§ 9.4](#94-border-border-) |
-| `rounding` | [§ 9.35](#935-rounding) |
+| `rounding` | [§ 9.36](#936-rounding) |
 
 **Groups**: text (inherited by its row and its sub-items).
 
@@ -3152,7 +3168,7 @@ is at the place of the first one of its title.
 | `font-weight` | [§ 9.16](#916-font-font-name-font-size-font-style-font-weight) | regular or bold |
 | `gap` | [§ 9.17](#917-gap) | space between the children |
 | `grow` | [§ 9.18](#918-grow-flex-grow) | shorthand of `flex: N 0 auto;` |
-| `height` | [§ 9.49](#949-width-height) | height of the node |
+| `height` | [§ 9.51](#951-width-height) | height of the node |
 | `icon` | [§ 9.19](#919-icon) | icon shown |
 | `icon-size` | [§ 9.20](#920-icon-size) | size of the icon of a `Button` or a `TreeItem` |
 | `image` | [§ 9.21](#921-image) | image shown |
@@ -3161,37 +3177,39 @@ is at the place of the first one of its title.
 | `length` | [§ 9.24](#924-length) | length of a `Separator` |
 | `letter-spacing` | [§ 9.25](#925-letter-spacing) | space between the letters |
 | `margin`, `margin-*` | [§ 9.26](#926-margin-margin-) | space around the node |
-| `max` | [§ 9.27](#927-min-max) | upper bound of a `Slider` |
-| `max-height` | [§ 9.28](#928-min--max-) | maximum height |
-| `max-width` | [§ 9.28](#928-min--max-) | maximum width |
-| `min` | [§ 9.27](#927-min-max) | lower bound of a `Slider` |
-| `min-height` | [§ 9.28](#928-min--max-) | minimum height |
-| `min-width` | [§ 9.28](#928-min--max-) | minimum width |
-| `multiline` | [§ 9.29](#929-multiline) | `TextEdit` on several lines |
-| `opacity` | [§ 9.30](#930-opacity) | opacity of the text, of the icon or of the image |
-| `open` | [§ 9.31](#931-open-open-on) | sub-items of a `TreeItem` shown, `ContextMenu` open |
-| `open-on` | [§ 9.31](#931-open-open-on) | click that opens a `ContextMenu` |
-| `orientation` | [§ 9.32](#932-orientation) | direction of a `Separator` |
-| `overflow` | [§ 9.33](#933-overflow) | what becomes of a text that is too wide |
-| `padding`, `padding-*` | [§ 9.34](#934-padding-padding-) | space between the edge and the content |
-| `rounding` | [§ 9.35](#935-rounding) | radius of the corners |
-| `selected` | [§ 9.36](#936-selected) | `TreeItem` selected by the host |
-| `shortcut` | [§ 9.37](#937-shortcut) | keys shown by a `MenuItem` |
-| `size` | [§ 9.38](#938-size) | size of an `Icon` |
-| `step` | [§ 9.39](#939-step) | gap between two values of a `Slider` |
-| `stroke` | [§ 9.40](#940-stroke) | thickness of the strokes of an `Icon` |
-| `text` | [§ 9.41](#941-text) | text shown |
-| `text-align` | [§ 9.42](#942-text-align) | alignment of the text |
-| `thickness` | [§ 9.43](#943-thickness) | thickness of a `Separator` or of a `Splitter` |
-| `title` | [§ 9.44](#944-title) | text of the title bar of a `Dialog` |
-| `title-background` | [§ 9.45](#945-title-background) | background of the title bar of a `Dialog` |
-| `tooltip` | [§ 9.46](#946-tooltip) | text of the tooltip of the node |
-| `value` | [§ 9.47](#947-value) | value shown by a control |
-| `visible` | [§ 9.48](#948-visible) | node shown or not |
-| `width` | [§ 9.49](#949-width-height) | width of the node |
-| `x` | [§ 9.50](#950-x-y) | horizontal offset from `anchor` |
-| `y` | [§ 9.50](#950-x-y) | vertical offset from `anchor` |
-| `zoom` | [§ 9.51](#951-zoom) | factor on the `px` and the fonts |
+| `markup` | [§ 9.27](#927-markup) | tags in the texts of the node |
+| `max` | [§ 9.28](#928-min-max) | upper bound of a `Slider` |
+| `max-height` | [§ 9.29](#929-min--max-) | maximum height |
+| `max-width` | [§ 9.29](#929-min--max-) | maximum width |
+| `min` | [§ 9.28](#928-min-max) | lower bound of a `Slider` |
+| `min-height` | [§ 9.29](#929-min--max-) | minimum height |
+| `min-width` | [§ 9.29](#929-min--max-) | minimum width |
+| `multiline` | [§ 9.30](#930-multiline) | `TextEdit` on several lines |
+| `opacity` | [§ 9.31](#931-opacity) | opacity of the text, of the icon or of the image |
+| `open` | [§ 9.32](#932-open-open-on) | sub-items of a `TreeItem` shown, `ContextMenu` open |
+| `open-on` | [§ 9.32](#932-open-open-on) | click that opens a `ContextMenu` |
+| `orientation` | [§ 9.33](#933-orientation) | direction of a `Separator` |
+| `overflow` | [§ 9.34](#934-overflow) | what becomes of a text that is too wide |
+| `padding`, `padding-*` | [§ 9.35](#935-padding-padding-) | space between the edge and the content |
+| `rounding` | [§ 9.36](#936-rounding) | radius of the corners |
+| `selected` | [§ 9.37](#937-selected) | `TreeItem` selected by the host |
+| `shortcut` | [§ 9.38](#938-shortcut) | keys shown by a `MenuItem` |
+| `size` | [§ 9.39](#939-size) | size of an `Icon` |
+| `step` | [§ 9.40](#940-step) | gap between two values of a `Slider` |
+| `stroke` | [§ 9.41](#941-stroke) | thickness of the strokes of an `Icon` |
+| `text` | [§ 9.42](#942-text) | text shown |
+| `text-align` | [§ 9.43](#943-text-align) | alignment of the text |
+| `text-decoration` | [§ 9.44](#944-text-decoration) | lines under, over or through the text |
+| `thickness` | [§ 9.45](#945-thickness) | thickness of a `Separator` or of a `Splitter` |
+| `title` | [§ 9.46](#946-title) | text of the title bar of a `Dialog` |
+| `title-background` | [§ 9.47](#947-title-background) | background of the title bar of a `Dialog` |
+| `tooltip` | [§ 9.48](#948-tooltip) | text of the tooltip of the node |
+| `value` | [§ 9.49](#949-value) | value shown by a control |
+| `visible` | [§ 9.50](#950-visible) | node shown or not |
+| `width` | [§ 9.51](#951-width-height) | width of the node |
+| `x` | [§ 9.52](#952-x-y) | horizontal offset from `anchor` |
+| `y` | [§ 9.52](#952-x-y) | vertical offset from `anchor` |
+| `zoom` | [§ 9.53](#953-zoom) | factor on the `px` and the fonts |
 
 A property written on a type that does not accept it is an error on loading. A value of the wrong
 type or of the wrong unit is one too, or a warning when drawing if it is only known then; the
@@ -4626,7 +4644,8 @@ A string is always a name, never a path: `image: "logo.png";` is the image loade
 - **Values**: array of strings of the data
 - **Widgets**: `Combo`
 
-Choices of the list, in order. `value` is an index in this array, starting at 0.
+Choices of the list, in order. `value` is an index in this array, starting at 0. With
+`markup: true;` on the `Combo`, the tags of each choice are read (§ 9.27).
 
 ![items](images/widget-combo.svg)
 
@@ -4878,12 +4897,230 @@ Row #main {
 
 </details>
 
-### 9.27 `min`, `max`
+### 9.27 `markup`
+
+- **Values**: `true`, `false`
+- **Widgets**: `Menu`, `MenuItem`, and all those that accept `tooltip` (§ 9.48)
+
+With `true`, the tags `<name>` … `</name>` of `text`, of `items` and of `tooltip` change the
+appearance of a part of it, a **run**. The text, often read from the data, says which words stand out; the styles
+of the layout say how. Fallback `false`: the text is shown as it is. Not inherited.
+
+```
+// data: { "text": "Press <b>Record</b> or <key>Ctrl+R</key>, <big>take 3</big>" }
+style key {
+    font: mono 12px;
+    background: control;
+    border: 1dpx border;
+    rounding: 3px;
+    padding: 0 4px;
+}
+style big {
+    font-size: 20px;
+    color: primary;
+}
+
+Label { text: $text; markup: true; }
+```
+
+**Tags.** The name of a tag is that of a named style (§ 5.3), without attributes or spaces; only
+`<style …>` contains properties (below). Four tags exist without a style; a style of the same name
+replaces them:
+
+| Tag | Same as |
+|---|---|
+| `<b>` | `font-weight: bold;` |
+| `<i>` | `font-style: italic;` |
+| `<u>` | `text-decoration: underline;` |
+| `<s>` | `text-decoration: line-through;` |
+
+- Tags are nested: `<b>very <i>important</i></b>`. A closing tag closes the last open one. A run may
+  go over a `\n`.
+- An unknown tag, an opening tag never closed, or a closing tag that does not match the last open
+  one is shown as it is, with a warning when drawing. A `<` that does not start a tag (`a < b`) is
+  an ordinary character, without a warning.
+- `&lt;` gives `<` and `&amp;` gives `&`; any other `&` is an ordinary character.
+- An interpolated value is part of the text: its tags are read too. A host that inserts a file name
+  or a typed text must escape its `&` and its `<`.
+
+**Properties in the tag.** `<style …>` … `</style>` writes the properties itself, for an appearance
+that no style of the layout foresees, such as a color chosen by the data. The named styles remain
+the usual form: they keep the appearance in the layout.
+
+```
+Label { text: "Level <style color: #e04040; font-size: 20px;>-3 dB</style>"; markup: true; }
+Label { text: "Level <style color: {$level_color};>{$level} dB</style>"; markup: true; }
+```
+
+- Between `style` and `>`, the properties are written as in a style, each one ended by `;`. `style`
+  is a keyword: no named style has this name.
+- The values are literal (`20px`, `#e04040`, `rgb(224, 64, 64)`, `bold`, `primary`): no variable, no
+  computation, no `use`. In a string of the layout, an interpolation may insert them.
+- A property that is unknown, badly written or of a wrong value is ignored, with a warning when
+  drawing; the others apply.
+
+**Properties of a run.** A run takes the values of the text around it, then those of its tag:
+
+| Property | Effect on a run |
+|---|---|
+| `font`, `font-name`, `font-size`, `font-style`, `font-weight` | font; `em` multiplies the size of the text around |
+| `color` | color of the text and of its decorations |
+| `letter-spacing` | space between the letters, in em of the font of the run |
+| `opacity` | multiplied by that of the text around; also applies to the frame |
+| `text-decoration` | lines, added to those of the text around (§ 9.44) |
+| `background`, `background-color` | background of the frame, a color only |
+| `border`, `border-*` | border of the frame; a missing color is that of the run |
+| `rounding` | corners of the frame |
+| `padding`, `padding-*` | space between the text and the edge of the frame |
+
+The other properties, the background images and the state blocks of a style have no effect on a run:
+they are ignored, with a warning when drawing. As everywhere, `font` sets back the weight and the
+style that it does not write: in `<b><key>R</key></b>`, `font: mono 12px;` removes the bold.
+
+**Frame.** The background, the border, the corners and the padding make a frame behind the text of
+the run; that of a nested run is drawn over that of the run that contains it. It is as high as the
+font of its run, plus its vertical padding. As for an inline element in CSS, its horizontal padding
+moves the text around it and counts in the width of the line, while its vertical padding changes
+neither the height of the line nor its position: the frame may go over the neighboring lines and out
+of the node. The border takes no space (§ 7.2). A run on several lines has one frame per line, each
+with its padding and its border. The frame properties are not inherited by a nested run. A `Label`
+itself has no frame: it is put in a `Row`.
+
+**Lines.** The lines still end only at a `\n`. The runs of a line share the same baseline; the line
+goes from the highest ascent to the lowest descent of its fonts, that of the node always included.
+`text-align` and `overflow` act on the whole line: the "…" takes the appearance of the run that it
+cuts, and closes its frame.
+
+**Types.** All the types that have a `text` read its tags in the same way. The text around the runs
+is that of the node: its font, and its color, that of its state blocks included (`:hover`,
+`:checked`…). Outside a `Label`, the text stays on a single line, centered vertically in its place,
+cut or not as without tags (a `Button` does not cut its text); a `\n` between two runs is a space.
+A height given by the type does not change (`28px` for a `Button`, `24px` for a row of a menu): a
+larger run needs a `height`. A `Toggle` or a `TreeItem`, of height `auto`, follows its line. The
+other texts (`shortcut`, `title`, `value` of a `TextEdit`) have no tags: they are shown as they are.
+
+```
+Button { text: "Save <key>Ctrl+S</key>"; markup: true; }
+TreeItem { text: "Drums <style opacity: 0.6;>{$count} clips</style>"; markup: true; }
+```
+
+**Items.** With the `markup` of a `Combo`, each one of its `items` is a text with its own tags,
+shown in the same way in the field and in the open list, on a single line cut with "…". A tag does
+not go from one item to the next. The `auto` size is that of the widest and of the highest item: it
+does not depend on the choice. The rows of the list are as high as the field, `22px` by default.
+`$value` stays the index of the item.
+
+```
+// data: { "keys": ["C major", "G major <note>1 sharp</note>", "D major <note>2 sharps</note>"] }
+Combo { items: $keys; markup: true; value: $key; on change: set_key($value); }
+```
+
+**Tooltip.** The `markup` of a node is that of its `text` or of its `items`, and of its `tooltip`,
+whatever its type; a node that has neither `text` nor `items` has it for its `tooltip` only. The text around the runs is that of the
+tooltip: the font and the color of the type style `Tooltip`, not those of the node. Its lines are
+those of a `Label` (above).
+
+```
+Icon { icon: play; tooltip: "Play <key>Space</key>\n<i>from the cursor</i>"; markup: true; }
+```
+
+A run is not a node: it has no place of its own in the layout, no identifier, no event and no state.
+A click on it is a click on the node that contains it.
+
+![markup](images/markup.svg)
+
+<details>
+<summary><code>images/markup.layout</code></summary>
+
+```
+// 640x200: markup
+import "shared/doc.layout";
+
+style key {
+    font: mono 12px;
+    background: control;
+    border: 1dpx border;
+    rounding: 3px;
+    padding: 0 4px;
+}
+style big {
+    font-size: 24px;
+    color: $amber;
+}
+
+Column #main {
+    use page;
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "<b>, <i>, <u>, <s>"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "<b>bold</b> <i>italic</i> <u>under</u> <s>struck</s>"; markup: true; font-size: 14px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "<key>, <big>"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "Press <key>Ctrl+R</key>, <big>take 3</big>"; markup: true; font-size: 14px; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "<style …>"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "Level <style color: #e5534b; font-size: 20px;>-3 dB</style>"; markup: true; font-size: 14px; }
+            }
+        }
+    }
+    Row {
+        use line;
+        Column {
+            use cell;
+            Label { use caption; text: "two lines, text-align: center;"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "<big>Title</big>\n<i>on two lines</i>"; markup: true; text-align: center; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "text too long"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "The frame is closed: <key>record the take</key>"; markup: true; }
+            }
+        }
+        Column {
+            use cell;
+            Label { use caption; text: "markup: false;"; }
+            Column {
+                use frame;
+                justify: center;
+                Label { text: "<b>bold</b>"; }
+            }
+        }
+    }
+}
+```
+
+</details>
+
+### 9.28 `min`, `max`
 
 - **Values**: number
 - **Widgets**: `Slider`
 
-Bounds of the value chosen with the mouse. `max - min` must be a multiple of `step` (§ 9.39): with
+Bounds of the value chosen with the mouse. `max - min` must be a multiple of `step` (§ 9.40): with
 the default `step: 1;`, `min: 0.5; max: 10.5;` is valid, `min: 0.5; max: 10;` is not. When the three
 values are written in the node, or are defaults that nothing else can change, a wrong range is an
 error on loading; otherwise it is a warning when drawing, and `step` is ignored, then the bounds if
@@ -4929,7 +5166,7 @@ Row #main {
 
 </details>
 
-### 9.28 `min-*`, `max-*`
+### 9.29 `min-*`, `max-*`
 
 - **Properties**: `min-width`, `max-width`, `min-height`, `max-height`
 - **Values**: length (`px`, `dpx`, `%`)
@@ -4997,7 +5234,7 @@ Column #main {
 
 </details>
 
-### 9.29 `multiline`
+### 9.30 `multiline`
 
 - **Values**: boolean
 - **Widgets**: `TextEdit`
@@ -5042,7 +5279,7 @@ Row #main {
 
 </details>
 
-### 9.30 `opacity`
+### 9.31 `opacity`
 
 - **Values**: number from 0 to 1
 - **Widgets**: `Label`, `Icon`, `Image`
@@ -5102,7 +5339,7 @@ Row #main {
 
 </details>
 
-### 9.31 `open`, `open-on`
+### 9.32 `open`, `open-on`
 
 - **Values**: `open` boolean, or `null`; `open-on` `right-click`, `click`
 - **Widgets**: `open` for `TreeItem` and `ContextMenu`; `open-on` for `ContextMenu`
@@ -5124,7 +5361,7 @@ one (`click`), for a "⋮" button (§ 7.9).
 Button { icon: more; ContextMenu { open-on: click; MenuItem { text: "Delete"; on click: remove(); } } }
 ```
 
-### 9.32 `orientation`
+### 9.33 `orientation`
 
 - **Values**: `horizontal`, `vertical`
 - **Widgets**: `Separator`
@@ -5163,7 +5400,7 @@ Row #main {
 
 </details>
 
-### 9.33 `overflow`
+### 9.34 `overflow`
 
 - **Values**: `ellipsis`, `clip`
 - **Widgets**: `Label`
@@ -5203,7 +5440,7 @@ Row #main {
 
 </details>
 
-### 9.34 `padding`, `padding-*`
+### 9.35 `padding`, `padding-*`
 
 - **Properties**: `padding`, `padding-top`, `padding-right`, `padding-bottom`, `padding-left`
 - **Values**: like `margin`
@@ -5283,7 +5520,7 @@ Row #main {
 
 </details>
 
-### 9.35 `rounding`
+### 9.36 `rounding`
 
 - **Values**: length (`px`, `dpx`)
 - **Widgets**: `Row`, `Column`, `Stack`, `Grid`, `Scroll`, `Button`, `Dialog`, `Combo`, `Slider`,
@@ -5348,7 +5585,7 @@ Row #main {
 
 </details>
 
-### 9.36 `selected`
+### 9.37 `selected`
 
 - **Values**: boolean
 - **Widgets**: `TreeItem`
@@ -5360,7 +5597,7 @@ color `primary` (§ 8.26). The engine never changes it: the host writes it from 
 TreeItem { text: $track.name; selected: $track.id == $selected; on click: select($track.id); }
 ```
 
-### 9.37 `shortcut`
+### 9.38 `shortcut`
 
 - **Values**: string
 - **Widgets**: `MenuItem`
@@ -5372,7 +5609,7 @@ displays the keys: the engine does not interpret them, the host does.
 MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; on click: undo(); }
 ```
 
-### 9.38 `size`
+### 9.39 `size`
 
 - **Values**: length (`px`, `dpx`)
 - **Widgets**: `Icon`
@@ -5420,13 +5657,13 @@ Row #main {
 
 </details>
 
-### 9.39 `step`
+### 9.40 `step`
 
 - **Values**: number > 0, with at most 6 decimals
 - **Widgets**: `Slider`
 
 Gap between two values. The value chosen with the mouse is `min` plus a multiple of `step`, and
-`max - min` must be a multiple of `step` (§ 9.27). The text of the `Slider` shows the decimals of
+`max - min` must be a multiple of `step` (§ 9.28). The text of the `Slider` shows the decimals of
 `step` or of `min`, the larger number of them (`step: 0.25;` shows `0.75`), always the same during
 the drag; the value sent by `change` and `release` is rounded to them (`3 × 0.1` gives `0.3`). A
 value given by the data (`value: $gain;`) is shown with these decimals, and written again only when
@@ -5473,7 +5710,7 @@ Row #main {
 
 </details>
 
-### 9.40 `stroke`
+### 9.41 `stroke`
 
 - **Values**: number, on the 24 × 24 grid of the icon
 - **Widgets**: `Icon`
@@ -5520,14 +5757,15 @@ Row #main {
 
 </details>
 
-### 9.41 `text`
+### 9.42 `text`
 
 - **Values**: string, or any value shown as text, except an array or an object
 - **Widgets**: `Label`, `Button`, `Toggle`, `MenuItem`, `Menu`, `TreeItem`
 
 Displayed text: one line per `\n` in a `Label` (§ 8.9), a single line in a `Button`, a `Toggle`, a
 `MenuItem` and a `Menu`. Interpolation builds it from data: `"{$tempo} BPM"` (§ 3.3). A `Button`
-with children does not show its `text`.
+with children does not show its `text`. With `markup: true;`, its tags change the appearance of a
+part of it (§ 9.27).
 
 ![text](images/widget-label.svg)
 
@@ -5572,7 +5810,7 @@ Row #main {
 
 </details>
 
-### 9.42 `text-align`
+### 9.43 `text-align`
 
 - **Values**: `left`, `center`, `right`
 - **Widgets**: all
@@ -5638,7 +5876,62 @@ Row #main {
 
 </details>
 
-### 9.43 `thickness`
+### 9.44 `text-decoration`
+
+- **Values**: `none`, or one or more of `underline`, `overline` and `line-through`
+- **Widgets**: `Label`, `Button`, `Toggle`, `MenuItem`, `Menu`, `TreeItem`
+
+Lines drawn with the text, in its color and its opacity: under it, over it or through it.
+
+```
+Label { text: "Read the manual"; text-decoration: underline; }
+Label { text: "Old price"; text-decoration: line-through; }
+Label { text: "Both"; text-decoration: underline line-through; }
+```
+
+The lines go over the whole width of the text, spaces included, and take no space. Their thickness
+is 1/14 of the font size, rounded to the output pixel, at least one pixel. They are placed by the
+engine, at the same place in all the outputs: `underline` just under the baseline, `overline` at the
+top of the line of text, `line-through` at half the height of the lowercase letters.
+
+Fallback `none`. Not inherited by the other nodes, but in a text with `markup` (§ 9.27), the lines
+of the node, then those of each tag, add up: each one keeps the color and the thickness of the text
+that writes it, and `none` in a style removes nothing.
+
+![text-decoration](images/text-decoration.svg)
+
+<details>
+<summary><code>images/text-decoration.layout</code></summary>
+
+```
+// 640x100: text-decoration
+import "shared/doc.layout";
+
+component Case($decoration) {
+    Column {
+        use cell;
+        Label { use caption; text: $decoration; }
+        Column {
+            use frame;
+            align: center;
+            justify: center;
+            Label { text: "Example text"; text-decoration: $decoration; font-size: 16px; }
+        }
+    }
+}
+
+Row #main {
+    use page;
+    Case { decoration: none; }
+    Case { decoration: underline; }
+    Case { decoration: overline; }
+    Case { decoration: line-through; }
+}
+```
+
+</details>
+
+### 9.45 `thickness`
 
 - **Values**: length (`px`, `dpx`)
 - **Widgets**: `Separator`, `Splitter`
@@ -5688,7 +5981,7 @@ Row #main {
 
 </details>
 
-### 9.44 `title`
+### 9.46 `title`
 
 - **Values**: string
 - **Widgets**: `Dialog`, `Tab`
@@ -5727,7 +6020,7 @@ Row #main {
 
 </details>
 
-### 9.45 `title-background`
+### 9.47 `title-background`
 
 - **Values**: color (§ 11.1)
 - **Widgets**: `Dialog`
@@ -5765,15 +6058,16 @@ Row #main {
 
 </details>
 
-### 9.46 `tooltip`
+### 9.48 `tooltip`
 
 - **Values**: string
 - **Widgets**: all, except `Overlay`, `Dialog`, `ContextMenu`, `Menu` and `MenuItem`
 
 Text of the tooltip of the node, shown when the pointer stays over it (§ 8.24). An empty string
-shows none: `tooltip: $hint;` or an `if` make it conditional. A `\n` starts a new line.
+shows none: `tooltip: $hint;` or an `if` make it conditional. A `\n` starts a new line. With
+`markup: true;` on the node, its tags are read (§ 9.27).
 
-### 9.47 `value`
+### 9.49 `value`
 
 - **Values**: boolean (`Toggle`), index (`Combo`, `Tabs`), number (`Slider`), string (`TextEdit`)
 - **Widgets**: `Toggle`, `Combo`, `Slider`, `TextEdit`, `Tabs`
@@ -5822,7 +6116,7 @@ Row #main {
 
 </details>
 
-### 9.48 `visible`
+### 9.50 `visible`
 
 - **Values**: expression (§ 5.5)
 - **Widgets**: all, except `ContextMenu`
@@ -5870,7 +6164,7 @@ Row #main {
 
 </details>
 
-### 9.49 `width`, `height`
+### 9.51 `width`, `height`
 
 - **Values**: length (`px`, `dpx`, `%`), `auto`
 - **Widgets**: all, except `Overlay`, `ContextMenu` and `Tab`; only `height` for a `Menu`, a
@@ -5939,7 +6233,7 @@ Column #main {
 
 </details>
 
-### 9.50 `x`, `y`
+### 9.52 `x`, `y`
 
 - **Values**: length (`px`, `dpx`)
 - **Widgets**: child of a `Stack`, `Dialog`
@@ -5986,7 +6280,7 @@ Row #main {
 
 </details>
 
-### 9.51 `zoom`
+### 9.53 `zoom`
 
 - **Values**: number
 - **Widgets**: all, except `ContextMenu`, `Menu` and `MenuItem`, which follow that of the parent of
@@ -6117,6 +6411,7 @@ fallback of its own (`font`, `flex`, `grow`, `background`), and a side of `margi
 | `length` | `0` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |
 | `letter-spacing` | `0` |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |
 | `margin` | `0` | `default` | `default` | `default` |  |  | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` |  | `default` |  |
+| `markup` | `false` | `default` | `default` | `default` |  |  | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` |
 | `max` | `100` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |
 | `max-height` | `null` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  | `default` | `default` | `default` | `default` | `default` | `default` |
 | `max-width` | `null` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |  |  | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` | `default` |  |
@@ -6138,6 +6433,7 @@ fallback of its own (`font`, `flex`, `grow`, `background`), and a side of `margi
 | `stroke` | `2` |  |  |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `text` | `""` | `default` |  |  |  |  |  |  |  | `default` | `default` | `default` |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  | `default` |
 | `text-align` | `left` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `inherited` | `default` | `inherited` | `inherited` |
+| `text-decoration` | `none` | `default` |  |  |  |  |  |  |  | `default` | `default` | `default` |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  | `default` |
 | `thickness` | `1px` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  | `8px` |  |  |  |  |  |  |  |  |
 | `title` | `""` |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `default` |  |  |  |  |  |  |
 | `title-background` | `control` |  |  |  |  | `default` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -6766,7 +7062,8 @@ font units):
 - each face of a family has its own metrics: a bold or italic text is measured with the file of
   its face (§ 9.16);
 - a character missing from the face is taken from the fallback fonts of its family (§ 11.3);
-- a `Label` has one line per `\n`; taller than its lines, it centers them vertically.
+- a `Label` has one line per `\n`; taller than its lines, it centers them vertically. With `markup`,
+  the fonts of a line share its baseline (§ 9.27).
 
 ### 14.3 Interactive and static outputs
 
@@ -6801,7 +7098,8 @@ accepted for these widgets only.
   argument or operand of the wrong type, invalid color, division by zero, invalid type, keyword or
   unit of a value that comes from the global scope, `value` of a `Combo` out of its `items`, style
   named by a variable that is unknown, in a loop or not applicable (§ 5.3), image or icon name read
-  from the data and not loaded (§ 11.3).
+  from the data and not loaded (§ 11.3), tag of a `markup` that is unknown or badly closed, property
+  of a tag that is wrong or without effect (§ 9.27).
 
 A diagnostic must give the file, the line and the column (counted from 1, columns in code points),
 and a message: `main.layout:42:17: ';' expected`. The engine must report all the check errors it
@@ -6869,14 +7167,20 @@ Decided:
 - `enabled` (§ 9.11): inherited by the content; state `:disabled`, otherwise half opacity; the click
   goes nowhere; tooltip, scrolling and selection of a `TextEdit` kept.
 - `Slider`: bounds `0` and `100`, `step: 1;`, `max - min` multiple of `step`; value
-  `min + k × step`, shown with the decimals of `step` or of `min` (§ 9.27, § 9.39).
+  `min + k × step`, shown with the decimals of `step` or of `min` (§ 9.28, § 9.40).
 - Frame of `Combo`, `Slider` and `TextEdit`: their `border` (`1dpx border`) and their `rounding`,
   `primary` with the focus for a `TextEdit`; that of a `Toggle` is `1dpx`; the line under the title
   bar of a `Dialog` has the thickness of its `border-top` (§ 8, § 9.4).
-- Tooltip: `tooltip` property, text only, on all the nodes except `Overlay` and `Dialog`;
-  appearance given by the type style `Tooltip`; shown after 500 ms without moving, fixed, in front
-  of everything (§ 8.24, § 9.46). A node `Tooltip { … }` with a rich content may come later.
+- Tooltip: `tooltip` property, a text, with its tags if the node has `markup`, on all the nodes
+  except `Overlay` and `Dialog`; appearance given by the type style `Tooltip`; shown after 500 ms
+  without moving, fixed, in front of everything (§ 8.24, § 9.48). A node `Tooltip { … }` with a
+  rich content may come later.
 - No automatic wrapping in a `Label` or a `TextEdit`: a line ends only at a `\n`.
+- Several appearances in a text: tags in the string, so that it can come whole from the data, and
+  not child nodes. A tag names a style: the data says what stands out, the layout how. `<style …>`
+  writes the properties in the text, for what the layout does not foresee. Read only with
+  `markup: true;`, by all the types that have a `text`, and in the `items` of a `Combo`. A frame (background, border) on a run, that
+  a `Row` cannot surround, but still none on the `Label` (§ 9.27, § 9.44).
 - `ContextMenu`, opened by a click on its parent, right by default, left with `open-on: click` (a
   "⋮" button), after the `click` or the `right-click` of the parent if it has one; at the pointer
   after a right click, under the parent otherwise; open state kept by the engine without `open`, by
@@ -6924,7 +7228,7 @@ Open, from the highest priority to the lowest:
 9. Forced state of a static output, like the hover of a path (§ 14.3): specified, not implemented.
     Also an open context menu, to illustrate § 8.4, § 8.10 and § 8.11.
 10. Tooltip with a rich content: a node `Tooltip { … }` written in the node, or a component (icon,
-    shortcut, several styles), instead of the text of `tooltip` (§ 8.24).
+    image, several columns), instead of the text of `tooltip` (§ 8.24).
 11. Font weights other than `regular` and `bold` (`300`…`900`, as in CSS), synthetic bold or
     italic for a missing face.
 12. `Tabs`: bar narrower than its tabs (scrolling, menu of the hidden tabs), bar on another side,
@@ -6937,3 +7241,5 @@ Open, from the highest priority to the lowest:
 15. Images: other formats (JPEG, SVG), an image cut in nine parts whose corners keep their size,
     opacity of a background image or color as a layer (veil over a photo), place of the image in an
     `Image` with `cover`, image in a `Button`, a `MenuItem` or a `TreeItem` in place of its icon.
+16. `markup` (§ 9.27): later, tags in `shortcut`, run that receives a click (link), image in the text
+    (icon among the words).

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="100" viewBox="0 0 640 100">
+  <rect width="100%" height="100%" fill="#14161a"/>
+  <g data-path="main" data-type="Row" data-source="text-decoration.layout:17:1">
+    <g data-path="main/case0" data-type="Column" data-source="text-decoration.layout:19:5">
+      <g data-path="main/case0/label0" data-type="Label" data-source="text-decoration.layout:7:9">
+        <text x="16" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">none</text>
+      </g>
+      <g data-path="main/case0/column0" data-type="Column" data-source="text-decoration.layout:8:9">
+        <rect x="16" y="33" width="140" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="16.5" y="33.5" width="139" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/case0/column0/label0" data-type="Label" data-source="text-decoration.layout:12:13">
+          <text x="45.5" y="63.5" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Example text</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/case1" data-type="Column" data-source="text-decoration.layout:20:5">
+      <g data-path="main/case1/label0" data-type="Label" data-source="text-decoration.layout:7:9">
+        <text x="172" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">underline</text>
+      </g>
+      <g data-path="main/case1/column0" data-type="Column" data-source="text-decoration.layout:8:9">
+        <rect x="172" y="33" width="140" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="172.5" y="33.5" width="139" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/case1/column0/label0" data-type="Label" data-source="text-decoration.layout:12:13">
+          <rect x="201.5" y="65" width="81" height="1" fill="#e8e9ec"/>
+          <text x="201.5" y="63.5" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Example text</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/case2" data-type="Column" data-source="text-decoration.layout:21:5">
+      <g data-path="main/case2/label0" data-type="Label" data-source="text-decoration.layout:7:9">
+        <text x="328" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">overline</text>
+      </g>
+      <g data-path="main/case2/column0" data-type="Column" data-source="text-decoration.layout:8:9">
+        <rect x="328" y="33" width="140" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="328.5" y="33.5" width="139" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/case2/column0/label0" data-type="Label" data-source="text-decoration.layout:12:13">
+          <rect x="357.5" y="51" width="81" height="1" fill="#e8e9ec"/>
+          <text x="357.5" y="63.5" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Example text</text>
+        </g>
+      </g>
+    </g>
+    <g data-path="main/case3" data-type="Column" data-source="text-decoration.layout:22:5">
+      <g data-path="main/case3/label0" data-type="Label" data-source="text-decoration.layout:7:9">
+        <text x="484" y="25" font-family="'sl-ui', sans-serif" font-size="9.09" fill="#9ba1ab">line-through</text>
+      </g>
+      <g data-path="main/case3/column0" data-type="Column" data-source="text-decoration.layout:8:9">
+        <rect x="484" y="33" width="140" height="51" rx="4" fill="#1b1e23"/>
+        <rect x="484.5" y="33.5" width="139" height="50" rx="3.5" fill="none" stroke="#2a2e35" stroke-width="1"/>
+        <g data-path="main/case3/column0/label0" data-type="Label" data-source="text-decoration.layout:12:13">
+          <text x="513.5" y="63.5" font-family="'sl-ui', sans-serif" font-size="13.22" fill="#e8e9ec">Example text</text>
+          <rect x="513.5" y="59" width="81" height="1" fill="#e8e9ec"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

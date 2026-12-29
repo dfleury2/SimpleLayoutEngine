@@ -1,0 +1,10 @@
+{
+  "keys": ["C major", "G major <note>1 sharp</note>", "D major <note>2 sharps</note>"],
+  "texts": {
+    "keys": "Press <key>Ctrl</key> + <key>R</key> to record, <key>Esc</key> to <b>stop <i>éàç</i></b>",
+    "code": "Call <code>play()</code>, then <code><b>stop()</b></code> <note>(twice is harmless)</note>",
+    "diff": "tempo: <removed>120</removed> <added>132</added> BPM <badge>3</badge>",
+    "colors": "<style color: #e5534b;>red</style>, <style color: #57c27a; font-weight: bold;>green</style>, <style background: #4c8df6; color: #ffffff; padding: 0 8px; rounding: 9px;>pill</style>, <style border: 1px #a178f0; padding: 0 4px;>box</style>, <style letter-spacing: 0.3;>SPACED</style>",
+    "lines": "<big>Autumn Leaves</big>\nJ. Kosma, <i>1945</i>\n<mark>a run over\ntwo lines</mark>"
+  }
+}

@@ -505,14 +505,18 @@ std::string printable_text(const std::string& text)
 // --------------------------------------------------------------------------
 std::vector<std::string> combo_items(const Widget& combo)
 {
-    std::vector<std::string> texts;
     const Value* items = written(combo, Property::items);
-    if (!items) {
-        return texts;
-    }
+
+    return items ? item_texts(*items) : std::vector<std::string>();
+}
+
+// --------------------------------------------------------------------------
+std::vector<std::string> item_texts(const Value& items)
+{
+    std::vector<std::string> texts;
 
     // An array of the data: strings as they are, the other values in JSON.
-    if (const auto* list = items->data()) {
+    if (const auto* list = items.data()) {
         if (list->is_array()) {
             for (const auto& item : *list) {
                 texts.push_back(item.is_string() ? item.get<std::string>() : item.dump());
@@ -522,7 +526,7 @@ std::vector<std::string> combo_items(const Widget& combo)
     }
 
     // Values written in the layout.
-    for (const auto& item : items->items()) {
+    for (const auto& item : items.items()) {
         texts.push_back(item.to_text());
     }
 

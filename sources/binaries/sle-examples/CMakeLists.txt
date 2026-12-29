@@ -120,6 +120,13 @@ simple_layout_embed(sle-example-fonts layouts/sle-example-fonts.layout kLayout)
 target_compile_definitions(sle-example-fonts PRIVATE SIMPLE_LAYOUT_EXAMPLE_FONT_DIR="${PROJECT_SOURCE_DIR}/sources/tests/data/fonts")
 target_link_libraries(sle-example-fonts PRIVATE sle::sle fmt::fmt)
 
+# sle-example-richtext: tags in a text (`markup`) and lines on a text (`text-decoration`), basic cases, then tags typed,
+# escaped or computed by the host, and the other types that have a text; faces of the fonts of the sources.
+add_executable(sle-example-richtext sle-example-richtext.cpp)
+simple_layout_embed(sle-example-richtext layouts/sle-example-richtext.layout kLayout)
+target_compile_definitions(sle-example-richtext PRIVATE SIMPLE_LAYOUT_EXAMPLE_FONT_DIR="${PROJECT_SOURCE_DIR}/sources/tests/data/fonts")
+target_link_libraries(sle-example-richtext PRIVATE sle::sle fmt::fmt)
+
 # sle-example-context-menu: context menus on different nodes (rows of a list, Button, Toggle, TextEdit, zoomed row,
 # canvas with submenus and a long menu, Dialog).
 add_executable(sle-example-context-menu sle-example-context-menu.cpp)

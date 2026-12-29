@@ -126,6 +126,7 @@ Defs common()
         {Property::x, PropKind::Length, {}, by_default},
         {Property::y, PropKind::Length, {}, by_default},
         {Property::tooltip, PropKind::Text, {}, by_default},
+        {Property::markup, PropKind::Bool, {}, by_default},   // tags of the text, of the items and of the tooltip
     };
 }
 
@@ -191,6 +192,38 @@ Defs decor()
 }
 
 // --------------------------------------------------------------------------
+// Lines drawn with a text.
+// --------------------------------------------------------------------------
+PropertyDef text_decoration()
+{
+    return {
+        .name = Property::text_decoration,
+        .kind = PropKind::Enum,
+        .keywords = {Keyword::none, Keyword::underline, Keyword::overline, Keyword::line_through},
+        .fallback = Fallback::Default(),
+    };
+}
+
+// --------------------------------------------------------------------------
+// Properties of a tag in a text: those of the text around it, then its frame, whose background is a color only.
+// --------------------------------------------------------------------------
+Defs markup_tag()
+{
+    return join<PropertyDef>({
+        only(common(), [](const std::string& name) { return is_font_property(name) || name == Property::color; }),
+        {
+            {Property::letter_spacing, PropKind::Number, {}, Fallback::Inherited()},
+            {Property::opacity, PropKind::Number, {}, Fallback::Default()},
+            text_decoration(),
+        },
+        only(decor(),
+             [](const std::string& name) {
+                 return !name.starts_with("background") || name == Property::background || name == Property::background_color;
+             }),
+    });
+}
+
+// --------------------------------------------------------------------------
 // Frame of a control (Combo, Slider, TextEdit): `border`, its sides and `rounding`; `1dpx border` by default.
 // --------------------------------------------------------------------------
 Defs control_frame(const float rounding)
@@ -247,6 +280,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     };
     const Defs label = {
         {Property::text, PropKind::Text, {}, by_default},
+        text_decoration(),
         {Property::letter_spacing, PropKind::Number, {}, by_default},
         {Property::overflow, PropKind::Enum, {Keyword::ellipsis, Keyword::clip}, by_default},
         {Property::opacity, PropKind::Number, {}, by_default},
@@ -270,6 +304,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     };
     const Defs button = {
         {Property::text, PropKind::Text, {}, by_default},
+        text_decoration(),
         {Property::icon, PropKind::Icon, {}, by_default},
         {Property::icon_size, PropKind::Length, {}, by_default},
         {Property::gap, PropKind::Length, {}, Fallback::Own(px(5))},
@@ -277,6 +312,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     };
     const Defs toggle = {
         {Property::text, PropKind::Text, {}, by_default},
+        text_decoration(),
         {Property::value, PropKind::Bool, {}, Fallback::Own(Value::Bool(false))},
     };
     const Defs combo = {
@@ -326,7 +362,8 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
         },
         only(common(),
              [](const std::string& name) {
-                 return !name.starts_with("flex") && name != Property::grow && !name.starts_with("margin") && name != Property::tooltip;
+                 return !name.starts_with("flex") && name != Property::grow && !name.starts_with("margin") && name != Property::tooltip &&
+                        name != Property::markup;
              }),
         decor(),
     });
@@ -395,11 +432,15 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     };
     const Defs menu = menu_row({
         {Property::text, PropKind::Text, {}, by_default},
+        {Property::markup, PropKind::Bool, {}, by_default},
+        text_decoration(),
         {Property::icon, PropKind::Icon, {}, by_default},
     });
     // MenuItem: `checked` null for an item without a check mark, true or false for one that can have it.
     const Defs menu_item = menu_row({
         {Property::text, PropKind::Text, {}, by_default},
+        {Property::markup, PropKind::Bool, {}, by_default},
+        text_decoration(),
         {Property::icon, PropKind::Icon, {}, by_default},
         {Property::shortcut, PropKind::Text, {}, by_default},
         {Property::checked, PropKind::Bool, {}, by_default},
@@ -431,7 +472,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
         only(common(),
              [](const std::string& name) {
                  return is_font_property(name) || name == Property::color || name == Property::text_align || name == Property::visible ||
-                        name == Property::enabled || name == Property::tooltip || name == Property::min_width ||
+                        name == Property::enabled || name == Property::tooltip || name == Property::min_width || name == Property::markup ||
                         name == Property::max_width;
              }),
         decor(),
@@ -450,6 +491,8 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     Defs tree_item = join<PropertyDef>({
         {
             {Property::text, PropKind::Text, {}, by_default},
+            {Property::markup, PropKind::Bool, {}, by_default},
+            text_decoration(),
             {Property::icon, PropKind::Icon, {}, by_default},
             {Property::icon_size, PropKind::Length, {}, by_default},
             {Property::gap, PropKind::Length, {}, Fallback::Own(px(4))},
@@ -594,6 +637,47 @@ Rect centered_square(const Rect& rect, const float size)
 }
 
 // --------------------------------------------------------------------------
+void stroke_border(Painter& painter, const Rect& rect, const FrameBorder& border)
+{
+    const auto& [widths, colors, rounding] = border;
+
+    // Same width and color on the four sides: one rectangle stroked inside the frame, rounding included.
+    const bool same_width = std::ranges::all_of(widths, [&](const float width) { return width == widths.front(); });
+    const bool same_color = std::ranges::all_of(colors, [&](const Color color) { return color == colors.front(); });
+    if (same_width && same_color) {
+        const float width = widths.front();
+        if (width > 0 && colors.front().visible()) {
+            const float half = width / 2;
+            const Rect stroked{
+                .x = rect.x + half,
+                .y = rect.y + half,
+                .w = rect.w - width,
+                .h = rect.h - width,
+            };
+            painter.rect(stroked, {},
+                         {
+                             .color = colors.front(),
+                             .width = width,
+                         },
+                         Corners::all(std::max(0.0f, rounding - half)));
+        }
+        return;
+    }
+
+    // Otherwise one filled rectangle per side, without rounding.
+    std::array<Rect, 4> sides;
+    sides[Box::Top] = {rect.x, rect.y, rect.w, widths[Box::Top]};
+    sides[Box::Right] = {rect.right() - widths[Box::Right], rect.y, widths[Box::Right], rect.h};
+    sides[Box::Bottom] = {rect.x, rect.bottom() - widths[Box::Bottom], rect.w, widths[Box::Bottom]};
+    sides[Box::Left] = {rect.x, rect.y, widths[Box::Left], rect.h};
+    for (std::size_t side = 0; side < sides.size(); ++side) {
+        if (widths[side] > 0 && colors[side].visible()) {
+            painter.rect(sides[side], {colors[side]}, {}, {});
+        }
+    }
+}
+
+// --------------------------------------------------------------------------
 void WidgetType::resolve_engine_colors(const ThemeOptions& colors)
 {
     // A symbol that names a color of the engine: that color; any other value as it is.
@@ -647,6 +731,14 @@ const std::vector<PropertyDef>& common_properties()
     static const Defs defs = common();
 
     return defs;
+}
+
+// --------------------------------------------------------------------------
+const WidgetType& markup_tag_type()
+{
+    static const WidgetType type("markup tag", markup_tag(), {});
+
+    return type;
 }
 
 // --------------------------------------------------------------------------
@@ -853,6 +945,7 @@ const Widget& default_virtual_root()
         properties[Property::length] = zero;
         properties[Property::letter_spacing] = zero;
         properties[Property::margin] = zero;
+        properties[Property::markup] = Value::Bool(false);
         properties[Property::max] = Value::Number(100);
         properties[Property::max_height] = Value::Null();
         properties[Property::max_width] = Value::Null();
@@ -874,6 +967,7 @@ const Widget& default_virtual_root()
         properties[Property::stroke] = Value::Number(2);
         properties[Property::text] = Value::String("");
         properties[Property::text_align] = Value::Symbol(Keyword::left);
+        properties[Property::text_decoration] = Value::Symbol(Keyword::none);
         properties[Property::thickness] = px(1);
         properties[Property::title] = Value::String("");
         properties[Property::title_background] = Value::Symbol("control");

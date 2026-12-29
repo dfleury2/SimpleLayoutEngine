@@ -1,19 +1,20 @@
 #include <sle/internal/builtin_types.hpp>
 #include <sle/internal/properties.hpp>
+#include <sle/internal/rich_text.hpp>
 
 #include <algorithm>
 
 namespace sle {
 
 // --------------------------------------------------------------------------
-float ButtonLook::content_width(const Font& font, const FontMetrics& metrics) const
+float ButtonLook::content_width(const float text_width) const
 {
     const bool has_icon = icon_size > 0;
     const bool has_text = !text.empty();
 
     float width = icon_size;
     if (has_text) {
-        width += metrics.width(font, text);
+        width += text_width;
     }
     if (has_icon && has_text) {
         width += gap;
@@ -51,14 +52,14 @@ Vec2 ButtonType::measure(const Widget& widget, const MeasureContext& context) co
     }
 
     const ButtonLook appearance = look(widget);
-    const Font& font = widget.box.font;
+    const Vec2 text_size = text_line_size(widget, context.metrics());
 
     // Height of the tallest of the icon and the text line.
-    const float text_height = appearance.text.empty() ? 0 : font.size;
+    const float text_height = appearance.text.empty() ? 0 : text_size.y;
     const float height = std::max(appearance.icon_size, text_height);
 
     return {
-        .x = appearance.content_width(font, context.metrics()),
+        .x = appearance.content_width(text_size.x),
         .y = height,
     };
 }
@@ -105,10 +106,10 @@ void ButtonType::draw(const Widget& widget, DrawContext& context) const
     const ButtonLook appearance = look(widget);
     const Box& box = widget.box;
     const Rect& rect = widget.rect;
-    const FontMetrics& metrics = context.metrics();
 
     // Horizontal start of the content, from its alignment.
-    const float width = appearance.content_width(box.font, metrics);
+    const float text_width = text_line_size(widget, context.metrics()).x;
+    const float width = appearance.content_width(text_width);
     float x = appearance.content_left(rect, box, context.options().border_takes_space, width);
 
     // Icon, centered vertically, followed by the gap when a text comes after it.
@@ -127,14 +128,15 @@ void ButtonType::draw(const Widget& widget, DrawContext& context) const
         }
     }
 
-    // Text, its line centered vertically, drawn from its baseline.
+    // Text, its line centered vertically, whole even if the button is narrower.
     if (!appearance.text.empty()) {
-        const float line_top = rect.y + (rect.h - box.font.size) / 2;
-        const Vec2 baseline{
+        const Rect text_rect{
             .x = x,
-            .y = line_top + metrics.ascent(box.font),
+            .y = rect.y,
+            .w = text_width,
+            .h = rect.h,
         };
-        context.painter().text(baseline, box.font, appearance.color, appearance.text);
+        draw_text_line(context, widget, text_rect, Box::TextAlign::Left);
     }
 }
 

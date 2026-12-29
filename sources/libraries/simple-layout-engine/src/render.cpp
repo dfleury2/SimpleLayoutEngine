@@ -4,6 +4,7 @@
 #include <sle/internal/image_layout.hpp>
 #include <sle/internal/interaction.hpp>
 #include <sle/internal/renderer.hpp>
+#include <sle/internal/rich_text.hpp>
 #include <sle/internal/schema.hpp>
 
 #include <fmt/format.h>
@@ -13,6 +14,7 @@
 #include <cmath>
 #include <iterator>
 #include <limits>
+#include <vector>
 
 namespace sle {
 
@@ -55,9 +57,6 @@ constexpr Vec2 kMenuCheckEnd{
 // Thumb of a scroll bar: inset from the bar, rounding, in px.
 constexpr float kScrollThumbInset = 2;
 constexpr float kScrollThumbRounding = 4;
-
-// Tolerance of the width given to truncate a text: float rounding must not truncate.
-constexpr float kTruncateTolerance = 0.01f;
 
 // --------------------------------------------------------------------------
 // Child laid out in the flow of its parent: visible, and not a sub-item of a TreeItem, which is a row of the Tree.
@@ -378,7 +377,7 @@ void Renderer::draw_menu_row(const Widget& row, const Rect& rect, const MenuPane
         .w = std::max(0.0f, text_end - x),
         .h = content.h,
     };
-    text_in(box.font, menu_text(row, Property::text), text_rect, box.color, box.text_align, true);
+    draw_text_line(*this, row, text_rect, box.text_align);
 
     // Shortcut, muted, aligned to the right of its column.
     const Color muted = named(EngineColor::Muted);
@@ -424,22 +423,24 @@ void Renderer::draw_tooltip(const Widget& root)
         return;
     }
 
-    // A Tooltip node from its type style, one Label per line of the text.
+    // A Tooltip node from its type style, with one Label.
     Widget tip = tooltip_style_ ? *tooltip_style_ : Widget{};
     tip.type = "Tooltip";
     tip.path = "tooltip";
     tip.children.clear();
-    for (std::size_t start = 0, line_index = 0; start <= text.size(); ++line_index) {
-        const std::size_t end = std::min(text.find('\n', start), text.size());
-        Widget& line = tip.children.emplace_back();
-        line.type = "Label";
-        line.path = fmt::format("tooltip/{}", line_index);
-        line.pos = tip.pos;
-        line.props[Property::text] = Value::String(text.substr(start, end - start));
-        if (const Value* spacing = tip.props.find(Property::letter_spacing)) {
-            line.props[Property::letter_spacing] = *spacing;
-        }
-        start = end + 1;
+    Widget& label = tip.children.emplace_back();
+    label.type = "Label";
+    label.path = "tooltip/0";
+    label.pos = tip.pos;
+    label.props[Property::text] = Value::String(text);
+    if (const Value* spacing = tip.props.find(Property::letter_spacing)) {
+        label.props[Property::letter_spacing] = *spacing;
+    }
+
+    // Tags of the text, already read with the node; their font and their color are those of the tooltip.
+    if (const MarkupText* markup = shown_markup(*node, Property::tooltip)) {
+        label.props[Property::markup] = Value::Bool(true);
+        label.markups.push_back(*markup);
     }
     link_parents(tip);
 
@@ -640,6 +641,7 @@ void Renderer::resolve(Widget& widget, const Box& parent)
         box.background_image = std::ranges::any_of(images, [](const Value::Layer& layer) { return !layer.values.front().is_null(); });
     }
     border(widget, box);
+    resolve_markup(widget);
 
     // Icon named by the data, which the host has not registered.
     if (type.accepts(Property::icon)) {
@@ -671,6 +673,56 @@ void Renderer::resolve(Widget& widget, const Box& parent)
             child.box.visible = child.box.visible && child.type != "TreeItem";
         }
     }
+}
+
+// --------------------------------------------------------------------------
+void Renderer::resolve_markup(Widget& widget)
+{
+    if (widget.markups.empty()) {
+        return;
+    }
+
+    // Texts that the node shows itself; its tooltip is resolved when it is drawn, with its own font.
+    std::vector<const MarkupText*> shown = {shown_markup(widget)};
+    if (widget.type == "Combo") {
+        for (const std::string& item : combo_items(widget)) {
+            shown.push_back(find_markup(widget, item));
+        }
+    }
+
+    for (MarkupText& markup : widget.markups) {
+        if (std::ranges::find(shown, &markup) == shown.end()) {
+            continue;
+        }
+
+        // Each tag from the text around it: the tag that contains it, already resolved, or the node.
+        for (std::size_t index = 0; index < markup.tags.size(); ++index) {
+            const auto parent = markup.parents[index];
+            resolve_tag(markup.tags[index], parent ? markup.tags[*parent].box : widget.box);
+        }
+    }
+}
+
+// --------------------------------------------------------------------------
+void Renderer::resolve_tag(Widget& tag, const Box& around)
+{
+    Box& box = tag.box;
+    box = {};
+    box.zoom = around.zoom;
+    box.k = around.k;
+
+    // Font and color of the text; an invalid color changes nothing.
+    resolve_font(tag, around);
+    box.color = around.color;
+    if (!inherits_from_parent(tag, Property::color)) {
+        box.color = color_of(sle::get(tag, Property::color), tag.pos, around.color);
+    }
+
+    // Frame.
+    spacing(tag, Property::padding_sides, box.k, box.padding);
+    box.rounding = px(value(tag, Property::rounding), box.k);
+    box.background = color_of(sle::get(tag, Property::background_color), tag.pos, Colors::Transparent);
+    border(tag, box);
 }
 
 // --------------------------------------------------------------------------
@@ -1608,45 +1660,16 @@ ImagePtr Renderer::image(const Widget& widget, const Value& value) const
 void Renderer::draw_border(const Widget& widget, const std::optional<Color> color)
 {
     const Box& box = widget.box;
-    const Rect& rect = widget.rect;
-    const auto side_color = [&](const std::size_t side) { return color.value_or(box.border_color[side]); };
-
-    // Same width and color on the four sides: one rectangle stroked inside the frame, rounding included.
-    bool uniform = true;
-    for (std::size_t side = 0; side < kSideCount; ++side) {
-        uniform = uniform && box.border[side] == box.border[Box::Top] && side_color(side) == side_color(Box::Top);
-    }
-    if (uniform) {
-        const float width = box.border[Box::Top];
-        if (width > 0 && side_color(Box::Top).visible()) {
-            const float half = width * kHalf;
-            const Rect stroked{
-                .x = rect.x + half,
-                .y = rect.y + half,
-                .w = rect.w - width,
-                .h = rect.h - width,
-            };
-            painter_.rect(stroked, {},
-                          {
-                              .color = side_color(Box::Top),
-                              .width = width,
-                          },
-                          Corners::all(std::max(0.0f, box.rounding - half)));
-        }
-        return;
+    FrameBorder border{
+        .widths = std::to_array(box.border),
+        .colors = std::to_array(box.border_color),
+        .rounding = box.rounding,
+    };
+    if (color) {
+        border.colors.fill(*color);
     }
 
-    // Otherwise one filled rectangle per side, without rounding.
-    Rect sides[kSideCount];
-    sides[Box::Top] = {rect.x, rect.y, rect.w, box.border[Box::Top]};
-    sides[Box::Right] = {rect.right() - box.border[Box::Right], rect.y, box.border[Box::Right], rect.h};
-    sides[Box::Bottom] = {rect.x, rect.bottom() - box.border[Box::Bottom], rect.w, box.border[Box::Bottom]};
-    sides[Box::Left] = {rect.x, rect.y, box.border[Box::Left], rect.h};
-    for (std::size_t side = 0; side < kSideCount; ++side) {
-        if (box.border[side] > 0 && side_color(side).visible()) {
-            painter_.rect(sides[side], {side_color(side)}, {}, {});
-        }
-    }
+    stroke_border(painter_, widget.rect, border);
 }
 
 // --------------------------------------------------------------------------

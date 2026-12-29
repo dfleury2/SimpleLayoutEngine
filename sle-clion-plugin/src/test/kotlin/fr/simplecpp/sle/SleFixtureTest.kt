@@ -110,6 +110,26 @@ class SleFixtureTest : BasePlatformTestCase() {
         myFixture.checkHighlighting(false, false, false)
     }
 
+    fun testMarkupAndTextDecoration() {
+        myFixture.configureByText(
+            "markup.layout",
+            """
+            style key { font: mono 12px; text-decoration: underline; }
+
+            Column #main {
+                Label { text: "<key>R</key> <b>bold</b>"; markup: true; text-decoration: underline line-through; }
+                Button { text: "a"; markup: true; text-decoration: none; }
+                Label { text: "a"; text-decoration: <error descr="text-decoration: invalid value 'blink' (expected: none, underline, overline, line-through)">blink</error>; }
+                Icon { tooltip: "<b>Play</b>"; markup: true; }
+                Combo { items: "<b>C</b> major" "D major"; markup: true; }
+                Dialog { <error descr="Unknown property 'markup' for Dialog">markup</error>: true; }
+            }
+            """.trimIndent(),
+        )
+
+        myFixture.checkHighlighting(false, false, false)
+    }
+
     fun testStatesOfTheTypes() {
         myFixture.configureByText(
             "states.layout",
@@ -215,6 +235,13 @@ class SleFixtureTest : BasePlatformTestCase() {
         val items = myFixture.completeBasic().map { it.lookupString }
 
         assertContainsElements(items, "start", "center", "end", "space-between")
+    }
+
+    fun testCompletionOfTheTextDecorations() {
+        myFixture.configureByText("a.layout", "Label #main {\n    text-decoration: <caret>\n}")
+        val items = myFixture.completeBasic().map { it.lookupString }
+
+        assertContainsElements(items, "none", "underline", "overline", "line-through")
     }
 
     fun testCompletionOfTheColors() {

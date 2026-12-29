@@ -320,8 +320,8 @@ struct ButtonLook
     Box::TextAlign align = Box::TextAlign::Center;   // `text-align` written on the Button, otherwise `content-align`
     Color color;                                     // inherited: icon and text
 
-    // Width of the content: the icon, the gap if there are both an icon and a text, then the text.
-    [[nodiscard]] float content_width(const Font& font, const FontMetrics& metrics) const;
+    // Width of the content: the icon, the gap if there are both an icon and a text, then the text, `text_width` wide.
+    [[nodiscard]] float content_width(float text_width) const;
 
     // Left edge of the content in the button `rect`, from `align`: against the left or right padding
     // (inside the border when it takes space), or centered in the whole button.
@@ -486,8 +486,8 @@ struct TreeItemRow
     // Indentation of its level: one place of an arrow and a gap per level.
     [[nodiscard]] float indent() const { return float(depth) * (arrow + gap); }
 
-    // Width of the indentation, the arrow, the icon and the text in `font`, with their gaps.
-    [[nodiscard]] float width(const Font& font, const FontMetrics& metrics) const;
+    // Width of the indentation, the arrow, the icon and the text, `text_width` wide, with their gaps.
+    [[nodiscard]] float width(float text_width) const;
 
     // Place of the arrow in `content`, the content of the row: all its height.
     [[nodiscard]] Rect arrow_rect(const Rect& content) const;
