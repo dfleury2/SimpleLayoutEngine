@@ -13,6 +13,8 @@
 // needs to draw a node, filled by get(), then the type (src/types/).
 namespace sle {
 
+struct EditLayout;   // text_edit.hpp
+
 // --------------------------------------------------------------------------
 // Length in output pixels: dpx as they are, px multiplied by `k`; 0 for a value that is not a number.
 // --------------------------------------------------------------------------
@@ -156,7 +158,7 @@ struct ToggleLook
     std::string text;
     Color color;   // inherited: text, and frame of the empty box
     Box::TextAlign align = Box::TextAlign::Left;
-    Color mark;        // filled box
+    Color mark;        // `box-color`: filled box
     float frame = 1;   // thickness of the frame of the empty box: 1dpx
 };
 
@@ -257,17 +259,20 @@ class ComboType : public WidgetType
 };
 
 // --------------------------------------------------------------------------
-// TextEdit: its border, of the primary color with the focus, the text with its selection and its caret when it has
-// the focus, the bars of a multiline text that overflows.
+// TextEdit: its background, its border, of the primary color with the focus, the text with its selection and its
+// caret when it has the focus, or its `placeholder` when there is no text, the bars of a multiline text that
+// overflows.
 // --------------------------------------------------------------------------
 struct TextEditLook
 {
-    std::string text;   // being edited when focused, otherwise the value
+    std::string text;          // being edited when focused, otherwise the value
+    std::string placeholder;   // shown in place of an empty text, empty if there is a text
     bool focused = false;
     bool accent_frame = false;   // focused, and its :focus block does not write the border
     bool multiline = false;
-    Color color;    // inherited: text and caret
-    Color accent;   // border with the focus, selection at 35%
+    Color color;               // inherited: text and caret
+    Color placeholder_color;   // color `muted` of the engine
+    Color accent;              // border with the focus, selection at 35%
 };
 
 // --------------------------------------------------------------------------
@@ -305,6 +310,10 @@ class TextEditType : public WidgetType
     [[nodiscard]] bool takes_clicks() const override { return true; }
     void press(const Widget& widget, PointerContext& context) const override { context.focus(widget); }
     [[nodiscard]] bool draws_decor() const override { return true; }
+
+  private:
+    // Lines of the placeholder at the place of those of the text, cut with an ellipsis.
+    static void draw_placeholder(const Widget& widget, const TextEditLook& appearance, const EditLayout& layout, DrawContext& context);
 };
 
 // --------------------------------------------------------------------------
@@ -352,7 +361,7 @@ struct DialogLook
     Color title_background;
     Color color;   // inherited: title
     Color cross;
-    Color line;   // under the title bar
+    Color line;   // under the title bar: color and width of the top border
     float line_width = 1;
 };
 

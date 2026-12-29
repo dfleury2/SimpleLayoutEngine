@@ -1125,6 +1125,67 @@ TEST_SUITE("interaction")
     }
 
     // ----------------------------------------------------------------------
+    TEST_CASE("TextEdit: value of the host read again after submit, focus kept")
+    {
+        Widget root = make_controls();
+        Interaction ia;
+        std::vector<QueuedEvent> out;
+        ia.update(root, at(95, 50, true), metrics(), out);
+        ia.update(root, at(95, 50), metrics(), out);
+
+        // Typing: the edited text wins over `value`, which has not changed.
+        Input typed = at(95, 50);
+        typed.text = "llo";
+        ia.update(root, typed, metrics(), out);
+        ia.update(root, at(95, 50), metrics(), out);
+        CHECK_EQ(ia.editor().text(), "héllo");
+
+        // Value emptied by the action of `submit`: taken at the next frame, before the text typed at that frame.
+        ia.update(root, key(Input::KeyEnter), metrics(), out);
+        CHECK_EQ(ia.editor().text(), "héllo");
+        root.children[1].props["value"] = Value::String("");
+        typed.text = "a";
+        ia.update(root, typed, metrics(), out);
+        CHECK_EQ(ia.focused(), "main/edit0");
+        CHECK_EQ(ia.editor().text(), "a");
+
+        // Only once: the edited text wins again.
+        ia.update(root, at(95, 50), metrics(), out);
+        CHECK_EQ(ia.editor().text(), "a");
+
+        // Another value: caret at its end.
+        ia.update(root, key(Input::KeyEnter), metrics(), out);
+        root.children[1].props["value"] = Value::String("next");
+        ia.update(root, at(95, 50), metrics(), out);
+        CHECK_EQ(ia.editor().text(), "next");
+        CHECK_EQ(ia.editor().caret(), 4);
+
+        // Same value: the caret does not move.
+        ia.update(root, key(Input::KeyHome), metrics(), out);
+        ia.update(root, key(Input::KeyEnter), metrics(), out);
+        ia.update(root, at(95, 50), metrics(), out);
+        CHECK_EQ(ia.editor().caret(), 0);
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("TextEdit: without on submit, Enter keeps the edited text")
+    {
+        Widget root = make_controls();
+        std::erase_if(root.children[1].handlers, [](const WidgetHandler& handler) { return handler.event == "submit"; });
+        Interaction ia;
+        std::vector<QueuedEvent> out;
+        ia.update(root, at(95, 50, true), metrics(), out);
+        ia.update(root, at(95, 50), metrics(), out);
+
+        Input typed = at(95, 50);
+        typed.text = "llo";
+        ia.update(root, typed, metrics(), out);
+        ia.update(root, key(Input::KeyEnter), metrics(), out);
+        ia.update(root, at(95, 50), metrics(), out);
+        CHECK_EQ(ia.editor().text(), "héllo");
+    }
+
+    // ----------------------------------------------------------------------
     TEST_CASE("TextEdit multiline: Enter inserts a line break, no submit, Ctrl+Enter ignored")
     {
         Widget root = make_controls();

@@ -71,7 +71,7 @@ DialogLook DialogType::look(const Widget& widget, const DrawContext& context) co
         .title_background = context.color(widget, get(widget, Property::title_background)),
         .color = widget.box.color,
         .cross = context.named(EngineColor::Muted),
-        .line = context.named(EngineColor::Border),
+        .line = widget.box.border_color[Box::Top],
         .line_width = widget.box.border[Box::Top],
     };
 }

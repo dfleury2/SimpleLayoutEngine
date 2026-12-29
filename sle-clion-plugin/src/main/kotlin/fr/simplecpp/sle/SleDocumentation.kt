@@ -36,7 +36,7 @@ class SleDocumentationProvider : AbstractDocumentationProvider() {
             SleTypes.NAME -> when (parent) {
                 is SleProperty -> propertyDocumentation(text, parent)
                 is SleSymbol -> symbolDocumentation(text, parent)
-                is SleImageFile -> section("image(\"file.png\")", "PNG file, searched like an import: next to this file first (§ 9.21)")
+                is SleImageFile -> section("image(\"file.png\")", "PNG file, searched like an import: next to this file first (§ 9.22)")
                 is SleHandler -> SleSchema.eventRoles[text]?.let { section("event $text", it) }
                 is SleStateBlock -> stateDocumentation(text)
                 else -> null

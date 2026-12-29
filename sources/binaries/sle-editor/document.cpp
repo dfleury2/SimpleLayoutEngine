@@ -468,8 +468,9 @@ std::vector<Document::StyleProperty> Document::style_properties() const
     }
 
     // What a node shows, not how.
-    constexpr std::array<std::string_view, 13> kContent = {
-        "checked", "enabled", "icon", "image", "items", "open", "selected", "shortcut", "text", "title", "tooltip", "value", "visible",
+    constexpr std::array<std::string_view, 14> kContent = {
+        "checked",  "enabled",  "icon", "image", "items",   "open",  "placeholder",
+        "selected", "shortcut", "text", "title", "tooltip", "value", "visible",
     };
     const std::vector<std::string> locals = structure().locals(place->source->name(), place->target.begin);
     const auto reads_local = [&](const sle::ast::Expr& expression) {

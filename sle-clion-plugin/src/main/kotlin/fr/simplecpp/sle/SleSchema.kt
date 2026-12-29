@@ -86,7 +86,7 @@ object SleSchema {
         "contrast" to "(color)",
     )
 
-    /** Notation of the image of a file (§ 9.21): a name, not a keyword of the grammar. */
+    /** Notation of the image of a file (§ 9.22): a name, not a keyword of the grammar. */
     const val IMAGE_FUNCTION = "image"
 
     // --- Keywords of the backgrounds (§ 9.3) -----------------------------------------------------
@@ -116,6 +116,7 @@ object SleSchema {
         "border-right" to "border of the right side",
         "border-bottom" to "border of the bottom side",
         "border-left" to "border of the left side",
+        "box-color" to "color of the box of a checked Toggle",
         "cell-height" to "height of the rows of a Grid",
         "checked" to "check mark of a MenuItem",
         "color" to "color of the text, of the icons or of the line",
@@ -166,6 +167,7 @@ object SleSchema {
         "padding-right" to "space between the right edge and the content",
         "padding-bottom" to "space between the bottom edge and the content",
         "padding-left" to "space between the left edge and the content",
+        "placeholder" to "text shown by an empty TextEdit",
         "rounding" to "radius of the corners",
         "selected" to "TreeItem selected by the host",
         "shortcut" to "keys shown by a MenuItem",
@@ -385,6 +387,7 @@ object SleSchema {
             "Toggle",
             "check box",
             common + controlPadding + listOf(
+                PropertyDef("box-color", PropertyKind.COLOR),
                 PropertyDef("text", PropertyKind.TEXT),
                 textDecoration,
                 PropertyDef("value", PropertyKind.BOOL),
@@ -417,8 +420,9 @@ object SleSchema {
         WidgetType(
             "TextEdit",
             "text input",
-            common + controlPadding + controlFrame + listOf(
+            common + controlPadding + decorOnly { isBackground(it) } + controlFrame + listOf(
                 PropertyDef("multiline", PropertyKind.BOOL),
+                PropertyDef("placeholder", PropertyKind.TEXT),
                 PropertyDef("value", PropertyKind.TEXT),
             ),
             change + "submit",

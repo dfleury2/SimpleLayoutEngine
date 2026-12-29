@@ -1,0 +1,34 @@
+// 640x100: box-color
+import "shared/doc.layout";
+
+style warning {
+    box-color: $amber;
+}
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "box-color: primary;"; }
+        Row {
+            use frame centered;
+            Toggle { text: "Loop"; value: true; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "box-color: $amber;"; }
+        Row {
+            use frame centered;
+            Toggle { use warning; text: "Loop"; value: true; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "box-color: $amber; value: false;"; }
+        Row {
+            use frame centered;
+            Toggle { use warning; text: "Loop"; value: false; }
+        }
+    }
+}

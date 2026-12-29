@@ -35,7 +35,7 @@ ToggleLook ToggleType::look(const Widget& widget, const DrawContext& context) co
         .text = get(widget, Property::text).to_text(),
         .color = widget.box.color,
         .align = widget.box.text_align,
-        .mark = context.named(EngineColor::Primary),
+        .mark = context.color(widget, get(widget, Property::box_color)),
         .frame = widget.box.k,   // 1dpx
     };
 }
@@ -58,7 +58,7 @@ void ToggleType::draw(const Widget& widget, DrawContext& context) const
     };
 
     if (appearance.checked) {
-        // Checked: the box filled with the primary color.
+        // Checked: the box filled with its color.
         context.painter().rect(box, {appearance.mark}, {}, Corners::all(rounding));
     }
     else {

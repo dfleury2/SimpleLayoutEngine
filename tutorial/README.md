@@ -8,6 +8,8 @@ Small desktop applications, written with SimpleLayout to show how little a host 
 | [minesweeper](minesweeper/) | board from the data (`Grid`, `for`), right click, `run_loop()` |
 | [tictactoe](tictactoe/) | the shortest host: nine cells from the data, two actions |
 | [palette](palette/) | colors computed by the layout (`lighten`, `darken`, `mix`, `contrast`) |
+| [flex](flex/) | `Row`, `Column` and flex: the effect of each value, live |
+| [todo](todo/) | a list to edit: component with events, `Tabs`, context menu, confirmation |
 
 In all of them, the split is the same:
 
@@ -169,6 +171,122 @@ Swatch { fill: mix($base, #ffffff, 25%); caption: "white 25%"; }
 
 and each caption is written in black or white, whichever reads best on its swatch:
 `color: contrast($fill);`.
+
+## Step 5: Row, Column and flex
+
+A playground to see what each property does: three items, A, B and C, in a `Row` or a `Column`, and
+a control for each value. The line above the preview is the container as it would be written in a
+`.layout`; each item shows its own `flex`: grow, shrink, basis.
+
+A container has two axes. A `Row` places its children along the horizontal one, a `Column` along
+the vertical one: this is the **main axis**, the other one is the **cross axis**.
+
+| Property | Written on | Effect |
+|---|---|---|
+| `gap` | container | space between two children |
+| `justify` | container | place of the free space on the main axis |
+| `align` | container | place of the children on the cross axis; `stretch` fills it |
+| `flex-basis` | child | size on the main axis before the two next ones; `auto`: its content |
+| `flex-grow` | child | share of the free space |
+| `flex-shrink` | child | share of the reduction when space is short |
+| `padding` | both | space inside the node, between its edge and its content |
+| `margin` | child | space outside the node, on its four sides; added to `gap` |
+
+`flex: 1 1 0;` writes the three flex properties at once: grow, shrink, basis. Without it, a child is
+`0 0 auto`: it keeps the size of its content. Things to try, each one from "Reset":
+
+1. **Free space**: click on each value of `justify`, then of `align`. Change the type to `column`:
+   the same values act on the other axis.
+2. **Pushing to the end**: set the grow of B to 1. B takes all the free space, C goes to the end,
+   and `justify` has no effect any more: there is no free space left.
+3. **Sharing the rest**: set the three grow to 1. The items do not have the same size: each one
+   adds the same share to the size of its content.
+4. **Equal shares**: uncheck the three "auto" and set the basis to 0, still with a grow of 1. The
+   items now have the same size (`flex: 1 1 0;`). With a grow of 2, B is twice as large as A.
+5. **Not enough space**: uncheck "auto" for A and B, set their basis to 200, and reduce the size of
+   the container to 50%. The items overflow: unlike CSS, a node does not shrink by default. Set the
+   shrink of A to 1: it gives way alone, and all fits again.
+6. **Space inside, space outside**: change the padding of B: its colored box grows around the text.
+   Reset, then change its margin: the box keeps its size and the others move away. The gap between
+   A and B is then `gap` plus the margin of B, and two margins side by side add up.
+7. **Padding of the container**: the items leave its edges, on the four sides. Unlike `gap`, which
+   is only between the items.
+
+In [flex.layout](flex/flex.layout), the preview is a real container, whose properties come from the
+data like any other value; a keyword such as `center` is a string of the data:
+
+```
+Row {
+    width: ($size * 1%);
+    padding: ($padding * 1px);
+    gap: ($gap * 1px);
+    justify: $justify;
+    align: $align;
+    ...
+}
+```
+
+[flex.cpp](flex/flex.cpp) only keeps these values, changed by a few generic actions
+(`set_text(name, value)`, `set_item(index, name, value)`…). It computes no position.
+
+## Step 6: the to-do list
+
+The first application of the tutorial whose data grow: tasks are added, ticked, moved and deleted.
+It shows how to split the work between the layout, its components and the host.
+
+**The host owns the data, the layout asks.** A `Toggle` does not tick itself: it shows
+`$task.done`, and a click only calls the host, which changes its list and gives it back. The same
+for the text being typed:
+
+```
+TextEdit { value: $new_text; on change: set_new_text($value); on submit: add_task(); }
+Button { text: "Add"; enabled: $new_text != ""; on click: add_task(); }
+```
+
+This is how the host can empty the field once the task is added, by the button or by Enter
+(`submit`). After Enter, the field keeps the focus: the next task can be typed at once.
+
+**A component tells what happens, not what to do.** `TaskRow` does not know the actions of the
+host, nor its own index. It declares events, and runs them with `trigger`:
+
+```
+component TaskRow($task, …, event toggle, event move, event remove) {
+    ...
+    Toggle { value: $task.done; on change: trigger toggle($value); ... }
+    Button { text: "×"; on click: trigger remove(); ... }
+}
+```
+
+The place where it is written, in the `for`, knows the index, and connects the events to the
+actions. In each handler, `$value` is what `trigger` has passed:
+
+```
+for $task, $index in $tasks {
+    if ($task.done ? $show_done : $show_active) {
+        TaskRow {
+            task: $task;
+            on toggle: set_done($index, $value);
+            on move: move_task($index, $value);
+            on remove: remove_task($index);
+            ...
+        }
+    }
+}
+```
+
+The button and the context menu (right click on a task) thus delete in the same way, by one event.
+
+**Filtering is drawing less.** The tabs All, Active and Done show the same `$tasks`, through one
+component, `TaskList`. The `if` is inside the `for`, so `$index` is still the index in the list of
+the host, even when some tasks are hidden. The chosen tab is kept by the engine, since `Tabs` has
+no `value`: the host does not know that there is a filter.
+
+**A confirmation is a boolean.** "Clear done" only sets `$confirm_clear`. The `Overlay` at the end
+of the file is visible while it is true, and makes the rest of the window inert.
+
+[todo.cpp](todo/todo.cpp) keeps the tasks in a `TodoList` class, which knows nothing about the
+window. Each action changes it, then updates the data. To go on, two exercises: rename a task, from
+its context menu, and save the list in a file.
 
 ## Going further
 

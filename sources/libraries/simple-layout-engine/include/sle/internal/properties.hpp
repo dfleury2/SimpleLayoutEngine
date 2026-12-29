@@ -31,6 +31,7 @@ struct Property
     static inline const std::string border_left = "border-left";
     static inline const std::string border_right = "border-right";
     static inline const std::string border_top = "border-top";
+    static inline const std::string box_color = "box-color";
     static inline const std::string cell_height = "cell-height";
     static inline const std::string color = "color";
     static inline const std::string checked = "checked";
@@ -81,6 +82,7 @@ struct Property
     static inline const std::string padding_left = "padding-left";
     static inline const std::string padding_right = "padding-right";
     static inline const std::string padding_top = "padding-top";
+    static inline const std::string placeholder = "placeholder";
     static inline const std::string rounding = "rounding";
     static inline const std::string selected = "selected";
     static inline const std::string shortcut = "shortcut";

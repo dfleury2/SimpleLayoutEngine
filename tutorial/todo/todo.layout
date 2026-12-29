@@ -1,0 +1,224 @@
+// Layout of the to-do list of the tutorial.
+//
+// Data given by the host:
+//   $new_text                    text being typed, in the field at the top
+//   $tasks                       the tasks, in their order: text, done
+//   $active_count, $done_count   number of tasks to do, and done
+//   $confirm_clear               true while the confirmation is asked
+// Actions of the host:
+//   set_new_text(text), add_task()
+//   set_done(index, done), move_task(index, offset), remove_task(index)
+//   set_confirm_clear(open), clear_done()
+//
+// The tab chosen, All, Active or Done, is not in the data: the engine keeps it. The host does not know
+// that the list is filtered.
+
+// ------------------------------------------------------------ Colors
+$window = #f6f8fa;
+$panel = #ffffff;
+$line = #d0d7de;
+$hover = #eef1f4;
+$ink = #1f2328;
+$muted = #59636e;
+$accent = #0969da;
+$danger = #cf222e;
+$field_border = #8c959f;
+
+// ------------------------------------------------------------ Styles
+// The controls do not inherit the font of the window: it is written in the style of their type.
+style Button {
+    font: ui 14px;
+    padding: 5px 12px;
+}
+
+// White with a marked border, to be seen as a place to type; the border is $accent with the focus.
+style TextEdit {
+    font: ui 14px;
+    padding: 6px 8px;
+    background: $panel;
+    border: 1px $field_border;
+    rounding: 4px;
+    :hover { border: 1px $ink; }
+    :focus { border: 2px $accent; }
+}
+
+// Main button of the window.
+style primary {
+    background: $accent;
+    color: #ffffff;
+    :hover { background: darken($accent, 10%); }
+}
+
+// A task that is done is struck out: `:checked` is the state of a Toggle whose value is true.
+style Toggle {
+    font: ui 14px;
+    :checked { color: $muted; text-decoration: line-through; }
+}
+
+style Tab {
+    font: ui 14px;
+}
+
+// ------------------------------------------------------------ Components
+// A line of the list. It knows neither its index nor the actions of the host: it only tells what the
+// user asks, by its events, and the place where it is written decides what to do.
+//   toggle(done)     the box is clicked
+//   move(offset)     -1: one place up, 1: one place down
+//   remove()
+component TaskRow($task, $can_move_up, $can_move_down, event toggle, event move, event remove) {
+    Row {
+        padding: 0 8px;
+        gap: 8px;
+        align: center;
+        border-bottom: 1px $line;
+        :hover { background: $hover; }
+
+        Toggle {
+            flex: 1 1 0;
+            padding: 9px 0;
+            text: $task.text;
+            value: $task.done;
+            on change: trigger toggle($value);
+
+            // Right click. The menu is written in the Toggle, which takes all the clicks on it.
+            ContextMenu {
+                MenuItem { text: "Move up"; enabled: $can_move_up; on click: trigger move(-1); }
+                MenuItem { text: "Move down"; enabled: $can_move_down; on click: trigger move(1); }
+                Separator { }
+                MenuItem { text: "Delete"; on click: trigger remove(); }
+            }
+        }
+        Button {
+            text: "×";
+            padding: 2px 8px;
+            tooltip: "Delete";
+            on click: trigger remove();
+        }
+    }
+}
+
+// Page of a tab: the tasks that it shows, or a text if there is none. The `if` is in the `for`: $index
+// is always the index in $tasks, the one that the host expects, whatever is hidden.
+component TaskList($show_active, $show_done, $count, $empty_text) {
+    Scroll {
+        // No move in a filtered list: the neighbor of a task may be hidden.
+        $is_whole = $show_active && $show_done;
+
+        Column {
+            if $count == 0 {
+                Label { text: $empty_text; color: $muted; margin: 24px; text-align: center; }
+            }
+            for $task, $index in $tasks {
+                if ($task.done ? $show_done : $show_active) {
+                    TaskRow {
+                        task: $task;
+                        can_move_up: $is_whole && $index > 0;
+                        can_move_down: $is_whole && $index < ($active_count + $done_count - 1);
+                        on toggle: set_done($index, $value);
+                        on move: move_task($index, $value);
+                        on remove: remove_task($index);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------ Window
+Column #main {
+    background: $window;
+    color: $ink;
+    font: ui 14px;
+    padding: 16px;
+    gap: 12px;
+
+    Label { text: "To do"; font: ui bold 24px; }
+
+    // New task: Enter or the button. The host keeps the text, and empties it once the task is added.
+    Row {
+        gap: 8px;
+        align: stretch;
+        TextEdit {
+            flex: 1 1 0;
+            height: 32px;
+            placeholder: "Type a new task…";
+            value: $new_text;
+            on change: set_new_text($value);
+            on submit: add_task();
+        }
+        Button { use primary; text: "Add"; height: 32px; enabled: $new_text != ""; on click: add_task(); }
+    }
+
+    // List: three views of the same tasks.
+    Tabs {
+        flex: 1 1 0;
+        background: $panel;
+        border: 1px $line;
+        rounding: 6px;
+        padding: 6px;
+        Tab {
+            title: "All";
+            TaskList {
+                show_active: true;
+                show_done: true;
+                count: ($active_count + $done_count);
+                empty_text: "Nothing to do. Add a task above.";
+            }
+        }
+        Tab {
+            title: "Active";
+            TaskList {
+                show_active: true;
+                show_done: false;
+                count: $active_count;
+                empty_text: "No task left.";
+            }
+        }
+        Tab {
+            title: "Done";
+            TaskList {
+                show_active: false;
+                show_done: true;
+                count: $done_count;
+                empty_text: "Nothing done yet.";
+            }
+        }
+    }
+
+    // Status, and the button that asks for the confirmation.
+    Row {
+        align: center;
+        Label { text: ($active_count == 1 ? "1 task left" : "{$active_count} tasks left"); color: $muted; }
+        Spacer { grow: 1; }
+        Button { text: "Clear done"; enabled: $done_count > 0; on click: set_confirm_clear(true); }
+    }
+
+    Overlay #confirm;
+}
+
+// ------------------------------------------------------------ Confirmation
+// Modal: an Overlay makes the window inert, and the Dialog in it is the box. The host opens and closes it,
+// by $confirm_clear. `close` comes from the cross for the Dialog, from Escape or a click outside for the
+// Overlay.
+Overlay #confirm {
+    visible: $confirm_clear;
+    on close: set_confirm_clear(false);
+    Dialog {
+        title: "Clear done";
+        on close: set_confirm_clear(false);
+        Column {
+            gap: 16px;
+            Label {
+                text: ($done_count == 1
+                    ? "Delete the task that is done?"
+                    : "Delete the {$done_count} tasks that are done?");
+            }
+            Row {
+                gap: 8px;
+                justify: end;
+                Button { text: "Cancel"; on click: set_confirm_clear(false); }
+                Button { text: "Delete"; background: $danger; color: #ffffff; on click: clear_done(); }
+            }
+        }
+    }
+}

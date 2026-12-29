@@ -81,7 +81,7 @@ if (TARGET sle-example-fonts)
 endif ()
 
 # Applications of the tutorial (tutorial/), checked in the same way.
-foreach (name IN ITEMS tutorial-calculator tutorial-minesweeper tutorial-palette tutorial-tictactoe)
+foreach (name IN ITEMS tutorial-calculator tutorial-flex tutorial-minesweeper tutorial-palette tutorial-tictactoe tutorial-todo)
     if (TARGET ${name})
         add_test(NAME check-${name} COMMAND ${name} --check)
     endif ()

@@ -326,7 +326,8 @@ always in the text; the drag or Shift selects, the double click selects a word. 
 the editing (text, Backspace, Delete, arrows, Home, End, Ctrl for a word or the whole text),
 Ctrl+A, the ImGui clipboard (Ctrl+C, Ctrl+X, Ctrl+V, and the variants with Insert and Delete),
 emits `change` on each modification and `submit` on Enter (when `multiline`, Enter inserts a line
-break, without `submit`, and Ctrl+Enter has no effect), and draws the text being edited, the
+break, without `submit`, and Ctrl+Enter has no effect), reads `value` again at the frame after a
+`submit`, once its action has run, and draws the text being edited, the
 selection (`primary`, at 35 % opacity) and the caret, which blinks except with
 `io.ConfigInputTextCursorBlink` set to false. The text scrolls when the caret moves. A `multiline`
 one that overflows has bars (12 px, taken from the space of the text) and responds to the wheel

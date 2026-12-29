@@ -155,8 +155,8 @@ Defs control_common()
 }
 
 // --------------------------------------------------------------------------
-// Decoration of the containers, of Button and of Dialog; the controls have its padding, and Combo, Slider and
-// TextEdit its border and rounding.
+// Decoration of the containers, of Button and of Dialog; the controls have its padding, Combo, Slider and TextEdit
+// its border and rounding, TextEdit its background.
 // --------------------------------------------------------------------------
 Defs decor()
 {
@@ -311,6 +311,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
         {Property::content_align, PropKind::Enum, {Keyword::center, Keyword::left}, by_default},
     };
     const Defs toggle = {
+        {Property::box_color, PropKind::Color, {}, by_default},
         {Property::text, PropKind::Text, {}, by_default},
         text_decoration(),
         {Property::value, PropKind::Bool, {}, Fallback::Own(Value::Bool(false))},
@@ -327,6 +328,7 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     };
     const Defs text_edit = {
         {Property::multiline, PropKind::Bool, {}, by_default},
+        {Property::placeholder, PropKind::Text, {}, by_default},
         {Property::value, PropKind::Text, {}, Fallback::Own(Value::String(""))},
     };
 
@@ -452,7 +454,9 @@ std::vector<std::unique_ptr<WidgetType>> make_builtin_types()
     const Defs slider_all = join<PropertyDef>({control_common(), control_padding(), control_frame(3), slider});
 
     // Padding of a TextEdit: `3px 5px`, on one line as on several; on one line, the line is centered in the content.
-    const Defs text_edit_all = with(join<PropertyDef>({control_common(), control_padding(), control_frame(3), text_edit}),
+    // It is the only control with a background, transparent by default.
+    const Defs background = only(decor(), is_background_property);
+    const Defs text_edit_all = with(join<PropertyDef>({control_common(), control_padding(), background, control_frame(3), text_edit}),
                                     Property::padding, Fallback::Own(Value::List({px(3), px(5)})));
     const Defs splitter = join<PropertyDef>({line, {{Property::thickness, PropKind::Length, {}, Fallback::Own(px(8))}}});
 
@@ -921,6 +925,7 @@ const Widget& default_virtual_root()
         properties[Property::background_repeat] = Value::Symbol(Keyword::repeat);
         properties[Property::background_size] = Value::Symbol(Keyword::auto_);
         properties[Property::border] = zero;
+        properties[Property::box_color] = Value::Symbol("primary");
         properties[Property::cell_height] = zero;
         properties[Property::checked] = Value::Null();
         properties[Property::color] = Value::Symbol("foreground");
@@ -959,6 +964,7 @@ const Widget& default_virtual_root()
         properties[Property::orientation] = Value::Symbol(Keyword::horizontal);
         properties[Property::overflow] = Value::Symbol(Keyword::ellipsis);
         properties[Property::padding] = zero;
+        properties[Property::placeholder] = Value::String("");
         properties[Property::rounding] = zero;
         properties[Property::selected] = Value::Bool(false);
         properties[Property::shortcut] = Value::String("");

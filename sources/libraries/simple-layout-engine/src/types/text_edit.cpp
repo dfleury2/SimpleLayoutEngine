@@ -57,14 +57,38 @@ TextEditLook TextEditType::look(const Widget& widget, const DrawContext& context
                                    return property.state == ast::State::Focus && property.name.starts_with(Property::border);
                                });
 
+    // Hint in place of an empty text, cleaned as a value.
+    const std::string placeholder = text.empty() ? clean_text(get(widget, Property::placeholder).to_text(), is_multiline(widget)) : "";
+
     return {
         .text = text,
+        .placeholder = placeholder,
         .focused = focused,
         .accent_frame = focused && !writes_border,
         .multiline = get(widget, Property::multiline).truthy(),
         .color = widget.box.color,
+        .placeholder_color = context.named(EngineColor::Muted),
         .accent = context.named(EngineColor::Primary),
     };
+}
+
+// --------------------------------------------------------------------------
+void TextEditType::draw_placeholder(const Widget& widget, const TextEditLook& appearance, const EditLayout& layout, DrawContext& context)
+{
+    const Font& font = widget.box.font;
+    const FontMetrics& metrics = context.metrics();
+    const Vec2 origin = layout.origin();
+    float baseline = origin.y + metrics.ascent(font);
+
+    for (const EditLine& line : edit_lines(appearance.placeholder)) {
+        const std::string shown = metrics.truncate(font, line.in(appearance.placeholder), layout.text.w);
+        const Vec2 position{
+            .x = origin.x + layout.lines.x(metrics.width(font, shown)),
+            .y = baseline,
+        };
+        context.painter().text(position, font, appearance.placeholder_color, shown);
+        baseline += metrics.line_height(font);
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -74,6 +98,10 @@ void TextEditType::draw(const Widget& widget, DrawContext& context) const
     const Font& font = widget.box.font;
     const FontMetrics& metrics = context.metrics();
     Painter& painter = context.painter();
+
+    // Background, then its images.
+    context.background(widget, widget.box.background);
+    context.background_images(widget);
 
     // Border, of the accent color with the focus.
     if (appearance.accent_frame) {
@@ -89,14 +117,19 @@ void TextEditType::draw(const Widget& widget, DrawContext& context) const
     const Vec2 origin = layout.origin();
     const float line_height = metrics.line_height(font);
 
-    // Nothing more to draw: no text and no caret.
-    if (appearance.text.empty() && !appearance.focused) {
+    // Nothing more to draw: no text, no placeholder and no caret.
+    if (appearance.text.empty() && appearance.placeholder.empty() && !appearance.focused) {
         return;
     }
 
     // Lines clipped to the visible part, or to the rectangle on a single line.
     const Rect clip = appearance.multiline ? layout.scroll.view : widget.rect;
     painter.push_clip(clip);
+
+    // Hint of an empty field, with or without the focus.
+    if (!appearance.placeholder.empty()) {
+        draw_placeholder(widget, appearance, layout, context);
+    }
 
     // Lines shown whole while edited or scrolled, otherwise cut with an ellipsis.
     const bool whole_lines = appearance.focused || (context.interactive() && appearance.multiline);

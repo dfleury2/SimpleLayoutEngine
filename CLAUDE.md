@@ -106,7 +106,10 @@ one window each, in one loop. A host with its own window and loop gives it to
   not installed (`tutorial/README.md`): `tutorial-calculator` (calculator like the standard mode of
   Windows, one action, `Engine::run()`), `tutorial-minesweeper` (board from the data in a `Grid`,
   right click, timer updated by `Engine::run_loop()`), `tutorial-tictactoe` (shortest host, nine
-  cells in a `Grid`) and `tutorial-palette` (shades computed by the color functions of the layout).
+  cells in a `Grid`), `tutorial-palette` (shades computed by the color functions of the layout),
+  `tutorial-flex` (playground: three items in a `Row` or a `Column`, whose `gap`, `justify`, `align`,
+  flex properties, `padding` and `margin` are changed by controls) and `tutorial-todo` (list of
+  tasks: component with `event` parameters, `Tabs` that filter, context menu, modal confirmation).
   Each one reads its `.layout` from the sources (path given by CMake), loads Inter from `sources/tests/data/fonts`, and has `--check` (tests
   `check-tutorial-*`).
 - `sources/binaries/sle-bench/`: time per frame of `.layout` files with the demo host (load,

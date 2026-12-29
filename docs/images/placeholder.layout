@@ -1,0 +1,22 @@
+// 640x120: placeholder
+import "shared/doc.layout";
+
+Row #main {
+    use page;
+    Column {
+        use cell;
+        Label { use caption; text: "value: \"\";"; }
+        Row {
+            use frame centered;
+            TextEdit { placeholder: "Search a song…"; value: ""; width: 180px; }
+        }
+    }
+    Column {
+        use cell;
+        Label { use caption; text: "value: \"Autumn Leaves\";"; }
+        Row {
+            use frame centered;
+            TextEdit { placeholder: "Search a song…"; value: "Autumn Leaves"; width: 180px; }
+        }
+    }
+}

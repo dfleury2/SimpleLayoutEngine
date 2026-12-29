@@ -1,0 +1,313 @@
+// Layout of the flex playground of the tutorial.
+//
+// Data given by the host:
+//   $direction       "row" or "column": type of the container
+//   $size            length of the container on its main axis, in % of the preview
+//   $gap             space between the items, in px
+//   $padding         space between the edge of the container and the items, in px
+//   $justify, $align properties of the container, by their keywords
+//   $items           the three items: name, grow, shrink, basis (px), basis_auto, padding and margin (px)
+// Actions of the host:
+//   set_text(name, value), set_number(name, value)   properties of the container
+//   set_item(index, name, value)                     grow, shrink, basis, padding or margin of an item
+//   set_basis_auto(index, value)                     basis "auto" or in px
+//   reset()                                          values at start
+//
+// The interesting part is "Preview": a real Row or Column, whose properties come from the data. The
+// rest of the file is only its controls.
+
+// ------------------------------------------------------------ Colors
+$window = #f6f8fa;
+$panel = #ffffff;
+$line = #d0d7de;
+$hover = #eef1f4;
+$ink = #1f2328;
+$muted = #59636e;
+$accent = #0969da;
+$blue = #0969da;
+$green = #1a7f37;
+$purple = #8250df;
+
+// ------------------------------------------------------------ Styles
+style panel {
+    background: $panel;
+    border: 1px $line;
+    rounding: 6px;
+    padding: 12px;
+    gap: 10px;
+}
+
+style title {
+    font: ui bold 14px;
+}
+
+// Name of a property, in a fixed width so that the controls line up.
+style property {
+    width: 60px;
+    color: $muted;
+}
+
+// Line of a control: its name, then the control.
+style control-line {
+    gap: 6px;
+    align: center;
+}
+
+style Slider {
+    text-align: center;
+}
+
+// ------------------------------------------------------------ Components
+// One value of a property of the container: a button, filled when it is the current value.
+// Not named $value: in a handler, $value is the value of the event.
+component Choice($name, $keyword, $current) {
+    Button {
+        text: $keyword;
+        padding: 3px 8px;
+        rounding: 4px;
+        border: 1px ($current == $keyword ? $accent : $line);
+        background: ($current == $keyword ? $accent : $panel);
+        color: ($current == $keyword ? #ffffff : $ink);
+        :hover {
+            background: ($current == $keyword ? $accent : $hover);
+        }
+        on click: set_text($name, $keyword);
+    }
+}
+
+// An item of the preview: its flex properties, padding and margin, and the value of `flex` written in
+// it. The items have different paddings at start, hence different `auto` sizes.
+component Item($item, $tint) {
+    Column {
+        flex-grow: $item.grow;
+        flex-shrink: $item.shrink;
+        flex-basis: ($item.basis_auto ? auto : $item.basis * 1px);
+
+        padding: ($item.padding * 1px);
+        margin: ($item.margin * 1px);
+        background: $tint;
+        rounding: 4px;
+        justify: center;
+        Label { text: $item.name; color: #ffffff; font: ui bold 16px; text-align: center; }
+        Label {
+            text: ($item.basis_auto
+                ? "{$item.grow} {$item.shrink} auto"
+                : "{$item.grow} {$item.shrink} {$item.basis}px");
+            color: #ffffff;
+            font: mono 12px;
+            text-align: center;
+        }
+    }
+}
+
+// Controls of an item, on one line: grow, shrink, basis, padding, margin.
+component ItemControls($item, $index, $tint) {
+    Row {
+        use control-line;
+        Label { text: $item.name; width: 16px; color: $tint; font: ui bold 14px; }
+        Slider {
+            flex: 1 1 0;
+            max: 4;
+            step: 1;
+            value: $item.grow;
+            on change: set_item($index, "grow", $value);
+        }
+        Slider {
+            flex: 1 1 0;
+            max: 4;
+            step: 1;
+            value: $item.shrink;
+            on change: set_item($index, "shrink", $value);
+        }
+        Slider {
+            flex: 1 1 0;
+            max: 400;
+            step: 10;
+            enabled: !$item.basis_auto;
+            value: $item.basis;
+            on change: set_item($index, "basis", $value);
+        }
+        Toggle {
+            width: 60px;
+            text: "auto";
+            value: $item.basis_auto;
+            on change: set_basis_auto($index, $value);
+        }
+        Slider {
+            flex: 1 1 0;
+            max: 40;
+            step: 1;
+            value: $item.padding;
+            on change: set_item($index, "padding", $value);
+        }
+        Slider {
+            flex: 1 1 0;
+            max: 40;
+            step: 1;
+            value: $item.margin;
+            on change: set_item($index, "margin", $value);
+        }
+    }
+}
+
+// ------------------------------------------------------------ Window
+Column #main {
+    background: $window;
+    color: $ink;
+    font: ui 13px;
+    padding: 16px;
+    gap: 12px;
+
+    $is_row = $direction == "row";
+    $grows = $items[0].grow > 0 || $items[1].grow > 0 || $items[2].grow > 0;
+
+    // -------------------------------------------------------- Preview
+    // The container, as it would be written in a .layout.
+    Label {
+        font: mono 13px;
+        text: "{$is_row ? \"Row\" : \"Column\"} {{ padding: {$padding}px; gap: {$gap}px; justify: {$justify}; align: {$align}; }}";
+    }
+
+    // The Scroll only clips the items that overflow the container. Its child has its height minus the
+    // border, so that there is nothing to scroll.
+    Scroll {
+        height: 260px;
+        background: $panel;
+        border: 1px $line;
+        rounding: 6px;
+        direction: vertical;
+        Column {
+            height: 258px;
+            padding: 12px;
+            align: start;
+            if $is_row {
+                Row {
+                    width: ($size * 1%);
+                    height: 100%;
+                    background: $hover;
+                    padding: ($padding * 1px);
+                    gap: ($gap * 1px);
+                    justify: $justify;
+                    align: $align;
+                    Item { item: $items[0]; tint: $blue; }
+                    Item { item: $items[1]; tint: $green; }
+                    Item { item: $items[2]; tint: $purple; }
+                }
+            } else {
+                Column {
+                    width: 100%;
+                    height: ($size * 1%);
+                    background: $hover;
+                    padding: ($padding * 1px);
+                    gap: ($gap * 1px);
+                    justify: $justify;
+                    align: $align;
+                    Item { item: $items[0]; tint: $blue; }
+                    Item { item: $items[1]; tint: $green; }
+                    Item { item: $items[2]; tint: $purple; }
+                }
+            }
+        }
+    }
+
+    // -------------------------------------------------------- Explanations
+    // What the current values do, in words.
+    Column {
+        gap: 4px;
+        color: $muted;
+        Label {
+            text: ($is_row
+                ? "Row: the main axis is horizontal (justify, flex), the cross axis vertical (align)."
+                : "Column: the main axis is vertical (justify, flex), the cross axis horizontal (align).");
+        }
+        Label {
+            text: ($grows ? "justify: no effect here, an item grows and takes the free space."
+                : $justify == "start" ? "justify: start: the free space is after the items."
+                : $justify == "center" ? "justify: center: the free space is shared on both sides of the items."
+                : $justify == "end" ? "justify: end: the free space is before the items."
+                : "justify: space-between: the free space is shared between the items.");
+        }
+        Label {
+            text: ($align == "stretch" ? "align: stretch: the items take the whole cross axis."
+                : $align == "start" ? "align: start: the items keep their size, at the start of the cross axis."
+                : $align == "center" ? "align: center: the items keep their size, in the middle of the cross axis."
+                : "align: end: the items keep their size, at the end of the cross axis.");
+        }
+    }
+
+    // -------------------------------------------------------- Controls
+    Row {
+        gap: 12px;
+
+        // Properties of the container.
+        Column {
+            use panel;
+            flex: 0 0 370px;
+            Label { use title; text: "Container"; }
+            Row {
+                use control-line;
+                Label { use property; text: "type"; }
+                Choice { name: "direction"; keyword: "row"; current: $direction; }
+                Choice { name: "direction"; keyword: "column"; current: $direction; }
+                Spacer { grow: 1; }
+                Button { text: "Reset"; padding: 3px 8px; on click: reset(); }
+            }
+            Row {
+                use control-line;
+                Label { use property; text: "justify"; }
+                Choice { name: "justify"; keyword: "start"; current: $justify; }
+                Choice { name: "justify"; keyword: "center"; current: $justify; }
+                Choice { name: "justify"; keyword: "end"; current: $justify; }
+                Choice { name: "justify"; keyword: "space-between"; current: $justify; }
+            }
+            Row {
+                use control-line;
+                Label { use property; text: "align"; }
+                Choice { name: "align"; keyword: "start"; current: $align; }
+                Choice { name: "align"; keyword: "center"; current: $align; }
+                Choice { name: "align"; keyword: "end"; current: $align; }
+                Choice { name: "align"; keyword: "stretch"; current: $align; }
+            }
+            Row {
+                use control-line;
+                Label { use property; text: "gap"; }
+                Slider { grow: 1; max: 40; step: 1; value: $gap; on change: set_number("gap", $value); }
+            }
+            Row {
+                use control-line;
+                Label { use property; text: "padding"; }
+                Slider { grow: 1; max: 40; step: 1; value: $padding; on change: set_number("padding", $value); }
+            }
+            Row {
+                use control-line;
+                Label { use property; text: "size (%)"; }
+                Slider { grow: 1; min: 20; max: 100; step: 1; value: $size; on change: set_number("size", $value); }
+            }
+        }
+
+        // Properties of each item.
+        Column {
+            use panel;
+            flex: 1 1 0;
+            Label { use title; text: "Items"; }
+            Row {
+                use control-line;
+                color: $muted;
+                Spacer { width: 16px; }
+                Label { flex: 1 1 0; text: "flex-grow"; text-align: center; }
+                Label { flex: 1 1 0; text: "flex-shrink"; text-align: center; }
+                Label { flex: 1 1 0; text: "flex-basis"; text-align: center; }
+                Spacer { width: 60px; }
+                Label { flex: 1 1 0; text: "padding"; text-align: center; }
+                Label { flex: 1 1 0; text: "margin"; text-align: center; }
+            }
+            ItemControls { item: $items[0]; index: 0; tint: $blue; }
+            ItemControls { item: $items[1]; index: 1; tint: $green; }
+            ItemControls { item: $items[2]; index: 2; tint: $purple; }
+            Label {
+                color: $muted;
+                text: "grow: share of the free space\nshrink: share of the reduction when space is short\nbasis: size before both, auto = size of the content\npadding: space inside the item, around its content\nmargin: space outside the item, added to the gap";
+            }
+        }
+    }
+}

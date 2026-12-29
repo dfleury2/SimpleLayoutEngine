@@ -667,6 +667,7 @@ void Interaction::blur()
     edit_.clear();
     editor_.start({});
     selecting_ = false;
+    submitted_ = false;
 }
 
 // --------------------------------------------------------------------------
@@ -1307,6 +1308,7 @@ void Interaction::press_edit(const Widget& edit, const Input& input, const FontM
     if (!same) {
         edit_ = edit.path;
         editor_.start(edit_value(edit));
+        submitted_ = false;
         if (!is_multiline(edit)) {
             scrolls_.erase(edit.path);
         }
@@ -1761,6 +1763,18 @@ void Interaction::edit(const Widget& root, const Input& input, const FontMetrics
         return;
     }
 
+    // Frame after a `submit`, whose action has run: the value of the host replaces the edited text.
+    if (std::exchange(submitted_, false)) {
+        const std::string value = edit_value(*edit);
+        if (value != editor_.text()) {
+            editor_.start(value);
+            editor_.end(false, true);
+            selecting_ = false;
+            reveal_ = true;
+            caret_time_ = input.time;
+        }
+    }
+
     // Disabled: selection and copy only.
     const bool multiline = is_multiline(*edit);
     const bool writable = edit->box.enabled;
@@ -1846,7 +1860,9 @@ void Interaction::edit(const Widget& root, const Input& input, const FontMetrics
         queue_event(*edit, "change", editor_.text(), out);
     }
     if (submit) {
+        const std::size_t queued = out.size();
         queue_event(*edit, "submit", editor_.text(), out);
+        submitted_ = out.size() > queued;
     }
     if (pressed[Input::KeyEscape]) {
         blur();

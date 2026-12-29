@@ -24,6 +24,8 @@ function(simple_layout_tutorial name)
 endfunction()
 
 simple_layout_tutorial(calculator)
+simple_layout_tutorial(flex)
 simple_layout_tutorial(minesweeper)
 simple_layout_tutorial(palette)
 simple_layout_tutorial(tictactoe)
+simple_layout_tutorial(todo)

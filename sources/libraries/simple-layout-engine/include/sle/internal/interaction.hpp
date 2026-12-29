@@ -281,7 +281,8 @@ struct OpenMenu
 //   selection, Ctrl: word or whole text), select all, copy, cut, paste; `change` on each modification,
 //   `submit` on Enter; when `multiline`, Enter inserts a line break, without `submit`, and Ctrl+Enter has no
 //   effect. A press elsewhere or Escape removes the focus. The text being edited replaces `value` in the
-//   drawing as long as the focus is kept;
+//   drawing as long as the focus is kept; at the frame after a `submit` that has a handler, a different `value`
+//   replaces it, caret at the end;
 // - open Dialog: the press brings it to the front, its title bar moves it, its cross emits `close` on release.
 //   The front-most one under the pointer takes the pointer and the wheel. A Dialog that opens comes to the
 //   front. Its move is kept by path, until its written place (`anchor`, `x`, `y`) changes;
@@ -469,6 +470,7 @@ class Interaction
     std::string edit_;                          // TextEdit that has the focus
     TextEditor editor_;
     bool selecting_ = false;   // selection dragged with the mouse
+    bool submitted_ = false;   // `submit` emitted at the last frame: `value` to be read again
     Vec2 drag_pointer_;        // last pointer and last time taken into account
     double drag_time_ = 0;
     double caret_time_ = 0;   // last change of the caret, start of its blinking

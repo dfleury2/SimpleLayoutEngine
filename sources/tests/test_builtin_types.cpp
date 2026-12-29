@@ -329,11 +329,11 @@ TEST_SUITE("builtin_types")
     }
 
     // ----------------------------------------------------------------------
-    TEST_CASE("Toggle: filled box of the primary color when checked, frame of the inherited color otherwise")
+    TEST_CASE("Toggle: filled box of `box-color` when checked, frame of the inherited color otherwise")
     {
-        Widget root =
-            node("Column", {},
-                 {node("Toggle", {{Property::text, Value::String("On")}}), node("Toggle", {{Property::value, Value::Bool(true)}})});
+        Widget root = node("Column", {},
+                           {node("Toggle", {{Property::text, Value::String("On")}}),
+                            node("Toggle", {{Property::value, Value::Bool(true)}, {Property::box_color, Value::Symbol("amber")}})});
         link_parents(root);
         for (Widget& w : root.children) {
             w.rect = {0, 0, 100, 20};
@@ -344,11 +344,12 @@ TEST_SUITE("builtin_types")
         Context context;
         CHECK_FALSE(toggle.look(root.children[0], context).checked);
         CHECK(toggle.look(root.children[1], context).checked);
-        CHECK_EQ(toggle.look(root.children[1], context).mark, ThemeOptions{}.get(EngineColor::Primary));
+        CHECK_EQ(toggle.look(root.children[1], context).mark, Context::kAmber);
+        CHECK_EQ(get(root.children[0], Property::box_color), Value::Symbol("primary"));
 
         toggle.draw(root.children[1], context);
         REQUIRE_EQ(context.recorder.rects.size(), 1);
-        CHECK_EQ(context.recorder.rects[0].second, ThemeOptions{}.get(EngineColor::Primary));
+        CHECK_EQ(context.recorder.rects[0].second, Context::kAmber);
         toggle.draw(root.children[0], context);
         REQUIRE_EQ(context.texts.size(), 2);
         CHECK_EQ(context.texts[1].text, "On");
@@ -420,6 +421,44 @@ TEST_SUITE("builtin_types")
         CHECK_EQ(l.accent, ThemeOptions{}.get(EngineColor::Primary));
         CHECK(edit.look(root.children[1], context).multiline);
         CHECK_EQ(edit.look(root.children[1], context).text, "");
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("TextEdit: placeholder in place of an empty text only, line breaks only with multiline")
+    {
+        const Value hint = Value::String("Type\nhere");
+        Widget root = node("Column", {},
+                           {
+                               node("TextEdit", {{Property::placeholder, hint}}),
+                               node("TextEdit", {{Property::placeholder, hint}, {Property::multiline, Value::Bool(true)}}),
+                               node("TextEdit", {{Property::placeholder, hint}, {Property::value, Value::String("abc")}}),
+                               node("TextEdit"),
+                           });
+        link_parents(root);
+        const auto& edit = dynamic_cast<const TextEditType&>(builtin_type("TextEdit"));
+        Context context;
+
+        const TextEditLook single = edit.look(root.children[0], context);
+        CHECK_EQ(single.text, "");
+        CHECK_EQ(single.placeholder, "Type here");
+        CHECK_EQ(single.placeholder_color, ThemeOptions{}.get(EngineColor::Muted));
+        CHECK_EQ(edit.look(root.children[1], context).placeholder, "Type\nhere");
+        CHECK_EQ(edit.look(root.children[2], context).placeholder, "");
+        CHECK_EQ(edit.look(root.children[3], context).placeholder, "");
+    }
+
+    // ----------------------------------------------------------------------
+    TEST_CASE("TextEdit: background of its Box, then its images, under its border")
+    {
+        Widget root = node("Column", {}, {node("TextEdit")});
+        link_parents(root);
+        Context context;
+        root.children[0].box.font = ui_font(context);
+        root.children[0].box.background = Context::kAmber;
+        builtin_type("TextEdit").draw(root.children[0], context);
+        CHECK_EQ(context.backgrounds, std::vector<Color>{Context::kAmber});
+        CHECK_EQ(context.background_image_calls, 1);
+        CHECK_EQ(context.borders, 1);
     }
 
     // ----------------------------------------------------------------------
@@ -614,6 +653,7 @@ TEST_SUITE("builtin_types")
         Widget& w = root.floating[0];
         w.box.k = 1;
         w.box.background = Context::kAmber;
+        w.box.border_color[Box::Top] = Context::kAmber;
         w.rect = {0, 0, 200, 100};
         w.dialog = DialogInfo{.title = {0, 0, 200, 28}, .close = {172, 0, 28, 28}};
         const auto& dialog = dynamic_cast<const DialogType&>(builtin_type("Dialog"));
@@ -623,6 +663,7 @@ TEST_SUITE("builtin_types")
         Context context;
         const DialogLook l = dialog.look(w, context);
         CHECK_EQ(l.title, "Settings");
+        CHECK_EQ(l.line, Context::kAmber);                 // that of the top border
         CHECK_EQ(l.title_background, Color{0, 0, 0, 0});   // `control`: not a color of the theme of the test
 
         dialog.draw(w, context);

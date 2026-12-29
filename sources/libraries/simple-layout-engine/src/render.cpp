@@ -172,6 +172,7 @@ Widget engine_virtual_root(const Assets& assets)
     root.props[Property::font_name] = Value::Symbol(assets.default_family);
     root.props[Property::font_size] = Value::Px(assets.default_font_size);
     root.props[Property::color] = Value::Color(assets.color(EngineColor::Foreground));
+    root.props[Property::box_color] = Value::Color(assets.color(EngineColor::Primary));
     root.props[Property::title_background] = Value::Color(assets.color(EngineColor::Control));
 
     return root;

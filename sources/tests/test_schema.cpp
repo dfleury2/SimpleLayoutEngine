@@ -57,10 +57,10 @@ TEST_SUITE("schema")
         CHECK_FALSE(property_spec("Label", "padding").has_value());   // no decoration
         for (const char* type : {"Toggle", "Combo", "Slider", "TextEdit"}) {
             CAPTURE(type);
-            REQUIRE(property_spec(type, "padding").has_value());   // padding without a background
+            REQUIRE(property_spec(type, "padding").has_value());   // padding without the whole decoration
             CHECK_EQ(property_spec(type, "padding")->kind, PropKind::Spacing);
             CHECK_EQ(property_spec(type, "padding-left")->kind, PropKind::Length);
-            CHECK_FALSE(property_spec(type, "background").has_value());
+            CHECK_EQ(property_spec(type, "background").has_value(), std::string_view(type) == "TextEdit");
             // Frame of Combo, Slider and TextEdit: `border` and `rounding`; none for the box of a Toggle.
             const bool frame = std::string_view(type) != "Toggle";
             CHECK_EQ(property_spec(type, "border").has_value(), frame);
